@@ -1,16 +1,18 @@
-// ignore: deprecated_member_use, avoid_web_libraries_in_flutter — konsol web sengaja memakai dart:html untuk iframe + postMessage.
-import 'dart:convert';
-import 'dart:html' as html;
-import 'dart:ui_web' as ui_web;
+import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
-/// Konsol manual untuk mengendalikan Alkaff Scent Theater di iframe.
+/// Konsol manual sutradara untuk Alkaff Scent Theater.
 ///
-/// Ini SIMULASI: tidak terhubung ke API TikTok dan tidak mengirim DM.
-/// Perintah dikirim lewat postMessage ke https://alkaff.lokal.or.id.
+/// TIDAK memakai iframe/pratinjau. Perintah dikirim ke bus kontrol bersama
+/// lewat `/alkaff/control`, lalu theater yang dibuka di perangkat lain
+/// (mis. `https://alkaf.lokal.or.id/?channel=live`) melakukan polling.
+///
+/// Ini SIMULASI: bukan API TikTok, tidak ada auto-DM, dan CTA tetap
+/// dimulai dari penonton.
 class AlkaffLiveConsoleScreen extends StatefulWidget {
   const AlkaffLiveConsoleScreen({super.key});
 
@@ -19,20 +21,19 @@ class AlkaffLiveConsoleScreen extends StatefulWidget {
 }
 
 class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
-  static const String _theaterOrigin = 'https://alkaff.lokal.or.id';
-  static const String _theaterUrl = '$_theaterOrigin/?controls=0';
   static const String _source = 'namlah-alkaff-console';
+  static const String _theaterBase = 'https://alkaf.lokal.or.id';
   static const List<String> _scenes = ['boot', 'scan', 'mix', 'analyze', 'result'];
 
-  static int _seq = 0;
-  late final String _viewType = 'namlah-alkaff-console-${_seq++}';
-  late html.IFrameElement _frame;
-  late html.EventListener _stateListener;
+  late final Dio _dio;
+  Timer? _stateTimer;
 
+  final _channelController = TextEditingController(text: 'live');
   final _username = TextEditingController(text: 'viewer_demo');
   final _comment = TextEditingController(text: 'kopi dingin');
 
   final List<_ChatLine> _chat = [];
+  String _channel = 'live';
   String _scene = 'boot';
   String _status = 'MENYIAPKAN';
   String _theme = '—';
@@ -44,64 +45,70 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   @override
   void initState() {
     super.initState();
-    _frame = html.IFrameElement()
-      ..src = _theaterUrl
-      ..style.border = '0'
-      ..style.width = '100%'
-      ..style.height = '100%'
-      ..allow = 'fullscreen; autoplay; clipboard-write';
-    ui_web.platformViewRegistry.registerViewFactory(
-      _viewType,
-      (int viewId) => _frame,
+    _dio = Dio(BaseOptions(
+      baseUrl: '',
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 15),
+    ));
+    _stateTimer = Timer.periodic(
+      const Duration(milliseconds: 1500),
+      (_) => _pollState(),
     );
-    _stateListener = (event) => _onTheaterMessage(event);
-    html.window.addEventListener('message', _stateListener);
+    _pollState();
   }
 
   @override
   void dispose() {
-    html.window.removeEventListener('message', _stateListener);
+    _stateTimer?.cancel();
+    _channelController.dispose();
     _username.dispose();
     _comment.dispose();
+    _dio.close();
     super.dispose();
   }
 
-  void _onTheaterMessage(html.Event event) {
-    if (event is! html.MessageEvent) return;
-    if (event.origin != _theaterOrigin) return;
-    Map<String, dynamic> data;
+  Future<void> _pollState() async {
     try {
-      final raw = event.data;
-      if (raw is String) {
-        data = Map<String, dynamic>.from(jsonDecode(raw) as Map);
-      } else if (raw is Map) {
-        data = Map<String, dynamic>.from(raw);
-      } else {
-        return;
-      }
+      final response = await _dio.get(
+        '/alkaff/control/state',
+        queryParameters: {'channel': _channel},
+      );
+      if (!mounted) return;
+      final data = response.data;
+      if (data is! Map) return;
+      final state = data['state'];
+      if (state is! Map) return;
+      setState(() {
+        _scene = '${state['scene'] ?? 'boot'}';
+        _status = '${state['status'] ?? ''}';
+        _theme = '${state['theme'] ?? '—'}';
+        _cta = '${state['cta'] ?? '—'}';
+        _products = state['products'] is int ? state['products'] as int : 0;
+        _split = state['split'] is bool ? state['split'] as bool : false;
+      });
     } catch (_) {
-      return;
+      // Bus belum aktif — panel tetap menampilkan status terakhir.
     }
-    if (data['source'] != 'alkaff-app') return;
-    if (!mounted) return;
-    setState(() {
-      _scene = '${data['scene'] ?? 'boot'}';
-      _status = '${data['status'] ?? ''}';
-      _theme = '${data['theme'] ?? '—'}';
-      _cta = '${data['cta'] ?? '—'}';
-      _products = data['products'] is int ? data['products'] as int : 0;
-      _split = data['split'] is bool ? data['split'] as bool : false;
-      _error = null;
-    });
   }
 
-  void _send(String command, [Map<String, dynamic> payload = const {}]) {
-    final message = jsonEncode({
-      'source': _source,
-      'command': command,
-      'payload': payload,
-    });
-    _frame.contentWindow?.postMessage(message, _theaterOrigin);
+  Future<void> _send(String command, [Map<String, dynamic> payload = const {}]) async {
+    try {
+      await _dio.post(
+        '/alkaff/control',
+        data: {
+          'source': _source,
+          'channel': _channel,
+          'command': command,
+          'payload': payload,
+        },
+        options: Options(contentType: Headers.jsonContentType),
+      );
+      if (!mounted) return;
+      setState(() => _error = null);
+    } on DioException catch (error) {
+      if (!mounted) return;
+      setState(() => _error = 'Gagal mengirim perintah: ${error.message}');
+    }
   }
 
   void _submitComment() {
@@ -122,259 +129,229 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     _submitComment();
   }
 
-  void _openFullTheater() {
-    html.window.open('$_theaterOrigin/?controls=0', 'alkaff_theater');
+  void _applyChannel(String value) {
+    final next = value.trim().isEmpty ? 'live' : value.trim();
+    setState(() {
+      _channel = next;
+      _channelController.text = next;
+    });
+    _pollState();
   }
+
+  String get _theaterUrl => '$_theaterBase/?controls=0&channel=${Uri.encodeComponent(_channel)}';
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Alkaff Live Console'),
-        actions: [
-          IconButton(
-            tooltip: 'Buka theater penuh',
-            icon: const Icon(Icons.open_in_new_rounded),
-            onPressed: _openFullTheater,
-          ),
-        ],
-      ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          if (constraints.maxWidth >= 1100) {
-            return Row(
+      appBar: AppBar(title: const Text('Alkaff Live Console')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(18),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(flex: 3, child: _preview()),
-                SizedBox(width: 340, child: _panel()),
-              ],
-            );
-          }
-          return SingleChildScrollView(
-            child: Column(
-              children: [
-                SizedBox(height: 340, child: _preview()),
-                _panel(),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _preview() {
-    return Container(
-      color: const Color(0xFF050B09),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.monitor_rounded, color: kGold, size: 18),
-              const SizedBox(width: 8),
-              const Text(
-                'PRATINJAU THEATER',
-                style: TextStyle(color: kGold, fontSize: 12, letterSpacing: 1.6),
-              ),
-              const Spacer(),
-              Text(
-                _status,
-                style: const TextStyle(color: Color(0xFF7ED5B2), fontSize: 12),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Expanded(
-            child: Center(
-              child: AspectRatio(
-                aspectRatio: 16 / 9,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: HtmlElementView(viewType: _viewType),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _panel() {
-    return Container(
-      decoration: BoxDecoration(
-        color: kCream,
-        border: Border(left: BorderSide(color: kLine)),
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _sectionTitle('STATUS ADEGAN'),
-            const SizedBox(height: 8),
-            _statusCard(),
-            const SizedBox(height: 16),
-            _sectionTitle('KOMEN LIVE (SIMULASI)'),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _username,
-              decoration: const InputDecoration(
-                labelText: 'Username TikTok',
-                prefixText: '@',
-                isDense: true,
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _comment,
-              onSubmitted: (_) => _submitComment(),
-              decoration: const InputDecoration(
-                labelText: 'Komen / perintah viewer',
-                isDense: true,
-              ),
-            ),
-            const SizedBox(height: 10),
-            FilledButton.icon(
-              onPressed: _submitComment,
-              icon: const Icon(Icons.send_rounded),
-              label: const Text('Kirim ke theater'),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              children: [
-                for (final keyword in ['kopi dingin', 'vanilla', 'floral', 'musk'])
-                  ActionChip(
-                    label: Text(keyword, style: const TextStyle(fontSize: 11)),
-                    onPressed: () => _quickKeyword(keyword),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            _sectionTitle('SUTRADARA ADEGAN'),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final scene in _scenes)
-                  ChoiceChip(
-                    label: Text(scene.toUpperCase(), style: const TextStyle(fontSize: 11)),
-                    selected: _scene == scene,
-                    onSelected: (_) => _send('scene', {'scene': scene}),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _send('play'),
-                    icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                    label: const Text('Auto'),
+                _sectionTitle('KANAL BERSAMA'),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _channelController,
+                  onSubmitted: _applyChannel,
+                  decoration: const InputDecoration(
+                    labelText: 'Channel (harus sama dengan theater)',
+                    helperText: 'Contoh: live',
+                    isDense: true,
                   ),
                 ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _send('reset'),
-                    icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                    label: const Text('Reset'),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: kSurface3,
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _send('split', {'enabled': !_split}),
-                    icon: const Icon(Icons.camera_alt_outlined, size: 18),
-                    label: Text(_split ? 'Full' : 'Split'),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _send('clearChat'),
-                    icon: const Icon(Icons.clear_all_rounded, size: 18),
-                    label: const Text('Hapus chat'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            _sectionTitle('LOG KOMEN'),
-            const SizedBox(height: 8),
-            if (_chat.isEmpty)
-              const Text(
-                'Belum ada komen simulasi.',
-                style: TextStyle(color: kMuted, fontSize: 12),
-              )
-            else
-              Column(
-                children: [
-                  for (final line in _chat.take(8))
-                    Container(
-                      width: double.infinity,
-                      margin: const EdgeInsets.only(bottom: 6),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: kSurface3,
-                        borderRadius: BorderRadius.circular(10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Buka URL ini di HP/browser lain untuk mengecek theater:',
+                        style: TextStyle(color: kMuted, fontSize: 11),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
+                      const SizedBox(height: 4),
+                      SelectableText(
+                        _theaterUrl,
+                        style: const TextStyle(color: kGreen, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _sectionTitle('STATUS THEATER'),
+                const SizedBox(height: 8),
+                _statusCard(),
+                const SizedBox(height: 16),
+                _sectionTitle('KOMEN LIVE (SIMULASI)'),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _username,
+                  decoration: const InputDecoration(
+                    labelText: 'Username TikTok',
+                    prefixText: '@',
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _comment,
+                  onSubmitted: (_) => _submitComment(),
+                  decoration: const InputDecoration(
+                    labelText: 'Komen / perintah viewer',
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  onPressed: _submitComment,
+                  icon: const Icon(Icons.send_rounded),
+                  label: const Text('Kirim ke theater'),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    for (final keyword in ['kopi dingin', 'vanilla', 'floral', 'musk'])
+                      ActionChip(
+                        label: Text(keyword, style: const TextStyle(fontSize: 11)),
+                        onPressed: () => _quickKeyword(keyword),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _sectionTitle('SUTRADARA ADEGAN'),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final scene in _scenes)
+                      ChoiceChip(
+                        label: Text(scene.toUpperCase(), style: const TextStyle(fontSize: 11)),
+                        selected: _scene == scene,
+                        onSelected: (_) => _send('scene', {'scene': scene}),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _send('play'),
+                        icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                        label: const Text('Auto'),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _send('reset'),
+                        icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                        label: const Text('Reset'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _send('split', {'enabled': !_split}),
+                        icon: const Icon(Icons.camera_alt_outlined, size: 18),
+                        label: Text(_split ? 'Full' : 'Split'),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _send('clearChat'),
+                        icon: const Icon(Icons.clear_all_rounded, size: 18),
+                        label: const Text('Hapus chat'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _sectionTitle('LOG KOMEN'),
+                const SizedBox(height: 8),
+                if (_chat.isEmpty)
+                  const Text(
+                    'Belum ada komen simulasi.',
+                    style: TextStyle(color: kMuted, fontSize: 12),
+                  )
+                else
+                  Column(
+                    children: [
+                      for (final line in _chat.take(8))
+                        Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(bottom: 6),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                          decoration: BoxDecoration(
+                            color: kSurface3,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                '@${line.user}',
-                                style: const TextStyle(
-                                  color: kGreen,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                              Row(
+                                children: [
+                                  Text(
+                                    '@${line.user}',
+                                    style: const TextStyle(
+                                      color: kGreen,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  Text(
+                                    line.time,
+                                    style: const TextStyle(color: kMuted, fontSize: 9),
+                                  ),
+                                ],
                               ),
-                              const Spacer(),
+                              const SizedBox(height: 2),
                               Text(
-                                line.time,
-                                style: const TextStyle(color: kMuted, fontSize: 9),
+                                line.text,
+                                style: const TextStyle(color: kInk, fontSize: 12),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            line.text,
-                            style: const TextStyle(color: kInk, fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
+                    ],
+                  ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: kSurface3,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Text(
+                    'SIMULASI MANUAL. Tidak terhubung ke API TikTok, tidak ada auto-DM. '
+                    'CTA tetap dimulai dari penonton. Harga dan supplier tidak ditampilkan. '
+                    'Konsol ini tidak memuat pratinjau/iframe; cek theater dari perangkat lain.',
+                    style: TextStyle(color: kMuted, fontSize: 11, height: 1.4),
+                  ),
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(_error!, style: const TextStyle(color: Colors.red, fontSize: 11)),
                 ],
-              ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: kSurface3,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Text(
-                'SIMULASI MANUAL. Tidak terhubung ke API TikTok, tidak ada auto-DM. '
-                'CTA tetap dimulai dari penonton. Harga dan supplier tidak ditampilkan.',
-                style: TextStyle(color: kMuted, fontSize: 11, height: 1.4),
-              ),
+              ],
             ),
-            if (_error != null) ...[
-              const SizedBox(height: 8),
-              Text(_error!, style: const TextStyle(color: Colors.red, fontSize: 11)),
-            ],
-          ],
+          ),
         ),
       ),
     );
@@ -408,7 +385,11 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
               const SizedBox(width: 8),
               Text(
                 _scene.toUpperCase(),
-                style: const TextStyle(color: Color(0xFFE8F3EE), fontSize: 14, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  color: Color(0xFFE8F3EE),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const Spacer(),
               Text(
@@ -423,7 +404,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
             style: const TextStyle(color: Color(0xFFDCEBE4), fontSize: 12),
           ),
           Text(
-            'CTA: $_cta · $_products produk',
+            'CTA: $_cta · $_products produk · channel $_channel',
             style: const TextStyle(color: Color(0xFF9CB4A9), fontSize: 11),
           ),
         ],
