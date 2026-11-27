@@ -111,6 +111,14 @@
                         <page string="Ringkasan">
                             <field name="x_description" placeholder="Ringkasan isi buku…"/>
                         </page>
+                        <page string="Perpustakaan">
+                            <group>
+                                <field name="x_library_notes" placeholder="Catatan kurasi manual ketersediaan di perpustakaan fisik/digital (opsional)…"/>
+                            </group>
+                            <p class="text-muted">
+                                Aplikasi menampilkan tautan pencarian otomatis ke Perpusnas OneSearch, iPusnas, Google Books, Open Library, dan WorldCat berdasarkan ISBN/judul/penulis.
+                            </p>
+                        </page>
                         <page string="Berkas">
                             <group>
                                 <group string="PDF">

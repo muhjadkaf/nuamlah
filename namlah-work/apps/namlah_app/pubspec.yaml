@@ -56,6 +56,7 @@ flutter:
     - assets/data/kai_trains.json
     - assets/icon/
     - assets/icon/menu/
+    - assets/pustaka/
     - assets/qr/namlah_qr_logo.png
     - assets/brand/lokalmart_icon.png
     - assets/brand/lokalmart_icon_mono.png

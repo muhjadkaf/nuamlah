@@ -646,4 +646,27 @@ mixin NamlahApiPustakaIot on NamlahApiContract {
       return const [];
     }
   }
+
+  Future<({List<PustakaLibraryLink> items, String notes, String query})>
+      fetchPustakaBookLibraries(int bookId) async {
+    try {
+      final res = await dio.get<dynamic>('/api/pustaka/books/$bookId/libraries');
+      final data = jsonMap(res);
+      if (data['ok'] != true) {
+        return (items: const <PustakaLibraryLink>[], notes: '', query: '');
+      }
+      final raw = data['libraries'] ?? data['libraryLinks'] ?? const [];
+      final items = (raw as List)
+          .whereType<Map>()
+          .map((e) => PustakaLibraryLink.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+      return (
+        items: items,
+        notes: '${data['notes'] ?? ''}',
+        query: '${data['query'] ?? ''}',
+      );
+    } catch (_) {
+      return (items: const <PustakaLibraryLink>[], notes: '', query: '');
+    }
+  }
 }

@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         PIC dashboard
+         ============================================================ -->
+    <template id="ratu_dashboard" name="Namlah PIC — Dashboard">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page" id="wrap">
+                <section class="namlah-hero namlah-hero--ratu">
+                    <div class="namlah-hero__body">
+                        <p class="namlah-hero__eyebrow">PIC Wilayah</p>
+                        <h1 class="namlah-hero__title">Halo, <t t-out="actor['name']"/> 👑</h1>
+                        <p class="namlah-hero__sub">Wilayah: <strong><t t-out="koloni_code"/></strong> · Total penjualan <strong><t t-out="tx_sum"/></strong></p>
+                    </div>
+                </section>
+
+                <div class="namlah-driver-summary">
+                    <t t-foreach="metrics" t-as="m">
+                        <div class="namlah-stat namlah-stat--wide">
+                            <span class="namlah-stat__num"><t t-out="m['value']"/></span>
+                            <span class="namlah-stat__label"><t t-out="m['label']"/></span>
+                            <span class="namlah-stat__detail"><t t-out="m['detail']"/></span>
+                        </div>
+                    </t>
+                </div>
+
+                <h2 class="namlah-section__head" style="padding:0;margin-top:18px;">Task Koloni</h2>
+                <div class="namlah-kanban">
+                    <t t-foreach="stages" t-as="stage">
+                        <div class="namlah-kanban__col">
+                            <p class="namlah-kanban__colhead"><t t-out="stage['name']"/><span><t t-out="len(stage['tasks'])"/></span></p>
+                            <t t-foreach="stage['tasks']" t-as="task">
+                                <a t-att-href="task['href']" class="namlah-kanban__card">
+                                    <p class="namlah-kanban__card-title"><t t-out="task['name']"/></p>
+                                    <p class="namlah-kanban__card-meta"><t t-out="task['semut_id']"/> · <t t-out="task['stage']"/></p>
+                                </a>
+                            </t>
+                        </div>
+                    </t>
+                </div>
+
+                <h2 class="namlah-section__head" style="margin-top:18px;">Butuh Perhatian</h2>
+                <div class="namlah-kanban__compact">
+                    <t t-if="not late">
+                        <div class="namlah-empty"><i class="fa fa-check-circle"/><p>Tidak ada task yang tertinggal.</p></div>
+                    </t>
+                    <t t-foreach="late" t-as="task">
+                        <a href="/namlah/ratu/foto" class="namlah-kanban__mini">
+                            <p><t t-out="task['name']"/></p>
+                            <p class="namlah-muted"><t t-out="task['semut_id']"/> · <t t-out="task['proof']"/> · <t t-out="task['stage']"/></p>
+                        </a>
+                    </t>
+                </div>
+
+                <h2 class="namlah-section__head" style="margin-top:18px;">Perlu Validasi</h2>
+                <div class="namlah-kanban__compact">
+                    <t t-if="not needing">
+                        <div class="namlah-empty"><i class="fa fa-inbox"/><p>Tidak ada antrean validasi.</p></div>
+                    </t>
+                    <t t-foreach="needing" t-as="task">
+                        <a href="/namlah/ratu/foto?status=submitted" class="namlah-kanban__mini namlah-kanban__mini--warn">
+                            <p><t t-out="task['name']"/></p>
+                            <p class="namlah-muted"><t t-out="task['semut_id']"/> · <t t-out="task['proof']"/> · <t t-out="task['stage']"/></p>
+                        </a>
+                    </t>
+                </div>
+
+                <h2 class="namlah-section__head" style="margin-top:18px;">Transaksi Terakhir</h2>
+                <div class="namlah-kasir-orders">
+                    <t t-foreach="sales[:5]" t-as="s">
+                        <t t-if="s['href']">
+                            <a t-att-href="s['href']" class="namlah-kasir-order">
+                                <div class="namlah-kasir-order__main"><span class="namlah-kasir-order__name"><t t-out="s['name']"/></span><span class="namlah-kasir-order__customer"><i class="fa fa-user"/> <t t-out="s['customer']"/></span></div>
+                                <div class="namlah-kasir-order__side"><span class="namlah-kasir-order__amount"><t t-out="s['amount']"/></span><span class="namlah-kasir-order__date"><t t-out="s['date']"/> · <t t-out="s['state']"/></span></div>
+                            </a>
+                        </t>
+                        <t t-else="">
+                            <div class="namlah-kasir-order">
+                                <div class="namlah-kasir-order__main"><span class="namlah-kasir-order__name"><t t-out="s['name']"/></span><span class="namlah-kasir-order__customer"><i class="fa fa-user"/> <t t-out="s['customer']"/></span></div>
+                                <div class="namlah-kasir-order__side"><span class="namlah-kasir-order__amount"><t t-out="s['amount']"/></span><span class="namlah-kasir-order__date"><t t-out="s['date']"/> · <t t-out="s['state']"/></span></div>
+                            </div>
+                        </t>
+                    </t>
+                </div>
+                <p class="namlah-footnote"><a href="/namlah">&#8592; Kembali ke beranda Namlah</a></p>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         PIC photo queue
+         ============================================================ -->
+    <template id="ratu_foto" name="Namlah PIC — Antrean Foto">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page" id="wrap">
+                <div class="namlah-catalog-head">
+                    <div>
+                        <p class="namlah-hero__eyebrow namlah-hero__eyebrow--dark">PIC Wilayah</p>
+                        <h1 class="namlah-catalog-title">Antrean Foto Produk</h1>
+                        <p class="namlah-catalog-sub">Kelola tugas foto surveyor: approve/reject foto yang masuk.</p>
+                    </div>
+                </div>
+
+                <div class="namlah-ktabs" role="tablist">
+                    <a t-attf-class="namlah-ktab{{ ' is-active' if not active_status else '' }}" href="/namlah/ratu/foto">Semua</a>
+                    <a t-attf-class="namlah-ktab{{ ' is-active' if active_status == 'pending' else '' }}" href="/namlah/ratu/foto?status=pending">Pending</a>
+                    <a t-attf-class="namlah-ktab{{ ' is-active' if active_status == 'approved' else '' }}" href="/namlah/ratu/foto?status=approved">Approved</a>
+                    <a t-attf-class="namlah-ktab{{ ' is-active' if active_status == 'rejected' else '' }}" href="/namlah/ratu/foto?status=rejected">Rejected</a>
+                </div>
+
+                <t t-if="not tasks">
+                    <div class="namlah-empty"><i class="fa fa-picture-o"/><p>Tidak ada tugas foto.</p></div>
+                </t>
+
+                <div class="namlah-kabor">
+                    <t t-foreach="tasks" t-as="task">
+                        <form method="post" t-attf-action="/namlah/ratu/foto/#{ task['id'] }/decide" class="namlah-kabor-card namlah-role-card">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="namlah-role-card__meta"><p class="namlah-kabor-tag"><i class="fa fa-camera"/> <t t-out="task['kind']"/></p><span class="namlah-pill namlah-pill--muted"><t t-out="task['proof']"/></span></div>
+                            <h3 class="namlah-kabor-title"><t t-out="task['name']"/></h3>
+                            <div class="namlah-kabor-meta">
+                                <span><i class="fa fa-user"/> <t t-out="task['surveyor']"/></span>
+                                <span><i class="fa fa-flag"/> <t t-out="task['stage']"/></span>
+                            </div>
+                            <div class="namlah-decision-row">
+                                <label class="namlah-field namlah-field--grow">
+                                    <span>Catatan</span>
+                                    <input type="text" name="reason" maxlength="240" placeholder="Opsional"/>
+                                </label>
+                                <div class="namlah-decision-buttons">
+                                    <button type="submit" name="action" value="approve" class="namlah-btn namlah-btn--primary"><i class="fa fa-check"/> Setujui</button>
+                                    <button type="submit" name="action" value="reject" class="namlah-btn namlah-btn--ghost"><i class="fa fa-times"/> Tolak</button>
+                                </div>
+                            </div>
+                            <t t-if="task['images']">
+                                <div class="namlah-photo-thumbs">
+                                    <t t-foreach="task['images']" t-as="img">
+                                        <span class="namlah-pill namlah-pill--muted">Foto #<t t-out="img['id']"/> · <t t-out="img['status']"/></span>
+                                    </t>                                </div>
+                            </t>
+                        </form>
+                    </t>
+                </div>
+
+                <p class="namlah-footnote"><a href="/namlah">&#8592; Kembali ke beranda Namlah</a></p>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         Surveyor photo task queue
+         ============================================================ -->
+    <template id="survey_foto" name="Namlah Surveyor — Tugas Foto">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page" id="wrap">
+                <div class="namlah-catalog-head">
+                    <div>
+                        <p class="namlah-hero__eyebrow namlah-hero__eyebrow--dark">Surveyor</p>
+                        <h1 class="namlah-catalog-title">Tugas Foto Saya</h1>
+                        <p class="namlah-catalog-sub">Selesaikan tugas foto yang ditugaskan ke Anda.</p>
+                    </div>
+                </div>
+
+                <t t-if="submitted">
+                    <div class="namlah-alert namlah-alert--ok" role="alert">Foto berhasil dikirim. Menunggu persetujuan PIC.</div>
+                </t>
+
+                <t t-if="not tasks">
+                    <div class="namlah-empty"><i class="fa fa-tasks"/><p>Tidak ada tugas foto.</p></div>
+                </t>
+
+                <div class="namlah-kabor">
+                    <t t-foreach="tasks" t-as="task">
+                        <article class="namlah-kabor-card namlah-role-card">
+                            <div class="namlah-role-card__meta"><p class="namlah-kabor-tag"><i class="fa fa-camera"/> <t t-out="task['kind']"/></p><span class="namlah-pill namlah-pill--muted"><t t-out="task['proof']"/></span></div>
+                            <h3 class="namlah-kabor-title"><t t-out="task['name']"/></h3>
+                            <div class="namlah-kabor-meta"><span><i class="fa fa-flag"/> <t t-out="task['stage']"/></span></div>
+                            <form method="post" t-attf-action="/namlah/survey/foto/#{ task['id'] }/submit" class="namlah-forum-composer">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <label class="namlah-field">
+                                    <span>Foto (Base64 data URL)</span>
+                                    <textarea name="images" rows="4" required="required" placeholder="data:image/jpeg;base64,/9j/..."></textarea>
+                                </label>
+                                <button type="submit" class="namlah-btn namlah-btn--primary"><i class="fa fa-upload"/> Kirim Foto</button>
+                            </form>
+                        </article>
+                    </t>
+                </div>
+                <p class="namlah-footnote"><a href="/namlah">&#8592; Kembali ke beranda Namlah</a></p>
+            </div>
+        </t>
+    </template>
+
+    <template id="forbidden" name="Namlah Portal PIC — Ditolak">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page namlah-page--center" id="wrap">
+                <div class="namlah-coming">
+                    <span class="namlah-coming__icon"><i class="fa fa-lock"/></span>
+                    <h1>Akses Ditolak</h1>
+                    <p><t t-out="message"/></p>
+                    <a class="namlah-btn" href="/namlah">&#8592; Kembali</a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Keputusan reviewer tidak boleh tertimpa upgrade, maka noupdate="1".
+         publish_enabled tetap False sampai reviewer dan admin menandatangani. -->
+    <data noupdate="1">
+        <record id="flag_akademi_publish_enabled" model="ir.config_parameter">
+            <field name="key">namlah.akademi.publish_enabled</field>
+            <field name="value">False</field>
+        </record>
+        <record id="flag_akademi_cross_course_prereq_enabled" model="ir.config_parameter">
+            <field name="key">namlah.akademi.cross_course_prereq_enabled</field>
+            <field name="value">True</field>
+        </record>
+    </data>
+</odoo>

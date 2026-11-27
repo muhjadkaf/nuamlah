@@ -176,6 +176,7 @@ def _book_write_vals(body, creating=False):
         ('sourceUrl', 'x_source_url'),
         ('license', 'x_license'),
         ('licenseUrl', 'x_license_url'),
+        ('libraryNotes', 'x_library_notes'),
     ):
         if key in body:
             vals[field] = _text(body.get(key))
@@ -363,12 +364,25 @@ def _book_dict(book, actor, internal, koloni, progress=None, detail=False):
         except Exception:
             _logger.warning('Gagal memuat info diskusi API pustaka book=%s', book.id, exc_info=True)
             discussion = {'available': False, 'postId': None, 'url': '', 'replyCount': 0, 'recentReplies': [], 'canCreate': False}
+        try:
+            library_links = book.sudo().pustaka_library_links()
+        except Exception:
+            _logger.warning('Gagal memuat library links API pustaka book=%s', book.id, exc_info=True)
+            library_links = {'query': '', 'isbn': book.x_isbn or '', 'title': book.name or '', 'author': book.x_author or '', 'notes': '', 'items': []}
         data.update({
             'publisher': book.x_publisher or '',
             'isbn': book.x_isbn or '',
             'languageLabel': _LANGUAGE_LABEL.get(book.x_language, book.x_language or ''),
             'descriptionFull': _plain(book.x_description),
             'discussion': discussion,
+            'libraryLinks': library_links.get('items', []),
+            'libraryNotes': library_links.get('notes', ''),
+            'librarySearch': {
+                'query': library_links.get('query', ''),
+                'isbn': library_links.get('isbn', ''),
+                'title': library_links.get('title', book.name or ''),
+                'author': library_links.get('author', book.x_author or ''),
+            },
         })
     return data
 
@@ -508,6 +522,34 @@ class NamlahPustakaApi(http.Controller):
         return json_ok({
             'book': book_data,
             'canManage': internal,
+        })
+
+    @namlah_route('/api/pustaka/books/<int:book_id>/libraries', type='http', auth='none', methods=['GET'], csrf=False, peran=['member'], scope=['koloni'])
+    def pustaka_book_libraries(self, book_id):
+        env = service_env()
+        actor = get_actor()
+        internal = _is_internal(actor) if actor else False
+        koloni = _koloni_of(env, actor) if actor else ''
+        include_unpublished = internal and _flag('includeUnpublished')
+        book = _find_book(env, book_id, include_unpublished=include_unpublished)
+        if not book:
+            return json_error(404, 'Buku tidak ditemukan.')
+        if not _can_read(book, actor, internal, koloni):
+            return json_error(403, 'Buku ini hanya untuk anggota koloni tertentu.')
+        try:
+            library_links = book.sudo().pustaka_library_links()
+        except Exception:
+            _logger.warning('Gagal memuat library links API pustaka book=%s', book.id, exc_info=True)
+            library_links = {'query': '', 'isbn': book.x_isbn or '', 'title': book.name or '', 'author': book.x_author or '', 'notes': '', 'items': []}
+        return json_ok({
+            'bookId': book.id,
+            'query': library_links.get('query', ''),
+            'isbn': library_links.get('isbn', ''),
+            'title': library_links.get('title', book.name or ''),
+            'author': library_links.get('author', book.x_author or ''),
+            'notes': library_links.get('notes', ''),
+            'libraries': library_links.get('items', []),
+            'libraryLinks': library_links.get('items', []),
         })
 
     @namlah_route('/api/pustaka/books/<int:book_id>/cover', type='http', auth='none', methods=['GET'], csrf=False, peran=['member'], scope=['koloni'])

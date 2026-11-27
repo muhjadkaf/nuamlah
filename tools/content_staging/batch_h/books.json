@@ -1,0 +1,262 @@
+[
+  {
+    "id": 154,
+    "name": "Don Quixote: Panduan Petualangan dan Realitas",
+    "author": "Miguel de Cervantes (adaptasi edukatif oleh Tim Pustaka Namlah)",
+    "year": 1605,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 155,
+    "name": "Persuasion: A Study Guide to Growth and Second Chances",
+    "author": "Jane Austen (educational adaptation by Pustaka Namlah Team)",
+    "year": 1817,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 156,
+    "name": "Siddhartha: Panduan Pencarian Makna",
+    "author": "Hermann Hesse (adaptasi edukatif oleh Tim Pustaka Namlah)",
+    "year": 1922,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 157,
+    "name": "A Tale of Two Cities: Study Guide on Sacrifice and Revolution",
+    "author": "Charles Dickens (educational adaptation by Pustaka Namlah Team)",
+    "year": 1859,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 158,
+    "name": "Wuthering Heights: Panduan Kajian Emosi dan Alam",
+    "author": "Emily Brontë (adaptasi edukatif oleh Tim Pustaka Namlah)",
+    "year": 1847,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 159,
+    "name": "The Picture of Dorian Gray: Study Guide on Beauty and Morality",
+    "author": "Oscar Wilde (educational adaptation by Pustaka Namlah Team)",
+    "year": 1890,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 160,
+    "name": "Crime and Punishment: Panduan Studi Nurani dan Keadilan",
+    "author": "Fyodor Dostoevsky (adaptasi edukatif oleh Tim Pustaka Namlah)",
+    "year": 1866,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 161,
+    "name": "Heart of Darkness: A Critical Study Guide",
+    "author": "Joseph Conrad (educational adaptation by Pustaka Namlah Team)",
+    "year": 1899,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 162,
+    "name": "The Analogy of the Cave: A Plato Study Guide",
+    "author": "Plato (educational adaptation by Pustaka Namlah Team)",
+    "year": 0,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 163,
+    "name": "Zhuangzi: Panduan Kebijaksanaan dan Kealamian",
+    "author": "Zhuangzi (adaptasi edukatif oleh Tim Pustaka Namlah)",
+    "year": 0,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 164,
+    "name": "Stoic Lessons from Epictetus: An Educational Guide",
+    "author": "Epictetus (educational adaptation by Pustaka Namlah Team)",
+    "year": 125,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 165,
+    "name": "Etika Nikomakea untuk Pemula: Panduan Aristoteles",
+    "author": "Aristoteles (adaptasi edukatif oleh Tim Pustaka Namlah)",
+    "year": 0,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 166,
+    "name": "An Enquiry Concerning Human Understanding: Study Guide",
+    "author": "David Hume (educational adaptation by Pustaka Namlah Team)",
+    "year": 1748,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 167,
+    "name": "The Autobiography of Nelson Mandela: A Public History Study Guide",
+    "author": "Nelson Mandela (educational adaptation by Pustaka Namlah Team)",
+    "year": 1994,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 168,
+    "name": "Sejarah Perjalanan Samudra: Panduan Era Penjelajahan",
+    "author": "Tim Pustaka Namlah (kompilasi edukatif asli)",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 169,
+    "name": "The Diary of Samuel Pepys: A Historical Reading Guide",
+    "author": "Samuel Pepys (educational adaptation by Pustaka Namlah Team)",
+    "year": 1660,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 170,
+    "name": "Sejarah Jalur Rempah Nusantara: Panduan Edukasi",
+    "author": "Tim Pustaka Namlah (kompilasi edukatif asli)",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 171,
+    "name": "The Twelve Caesars: A Study Guide to Roman Leadership",
+    "author": "Suetonius (educational adaptation by Pustaka Namlah Team)",
+    "year": 121,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 172,
+    "name": "The Story of My Life by Helen Keller: Science of Learning Guide",
+    "author": "Helen Keller (educational adaptation by Pustaka Namlah Team)",
+    "year": 1903,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 173,
+    "name": "Pengantar Kecerdasan Buatan untuk Pemula",
+    "author": "Tim Pustaka Namlah (kompilasi edukatif asli)",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 174,
+    "name": "The Age of Invention: A Study Guide to Innovation",
+    "author": "Holland Thompson (educational adaptation by Pustaka Namlah Team)",
+    "year": 1921,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 175,
+    "name": "Dasar Keamanan Digital untuk Semua",
+    "author": "Tim Pustaka Namlah (kompilasi edukatif asli)",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 176,
+    "name": "Nature Study: A Beginner's Guide to Scientific Observation",
+    "author": "Anna Botsford Comstock (educational adaptation by Pustaka Namlah Team)",
+    "year": 1911,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 177,
+    "name": "The Imitation of Christ: A Practical Reflection Guide",
+    "author": "Thomas à Kempis (educational adaptation by Pustaka Namlah Team)",
+    "year": 1418,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 178,
+    "name": "Tao Te Ching: Panduan Kebijaksanaan Sederhana",
+    "author": "Laozi (adaptasi edukatif oleh Tim Pustaka Namlah)",
+    "year": 0,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 179,
+    "name": "The Bhagavad Gita: An Educational Study Guide",
+    "author": "Vyasa (traditional attribution; educational adaptation by Pustaka Namlah Team)",
+    "year": 0,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  }
+]

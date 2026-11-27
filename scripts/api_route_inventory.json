@@ -1,8 +1,168 @@
 {
   "version": 1,
   "root": "namlah-odoo-addons",
-  "route_count": 252,
+  "route_count": 263,
   "routes": [
+    {
+      "path": "/api/akademi/v1/courses",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 501,
+      "decorator": "namlah_route",
+      "handler": "courses_list"
+    },
+    {
+      "path": "/api/akademi/v1/courses/<int:course_id>/tree",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 535,
+      "decorator": "namlah_route",
+      "handler": "course_tree"
+    },
+    {
+      "path": "/api/akademi/v1/curriculum/tree",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 590,
+      "decorator": "namlah_route",
+      "handler": "curriculum_tree"
+    },
+    {
+      "path": "/api/akademi/v1/lessons/<int:lesson_id>",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 656,
+      "decorator": "namlah_route",
+      "handler": "lesson_detail"
+    },
+    {
+      "path": "/api/akademi/v1/lessons/<int:lesson_id>/start",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 710,
+      "decorator": "namlah_route",
+      "handler": "lesson_start"
+    },
+    {
+      "path": "/api/akademi/v1/problems/<int:problem_id>/attempts",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 734,
+      "decorator": "namlah_route",
+      "handler": "problem_attempt"
+    },
+    {
+      "path": "/api/akademi/v1/problems/<int:problem_id>/hints",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 892,
+      "decorator": "namlah_route",
+      "handler": "problem_hints"
+    },
+    {
+      "path": "/api/akademi/v1/lessons/<int:lesson_id>/complete",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 919,
+      "decorator": "namlah_route",
+      "handler": "lesson_complete"
+    },
+    {
+      "path": "/api/akademi/v1/me/progress",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 988,
+      "decorator": "namlah_route",
+      "handler": "me_progress"
+    },
+    {
+      "path": "/api/akademi/v1/me/mastery",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 1034,
+      "decorator": "namlah_route",
+      "handler": "me_mastery"
+    },
+    {
+      "path": "/api/akademi/v1/forum/threads",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 1067,
+      "decorator": "namlah_route",
+      "handler": "forum_threads_list"
+    },
+    {
+      "path": "/api/akademi/v1/forum/threads",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 1095,
+      "decorator": "namlah_route",
+      "handler": "forum_threads_create"
+    },
+    {
+      "path": "/api/akademi/v1/forum/posts",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 1108,
+      "decorator": "namlah_route",
+      "handler": "forum_posts_list"
+    },
+    {
+      "path": "/api/akademi/v1/forum/posts",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 1139,
+      "decorator": "namlah_route",
+      "handler": "forum_posts_create"
+    },
+    {
+      "path": "/api/akademi/v1/diagnostics/placement",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 1161,
+      "decorator": "namlah_route",
+      "handler": "diagnostics_placement"
+    },
+    {
+      "path": "/api/akademi/v1/remediation/recommendations",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/akademi_core/controllers/api.py",
+      "line": 1201,
+      "decorator": "namlah_route",
+      "handler": "remediation_recommendations"
+    },
     {
       "path": "/api/admin/stats",
       "method": [
@@ -1922,7 +2082,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 440,
+      "line": 314,
       "decorator": "namlah_route",
       "handler": "pustaka_categories"
     },
@@ -1932,7 +2092,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 461,
+      "line": 335,
       "decorator": "namlah_route",
       "handler": "pustaka_books"
     },
@@ -1942,7 +2102,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 493,
+      "line": 367,
       "decorator": "namlah_route",
       "handler": "pustaka_book_detail"
     },
@@ -1952,7 +2112,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 513,
+      "line": 385,
       "decorator": "namlah_route",
       "handler": "pustaka_cover"
     },
@@ -1962,19 +2122,9 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 547,
+      "line": 399,
       "decorator": "namlah_route",
       "handler": "pustaka_file"
-    },
-    {
-      "path": "/api/pustaka/books/<int:book_id>/download",
-      "method": [
-        "GET"
-      ],
-      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 565,
-      "decorator": "namlah_route",
-      "handler": "pustaka_download"
     },
     {
       "path": "/api/pustaka/books/<int:book_id>/progress",
@@ -1982,59 +2132,9 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 585,
+      "line": 426,
       "decorator": "namlah_route",
       "handler": "pustaka_progress"
-    },
-    {
-      "path": "/api/pustaka/books/<int:book_id>/reviews",
-      "method": [
-        "GET"
-      ],
-      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 611,
-      "decorator": "namlah_route",
-      "handler": "pustaka_reviews_get"
-    },
-    {
-      "path": "/api/pustaka/books/<int:book_id>/reviews",
-      "method": [
-        "POST"
-      ],
-      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 629,
-      "decorator": "namlah_route",
-      "handler": "pustaka_reviews_post"
-    },
-    {
-      "path": "/api/pustaka/books/<int:book_id>/entitlement",
-      "method": [
-        "GET"
-      ],
-      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 656,
-      "decorator": "namlah_route",
-      "handler": "pustaka_entitlement_check"
-    },
-    {
-      "path": "/api/pustaka/books/<int:book_id>/checkout",
-      "method": [
-        "POST"
-      ],
-      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 679,
-      "decorator": "namlah_route",
-      "handler": "pustaka_checkout"
-    },
-    {
-      "path": "/api/pustaka/my",
-      "method": [
-        "GET"
-      ],
-      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 710,
-      "decorator": "namlah_route",
-      "handler": "pustaka_my_library"
     },
     {
       "path": "/api/pustaka/categories",
@@ -2042,7 +2142,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 749,
+      "line": 454,
       "decorator": "namlah_route",
       "handler": "pustaka_category_create"
     },
@@ -2052,7 +2152,7 @@
         "PATCH"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 768,
+      "line": 473,
       "decorator": "namlah_route",
       "handler": "pustaka_category_update"
     },
@@ -2062,7 +2162,7 @@
         "DELETE"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 793,
+      "line": 498,
       "decorator": "namlah_route",
       "handler": "pustaka_category_archive"
     },
@@ -2072,7 +2172,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 806,
+      "line": 511,
       "decorator": "namlah_route",
       "handler": "pustaka_book_create"
     },
@@ -2082,7 +2182,7 @@
         "PATCH"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 834,
+      "line": 539,
       "decorator": "namlah_route",
       "handler": "pustaka_book_update"
     },
@@ -2092,7 +2192,7 @@
         "DELETE"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 871,
+      "line": 576,
       "decorator": "namlah_route",
       "handler": "pustaka_book_archive"
     },
@@ -2102,7 +2202,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 882,
+      "line": 587,
       "decorator": "namlah_route",
       "handler": "pustaka_book_publish"
     },
@@ -2112,7 +2212,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 895,
+      "line": 600,
       "decorator": "namlah_route",
       "handler": "pustaka_book_unpublish"
     },
@@ -2513,7 +2613,7 @@
         "OPTIONS"
       ],
       "file": "namlah-odoo-addons/semut_academy_bridge/controllers/main.py",
-      "line": 129,
+      "line": 325,
       "decorator": "namlah_route",
       "handler": "login"
     },
@@ -2524,9 +2624,20 @@
         "OPTIONS"
       ],
       "file": "namlah-odoo-addons/semut_academy_bridge/controllers/main.py",
-      "line": 146,
+      "line": 357,
       "decorator": "namlah_route",
       "handler": "sync"
+    },
+    {
+      "path": "/api/semut/academy/profile",
+      "method": [
+        "GET",
+        "OPTIONS"
+      ],
+      "file": "namlah-odoo-addons/semut_academy_bridge/controllers/main.py",
+      "line": 435,
+      "decorator": "namlah_route",
+      "handler": "profile"
     }
   ]
 }

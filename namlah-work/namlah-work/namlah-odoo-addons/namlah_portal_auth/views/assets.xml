@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <asset id="namlah_portal_auth.assets_frontend" name="Namlah Portal Auth frontend" active="True">
+            <bundle>web.assets_frontend</bundle>
+            <path>namlah_portal_auth/static/src/namlah_pin.css</path>
+            <field name="sequence" eval="99"/>
+        </asset>
+    </data>
+</odoo>

@@ -3,6 +3,7 @@ import io
 import logging
 import re
 import zipfile
+from urllib.parse import quote_plus
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
@@ -147,6 +148,10 @@ class XNamlahEbook(models.Model):
         help='ID forum.post diskusi komunitas untuk buku ini (soft integration, website_forum).',
     )
     x_discussion_url = fields.Char(string='URL Diskusi', compute='_compute_x_discussion_url')
+    x_library_notes = fields.Text(
+        string='Catatan Perpustakaan',
+        help='Catatan kurasi manual ketersediaan buku di perpustakaan fisik/digital (opsional).',
+    )
 
     def _compute_x_discussion_url(self):
         for book in self:
@@ -478,3 +483,84 @@ class XNamlahEbook(models.Model):
             })
         info['recentReplies'] = recent
         return info
+
+    def pustaka_library_links(self):
+        """Build external library/catalog search links for this book.
+
+        Links are search/catalog sources (not guaranteed availability). The
+        mobile/web UI should label them clearly as availability checks.
+        """
+        self.ensure_one()
+        isbn = re.sub(r'[^0-9Xx]', '', str(self.x_isbn or '')).upper()
+        title = (self.name or '').strip()
+        author = (self.x_author or '').strip()
+        query = isbn or ' '.join(part for part in [title, author] if part).strip()
+        title_query = ' '.join(part for part in [title, author] if part).strip() or title
+        links = []
+
+        if isbn:
+            onesearch_url = f"https://onesearch.id/Search/Results?lookfor={quote_plus(isbn)}&type=ISN"
+            onesearch_note = 'Cari berdasarkan ISBN di katalog Perpusnas OneSearch.'
+        else:
+            onesearch_url = f"https://onesearch.id/Search/Results?lookfor={quote_plus(title_query)}&type=AllFields"
+            onesearch_note = 'Cari berdasarkan judul/penulis di katalog Perpusnas OneSearch.'
+        links.append({
+            'id': 'onesearch',
+            'name': 'Perpusnas OneSearch',
+            'url': onesearch_url,
+            'type': 'catalog',
+            'description': onesearch_note,
+            'availability': 'search',
+        })
+
+        ipusnas_query = quote_plus(isbn or title_query)
+        links.append({
+            'id': 'ipusnas',
+            'name': 'iPusnas',
+            'url': f"https://ipusnas.id/?q={ipusnas_query}",
+            'type': 'digital',
+            'description': 'Cek koleksi digital/pinjam di iPusnas (aplikasi/web Perpusnas).',
+            'availability': 'search',
+        })
+
+        gbooks_q = quote_plus(f"isbn:{isbn}" if isbn else title_query)
+        links.append({
+            'id': 'google_books',
+            'name': 'Google Books',
+            'url': f"https://www.google.com/search?tbm=bks&q={gbooks_q}",
+            'type': 'catalog',
+            'description': 'Lihat metadata/pratinjau buku di Google Books.',
+            'availability': 'search',
+        })
+
+        if isbn:
+            openlibrary_url = f"https://openlibrary.org/isbn/{quote_plus(isbn)}"
+        else:
+            openlibrary_url = f"https://openlibrary.org/search?q={quote_plus(title_query)}"
+        links.append({
+            'id': 'open_library',
+            'name': 'Open Library',
+            'url': openlibrary_url,
+            'type': 'catalog',
+            'description': 'Cek katalog dan edisi di Open Library.',
+            'availability': 'search',
+        })
+
+        worldcat_q = quote_plus(isbn or title_query)
+        links.append({
+            'id': 'worldcat',
+            'name': 'WorldCat',
+            'url': f"https://search.worldcat.org/search?q={worldcat_q}",
+            'type': 'catalog',
+            'description': 'Cek ketersediaan di katalog perpustakaan dunia (WorldCat).',
+            'availability': 'search',
+        })
+
+        return {
+            'query': query,
+            'isbn': isbn,
+            'title': title,
+            'author': author,
+            'notes': (self.x_library_notes or '').strip(),
+            'items': links,
+        }

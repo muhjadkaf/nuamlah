@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <asset id="namlah_ratu_dashboard_assets_backend_xml" name="Namlah Ratu dashboard templates" active="True">
+        <bundle>web.assets_backend</bundle>
+        <path>namlah_catalog/static/src/xml/koloni_ratu_dashboard.xml</path>
+        <field name="sequence" eval="97"/>
+    </asset>
+    <asset id="namlah_ratu_dashboard_assets_backend_js" name="Namlah Ratu dashboard JS" active="True">
+        <bundle>web.assets_backend</bundle>
+        <path>namlah_catalog/static/src/js/koloni_ratu_dashboard.js</path>
+        <field name="sequence" eval="98"/>
+    </asset>
+</odoo>

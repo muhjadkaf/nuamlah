@@ -55,6 +55,8 @@
 | Beban | < 100 pengguna konkuren | Deployment existing memadai; tidak perlu capacity planning terpisah. Regresi `44/44` + `72/72` tetap menjadi gate wajib. |
 | Reviewer | Akan ditunjuk kemudian | **Blocker publish.** Semua lesson tetap `draft` sampai guru reviewer dan admin Odoo menandatangani sesuai `CONTENT-REVIEW.md`. |
 
+> **Penerimaan risiko (27 Nov 2026):** atas instruksi pemilik proyek, Fase 1–4 dikerjakan tanpa menunggu penunjukan reviewer. Gate teknis tetap wajib (`44/44`, `72/72`, deny-by-default, CI konten), tetapi **flag publish produksi tetap mati** dan seluruh lesson berstatus `draft` sampai tanda tangan reviewer tersedia.
+
 ## Langkah berikutnya
 
 1. Tunjuk guru reviewer dan admin Odoo — ini blocker sebelum konten boleh berstatus `publish`.

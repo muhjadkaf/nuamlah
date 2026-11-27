@@ -1,0 +1,262 @@
+[
+  {
+    "id": 76,
+    "name": "Dasar-Dasar Kewirausahaan",
+    "author": "Tim Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 77,
+    "name": "Manajemen Usaha Kecil dan Tim",
+    "author": "Tim Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 78,
+    "name": "Keuangan Pribadi: Menabung, Anggaran, dan Tujuan",
+    "author": "Tim Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 79,
+    "name": "Perdagangan, Pasar, dan Etika Bisnis",
+    "author": "Tim Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 80,
+    "name": "Grimm's Fairy Tales (Selected)",
+    "author": "Jacob and Wilhelm Grimm",
+    "year": 1812,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 81,
+    "name": "Hans Christian Andersen's Fairy Tales (Selected)",
+    "author": "Hans Christian Andersen",
+    "year": 1837,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 82,
+    "name": "Alice's Adventures in Wonderland (Selected)",
+    "author": "Lewis Carroll",
+    "year": 1865,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 83,
+    "name": "The Wonderful Wizard of Oz (Selected)",
+    "author": "L. Frank Baum",
+    "year": 1900,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 84,
+    "name": "The Adventures of Pinocchio (Selected)",
+    "author": "Carlo Collodi",
+    "year": 1883,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 85,
+    "name": "Malin Kundang",
+    "author": "Cerita Rakyat Minangkabau",
+    "year": 1900,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 86,
+    "name": "Sangkuriang",
+    "author": "Cerita Rakyat Sunda",
+    "year": 1900,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 87,
+    "name": "Timun Mas",
+    "author": "Cerita Rakyat Jawa",
+    "year": 1900,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 88,
+    "name": "Bawang Merah dan Bawang Putih",
+    "author": "Cerita Rakyat Melayu",
+    "year": 1900,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 89,
+    "name": "Keong Mas",
+    "author": "Cerita Rakyat Jawa Timur",
+    "year": 1900,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 90,
+    "name": "Petualangan di Hutan Bakau",
+    "author": "Tim Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 91,
+    "name": "Notes on Nursing (Selections)",
+    "author": "Florence Nightingale",
+    "year": 1859,
+    "isbn": "",
+    "lang": "en",
+    "pages": 3,
+    "published": true
+  },
+  {
+    "id": 92,
+    "name": "Dasar Gizi Seimbang untuk Kehidupan Sehari-hari",
+    "author": "Tim Edukasi Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 3,
+    "published": true
+  },
+  {
+    "id": 93,
+    "name": "Pertolongan Pertama Dasar untuk Situasi Sehari-hari",
+    "author": "Tim Edukasi Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 3,
+    "published": true
+  },
+  {
+    "id": 94,
+    "name": "Kesehatan Mental Sehari-hari: Panduan Edukatif",
+    "author": "Tim Edukasi Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 3,
+    "published": true
+  },
+  {
+    "id": 95,
+    "name": "Aktivitas Fisik dan Kebugaran untuk Semua Usia",
+    "author": "Tim Edukasi Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 3,
+    "published": true
+  },
+  {
+    "id": 96,
+    "name": "Kebersihan Pribadi dan Lingkungan",
+    "author": "Tim Edukasi Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 97,
+    "name": "Dasar Kesehatan Masyarakat",
+    "author": "Tim Edukasi Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 98,
+    "name": "Sleep, Rest, and Daily Recovery",
+    "author": "Pustaka Namlah Educational Team",
+    "year": 2026,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 99,
+    "name": "Clean Water, Sanitation, and Hygiene",
+    "author": "Pustaka Namlah Educational Team",
+    "year": 2026,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 100,
+    "name": "Nutrition for Growing Families",
+    "author": "Pustaka Namlah Educational Team",
+    "year": 2026,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 101,
+    "name": "Literasi Kesehatan dan Informasi yang Terpercaya",
+    "author": "Tim Edukasi Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  }
+]

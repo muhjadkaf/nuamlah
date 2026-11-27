@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Grup akademi memakai namespace modul akademi_core.
+         Mengikuti pola hati-hati namlah_security: peserta murni portal
+         (base.group_user dilepas), guru tidak menulis implied_ids agar tidak
+         menabrak aturan disjoint base.group_user + base.group_portal. -->
+    <record id="module_category_akademi" model="ir.module.category">
+        <field name="name">Akademi</field>
+        <field name="description">Peran peserta dan guru Namlah Akademi.</field>
+        <field name="sequence">70</field>
+    </record>
+
+    <record id="res_groups_privilege_akademi" model="res.groups.privilege">
+        <field name="name">Akademi</field>
+        <field name="category_id" ref="module_category_akademi"/>
+    </record>
+
+    <record id="group_student" model="res.groups">
+        <field name="name">Akademi Peserta</field>
+        <field name="privilege_id" ref="res_groups_privilege_akademi"/>
+        <field name="implied_ids" eval="[Command.unlink(ref('base.group_user')), Command.link(ref('base.group_portal'))]"/>
+        <field name="comment">Peserta portal: belajar, menjawab soal, dan melihat progres sendiri.</field>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="group_teacher" model="res.groups">
+        <field name="name">Akademi Guru</field>
+        <field name="privilege_id" ref="res_groups_privilege_akademi"/>
+        <!-- Tanpa implied_ids: keanggotaan internal berasal dari DB.
+             Menautkan base.group_portal dan base.group_user akan ditolak Odoo. -->
+        <field name="comment">Guru/internal: mengelola soal, mastery, prasyarat, dan waiver.</field>
+        <field name="sequence">20</field>
+    </record>
+
+    <!-- Alias sesuai nama pada kontrak (akademi.group_student / akademi.group_teacher).
+         Modul yang terpasang bernama akademi_core, jadi ID aslinya adalah
+         akademi_core.group_student / akademi_core.group_teacher. Alias ini
+         membuat kedua nama menunjuk ke grup yang sama. -->
+    <record id="alias_contract_group_student" model="ir.model.data">
+        <field name="module">akademi</field>
+        <field name="name">group_student</field>
+        <field name="model">res.groups</field>
+        <field name="res_id" ref="group_student"/>
+    </record>
+    <record id="alias_contract_group_teacher" model="ir.model.data">
+        <field name="module">akademi</field>
+        <field name="name">group_teacher</field>
+        <field name="model">res.groups</field>
+        <field name="res_id" ref="group_teacher"/>
+    </record>
+</odoo>

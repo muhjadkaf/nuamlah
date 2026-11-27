@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo 20 menyatukan ACL dan record rule dalam model ir.access.
+         Baris dengan group_id dan domain = izin untuk anggota grup hanya pada
+         record yang cocok. Sengaja TIDAK memakai baris tanpa group_id
+         (restriksi global), karena itu juga akan membatasi guru/admin.
+         Guru dan admin memakai baris ACL penuh di ir.access.csv sehingga
+         otomatis bypass aturan own-user di bawah. -->
+    <record id="rule_akademi_attempt_portal_owner" model="ir.access">
+        <field name="name">Akademi: attempt portal milik sendiri</field>
+        <field name="model_id" ref="model_akademi_attempt"/>
+        <field name="group_id" ref="base.group_portal"/>
+        <field name="operation">r</field>
+        <field name="domain">[('user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_akademi_attempt_student_owner" model="ir.access">
+        <field name="name">Akademi: attempt peserta milik sendiri</field>
+        <field name="model_id" ref="model_akademi_attempt"/>
+        <field name="group_id" ref="akademi.group_student"/>
+        <field name="operation">r</field>
+        <field name="domain">[('user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_akademi_mastery_portal_owner" model="ir.access">
+        <field name="name">Akademi: mastery portal milik sendiri</field>
+        <field name="model_id" ref="model_akademi_mastery"/>
+        <field name="group_id" ref="base.group_portal"/>
+        <field name="operation">r</field>
+        <field name="domain">[('user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_akademi_mastery_student_owner" model="ir.access">
+        <field name="name">Akademi: mastery peserta milik sendiri</field>
+        <field name="model_id" ref="model_akademi_mastery"/>
+        <field name="group_id" ref="akademi.group_student"/>
+        <field name="operation">r</field>
+        <field name="domain">[('user_id', '=', user.id)]</field>
+    </record>
+</odoo>

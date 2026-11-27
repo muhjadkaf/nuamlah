@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menjadikan Home View Namlah sebagai Home Action default untuk user internal
+         yang belum memilih home action / masih memakai default Apps (base.open_module_tree).
+         Listrik: dijalankan setiap update modul. -->
+    <function model="res.users" name="_namlah_set_default_home_action"/>
+</odoo>

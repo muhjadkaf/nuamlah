@@ -1,16 +1,19 @@
 {
     'name': 'Semut Academy Bridge',
-    'summary': 'Jembatan Semut Academy → eLearning Odoo: karma + badge untuk belajar musik & bahasa',
-    'description': "Menyediakan endpoint login/token dan sinkronisasi progres dari web app Semut Academy "
-                   "(https://belajar.lokal.or.id) ke akun Odoo pengguna: akumulasi XP menjadi karma "
-                   "(gamification.karma.tracking) dan pemberian badge (gamification.badge). "
-                   "Tidak membuat modul kursus baru; tidak bergantung pada website_slides.",
+    'summary': 'Jembatan Semut Academy → Odoo: akun native, multi-origin, karma & badge',
+    'description': "Menyediakan endpoint login/token, sinkronisasi progres, dan profil untuk "
+                   "Semut Academy (https://belajar.lokal.or.id dan https://akademi.lokal.or.id). "
+                   "Progres belajar musik dan bahasa menjadi karma Odoo "
+                   "(gamification.karma.tracking) dan badge (gamification.badge) pada akun native. "
+                   "Kursus, chapter, lesson, dan forum memakai website_slides/website_forum; "
+                   "modul ini hanya jembatan dan tidak membuat modul kursus baru.",
     'category': 'Localization',
-    'version': '20.0.1.0.0',
+    'version': '20.0.2.0.0',
     'author': 'PT Lokal Karya Bakti',
     'license': 'LGPL-3',
-    'depends': ['gamification', 'namlah_api'],
+    'depends': ['gamification', 'namlah_api', 'website_slides', 'website_forum'],
     'data': [
+        'data/config.xml',
         'data/badges.xml',
     ],
     'installable': True,

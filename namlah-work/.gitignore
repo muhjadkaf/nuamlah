@@ -1,77 +1,41 @@
-# ──── Dependency & build artifacts (re-downloadable, jangan di-push) ──────────
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.eggs/
+.venv/
+venv/
+
+# Node / Flutter build
 node_modules/
 .dart_tool/
 build/
-.idea/
-.kilo/
-xmltmp/
-xmlrpc/
-*.bak
-*.pyc
-__pycache__/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
 
-# ──── Secrets & credentials ───────────────────────────────────────────────────
-.env*
-!.env.example
-!.env.production.example
-!.env.local.example
-!.env*.example
-*.pem
-*.key
-*.key.*
-*.p12
-*.pfx
-*.keystore
-*.jks
-config/secrets.*
-secrets.*
-
-# ──── Log & output sementara ─────────────────────────────────────────────────
-*.log
-*.tmp
-dryrun*.txt
-# Cookie/header sesi hasil curl untuk uji API lokal — jangan di-commit
-cookies*.txt
-cookie*.txt
-*_output.txt
-stack-trace.txt
-
-# ──── Data dump & artefak impor (besar / bukan kode) ─────────────────────────
-*.zip
-*.tar.gz
-*.apk
-import_plan.json
-import_normalized.json
-import_report.json
-import_retry_report.json
-import_mrdiy_household.json
-import_mrdiy_household_report.json
-backfill_failed.json
-backfill_report.json
-restore_catalog_output.json
-
-# ──── OS & editor ───────────────────────────────────────────────────────────
+# OS / editor
 .DS_Store
 Thumbs.db
+.idea/
+.vscode/
 *.swp
-*~
-# ──── Catatan struktur (diperbarui 26 Nov 2026) ──────────────────────────────
-# TIDAK ada submodule aktif: namlah-mobile sudah dilipat ke apps/namlah_app
-# (subtree, 14 Nov 2026); namlah_shared adalah path dependency lokal.
-# Clone cukup `git clone` — JANGAN pakai --recurse-submodules.
-# Lihat README.md root dan Docs/DEPLOY-LINUX-SELFHOST.md.
 
-# Odoo / PostgreSQL dumps (artefak lokal; jangan taruh di repo)
-*.sql
-*.sql.gz
-*.dump
-*.dump.gz
-*.backup
-odoo.conf
-odoo.conf.bak
-odoo.conf.bak-*
-odoo_test_*.pid
+# Logs / temp
+*.log
+/tmp/
 
+# Odoo runtime data (keep filestore for pustaka/data)
+odoo-data/sessions/
+odoo-data/addons/
+odoo-data/*.log
 
-# Flutter Android scaffold (digenerate ulang oleh Flutter; tidak di-commit)
-apps/namlah_app/android/
+# Secrets / local env
+.env
+.env.*
+*.pem
+*.key
+*token*
+!.gitattributes
+!.gitignore

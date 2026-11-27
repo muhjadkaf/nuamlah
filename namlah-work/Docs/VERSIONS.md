@@ -1,7 +1,7 @@
 # VERSIONS — versi modul Odoo (turunan manifest)
 
-**Tanggal generasi: 2026-11-26. Sumber kebenaran: kolom `version` di
-`namlah-odoo-addons/*/__manifest__.py` (41 manifest).** Tabel ini adalah turunan;
+**Tanggal generasi: 2026-11-27. Sumber kebenaran: kolom `version` di
+`namlah-odoo-addons/*/__manifest__.py` (42 manifest).** Tabel ini adalah turunan;
 jangan mengoreksi versi di narasi README/docs — perbaiki manifest, lalu regenerasi
 tabel ini dan sinkronkan ringkasan di `../README.md` serta
 `../namlah-odoo-addons/README.md`.
@@ -20,10 +20,11 @@ Kolom **sumber status** menunjukkan darimana label di atas berasal. Angka
 pelanggaran guard deny-by-default sengaja tidak dicantumkan karena dapat berubah;
 cara menjalankan guard ada di `RELEASE-CHECKLIST.md`.
 
-## Daftar 41 modul
+## Daftar 42 modul
 
 | modul | versi | status | sumber status | tanggal generasi |
 |---|---|---|---|---|
+| `akademi_core` | `20.0.1.0.0` | belum diverifikasi di sesi ini | manifest + gate statis akademi; belum uji Odoo live | 2026-11-27 |
 | `arabiyyun_web` | `20.0.1.0.0` | belum diverifikasi di sesi ini | manifest + tidak ada hasil uji sesi ini | 2026-11-26 |
 | `lokalmart_company` | `20.0.1.0.0` | belum diverifikasi di sesi ini | manifest + tidak ada hasil uji sesi ini | 2026-11-26 |
 | `lokalmart_web` | `20.0.1.0.0` | belum diverifikasi di sesi ini | manifest + tidak ada hasil uji sesi ini | 2026-11-26 |
@@ -64,7 +65,7 @@ cara menjalankan guard ada di `RELEASE-CHECKLIST.md`.
 | `namlah_website` | `20.0.1.6.0` | belum diverifikasi di sesi ini | manifest + tidak ada hasil uji sesi ini | 2026-11-26 |
 | `namlah_whatsapp` | `20.0.1.0.0` | terpasang & terverifikasi di uji lokal | Wave 1–3 — tes Odoo di DB `nml` | 2026-11-26 |
 | `pandu_abi_prokercab` | `20.0.1.0.0` | belum diverifikasi di sesi ini | manifest + tidak ada hasil uji sesi ini | 2026-11-26 |
-| `semut_academy_bridge` | `20.0.1.0.0` | belum diverifikasi di sesi ini | manifest + tidak ada hasil uji sesi ini | 2026-11-26 |
+| `semut_academy_bridge` | `20.0.2.0.0` | belum diverifikasi di sesi ini | manifest + gate statis akademi; belum uji Odoo live | 2026-11-27 |
 
 ## Cara regenerasi / pengecekan drift
 

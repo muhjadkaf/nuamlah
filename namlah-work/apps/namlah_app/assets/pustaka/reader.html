@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pustaka Reader</title>
+<style>
+  :root { --bg:#f7f3ec; --fg:#1f2933; --bar:#fffdf8; --border:#e6dccb; --muted:#6b7280; --accent:#8b6914; }
+  [data-theme="dark"] { --bg:#1a1a1a; --fg:#e5e5e5; --bar:#242424; --border:#333; --muted:#9ca3af; --accent:#d4b04a; }
+  [data-theme="sepia"] { --bg:#f4ecd8; --fg:#5b4636; --bar:#efe4cc; --border:#dccfb3; --muted:#7a6652; --accent:#8b6914; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow:hidden; }
+  #app { display:flex; flex-direction:column; height:100%; }
+  #toolbar { display:flex; align-items:center; gap:8px; padding:8px 10px; background:var(--bar); border-bottom:1px solid var(--border); min-height:48px; }
+  #toolbar button, #toolbar select { background:transparent; color:var(--fg); border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-size:13px; cursor:pointer; min-height:34px; }
+  #toolbar button:active { opacity:.7; }
+  #loc { flex:1; text-align:center; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:40px; }
+  #viewer-wrap { flex:1; position:relative; overflow:hidden; }
+  #viewer { position:absolute; inset:0; }
+  #status { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center; background:var(--bg); z-index:2; }
+  #status.hidden { display:none; }
+  .status-card { max-width:360px; }
+  .status-card .icon { font-size:40px; margin-bottom:8px; opacity:.5; }
+  .status-card h3 { margin:0 0 8px; font-size:16px; }
+  .status-card p { margin:0; font-size:13px; color:var(--muted); line-height:1.5; white-space:pre-wrap; word-break:break-word; }
+  .spinner { width:32px; height:32px; border:3px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin 1s linear infinite; margin:0 auto 12px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #toc-panel { position:absolute; top:0; left:0; bottom:0; width:min(320px,85vw); background:var(--bar); border-right:1px solid var(--border); z-index:5; transform:translateX(-100%); transition:transform .2s ease; display:flex; flex-direction:column; }
+  #toc-panel.open { transform:translateX(0); }
+  #toc-head { padding:12px 14px; font-weight:700; font-size:14px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+  #toc-list { flex:1; overflow:auto; padding:6px 0; }
+  .toc-item { display:block; width:100%; text-align:left; padding:10px 14px; border:0; background:transparent; color:var(--fg); font-size:13px; cursor:pointer; }
+  .toc-item:hover { background:rgba(0,0,0,.04); }
+  .toc-item.sub { padding-left:28px; font-size:12.5px; color:var(--muted); }
+  #toc-backdrop { position:absolute; inset:0; background:rgba(0,0,0,.2); z-index:4; display:none; }
+  #toc-backdrop.open { display:block; }
+  #settings { position:absolute; top:52px; right:10px; background:var(--bar); border:1px solid var(--border); border-radius:12px; padding:12px; z-index:6; box-shadow:0 8px 24px rgba(0,0,0,.12); display:none; width:220px; }
+  #settings.open { display:block; }
+  #settings label { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+  #settings .row { margin-bottom:10px; }
+  #settings .row:last-child { margin-bottom:0; }
+  #settings .btns { display:flex; gap:6px; }
+  #settings .btns button { flex:1; }
+  #settings .btns button.active { border-color:var(--accent); color:var(--accent); font-weight:600; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="toolbar">
+    <button id="btn-toc" title="Daftar isi" aria-label="Daftar isi">☰</button>
+    <button id="btn-prev" title="Sebelumnya" aria-label="Sebelumnya">‹</button>
+    <div id="loc">Memuat…</div>
+    <button id="btn-next" title="Berikutnya" aria-label="Berikutnya">›</button>
+    <button id="btn-aa" title="Tampilan" aria-label="Tampilan">Aa</button>
+  </div>
+  <div id="viewer-wrap">
+    <div id="viewer"></div>
+    <div id="status"><div class="status-card"><div class="spinner"></div><h3>Menyiapkan pembaca</h3><p>Menunggu data buku…</p></div></div>
+    <div id="toc-backdrop"></div>
+    <aside id="toc-panel" aria-label="Daftar isi">
+      <div id="toc-head"><span>Daftar Isi</span><button id="btn-toc-close" style="border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--fg)">✕</button></div>
+      <div id="toc-list"></div>
+    </aside>
+    <div id="settings" aria-label="Pengaturan tampilan">
+      <div class="row">
+        <label>Ukuran huruf</label>
+        <div class="btns">
+          <button id="font-dec">A-</button>
+          <button id="font-inc">A+</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Tema</label>
+        <div class="btns">
+          <button data-theme="light">Terang</button>
+          <button data-theme="sepia">Sepia</button>
+          <button data-theme="dark">Gelap</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="jszip.min.js"></script>
+<script src="epub.min.js"></script>
+<script>
+(function() {
+  var book = null, rendition = null, currentCfi = null, fontSize = 100;
+  var viewer = document.getElementById('viewer');
+  var statusEl = document.getElementById('status');
+  var locEl = document.getElementById('loc');
+  var tocPanel = document.getElementById('toc-panel');
+  var tocBackdrop = document.getElementById('toc-backdrop');
+  var tocList = document.getElementById('toc-list');
+  var settings = document.getElementById('settings');
+
+  function post(msg) {
+    try {
+      var s = JSON.stringify(msg);
+      if (window.PustakaReader && window.PustakaReader.postMessage) { window.PustakaReader.postMessage(s); }
+      if (window.parent && window.parent !== window) { window.parent.postMessage(s, '*'); }
+    } catch (e) {}
+  }
+  function showStatus(html, isError) {
+    statusEl.className = '';
+    statusEl.innerHTML = '<div class="status-card">' + (isError ? '<div class="icon">⚠</div>' : '<div class="spinner"></div>') + html + '</div>';
+  }
+  function hideStatus() { statusEl.className = 'hidden'; }
+  function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.querySelectorAll('[data-theme]').forEach(function(b){ if(b.tagName==='BUTTON') b.classList.toggle('active', b.getAttribute('data-theme')===t); });
+    try { localStorage.setItem('pustaka_theme', t); } catch(e) {}
+    if (rendition) {
+      var colors = {light:{body:{background:'#f7f3ec',color:'#1f2933'}}, sepia:{body:{background:'#f4ecd8',color:'#5b4636'}}, dark:{body:{background:'#1a1a1a',color:'#e5e5e5'}}};
+      rendition.themes.override('color', colors[t].body.color);
+      rendition.themes.override('background', colors[t].body.background);
+    }
+    post({type:'theme', value:t});
+  }
+  function setFontSize(delta) {
+    fontSize = Math.max(80, Math.min(160, fontSize + delta));
+    if (rendition) rendition.themes.fontSize(fontSize + '%');
+    post({type:'fontSize', value:fontSize});
+  }
+  function closePanels() { tocPanel.classList.remove('open'); tocBackdrop.classList.remove('open'); settings.classList.remove('open'); }
+  function toggleToc() { var open = !tocPanel.classList.contains('open'); closePanels(); if(open){ tocPanel.classList.add('open'); tocBackdrop.classList.add('open'); } }
+  function toggleSettings() { var open = !settings.classList.contains('open'); closePanels(); if(open){ settings.classList.add('open'); } }
+
+  document.getElementById('btn-prev').onclick = function(){ if(rendition) rendition.prev(); };
+  document.getElementById('btn-next').onclick = function(){ if(rendition) rendition.next(); };
+  document.getElementById('btn-toc').onclick = toggleToc;
+  document.getElementById('btn-toc-close').onclick = closePanels;
+  document.getElementById('toc-backdrop').onclick = closePanels;
+  document.getElementById('btn-aa').onclick = toggleSettings;
+  document.getElementById('font-dec').onclick = function(){ setFontSize(-10); };
+  document.getElementById('font-inc').onclick = function(){ setFontSize(10); };
+  document.querySelectorAll('#settings [data-theme]').forEach(function(b){ b.onclick = function(){ setTheme(b.getAttribute('data-theme')); }; });
+  document.addEventListener('keydown', function(ev){
+    var tag = (ev.target && ev.target.tagName||'').toLowerCase();
+    if (tag==='input'||tag==='textarea') return;
+    if (ev.key==='ArrowLeft') { ev.preventDefault(); if(rendition) rendition.prev(); }
+    if (ev.key==='ArrowRight') { ev.preventDefault(); if(rendition) rendition.next(); }
+    if (ev.key==='Escape') closePanels();
+  });
+
+  try { setTheme(localStorage.getItem('pustaka_theme') || 'light'); } catch(e) { setTheme('light'); }
+
+  function buildToc(toc, depth) {
+    (toc||[]).forEach(function(item){
+      var btn = document.createElement('button');
+      btn.className = 'toc-item' + (depth ? ' sub' : '');
+      btn.textContent = item.label ? String(item.label).trim() : 'Bagian';
+      btn.onclick = function(){ closePanels(); if(rendition && item.href) rendition.display(item.href); };
+      tocList.appendChild(btn);
+      if (item.subitems && item.subitems.length) buildToc(item.subitems, depth+1);
+    });
+  }
+
+  function loadBook(buffer, opts) {
+    opts = opts || {};
+    try {
+      if (!window.ePub) { showStatus('<h3>Pembaca tidak tersedia</h3><p>Library EPUB gagal dimuat.</p>', true); post({type:'error', message:'Library EPUB gagal dimuat.'}); return; }
+      showStatus('<h3>Memuat buku</h3><p>Menyiapkan EPUB…</p>');
+      if (rendition) { try { rendition.destroy(); } catch(e) {} }
+      if (book) { try { book.destroy(); } catch(e) {} }
+      book = ePub(buffer, { openAs: 'binary' });
+      rendition = book.renderTo('viewer', { width:'100%', height:'100%', flow:'paginated', spread:'none', allowScriptedContent:false });
+      rendition.themes.fontSize(fontSize + '%');
+      setTheme(document.documentElement.getAttribute('data-theme') || 'light');
+
+      rendition.on('rendered', function(){ hideStatus(); });
+      rendition.on('relocated', function(location){
+        hideStatus();
+        if (!location || !location.start) return;
+        currentCfi = location.start.cfi;
+        var label = '';
+        if (location.start.displayed && location.start.displayed.page && location.start.displayed.total) {
+          label = location.start.displayed.page + ' / ' + location.start.displayed.total;
+        }
+        var percent = 0;
+        if (book.locations && book.locations.length() && currentCfi) {
+          try { var p = book.locations.percentageFromCfi(currentCfi); if (typeof p==='number' && !isNaN(p)) percent = Math.round(p*100); } catch(e) {}
+        }
+        if (label) locEl.textContent = label; else if (percent) locEl.textContent = percent + '%'; else locEl.textContent = '';
+        post({type:'relocated', percent:percent, cfi:currentCfi||'', label:label, page: (location.start.displayed && location.start.displayed.page) || 0});
+      });
+      rendition.on('displayError', function(err){ showStatus('<h3>Gagal menampilkan</h3><p>'+esc(err && err.message || err || 'Kesalahan render')+'</p>', true); post({type:'error', message: String(err && err.message || err)}); });
+
+      book.loaded.navigation.then(function(nav){
+        tocList.innerHTML = '';
+        buildToc(nav && nav.toc ? nav.toc : [], 0);
+        if (!tocList.children.length) { tocList.innerHTML = '<div style="padding:14px;color:var(--muted);font-size:13px">Daftar isi tidak tersedia.</div>'; }
+        post({type:'toc', count: tocList.querySelectorAll('.toc-item').length});
+      }).catch(function(){});
+
+      var target = opts.cfi || undefined;
+      var displayed = rendition.display(target);
+      if (displayed && typeof displayed.catch === 'function') {
+        displayed.catch(function(err){ showStatus('<h3>Gagal membuka buku</h3><p>'+esc(err && err.message || err)+'</p>', true); post({type:'error', message:String(err && err.message || err)}); });
+      }
+
+      book.ready.then(function(){
+        post({type:'loaded', title: (book.package && book.package.metadata && book.package.metadata.title) || ''});
+        try { return book.locations.generate(1024); } catch(e) {}
+      }).then(function(){
+        if (currentCfi && book.locations && book.locations.length()) {
+          try { var p = book.locations.percentageFromCfi(currentCfi); if (typeof p==='number' && !isNaN(p)) { post({type:'relocated', percent:Math.round(p*100), cfi:currentCfi, label:locEl.textContent, page:0}); } } catch(e) {}
+        }
+      }).catch(function(){});
+    } catch (err) {
+      showStatus('<h3>Gagal membuka EPUB</h3><p>'+esc(err && err.message || err)+'</p>', true);
+      post({type:'error', message:String(err && err.message || err)});
+    }
+  }
+
+  function base64ToArrayBuffer(base64) {
+    var bin = atob(base64);
+    var len = bin.length;
+    var bytes = new Uint8Array(len);
+    for (var i=0; i<len; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  function handleMessage(raw) {
+    var msg = raw;
+    if (typeof raw === 'string') { try { msg = JSON.parse(raw); } catch(e) { return; } }
+    if (!msg || !msg.type) return;
+    if (msg.type === 'loadBase64' && msg.data) {
+      try { loadBook(base64ToArrayBuffer(msg.data), msg); } catch(e) { showStatus('<h3>Data buku rusak</h3><p>'+esc(e.message||e)+'</p>', true); post({type:'error', message:String(e.message||e)}); }
+    } else if (msg.type === 'loadBuffer' && msg.data) {
+      loadBook(msg.data, msg);
+    } else if (msg.type === 'prev') { if(rendition) rendition.prev(); }
+    else if (msg.type === 'next') { if(rendition) rendition.next(); }
+    else if (msg.type === 'goto' && msg.cfi) { if(rendition) rendition.display(msg.cfi); }
+    else if (msg.type === 'setFontSize' && msg.value) { fontSize = Number(msg.value)||100; if(rendition) rendition.themes.fontSize(fontSize+'%'); }
+    else if (msg.type === 'setTheme' && msg.value) { setTheme(msg.value); }
+    else if (msg.type === 'getLocation') { post({type:'relocated', percent:0, cfi:currentCfi||'', label:locEl.textContent, page:0}); }
+  }
+
+  window.addEventListener('message', function(e){ handleMessage(e.data); });
+  window.PustakaReaderHost = { loadBase64: function(data, opts){ handleMessage(Object.assign({type:'loadBase64', data:data}, opts||{})); }, post: handleMessage };
+  post({type:'ready'});
+})();
+</script>
+</body>
+</html>

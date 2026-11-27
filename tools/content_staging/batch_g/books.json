@@ -1,0 +1,262 @@
+[
+  {
+    "id": 128,
+    "name": "Emile, or On Education: Study Guide",
+    "author": "Jean-Jacques Rousseau (educational adaptation by Pustaka Namlah Team)",
+    "year": 1762,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 129,
+    "name": "The School and Society: Panduan Pemikiran John Dewey",
+    "author": "John Dewey (adaptasi edukatif oleh Tim Pustaka Namlah)",
+    "year": 1899,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 130,
+    "name": "Levana: Panduan Filsafat Pendidikan",
+    "author": "Jean Paul (adaptasi edukatif oleh Tim Pustaka Namlah)",
+    "year": 1807,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 131,
+    "name": "Letters on Learning: A Seneca Study Guide",
+    "author": "Seneca (educational adaptation by Pustaka Namlah Team)",
+    "year": 65,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 132,
+    "name": "Dream Psychology: Panduan Studi Psikoanalisis Klasik",
+    "author": "Sigmund Freud (adaptasi edukatif oleh Tim Pustaka Namlah)",
+    "year": 1920,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 133,
+    "name": "The Psychology of Suggestion: Study Guide",
+    "author": "Boris Sidis (educational adaptation by Pustaka Namlah Team)",
+    "year": 1898,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 134,
+    "name": "The Varieties of Religious Experience: Study Guide",
+    "author": "William James (educational adaptation by Pustaka Namlah Team)",
+    "year": 1902,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 135,
+    "name": "Psikologi Kebiasaan: Panduan Edukasi",
+    "author": "Tim Pustaka Namlah (kompilasi edukatif asli)",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 136,
+    "name": "Emotions and Character: An Educational Psychology Guide",
+    "author": "Pustaka Namlah Team (original educational compilation)",
+    "year": 2026,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 137,
+    "name": "Lombard Street: Panduan Pasar Uang dan Perbankan",
+    "author": "Walter Bagehot (adaptasi edukatif oleh Tim Pustaka Namlah)",
+    "year": 1873,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 138,
+    "name": "Thrift: A Study Guide to Saving and Character",
+    "author": "Samuel Smiles (educational adaptation by Pustaka Namlah Team)",
+    "year": 1875,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 139,
+    "name": "Political Economy for Beginners: Study Guide",
+    "author": "Millicent Garrett Fawcett (educational adaptation by Pustaka Namlah Team)",
+    "year": 1870,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 140,
+    "name": "Ekonomi Koperasi dan Usaha Bersama",
+    "author": "Tim Pustaka Namlah (kompilasi edukatif asli)",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 141,
+    "name": "The ABC of Free Trade: An Educational Primer",
+    "author": "Edward North Buxton (educational adaptation by Pustaka Namlah Team)",
+    "year": 1882,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 142,
+    "name": "Black Beauty: Panduan Bacaan Anak",
+    "author": "Anna Sewell (adaptasi edukatif oleh Tim Pustaka Namlah)",
+    "year": 1877,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 143,
+    "name": "The Wind in the Willows: Study Guide for Young Readers",
+    "author": "Kenneth Grahame (educational adaptation by Pustaka Namlah Team)",
+    "year": 1908,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 144,
+    "name": "Just So Stories: Panduan Cerita dan Imajinasi",
+    "author": "Rudyard Kipling (adaptasi edukatif oleh Tim Pustaka Namlah)",
+    "year": 1902,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 145,
+    "name": "The Velveteen Rabbit: A Guide to Growing with Love",
+    "author": "Margery Williams (educational adaptation by Pustaka Namlah Team)",
+    "year": 1922,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 146,
+    "name": "Peter and Wendy: Panduan Petualangan Neverland",
+    "author": "J. M. Barrie (adaptasi edukatif oleh Tim Pustaka Namlah)",
+    "year": 1911,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 147,
+    "name": "Kesehatan Remaja: Panduan Tubuh dan Emosi",
+    "author": "Tim Edukasi Pustaka Namlah (kompilasi edukatif asli)",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 148,
+    "name": "Pencegahan Penyakit Menular di Rumah Tangga",
+    "author": "Tim Edukasi Pustaka Namlah (kompilasi edukatif asli)",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 149,
+    "name": "Keamanan Pangan dan Kebiasaan Dapur Sehat",
+    "author": "Tim Edukasi Pustaka Namlah (kompilasi edukatif asli)",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 150,
+    "name": "Manajemen Stres untuk Pelajar dan Pekerja",
+    "author": "Tim Edukasi Pustaka Namlah (kompilasi edukatif asli)",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 151,
+    "name": "Healthy Aging: Daily Habits for Lifelong Wellness",
+    "author": "Pustaka Namlah Educational Team (original educational compilation)",
+    "year": 2026,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 152,
+    "name": "Uncle Tom's Cabin: Panduan Studi Sejarah dan Sastra",
+    "author": "Harriet Beecher Stowe (adaptasi edukatif oleh Tim Pustaka Namlah)",
+    "year": 1852,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 153,
+    "name": "The Odyssey: A Study Guide for Modern Readers",
+    "author": "Homer (educational adaptation by Pustaka Namlah Team)",
+    "year": 0,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  }
+]

@@ -1,0 +1,9 @@
+name = "lokalmart-inbound-email"
+main = "worker.js"
+compatibility_date = "2026-11-15"
+
+# URL endpoint inbound di Odoo (lokal.or.id). Secret TIDAK ditulis di sini —
+# diset sebagai Workers secret:
+#   npx wrangler secret put INBOUND_SECRET
+[vars]
+ODOO_INBOUND_URL = "https://namlah.lokal.or.id/namlah/inbound/email"

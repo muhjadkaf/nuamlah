@@ -1,0 +1,31 @@
+<odoo>
+    <!-- res.company form: default global Jam Toko Namlah (diatur Ratu Pusat) -->
+    <record id="view_company_form_namlah" model="ir.ui.view">
+        <field name="name">res.company.form.namlah</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="namlah_store" string="Jam Toko Namlah">
+                    <group string="Default Global (dipakai bila koloni tidak override)">
+                        <group>
+                            <field name="x_namlah_gl_store_mode"/>
+                            <field name="x_namlah_gl_open_hour"/>
+                            <field name="x_namlah_gl_close_hour"/>
+                        </group>
+                        <group>
+                            <field name="x_namlah_gl_maintenance_start"/>
+                            <field name="x_namlah_gl_maintenance_end"/>
+                            <field name="x_namlah_gl_store_note" placeholder="Pesan untuk pelanggan saat tutup/maintenance"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        Jam dalam desimal: 6.5 = 06:30. Jika open &gt; close, jendela melewati tengah malam (mis. 22 → 6).
+                        Mode <em>Maintenance</em> menutup toko hanya di dalam jendela waktu; di luar itu mengikuti jadwal.
+                        Semua pengaturan ini bisa dioverride per koloni di form Partner (halaman Namlah).
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

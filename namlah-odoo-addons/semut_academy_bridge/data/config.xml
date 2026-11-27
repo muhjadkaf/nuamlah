@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Dua origin yang diizinkan untuk route bridge. Klien non-browser tanpa
+         header Origin tetap diterima. Origin ketiga ditolak untuk preflight.
+
+         Memakai set_str, bukan <record>, karena ICP bisa sudah dibuat oleh
+         hook akademi_core: <record> akan mencoba INSERT dan menabrak unique
+         key. noupdate="1" mencegah upgrade menimpa konfigurasi reviewer. -->
+    <function model="ir.config_parameter" name="set_str"
+              eval="['namlah.semut_academy.allowed_origins',
+                     'https://belajar.lokal.or.id,https://akademi.lokal.or.id']"/>
+    <function model="ir.config_parameter" name="set_str"
+              eval="['namlah.semut_academy.multi_origin_enabled', 'True']"/>
+
+</odoo>

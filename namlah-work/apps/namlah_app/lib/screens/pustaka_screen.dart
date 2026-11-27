@@ -457,16 +457,12 @@ class _PustakaBookScreenState extends State<PustakaBookScreen> {
   Future<void> _openReader() async {
     final book = _book;
     if (book == null) return;
-    final api = context.read<ApiClient>();
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => PustakaReaderScreen(
-          bookId: book.id,
-          title: book.title,
-          baseUrl: api.baseUrl,
-        ),
+        builder: (_) => PustakaReaderScreen(book: book),
       ),
     );
+    if (mounted) _load();
   }
 
   Future<void> _checkout() async {
@@ -510,6 +506,54 @@ class _PustakaBookScreenState extends State<PustakaBookScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(error ?? 'Progres baca tersimpan.')),
     );
+  }
+
+  Future<void> _openLibraryLink(String rawUrl) async {
+    final uri = Uri.tryParse(rawUrl.trim());
+    if (uri == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Tautan perpustakaan tidak valid.')),
+      );
+      return;
+    }
+    try {
+      final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!ok && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Tidak bisa membuka tautan perpustakaan.')),
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Tidak bisa membuka tautan perpustakaan.')),
+      );
+    }
+  }
+
+  Color _libraryTypeColor(String type) {
+    switch (type) {
+      case 'digital':
+        return const Color(0xFF1F6FEB);
+      case 'physical':
+        return const Color(0xFF8B5A2B);
+      case 'catalog':
+      default:
+        return kGreen;
+    }
+  }
+
+  IconData _libraryTypeIcon(String type) {
+    switch (type) {
+      case 'digital':
+        return Icons.phone_android_rounded;
+      case 'physical':
+        return Icons.account_balance_rounded;
+      case 'catalog':
+      default:
+        return Icons.travel_explore_rounded;
+    }
   }
 
   Widget _sectionTitle(String text) => Padding(
@@ -639,6 +683,107 @@ class _PustakaBookScreenState extends State<PustakaBookScreen> {
                                     _infoRow('Akses', book.isPublic ? 'Publik' : 'Anggota koloni'),
                                     _infoRow('Sumber', book.source),
                                     _infoRow('Lisensi', book.license),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 20),
+                              _sectionTitle('Ketersediaan di Perpustakaan'),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: const Color(0xFFE8DCC0)),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Tautan pencarian/katalog untuk mengecek ketersediaan buku ini. Ketersediaan fisik/digital dapat berbeda di tiap perpustakaan.',
+                                      style: TextStyle(fontSize: 11.5, color: kMuted, height: 1.45),
+                                    ),
+                                    if (book.libraryNotes.isNotEmpty) ...[
+                                      const SizedBox(height: 10),
+                                      Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFFFF8E8),
+                                          borderRadius: BorderRadius.circular(10),
+                                          border: Border.all(color: const Color(0xFFE8DCC0)),
+                                        ),
+                                        child: Text(book.libraryNotes, style: const TextStyle(fontSize: 12, color: kInk, height: 1.45)),
+                                      ),
+                                    ],
+                                    const SizedBox(height: 12),
+                                    if (book.libraryLinks.isEmpty)
+                                      const Text('Belum ada tautan perpustakaan untuk buku ini.', style: TextStyle(fontSize: 12, color: kMuted))
+                                    else
+                                      ...book.libraryLinks.map((link) => Padding(
+                                            padding: const EdgeInsets.only(bottom: 8),
+                                            child: InkWell(
+                                              borderRadius: BorderRadius.circular(12),
+                                              onTap: () => _openLibraryLink(link.url),
+                                              child: Container(
+                                                padding: const EdgeInsets.all(12),
+                                                decoration: BoxDecoration(
+                                                  color: kCream.withValues(alpha: 0.45),
+                                                  borderRadius: BorderRadius.circular(12),
+                                                  border: Border.all(color: const Color(0xFFE8DCC0)),
+                                                ),
+                                                child: Row(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Container(
+                                                      width: 34,
+                                                      height: 34,
+                                                      decoration: BoxDecoration(
+                                                        color: _libraryTypeColor(link.type).withValues(alpha: 0.12),
+                                                        borderRadius: BorderRadius.circular(10),
+                                                      ),
+                                                      child: Icon(_libraryTypeIcon(link.type), size: 18, color: _libraryTypeColor(link.type)),
+                                                    ),
+                                                    const SizedBox(width: 10),
+                                                    Expanded(
+                                                      child: Column(
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        children: [
+                                                          Row(
+                                                            children: [
+                                                              Expanded(
+                                                                child: Text(link.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: kInk)),
+                                                              ),
+                                                              Container(
+                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                                decoration: BoxDecoration(
+                                                                  color: _libraryTypeColor(link.type).withValues(alpha: 0.12),
+                                                                  borderRadius: BorderRadius.circular(999),
+                                                                ),
+                                                                child: Text(link.typeLabel, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: _libraryTypeColor(link.type))),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                          if (link.description.isNotEmpty) ...[
+                                                            const SizedBox(height: 2),
+                                                            Text(link.description, style: const TextStyle(fontSize: 11.5, color: kMuted, height: 1.35)),
+                                                          ],
+                                                          const SizedBox(height: 6),
+                                                          const Row(
+                                                            children: [
+                                                              Icon(Icons.open_in_new_rounded, size: 14, color: kGreen),
+                                                              SizedBox(width: 4),
+                                                              Text('Cek ketersediaan', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: kGreen)),
+                                                            ],
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          )),
                                   ],
                                 ),
                               ),

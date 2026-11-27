@@ -1,0 +1,22 @@
+[options]
+db_host = /path/to/pgdata
+db_port = False
+db_user = odoo
+db_name = nml
+http_port = 8071
+http_interface = 127.0.0.1
+list_db = False
+workers = 0
+data_dir = /path/to/odoo-data
+addons_path = /path/to/odoo/odoo/addons,/path/to/odoo/addons,/path/to/nuamlah/namlah-odoo-addons,/path/to/OCA/account-financial-tools
+db_filter = nml
+
+[colors]
+pid = never
+loglevel = auto
+session_id = never
+http_request_line = auto
+http_response_body = auto
+perf = auto
+cursor_mode = auto
+sql = auto

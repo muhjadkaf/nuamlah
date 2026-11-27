@@ -241,6 +241,50 @@ class PustakaDiscussion {
       );
 }
 
+class PustakaLibraryLink {
+  final String id;
+  final String name;
+  final String url;
+  final String type; // digital | physical | catalog
+  final String description;
+  final String availability; // search | available | unknown
+
+  const PustakaLibraryLink({
+    required this.id,
+    required this.name,
+    required this.url,
+    this.type = 'catalog',
+    this.description = '',
+    this.availability = 'search',
+  });
+
+  factory PustakaLibraryLink.fromJson(Map<String, dynamic> json) =>
+      PustakaLibraryLink(
+        id: '${json['id'] ?? ''}',
+        name: '${json['name'] ?? ''}',
+        url: '${json['url'] ?? ''}',
+        type: '${json['type'] ?? 'catalog'}',
+        description: '${json['description'] ?? json['note'] ?? ''}',
+        availability: '${json['availability'] ?? 'search'}',
+      );
+
+  bool get isDigital => type == 'digital';
+  bool get isPhysical => type == 'physical';
+  bool get isCatalog => type == 'catalog';
+
+  String get typeLabel {
+    switch (type) {
+      case 'digital':
+        return 'Digital';
+      case 'physical':
+        return 'Fisik';
+      case 'catalog':
+      default:
+        return 'Katalog';
+    }
+  }
+}
+
 class PustakaBook {
   final int id;
   final String title;
@@ -282,6 +326,8 @@ class PustakaBook {
   final PustakaEntitlement? entitlement;
   final PustakaDiscussion? discussion;
   final List<PustakaReview> reviews;
+  final List<PustakaLibraryLink> libraryLinks;
+  final String libraryNotes;
 
   const PustakaBook({
     required this.id,
@@ -324,6 +370,8 @@ class PustakaBook {
     this.entitlement,
     this.discussion,
     this.reviews = const [],
+    this.libraryLinks = const [],
+    this.libraryNotes = '',
   });
 
   factory PustakaBook.fromJson(Map<String, dynamic> json) => PustakaBook(
@@ -376,6 +424,11 @@ class PustakaBook {
         .whereType<Map>()
         .map((e) => PustakaReview.fromJson(Map<String, dynamic>.from(e)))
         .toList(),
+    libraryLinks: ((json['libraryLinks'] ?? json['libraries']) as List? ?? const [])
+        .whereType<Map>()
+        .map((e) => PustakaLibraryLink.fromJson(Map<String, dynamic>.from(e)))
+        .toList(),
+    libraryNotes: '${json['libraryNotes'] ?? json['library_notes'] ?? ''}',
   );
 }
 

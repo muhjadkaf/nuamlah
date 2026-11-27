@@ -1,0 +1,157 @@
+/* Namlah IoT — CCTV Kios. Tema gelap "security room", aksen hijau Namlah. */
+.iot-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  font-family: inherit;
+}
+.iot-page--narrow { max-width: 640px; }
+
+.iot-hero {
+  background: linear-gradient(135deg, #071f16 0%, #0c2f21 55%, #123f2c 100%);
+  border-radius: 1.25rem;
+  color: #f5eeda;
+  padding: 1.75rem 1.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+}
+.iot-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+  color: #c9a227;
+  margin: 0 0 0.35rem;
+}
+.iot-title { font-size: 1.75rem; font-weight: 800; margin: 0; color: #fdf6e3; }
+.iot-sub { margin: 0.4rem 0 0; opacity: 0.85; }
+
+.iot-breadcrumb { margin: 0 0 0.75rem; }
+.iot-breadcrumb a { color: #0c2f21; font-weight: 600; text-decoration: none; }
+.iot-breadcrumb a:hover { text-decoration: underline; }
+
+/* Kartu umum */
+.iot-card {
+  background: #fff;
+  border: 1px solid rgba(12, 47, 33, 0.12);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 6px 24px rgba(7, 31, 22, 0.08);
+}
+.iot-card--center {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+}
+.iot-lock { font-size: 2.25rem; color: #c9a227; margin-bottom: 0.5rem; }
+
+.iot-btn {
+  display: inline-block;
+  margin: 0.35rem 0.25rem 0;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.iot-btn--primary { background: #0c2f21; color: #f5eeda; }
+.iot-btn--primary:hover { background: #164a33; color: #f5eeda; }
+.iot-btn--ghost { border: 1px solid #0c2f21; color: #0c2f21; }
+
+/* Grid daftar kios */
+.iot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.iot-site {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: #0c2f21;
+  color: #f5eeda;
+  border-radius: 1rem;
+  padding: 1.1rem 1.1rem 0.9rem;
+  text-decoration: none;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.iot-site:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(7,31,22,0.35); color: #f5eeda; }
+.iot-site__head { display: flex; gap: 0.75rem; align-items: flex-start; }
+.iot-site__icon {
+  font-size: 1.4rem;
+  background: rgba(245, 238, 218, 0.12);
+  border-radius: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  color: #c9a227;
+}
+.iot-site__name { font-size: 1.05rem; margin: 0; color: #fdf6e3; }
+.iot-site__meta { font-size: 0.8rem; opacity: 0.8; margin: 0.15rem 0 0; }
+.iot-site__stats { display: flex; gap: 0.5rem; }
+.iot-stat {
+  background: rgba(245, 238, 218, 0.1);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.8rem;
+}
+.iot-stat--ok { color: #8fe0b0; }
+.iot-site__cta { font-size: 0.8rem; color: #c9a227; font-weight: 700; }
+
+/* Grid kamera */
+.iot-cams {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+}
+.iot-cam {
+  background: #0b241a;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 1rem;
+  overflow: hidden;
+  color: #f5eeda;
+}
+.iot-cam__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 0.8rem;
+}
+.iot-cam__name { font-size: 0.95rem; margin: 0; color: #fdf6e3; }
+.iot-cam__view { position: relative; background: #000; aspect-ratio: 16 / 9; }
+.iot-media { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
+.iot-frame { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+.iot-offline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 100%;
+  color: #ffb3b3;
+  font-size: 0.85rem;
+}
+.iot-offline i { font-size: 1.6rem; }
+.iot-cam__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.55rem 0.8rem 0.7rem;
+  font-size: 0.75rem;
+  color: rgba(245, 238, 218, 0.75);
+}
+
+/* Badge status */
+.iot-badge {
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.65rem;
+  white-space: nowrap;
+}
+.iot-badge--online { background: #123f2c; color: #8fe0b0; border: 1px solid #1f6b45; }
+.iot-badge--offline { background: #3a1518; color: #ffb3b3; border: 1px solid #6e2a2f; }
+.iot-badge--maintenance { background: #3a2f07; color: #ffe08a; border: 1px solid #6e5b12; }
+
+.iot-foot { margin-top: 1.5rem; font-size: 0.78rem; color: #6b6b6b; }
+.iot-foot a { color: #0c2f21; font-weight: 600; }

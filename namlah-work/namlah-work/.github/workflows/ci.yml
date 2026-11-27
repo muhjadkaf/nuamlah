@@ -1,0 +1,191 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+# Monorepo LokalMart — semua kode privat ada di repo ini saja.
+# Tidak dibutuhkan secret apa pun: apps/namlah_app memakai path dependency
+# ke packages/namlah_shared.
+
+jobs:
+  flutter-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Pub get (namlah_app)
+        working-directory: apps/namlah_app
+        run: flutter pub get
+      - name: Analyze
+        working-directory: apps/namlah_app
+        # --no-fatal-infos: CI memakai Flutter stable yang terus maju; diagnostik
+        # 'info' (mis. deprecation widget) tidak boleh menggagalkan CI. Error tetap menggagalkan.
+        run: flutter analyze --no-fatal-infos
+      - name: Test
+        working-directory: apps/namlah_app
+        run: flutter test
+
+  namlah-shared:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Pub get + analyze + test (namlah_shared)
+        working-directory: packages/namlah_shared
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+
+  odoo-addons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Compile check semua modul addons
+        run: python -m compileall namlah-odoo-addons
+      - name: Manifest sanity check (name/version/installable)
+        run: |
+          python - <<'EOF'
+          import ast, glob, sys
+          bad = []
+          for path in glob.glob('namlah-odoo-addons/*/__manifest__.py'):
+              try:
+                  data = ast.literal_eval(open(path, encoding='utf-8').read())
+                  for key in ('name', 'version', 'installable'):
+                      assert key in data, f'{key} hilang'
+              except Exception as e:
+                  bad.append(f'{path}: {e}')
+          if bad:
+              print('\n'.join(bad)); sys.exit(1)
+          print('Semua __manifest__.py valid')
+          EOF
+      # Catatan: odoo test (@post_install) butuh instance Odoo + PostgreSQL
+      # yang berjalan. Jalankan di server / staging, mis:
+      #   odoo -c odoo.conf -d namlah --test-tags /lokalmart_company --stop-after-init
+
+  odoo-tests:
+    runs-on: ubuntu-latest
+    env:
+      CI_DB: namlah_ci
+      ODOO_ROOT: ${{ github.workspace }}/.ci/odoo
+      ADDONS: ${{ github.workspace }}/namlah-odoo-addons
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U odoo"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: odoo/odoo
+          ref: '20.0'
+          path: .ci/odoo
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('.ci/odoo/requirements.txt') }}
+          restore-keys: ${{ runner.os }}-pip-
+      - name: Dependensi sistem dan Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpq-dev libxml2-dev libxslt1-dev \
+            libldap2-dev libsasl2-dev libssl-dev libffi-dev libjpeg-dev zlib1g-dev
+          python -m pip install --upgrade pip
+          python -m pip install -r "$ODOO_ROOT/requirements.txt"
+      - name: Config Odoo sementara (tanpa rahasia)
+        run: |
+          python - <<'PY'
+          import configparser, os
+          c = configparser.ConfigParser(interpolation=None)
+          c.add_section('options')
+          o = c['options']
+          root = os.environ['ODOO_ROOT']
+          o['addons_path'] = ','.join([
+              os.path.join(root, 'odoo', 'addons'),
+              os.path.join(root, 'addons'),
+              os.environ['ADDONS'],
+          ])
+          o['db_host'] = 'localhost'
+          o['db_port'] = '5432'
+          o['db_user'] = 'odoo'
+          o['db_name'] = os.environ['CI_DB']
+          o['db_filter'] = os.environ['CI_DB']
+          o['http_port'] = '8069'
+          with open('/tmp/odoo-ci.conf', 'w', encoding='utf-8') as fh:
+              c.write(fh)
+          PY
+      - name: Buat DB dan jalankan tes Odoo
+        env:
+          PGHOST: localhost
+          PGUSER: odoo
+        working-directory: .ci/odoo
+        run: |
+          createdb "$CI_DB"
+          python -m odoo server -c /tmp/odoo-ci.conf -d "$CI_DB" \
+            -i namlah_security,namlah_api,namlah_pinjam,namlah_catalog,namlah_jastip,namlah_whatsapp,namlah_telegram \
+            --without-demo=True \
+            --test-enable \
+            --test-tags '/namlah_security,/namlah_api,/namlah_pinjam,/namlah_catalog,/namlah_jastip,/namlah_whatsapp,/namlah_telegram' \
+            --stop-after-init --log-level=test
+      - name: Hapus DB CI
+        if: always()
+        env:
+          PGHOST: localhost
+          PGUSER: odoo
+        run: dropdb --if-exists "$CI_DB"
+
+  deny-by-default:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Deny-by-default /api check (ENFORCE)
+        run: python scripts/check_deny_by_default.py --enforce --check-inventory
+      - name: Selftest guard deny-by-default (positif + negatif)
+        run: python scripts/tests/test_guard_deny_by_default.py
+      - name: Project owner (ADR-001 Fase 4)
+        run: python scripts/check_project_owner.py
+
+  node-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax check semua skrip .cjs/.js
+        run: |
+          set -e
+          for f in $(git ls-files '*.cjs' '*.js' ':!:' '**/node_modules/**'); do
+            case "$f" in
+              node_modules/*|*/node_modules/*) continue ;;
+            esac
+            node --check "$f"
+          done
+          echo "Semua skrip lolos node --check"

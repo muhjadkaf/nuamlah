@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <asset id="namlah_portal_kasir.assets_frontend" name="Namlah Portal Kasir frontend" active="True">
+            <bundle>web.assets_frontend</bundle>
+            <path>namlah_portal_kasir/static/src/css/namlah_kasir.css</path>
+            <field name="sequence" eval="102"/>
+        </asset>
+    </data>
+</odoo>

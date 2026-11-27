@@ -1,0 +1,262 @@
+[
+  {
+    "id": 2,
+    "name": "Aesop's Fables (Selected)",
+    "author": "Aesop",
+    "year": 0,
+    "isbn": "",
+    "lang": "en",
+    "pages": 3,
+    "published": true
+  },
+  {
+    "id": 3,
+    "name": "The Tell-Tale Heart",
+    "author": "Edgar Allan Poe",
+    "year": 1843,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 4,
+    "name": "The Gift of the Magi",
+    "author": "O. Henry",
+    "year": 1905,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 5,
+    "name": "Rip Van Winkle",
+    "author": "Washington Irving",
+    "year": 1819,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 6,
+    "name": "The Legend of Sleepy Hollow",
+    "author": "Washington Irving",
+    "year": 1820,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 7,
+    "name": "The Happy Prince and Other Tales",
+    "author": "Oscar Wilde",
+    "year": 1888,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 8,
+    "name": "Metamorphosis",
+    "author": "Franz Kafka",
+    "year": 1915,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 9,
+    "name": "The Art of War",
+    "author": "Sun Tzu",
+    "year": 0,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 58,
+    "name": "The Principles of Psychology (Selected)",
+    "author": "William James",
+    "year": 1890,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 59,
+    "name": "A General Introduction to Psychoanalysis (Selected)",
+    "author": "Sigmund Freud",
+    "year": 1917,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 60,
+    "name": "The Crowd: A Study of the Popular Mind (Selected)",
+    "author": "Gustave Le Bon",
+    "year": 1895,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 61,
+    "name": "An Introduction to Social Psychology (Selected)",
+    "author": "William McDougall",
+    "year": 1908,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 62,
+    "name": "Psikologi Kognitif: Cara Berpikir dan Memahami",
+    "author": "Tim Penyusun Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 63,
+    "name": "Kecerdasan Emosional dalam Kehidupan Sehari-hari",
+    "author": "Tim Penyusun Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 64,
+    "name": "Psikologi Perkembangan: Dari Anak hingga Dewasa",
+    "author": "Tim Penyusun Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 65,
+    "name": "Psikologi Sosial: Individu dalam Kelompok",
+    "author": "Tim Penyusun Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 66,
+    "name": "Kesehatan Mental dan Kesejahteraan Psikologis",
+    "author": "Tim Penyusun Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 67,
+    "name": "Psikologi Belajar dan Memori",
+    "author": "Tim Penyusun Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 68,
+    "name": "Talks to Teachers on Psychology (Selected)",
+    "author": "William James",
+    "year": 1899,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 69,
+    "name": "An Inquiry into the Nature and Causes of the Wealth of Nations (Selected)",
+    "author": "Adam Smith",
+    "year": 1776,
+    "isbn": "",
+    "lang": "en",
+    "pages": 3,
+    "published": true
+  },
+  {
+    "id": 70,
+    "name": "The Way to Wealth",
+    "author": "Benjamin Franklin",
+    "year": 1758,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 71,
+    "name": "That Which Is Seen, and That Which Is Not Seen",
+    "author": "Frédéric Bastiat",
+    "year": 1850,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 72,
+    "name": "On the Principles of Political Economy and Taxation (Selected)",
+    "author": "David Ricardo",
+    "year": 1817,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 73,
+    "name": "The Theory of the Leisure Class (Selected)",
+    "author": "Thorstein Veblen",
+    "year": 1899,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 74,
+    "name": "The Science of Getting Rich",
+    "author": "Wallace D. Wattles",
+    "year": 1910,
+    "isbn": "",
+    "lang": "en",
+    "pages": 2,
+    "published": true
+  },
+  {
+    "id": 75,
+    "name": "Dasar-Dasar Ekonomi untuk Kehidupan Sehari-hari",
+    "author": "Tim Pustaka Namlah",
+    "year": 2026,
+    "isbn": "",
+    "lang": "id",
+    "pages": 2,
+    "published": true
+  }
+]

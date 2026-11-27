@@ -1,25 +1,27 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
-/// Fallback embed untuk platform yang tidak didukung.
 class PustakaReaderFrame extends StatelessWidget {
   const PustakaReaderFrame({
     super.key,
-    required this.url,
-    this.onLoadFinished,
-    this.onLoadError,
+    required this.epubBytes,
+    this.initialCfi,
+    this.initialPercent = 0,
+    this.onReady,
+    this.onError,
+    this.onLocation,
   });
 
-  final String url;
-  final VoidCallback? onLoadFinished;
-  final ValueChanged<String>? onLoadError;
+  final Uint8List epubBytes;
+  final String? initialCfi;
+  final double initialPercent;
+  final VoidCallback? onReady;
+  final ValueChanged<String>? onError;
+  final void Function(double percent, String cfi, String label, int page)? onLocation;
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(24),
-        child: Text('Reader Pustaka tidak tersedia di platform ini.'),
-      ),
-    );
+    return const Center(child: Text('Reader tidak didukung di platform ini.'));
   }
 }

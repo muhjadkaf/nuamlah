@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Beranda akademi: katalog course berbentuk kartu.
+         ============================================================ -->
+    <template id="portal_home" name="Akademi — Beranda">
+        <t t-call="portal.frontend_layout">
+            <div class="nm-page nm-page--home" id="wrap"
+                 data-akademi-app="1" t-att-data-api-base="api_base">
+                <a class="nm-skip" href="#nm-main">Lewati ke konten utama</a>
+
+                <t t-if="draft_preview">
+                    <p class="nm-banner" role="status">Pratinjau draft — publikasi menunggu reviewer</p>
+                </t>
+
+                <header class="nm-topbar">
+                    <a class="nm-brand" href="/akademi" aria-label="Namlah Akademi, ke beranda">
+                        <span class="nm-brand__mark" aria-hidden="true">N</span>
+                        <span>Namlah Akademi</span>
+                    </a>
+                    <nav aria-label="Navigasi akademi">
+                        <a href="/akademi" aria-current="page">Jalur belajar</a>
+                        <a href="/namlah">Portal Namlah</a>
+                    </nav>
+                    <p class="nm-karma"><t t-out="karma"/> karma</p>
+                </header>
+
+                <main id="nm-main" tabindex="-1">
+                    <section class="nm-hero" aria-labelledby="nm-home-title">
+                        <p class="nm-eyebrow">Kurikulum Namlah · Kelas XI/XII</p>
+                        <h1 id="nm-home-title">Belajar untuk paham, bukan hafal.</h1>
+                        <p class="nm-hero__sub">Satu ide setiap layar. Coba, pikir, lalu paham — dengan umpan balik yang menjelaskan alasannya.</p>
+                        <p class="nm-hero__user">Halo, <t t-out="user_name"/></p>
+                    </section>
+
+                    <section aria-labelledby="nm-course-heading">
+                        <div class="nm-section-head">
+                            <h2 id="nm-course-heading">Jalur belajar</h2>
+                            <p>Pilih satu course untuk melihat peta pelajarannya.</p>
+                        </div>
+
+                        <t t-if="not courses">
+                            <div class="nm-empty">
+                                <h3>Belum ada course yang bisa ditampilkan</h3>
+                                <p>Konten sedang disiapkan. Kembali lagi setelah reviewer menyetujui publikasi.</p>
+                            </div>
+                        </t>
+
+                        <div class="nm-grid" t-if="courses">
+                            <t t-foreach="courses" t-as="course">
+                                <article class="nm-card">
+                                    <t t-if="course['cover_url']">
+                                        <img class="nm-card__cover" t-att-src="course['cover_url']"
+                                             t-att-alt="course['cover_alt']" loading="lazy"
+                                             decoding="async" width="640" height="360"/>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="nm-card__cover nm-card__cover--empty"
+                                             role="img" t-att-aria-label="course['cover_alt']">
+                                            <span aria-hidden="true">Namlah Akademi</span>
+                                        </div>
+                                    </t>
+                                    <div class="nm-card__body">
+                                        <p class="nm-card__eyebrow"><t t-out="course['lesson_count']"/> pelajaran</p>
+                                        <h3 class="nm-card__title">
+                                            <a t-att-href="'/akademi/course/%s' % course['id']">
+                                                <t t-out="course['name']"/>
+                                            </a>
+                                        </h3>
+                                        <p class="nm-card__desc"><t t-out="course['summary']"/></p>
+                                        <div class="nm-card__foot">
+                                            <div class="nm-ring" t-att-style="'--nm-progress: %s' % course['progress']"
+                                                 role="img" t-att-aria-label="course['progress_label']">
+                                                <span class="nm-ring__value"><t t-out="course['progress']"/>%</span>
+                                            </div>
+                                            <a class="nm-btn nm-btn--primary"
+                                               t-att-href="'/akademi/course/%s' % course['id']">Lanjutkan belajar</a>
+                                        </div>
+                                        <p class="nm-card__detail"><t t-out="course['completed_count']"/> dari <t t-out="course['lesson_count']"/> pelajaran selesai</p>
+                                    </div>
+                                </article>
+                            </t>
+                        </div>
+                    </section>
+                </main>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         Peta course: chapter dan lesson. Status kunci berasal dari
+         akademi.gate di server dan tidak dihitung di sini.
+         ============================================================ -->
+    <template id="portal_course" name="Akademi — Course">
+        <t t-call="portal.frontend_layout">
+            <div class="nm-page nm-page--course" id="wrap"
+                 data-akademi-app="1" t-att-data-api-base="api_base"
+                 t-att-data-course-id="course['id']">
+                <a class="nm-skip" href="#nm-main">Lewati ke konten utama</a>
+
+                <t t-if="draft_preview">
+                    <p class="nm-banner" role="status">Pratinjau draft — publikasi menunggu reviewer</p>
+                </t>
+
+                <header class="nm-topbar">
+                    <a class="nm-brand" href="/akademi" aria-label="Namlah Akademi, ke beranda">
+                        <span class="nm-brand__mark" aria-hidden="true">N</span>
+                        <span>Namlah Akademi</span>
+                    </a>
+                    <nav aria-label="Navigasi akademi">
+                        <a href="/akademi">Jalur belajar</a>
+                        <a t-att-href="'/akademi/course/%s' % course['id']" aria-current="page">Peta jalur</a>
+                    </nav>
+                    <p class="nm-karma"><t t-out="karma"/> karma</p>
+                </header>
+
+                <main id="nm-main" tabindex="-1">
+                    <nav class="nm-breadcrumb" aria-label="Breadcrumb">
+                        <a href="/akademi">Akademi</a>
+                        <span aria-hidden="true">›</span>
+                        <span aria-current="page"><t t-out="course['name']"/></span>
+                    </nav>
+
+                    <section class="nm-course-hero" aria-labelledby="nm-course-title">
+                        <div>
+                            <p class="nm-eyebrow">Jalur belajar</p>
+                            <h1 id="nm-course-title"><t t-out="course['name']"/></h1>
+                            <p class="nm-course-hero__desc"><t t-out="course['summary']"/></p>
+                            <p class="nm-course-hero__meta"><t t-out="course['lesson_count']"/> pelajaran · <t t-out="course['completed_count']"/> selesai</p>
+                        </div>
+                        <div class="nm-ring nm-ring--large" t-att-style="'--nm-progress: %s' % course['progress']"
+                             role="img" t-att-aria-label="course['progress_label']">
+                            <span class="nm-ring__value"><t t-out="course['progress']"/>%</span>
+                        </div>
+                    </section>
+
+                    <t t-if="course_gate">
+                        <section class="nm-remedial nm-remedial--inline" id="nm-remedial-course">
+                            <h2>Ada prasyarat yang belum terpenuhi</h2>
+                            <p><t t-out="course_gate['reason']"/></p>
+                            <ul t-if="course_gate['recommendations']">
+                                <t t-foreach="course_gate['recommendations']" t-as="rec">
+                                    <li>
+                                        <t t-if="rec['lesson_id']">
+                                            <a t-att-href="'/akademi/lesson/%s' % rec['lesson_id']"><t t-out="rec['reason']"/></a>
+                                        </t>
+                                        <t t-else=""><t t-out="rec['reason']"/></t>
+                                    </li>
+                                </t>
+                            </ul>
+                        </section>
+                    </t>
+
+                    <section aria-labelledby="nm-path-heading">
+                        <div class="nm-section-head">
+                            <h2 id="nm-path-heading">Peta pelajaran</h2>
+                            <p>Berurutan, satu ide setiap langkah.</p>
+                        </div>
+
+                        <t t-if="not tree['sections']">
+                            <div class="nm-empty">
+                                <h3>Peta belum tersedia</h3>
+                                <p>Pelajaran akan muncul setelah konten disiapkan.</p>
+                            </div>
+                        </t>
+
+                        <ol class="nm-path" t-if="tree['sections']">
+                            <t t-foreach="tree['sections']" t-as="section">
+                                <li class="nm-section">
+                                    <h3 t-att-id="'nm-section-%s' % section['id']"><t t-out="section['name']"/></h3>
+                                    <ul class="nm-lessons">
+                                        <t t-foreach="section['lessons']" t-as="item">
+                                            <li>
+                                                <t t-if="item['lock']">
+                                                    <div class="nm-node nm-node--locked"
+                                                         t-att-data-gate-code="item['code']">
+                                                        <span class="nm-node__icon" aria-hidden="true">•</span>
+                                                        <span class="nm-node__name"><t t-out="item['name']"/></span>
+                                                        <span class="nm-node__label">Terkunci</span>
+                                                    </div>
+                                                    <p class="nm-node__reason"><t t-out="item['reason']"/></p>
+                                                </t>
+                                                <t t-else="">
+                                                    <a class="nm-node" t-att-href="'/akademi/lesson/%s' % item['id']">
+                                                        <span class="nm-node__icon" aria-hidden="true">→</span>
+                                                        <span class="nm-node__name"><t t-out="item['name']"/></span>
+                                                        <span class="nm-node__label"><t t-out="item['type']"/></span>
+                                                        <span class="nm-node__meta" t-if="item['duration']"><t t-out="item['duration']"/> menit</span>
+                                                    </a>
+                                                </t>
+                                            </li>
+                                        </t>
+                                    </ul>
+                                </li>
+                            </t>
+                        </ol>
+                    </section>
+                </main>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         Pemutar lesson: satu soal per layar, hint tiga level,
+         feedback reason-first, dan panel remedial untuk gate 403.
+         ============================================================ -->
+    <template id="portal_lesson" name="Akademi — Lesson">
+        <t t-call="portal.frontend_layout">
+            <div class="nm-page nm-page--lesson" id="wrap"
+                 data-akademi-app="1" t-att-data-api-base="api_base"
+                 t-att-data-course-id="lesson['course_id']"
+                 t-att-data-lesson-id="lesson['id']"
+                 t-att-data-gate-code="lesson['gate']['code']">
+                <a class="nm-skip" href="#nm-main">Lewati ke konten utama</a>
+
+                <t t-if="draft_preview">
+                    <p class="nm-banner" role="status">Pratinjau draft — publikasi menunggu reviewer</p>
+                </t>
+
+                <header class="nm-topbar">
+                    <a class="nm-brand" href="/akademi" aria-label="Namlah Akademi, ke beranda">
+                        <span class="nm-brand__mark" aria-hidden="true">N</span>
+                        <span>Namlah Akademi</span>
+                    </a>
+                    <nav aria-label="Navigasi akademi">
+                        <a t-att-href="'/akademi/course/%s' % lesson['course_id']">Peta jalur</a>
+                    </nav>
+                    <p class="nm-karma"><t t-out="karma"/> karma</p>
+                </header>
+
+                <main id="nm-main" tabindex="-1">
+                    <nav class="nm-breadcrumb" aria-label="Breadcrumb">
+                        <a href="/akademi">Akademi</a>
+                        <span aria-hidden="true">›</span>
+                        <a t-att-href="'/akademi/course/%s' % lesson['course_id']"><t t-out="lesson['course_name']"/></a>
+                        <span aria-hidden="true">›</span>
+                        <span aria-current="page"><t t-out="lesson['name']"/></span>
+                    </nav>
+
+                    <!-- Gate server: konten terkunci tidak pernah dirender. -->
+                    <t t-if="lesson['gate']['lock']">
+                        <section class="nm-remedial nm-remedial--full" id="nm-remedial"
+                                 t-att-data-gate-code="lesson['gate']['code']">
+                            <p class="nm-eyebrow">Prasyarat belum terpenuhi</p>
+                            <h1>Pelajarannya masih terkunci</h1>
+                            <p class="nm-remedial__reason" id="nm-remedial-reason"><t t-out="lesson['gate']['reason']"/></p>
+                            <ul id="nm-remedial-list" t-if="lesson['gate']['recommendations']">
+                                <t t-foreach="lesson['gate']['recommendations']" t-as="rec">
+                                    <li>
+                                        <t t-if="rec['lesson_id']">
+                                            <a t-att-href="'/akademi/lesson/%s' % rec['lesson_id']"><t t-out="rec['reason']"/></a>
+                                        </t>
+                                        <t t-else=""><t t-out="rec['reason']"/></t>
+                                        <span t-if="rec['est_min']">· ≈ <t t-out="rec['est_min']"/> menit</span>
+                                    </li>
+                                </t>
+                            </ul>
+                            <a class="nm-btn nm-btn--primary"
+                               t-att-href="'/akademi/course/%s' % lesson['course_id']">Kembali ke peta jalur</a>
+                        </section>
+                    </t>
+
+                    <t t-else="">
+                        <section class="nm-player" aria-labelledby="nm-lesson-title">
+                            <div class="nm-player__head">
+                                <div>
+                                    <p class="nm-eyebrow"><t t-out="lesson['type']"/> · <t t-out="lesson['course_name']"/></p>
+                                    <h1 id="nm-lesson-title"><t t-out="lesson['name']"/></h1>
+                                    <p class="nm-player__progress">Bagian <t t-out="lesson['position']"/> dari <t t-out="lesson['total']"/></p>
+                                </div>
+                                <div class="nm-ring" t-att-style="'--nm-progress: %s' % (lesson['position'] * 100 // lesson['total'])"
+                                     role="img" t-att-aria-label="'Bagian %s dari %s' % (lesson['position'], lesson['total'])">
+                                    <span class="nm-ring__value"><t t-out="lesson['position']"/>/<t t-out="lesson['total']"/></span>
+                                </div>
+                            </div>
+
+                            <div class="nm-player__body" t-if="lesson['body_html']" t-raw="lesson['body_html']"/>
+
+                            <t t-if="not lesson['problems']">
+                                <div class="nm-empty">
+                                    <h2>Belum ada soal interaktif</h2>
+                                    <p>Isi pelajaran ini sudah bisa dibaca. Soal latihan sedang disiapkan reviewer.</p>
+                                </div>
+                            </t>
+
+                            <t t-if="lesson['problems']">
+                                <t t-set="problem" t-value="lesson['problems'][0]"/>
+                                <article class="nm-question"
+                                         t-att-data-problem-id="problem['id']"
+                                         t-att-data-type="problem['type']"
+                                         t-att-data-api-base="api_base"
+                                         aria-labelledby="nm-question-heading">
+                                    <div class="nm-question__head">
+                                        <h2 id="nm-question-heading">Satu keputusan dulu</h2>
+                                        <p class="nm-question__meta">Soal <t t-out="problem['code']"/> · ≈2 menit</p>
+                                    </div>
+
+                                    <div class="nm-question__stem" role="group" t-att-aria-label="problem['stem_alt']"
+                                         t-raw="problem['stem_html']"/>
+
+                                    <form id="nm-answer-form" class="nm-answer" novalidate="novalidate">
+                                        <t t-if="problem['choices']">
+                                            <fieldset>
+                                                <legend>Pilih satu jawaban</legend>
+                                                <t t-foreach="problem['choices']" t-as="choice">
+                                                    <div class="nm-option">
+                                                        <input t-att-id="'nm-choice-%s' % choice_index"
+                                                               type="radio" name="answer"
+                                                               t-att-value="choice['key']"/>
+                                                        <label t-att-for="'nm-choice-%s' % choice_index">
+                                                            <span class="nm-option__key" aria-hidden="true"><t t-out="choice['key']"/></span>
+                                                            <span><t t-out="choice['label']"/></span>
+                                                        </label>
+                                                    </div>
+                                                </t>
+                                            </fieldset>
+                                        </t>
+
+                                        <t t-if="problem['type'] == 'numeric_unit'">
+                                            <div class="nm-field-row">
+                                                <div class="nm-field">
+                                                    <label for="nm-answer-value">Nilai</label>
+                                                    <input id="nm-answer-value" name="answer_value" type="text"
+                                                           inputmode="decimal" autocomplete="off"
+                                                           placeholder="Misalnya 2,5"/>
+                                                </div>
+                                                <div class="nm-field nm-field--unit">
+                                                    <label for="nm-answer-unit">Satuan</label>
+                                                    <input id="nm-answer-unit" name="answer_unit" type="text"
+                                                           autocomplete="off" t-att-value="problem['unit']"/>
+                                                </div>
+                                            </div>
+                                        </t>
+
+                                        <t t-if="problem['type'] == 'short_reasoning'">
+                                            <div class="nm-field">
+                                                <label for="nm-answer-reason">Jawaban singkat (maksimal tiga kalimat)</label>
+                                                <textarea id="nm-answer-reason" name="answer_reason" rows="3"></textarea>
+                                            </div>
+                                        </t>
+
+                                        <t t-if="problem['type'] == 'sim_param'">
+                                            <div class="nm-field">
+                                                <label for="nm-answer-value">Nilai parameter</label>
+                                                <input id="nm-answer-value" name="answer_value" type="text"
+                                                       inputmode="decimal" autocomplete="off"/>
+                                            </div>
+                                        </t>
+
+                                        <div class="nm-confidence">
+                                            <label for="nm-confidence">Seberapa yakin kamu?</label>
+                                            <input id="nm-confidence" name="confidence" type="range"
+                                                   min="1" max="5" step="1" value="3"/>
+                                            <output id="nm-confidence-value" for="nm-confidence">Cukup yakin</output>
+                                            <p class="nm-sr-only">1 Tebakan, 2 Kurang yakin, 3 Cukup yakin, 4 Yakin, 5 Sangat yakin.</p>
+                                        </div>
+
+                                        <div class="nm-actions">
+                                            <button class="nm-btn nm-btn--primary" type="submit">Cek jawaban</button>
+                                            <button class="nm-btn nm-btn--ghost" type="button" id="nm-skip">Lewati dulu</button>
+                                        </div>
+                                    </form>
+
+                                    <section class="nm-hints" aria-labelledby="nm-hints-heading">
+                                        <h3 id="nm-hints-heading">Petunjuk bertahap</h3>
+                                        <p>Petunjuk muncul setelah kamu mencoba menjawab.</p>
+                                        <button class="nm-btn nm-btn--hint" type="button" id="nm-hint-button">Petunjuk (−5 karma)</button>
+                                        <t t-foreach="[1, 2, 3]" t-as="level">
+                                            <details class="nm-hint" t-att-data-level="level" hidden="hidden">
+                                                <summary>Petunjuk <t t-out="level"/></summary>
+                                                <p class="nm-hint__text"></p>
+                                            </details>
+                                        </t>
+                                    </section>
+
+                                    <div class="nm-feedback" id="nm-feedback" role="status"
+                                         aria-live="polite" aria-atomic="true" hidden="hidden">
+                                        <p class="nm-feedback__title" id="nm-feedback-title"></p>
+                                        <ol class="nm-feedback__reasons" id="nm-feedback-reasons"></ol>
+                                        <p class="nm-feedback__karma" id="nm-feedback-karma"></p>
+                                    </div>
+
+                                    <section class="nm-stepper" id="nm-explanation" hidden="hidden"
+                                             aria-labelledby="nm-explanation-heading">
+                                        <h3 id="nm-explanation-heading">Pembahasan</h3>
+                                        <p class="nm-stepper__count" id="nm-step-count"></p>
+                                        <p class="nm-stepper__text" id="nm-step-text"></p>
+                                        <div class="nm-actions">
+                                            <button class="nm-btn nm-btn--ghost" type="button" id="nm-step-prev">Sebelumnya</button>
+                                            <button class="nm-btn nm-btn--ghost" type="button" id="nm-step-next">Selanjutnya</button>
+                                        </div>
+                                    </section>
+
+                                    <section class="nm-remedial" id="nm-remedial" hidden="hidden">
+                                        <h3>Prasyarat belum terpenuhi</h3>
+                                        <p id="nm-remedial-reason"></p>
+                                        <ul id="nm-remedial-list"></ul>
+                                    </section>
+
+                                    <p class="nm-save-status" id="nm-save-status" role="status" aria-live="polite">Belum ada jawaban dikirim.</p>
+                                    <p class="nm-offline" id="nm-offline" role="status" hidden="hidden"></p>
+                                </article>
+                            </t>
+
+                            <p class="nm-note" t-if="lesson['has_more']">Soal berikutnya muncul setelah soal ini selesai.</p>
+                        </section>
+                    </t>
+                </main>
+            </div>
+        </t>
+    </template>
+
+</odoo>
