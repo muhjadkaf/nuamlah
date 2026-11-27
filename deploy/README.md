@@ -64,6 +64,20 @@ Modul pendukung yang harus ada di `addons_path`:
 - `namlah-odoo-addons` (repo ini)
 - OCA `account-financial-tools` branch `20.0` (modul `account_usability`)
 
+### Allow-list origin login Flutter
+
+Endpoint `/api/auth/login` menolak request POST dengan `Origin`/`Referer` di luar
+daftar berikut (respons `403 Origin/Referer tidak diizinkan.`):
+
+```text
+namlah.security.allowed_origins = https://app.lokal.or.id, https://nml.lokal.or.id, https://namlah.lokal.or.id
+namlah.web_base_url             = https://app.lokal.or.id
+```
+
+Keduanya adalah `ir.config_parameter` di DB `nml` (bukan file di repo). Identifier
+boleh email, nomor HP, Semut-ID, atau login polos seperti `admin`. Setelah mengubah
+parameter, tidak perlu restart jika tidak mengubah kode Python.
+
 ## Verifikasi cepat
 
 ```bash

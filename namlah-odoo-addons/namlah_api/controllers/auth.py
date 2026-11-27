@@ -48,6 +48,11 @@ def _resolve_identifier(identifier):
         found = users.search([('login', 'ilike', text)], limit=1)
         return found or None
 
+    # 1b) Login polos (mis. `admin`) — sesuai kontrak identifier.
+    found = users.search([('login', '=ilike', text), ('active', '=', True)], limit=1)
+    if found:
+        return found
+
     digits = ''.join(ch for ch in text if ch.isdigit())
     if 8 <= len(digits) <= 16 and all(ch.isdigit() or ch in '+()-. ' for ch in text):
         # 2) Nomor HP/WA — cocokkan 9 digit terakhir pada phone partner.
