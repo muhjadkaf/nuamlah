@@ -22,6 +22,16 @@ Yang tua tidak menjawab. Bukan karena ia tidak tahu, melainkan karena pertanyaan
 
 Yang muda itu mencoba menghitung paku kecil di sekeliling pintu. Ia sampai pada seratus, lalu berhenti. Angka seratus tidak salah; yang salah adalah kebiasaan mencari akhir pada sesuatu yang memang tidak dirancang untuk berakhir di situ. Ia memandang ke arah pintu berikutnya, dan pintu berikutnya lagi. Semuanya memiliki paku yang sama, pada jarak yang sama, dengan kilaunya yang sama. Ia menyadari bahwa ia tidak sedang menghitung pintu. Ia sedang menunggu sesuatu yang tidak akan datang, dan penantian itu tidak ada gunanya di sini.
 
+Yang tua mengamati jari-jari yang berhenti di paku keseratus itu. Ia tidak menyuruhnya melanjutkan. Ia hanya meletakkan telapaknya sendiri di atas daun pintu, berdekatan dengan bahu yang tadi menekan. Logam itu tetap sejuk, bahkan di titik yang baru saja disentuh. Tidak ada bekas hangat, tidak ada gesekan yang terdengar. Yang muda menarik napas dan mengeluarkannya perlahan; suaranya tidak bergema di tembok, seolah udara di sana tidak pernah menyimpan bunyi lebih lama dari satu tarikan.
+
+"Seratus itu bukan akhir," kata yang tua.
+
+"Aku tahu," jawab yang muda. "Itu cuma tempat jariku berhenti."
+
+"Berhenti boleh. Menyangka itu akhir yang tidak boleh."
+
+Yang muda memandang tangannya sendiri, lalu mengepalkannya. Kuku yang tadi menyentuh paku tidak meninggalkan goresan. Ia membiarkan kepalan itu mengendur, lalu menggosok ibu jari ke telapak yang lain sampai kulitnya berbunyi pelan. Ia berhenti karena suara itu terlalu mirip dengan sesuatu yang hampir ia kenal. Ada keinginan untuk membuktikan sesuatu pada engsel itu, tetapi keinginan itu tidak ia beri nama, dan karena tidak diberi nama, ia tidak menjadi perintah.
+
 Cahaya di kota itu tidak punya jam. Ia tidak datang lebih tajam di awal dan lebih lemah di akhir. Tidak ada bayang yang berpindah di tembok untuk mengukur siang, tidak ada waktu yang bisa disebut pagi. Karena itu pula mereka tidak pernah bosan. Bosan memerlukan pergantian hari; ia perlu sesuatu yang sama berulang kali dan tetap terasa berbeda. Di sini yang sama tetap sama, dan itu bukan penjara, melainkan keadaan yang tidak pernah mereka bandingkan dengan apa pun. Yang tua pernah menjelaskannya dengan satu kalimat: "Kemarin tidak punya tempat di sini, sebab kemarin memerlukan hari yang sudah pergi." Yang muda mengangguk, walaupun ia tidak sepenuhnya mengerti maksud kata *pergi*.
 
 Di menara Jābalqā ada dua belas ribu pejuang. Mereka menanti hari kebangkitan al-Qā’im dengan cara yang tidak menyerupai penantian orang di dunia lain. Tidak ada yang menggeser kaki karena lelah berdiri. Tidak ada yang menghitung hari, sebab hari tidak pernah datang untuk dihitung. Tombak mereka berdiri tegak, dan cahaya jatuh di atas tombak itu tanpa membuat bayang di lantai. Seorang dari mereka memandang ke arah Jābarsā, lalu memandang ke arah sebaliknya. Dua kota itu saling mengetahui tanpa pernah saling mengunjungi. Penjaga tidak pernah melihat siapa pun mendekat, dan ketiadaan itu bukan kecurigaan. Ia adalah kebiasaan yang tidak pernah terganggu. Bila ada yang bertanya berapa lama mereka menanti, jawabannya bukan angka. Jawabannya adalah tangan yang masih menggenggam tombak, seolah baru saja menerimanya.
@@ -246,11 +256,13 @@ Seorang malaikat yang lewat di sana berhenti. "Takut akan apa?" tanyanya.
 
 Malaikat itu tidak menjawab. Ia tidak hendak mengurangi takut itu, dan tidak pula menambahnya. Ia hanya mencatat bahwa ketakutan dapat berdiri tanpa bayang, seperti cahaya dapat berdiri tanpa matahari. Ia berdiri di bumi putih itu selama beberapa saat, lalu pergi. Suara tangisnya tetap pelan di belakangnya, tidak berubah walaupun ia pergi atau datang.
 
-Di lembar yang kelak dikumpulkan, dua suara berdiri berdampingan di dekat kisah itu. Lembar itu belum ditulis pada waktu malaikat tadi lewat; ia akan ditulis kemudian, oleh tangan yang tidak pernah melihat bumi putih itu. Namun perdebatan itu disimpan di sini, di sela kisah, karena batasnya sudah dijaga sejak awal.
+Ia membawa satu baris pulang, bukan jawaban: *takut yang tidak pernah melihat*. Sepanjang jalan ia memikirkan kata *belum*. Kata itu tidak berarti sebentar lagi, dan tidak pula berarti tidak akan pernah. Ia hanya berdiri di antaranya, seperti biji sawi di telapak yang belum dipindahkan. Ia tidak mempercepat langkah. Ia tidak ingin tangis itu berubah menjadi tuntutan untuk segera dijawab. Di bumi putih itu, menangis bukan permintaan; ia hanya cara tetap berada di tempat ketika tidak ada yang bisa dikatakan. Malaikat itu mengerti sejauh itu, lalu berhenti di situ juga.
 
-"Ada yang mengatakan," kata suara pertama, "bahwa di balik bumi putih itu terbentang ‘ālam al-mithāl dengan segala isinya. Bukan bayang, bukan perlambang, melainkan dunia penuh yang berdiri sendiri."
+Di lembar yang kelak dikumpulkan, dua tokoh berdiri berdampingan di dekat kisah itu: seorang penanya dan Majlisi, penghimpun riwayat itu. Lembar itu belum ditulis pada waktu malaikat tadi lewat; ia akan ditulis kemudian, oleh tangan yang tidak pernah melihat bumi putih itu. Namun perdebatan itu disimpan di sini, di sela kisah, karena batasnya sudah dijaga sejak awal.
 
-"Bila dikatakan demikian, itu berlebihan," jawab suara kedua. "Majlisi menolak klaim seperti itu sebagai khurafat. Yang masih bisa diterima hanyalah أجساد مثالية. Dan kata مثال في العرش dalam doa Jawshan dibaca sebagai simbol, bukan peta yang bisa dipijak."
+"Ada yang mengatakan," kata penanya, "bahwa di balik bumi putih itu terbentang ‘ālam al-mithāl dengan segala isinya. Bukan bayang, bukan perlambang, melainkan dunia penuh yang berdiri sendiri."
+
+"Bila dikatakan demikian, itu berlebihan," jawab Majlisi. "Aku menolak klaim seperti itu sebagai khurafat. Yang masih bisa diterima hanyalah أجساد مثالية. Dan kata مثال في العرش dalam doa Jawshan kubaca sebagai simbol, bukan peta yang bisa dipijak."
 
 "Lalu apa yang terjadi pada yang menangis itu?"
 
@@ -260,9 +272,9 @@ Di lembar yang kelak dikumpulkan, dua suara berdiri berdampingan di dekat kisah 
 
 "Karena disebut bukan berarti dipijak. Ada kata yang berfungsi sebagai penunjuk arah, bukan sebagai tanah."
 
-Keduanya tidak saling mengalahkan. Lembar itu tidak memihak. Ia hanya menyimpan dua suara itu berdampingan, dengan satu garis di antaranya—garis yang berfungsi seperti dinding kota: bukan untuk menahan serangan, melainkan untuk menunjukkan di mana pertanyaan berhenti. Di dunia tempat dua kota bercahaya tanpa sumber yang ditunjuk, batas seperti itu bukan kekurangan. Ia adalah bentuk kejujuran.
+Keduanya tidak saling mengalahkan. Lembar itu tidak memihak. Ia hanya menyimpan dua tokoh itu berdampingan, dengan satu garis di antaranya—garis yang berfungsi seperti dinding kota: bukan untuk menahan serangan, melainkan untuk menunjukkan di mana pertanyaan berhenti. Di dunia tempat dua kota bercahaya tanpa sumber yang ditunjuk, batas seperti itu bukan kekurangan. Ia adalah bentuk kejujuran.
 
-Selesai menulis, kedua suara itu menjauh. Di tempat yang mereka tinggalkan, kisah kaum Musa tetap berdiri, dan tangis di bumi putih tetap pelan. Sementara itu, di barisan yang dipercaya, seseorang berdiri terlalu tepat.
+Selesai menulis, kedua tokoh itu menjauh. Di tempat yang mereka tinggalkan, kisah kaum Musa tetap berdiri, dan tangis di bumi putih tetap pelan. Sementara itu, di barisan yang dipercaya, seseorang berdiri terlalu tepat.
 
 * * *
 

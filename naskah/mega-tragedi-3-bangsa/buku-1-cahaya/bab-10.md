@@ -2,7 +2,7 @@
 
 > *"Api memakan persembahan Hābīl dan menjauhi Qābīl."*
 
-Habil mencangklong kambing itu sebelum matahari naik. Ia memilih yang kandungannya paling penuh, yang bulunya masih bersih dari duri, yang langkahnya tidak sering tersandung di batu. Susunya keluar hangat, hampir lebih hangat dari telapaknya sendiri, dan busanya naik pelan ke bibir mangkuk. Ia menunggu busa itu turun sebelum menutupnya dengan daun. Lemaknya ia ambil dari bagian yang mengkilap, bukan dari yang sudah mengering. Ia tidak banyak mengambil. Ia mengambil yang terbaik, dan yang terbaik ternyata tidak pernah berjumlah banyak.
+Habil memerah kambing itu sebelum matahari naik. Ia memilih yang kandungannya paling penuh, yang bulunya masih bersih dari duri, yang langkahnya tidak sering tersandung di batu. Susunya keluar hangat, hampir lebih hangat dari telapaknya sendiri, dan busanya naik pelan ke bibir mangkuk. Ia menunggu busa itu turun sebelum menutupnya dengan daun. Lemaknya ia ambil dari bagian yang mengkilap, bukan dari yang sudah mengering. Ia tidak banyak mengambil. Ia mengambil yang terbaik, dan yang terbaik ternyata tidak pernah berjumlah banyak.
 
 Ia mencium lemak itu sebelum memasukkannya ke dalam mangkuk. Bau itu tidak kuat, tetapi ia tidak salah: lemak yang baik tidak pernah perlu dibuktikan dengan bau yang menyengat. Ia memisahkan sedikit susu yang keluar lebih dulu, menuangnya ke tanah supaya yang masuk ke mangkuk adalah yang datang setelahnya. Tidak ada yang melihatnya melakukan ini. Ia tetap melakukannya dengan gerakan yang sama seperti kemarin, karena kebiasaan yang baik tidak berubah hanya karena tidak ada yang menonton.
 
@@ -40,13 +40,17 @@ Qabil tertawa, pendek, hampir marah. "Kau selalu seperti itu. Kau biarkan aku me
 
 Ia mengikat karungnya lebih keras. Di dalam dirinya sesuatu sedang diberi nama untuk pertama kalinya. Kufur sudah lama punya nama—ia pernah mendengar kisah itu, tentang api yang menolak arah, tentang tangan yang lebih percaya pada qiyās daripada pada perintah. Rakus juga sudah punya nama, sejak buah di kebun dulu diambil lebih cepat daripada doa diucapkan. Tetapi yang sedang ia rasakan sekarang belum punya nama yang ia kenal. Ia hanya tahu rasanya: bukan marah, bukan lapar, melainkan pengukuran. Ia sedang mengukur susu itu dengan karungnya, dan karungnya kalah.
 
-Ia tidak menyebut hasad. Nama itu belum ia cari. Yang ia cari adalah alasan agar pengukuran itu terasa adil.
+Ia tidak menyebut hasad. Nama itu belum ia cari. Yang ia cari adalah alasan agar pengukuran itu terasa adil. Ia tidak melihat awan gelap turun di atas padang itu. Yang ia lihat hanyalah mangkuk di tangan saudaranya, dan caranya sendiri memegang karung. Perbandingan itu terlalu mudah dibaca sampai ia tidak memerlukan langit untuk mengatakannya.
 
 Sebaliknya, ia memikirkan tangan Habil tadi, yang memisahkan susu pertama dengan begitu santai. Ia tidak melihat kebiasaan di sana. Ia melihat keunggulan. Dan keunggulan yang dilihat dengan cara itu selalu berubah menjadi jarak.
 
 Ia pernah mendengar kisah buah itu—tentang tangan yang mengambil lebih cepat daripada kata yang diucapkan—dan ia tidak pernah mengira kisah itu akan dekat dengan dirinya. Rakus, kata orang. Ia mengangguk saat mendengarnya dulu, seolah itu dosa orang lain. Kini ia mulai mengerti bahwa dosa itu punya jari-jari yang sama dengan jarinya sendiri.
 
-Habil mulai berjalan ke arah tungku. Qabil mengikuti, satu langkah di belakangnya. Karung itu bergesekan dengan pinggulnya. Sesekali ia memandang mangkuk di tangan saudaranya, lalu memandang tangannya sendiri. Tangannya kaku karena menggenggam. Ia tidak menyadari bahwa ia sudah mengepalkan batu kecil sejak tadi, di saku kainnya, sebelum ia memutuskan apa pun tentang batu itu.
+Habil mulai berjalan ke arah tungku. Qabil mengikuti, satu langkah di belakangnya. Jalan itu menurun sebentar, lalu naik, dan debunya menempel di pergelangan kaki mereka dengan warna yang sama. Habil memegang mangkuknya lebih tinggi ketika melewati batu yang menonjol. Ia tidak menoleh untuk memastikan Qabil masih ada di belakang; ia sudah mendengar bunyi biji di karung itu sejak tadi, dan bunyi itu tidak pernah berhenti.
+
+Ada satu gerakan kecil yang ia lakukan di tengah jalan: ia berhenti, membalik daun penutup mangkuknya, lalu membiarkannya terbuka sedikit supaya uap tidak menggenang terlalu lama. Ia tidak tahu mengapa ia melakukan itu. Mungkin karena susu yang baik tidak boleh disimpan terlalu rapat, mungkin karena tangannya ingin tetap sibuk. Yang jelas, ia tidak melakukannya supaya Qabil melihat. Ia tidak pernah melakukan apa pun supaya Qabil melihat.
+
+Karung itu bergesekan dengan pinggulnya. Sesekali ia memandang mangkuk di tangan saudaranya, lalu memandang tangannya sendiri. Tangannya kaku karena menggenggam. Ia tidak menyadari bahwa ia sudah mengepalkan batu kecil sejak tadi, di saku kainnya, sebelum ia memutuskan apa pun tentang batu itu.
 
 Di depan mereka, api sudah menunggu. Kayu bakarnya tersusun rapi, kering, dan belum tersentuh. Tidak ada yang menyalakannya dengan tangan; ia menyala ketika waktunya tiba, seperti segala sesuatu yang tidak memerlukan perantara untuk menjadi. Habil meletakkan mangkuknya lebih dulu. Qabil meletakkan karungnya di sebelahnya, bukan di atasnya, dengan jarak yang sengaja ia jaga. Ia ingin api itu melihat dua benda yang berdekatan supaya perbandingannya tidak bisa dihindari.
 
@@ -64,7 +68,7 @@ Kemudian api berpaling.
 
 Ia berpaling bukan karena karung itu lebih jauh, bukan karena kayu di bawahnya lebih kering, bukan pula karena ada yang menyuruhnya. Ia berpaling dengan cara api berpaling: panasnya tetap, arahnya yang berubah. Ujung lidah itu berhenti tepat di tepi karung, lalu menarik diri. Bijinya tidak hangus. Daunnya tidak berubah warna. Yang terjadi hanyalah bagian karung yang paling dekat menjadi sedikit lebih hangat, lalu kembali dingin ketika angin lewat. Qabil merasakan dingin itu lebih jelas daripada Habil merasakan panas. Ia memandang karungnya, menunggu ada yang terbakar, dan tidak ada yang terbakar.
 
-Itu lebih sulit ditanggung daripada dibakar.
+Itu lebih sulit ditanggung daripada dibakar. Qabil merasakan panas api di pipi kirinya, dan dingin dari karung yang tidak tersentuh di pipi kanannya. Dua suhu itu berbeda hanya beberapa jengkal, dan ia tidak bisa menyatukannya dengan alasan apa pun. Ia menyusun penjelasan di kepalanya—ladangku tandus, bijiku kecil, musim tidak baik—tetapi setiap penjelasan runtuh begitu ia memandang mangkuk yang masih ditemani api. Penjelasan itu menjelaskan keadaan. Ia tidak menjelaskan pilihan.
 
 "Lihat," katanya. Suaranya keluar lebih keras dari yang ia maksud. "Ia tidak menyentuhnya."
 
@@ -82,7 +86,7 @@ Qabil menggigit bibir. Di pipinya ada panas dari api yang tidak menyentuh karung
 
 Ia tidak melihat bahwa yang buruk bukan bijinya. Yang buruk adalah tangan yang memilih biji itu sambil tahu ada yang lebih baik. Ia tidak melihat itu karena ia sedang terlalu sibuk melihat tangan Habil. Tangan itu tidak gemetar. Tangan itu tidak membela. Tangan itu bahkan tidak menutup mangkuk yang sudah setengah kosong, seolah ia tidak sedang menang.
 
-"Kau tidak perlu menang," kata Qabil, hampirnya mengeluarkan tuduhan. "Kau sudah menang tanpa melakukan apa pun."
+"Kau tidak perlu menang," kata Qabil, hampir mengeluarkan tuduhan. "Kau sudah menang tanpa melakukan apa pun."
 
 "Aku melakukan apa yang aku bawa."
 
@@ -99,6 +103,20 @@ Qabil memandang leher Habil, lalu mangkuknya, lalu api. Ia ingin bertanya apakah
 "Itu yang kumaksud. Kau tetap utuh."
 
 Habil memandang tangannya sendiri. "Aku tidak tahu harus menjawab apa."
+
+Qabil berjongkok di samping karungnya. Dari dekat, biji-biji itu tidak lagi terlihat seperti gandum; ia terlihat seperti kerikil yang sengaja dikumpulkan. Ia memasukkan satu biji ke mulut, lalu mengeluarkannya lagi sebelum sempat mengunyah. Rasanya masih pahit. Ia tidak tahu mengapa ia masih menyimpannya di karung, padahal api sudah selesai mengatakan apa yang perlu dikatakan.
+
+"Besok aku akan membawa yang terbaik," katanya.
+
+Habil memandangnya. "Itu yang seharusnya dari tadi."
+
+"Kau tidak mengerti. Kalau aku membawa yang terbaik, aku tidak tahu apakah api akan menerimanya karena bijinya atau karena aku sudah belajar."
+
+"Api tidak peduli siapa yang belajar. Ia hanya menyentuh apa yang ada di depannya."
+
+"Maka aku tidak punya alasan untuk gagal lagi," sahut Qabil. Ia berdiri, dan suaranya terdengar lebih ringan daripada wajahnya.
+
+Habil tidak menjawab. Ia membalik mangkuknya sekali lagi, lalu menepuknya dengan telapak sampai bunyinya berubah dari pelan menjadi kosong. Di ujung kayu yang hitam itu ada abu yang masih mengepul, hitam dan halus, menempel di jari siapa pun yang terlalu dekat. Habil menjauhkan jarinya. Ia tidak mengambil abu itu untuk mengolesi sesuatu. Ia membiarkannya tetap di kayu, karena api sudah selesai dan abu bukan pesan.
 
 Qabil memandang mangkuk itu lagi. Susu yang tersisa masih hangat. Ia ingin sekali ada yang menuangkan sedikit ke karungnya, supaya api menjadi bingung dan persembahan mereka berdua diterima. Ia ingin Habil melakukan itu, bukan karena Habil kalah, melainkan karena Habil sanggup. Tetapi Habil tidak bergerak. Ia membiarkan api selesai melakukan pekerjaannya. Ia tidak menawarkan bagiannya. Ia tidak merasa perlu membuktikan bahwa ia benar dengan cara membuat saudaranya ikut benar.
 
@@ -120,7 +138,7 @@ Matahari berada di titik tertinggi. Bayang batu itu pendek, hampir tidak ada. Ad
 
 Ia datang untuk meletakkan batu ini. Ia tidak datang untuk pulang.
 
-Wasiat itu masih ada padanya, tersimpan bukan di karung, melainkan di urutan ingatan yang sudah ia ulang berkali-kali sejak turun dari langit. Ia belum menyerahkannya. Ada yang harus iajumpai lebih dulu, ada tangan yang harus ia genggam sebelum kata-kata itu berpindah. Ia belum bertemu anaknya yang paling muda sejak perjalanan ini dimulai. Maka ia menunda. Penundaan itu bukan kelalaian; ia seperti orang yang membawa obat dan menunggu sampai yang sakit duduk di hadapannya.
+Wasiat itu masih ada padanya, tersimpan bukan di karung, melainkan di urutan ingatan yang sudah ia ulang berkali-kali sejak turun dari langit. Ia belum menyerahkannya. Ada yang harus ia jumpai lebih dulu, ada tangan yang harus ia genggam sebelum kata-kata itu berpindah. Ia belum bertemu anaknya yang paling muda sejak perjalanan ini dimulai. Maka ia menunda. Penundaan itu bukan kelalaian; ia seperti orang yang membawa obat dan menunggu sampai yang sakit duduk di hadapannya.
 
 Ia duduk di atas tumitnya di dekat batu itu. Tenda yang dulu dipasang untuknya masih berdiri, kainnya menguning oleh debu tetapi tidak robek. Ia menarik ujung lipatan yang ia buat sendiri ketika tenda itu dipasang, lalu melepaskannya. Kain itu kembali ke bentuk semula. Ia mengulanginya sekali lagi, bukan karena ada yang perlu diperbaiki, melainkan karena tangannya sedang mencari sesuatu yang bisa ia jadikan ukuran. Di padang timur, anak-anaknya sedang melakukan hal yang sama dengan cara yang berbeda: mengukur satu sama lain. Adam tidak tahu itu. Ia hanya merasakan bahwa ada yang tidak beres di ujung penglihatannya, seperti gigihnya angin yang belum sampai.
 
@@ -132,15 +150,15 @@ Ia memilih untuk menginap satu malam lagi di sisi batu itu. Besok ia akan mengam
 
 Keputusan itu ia buat dengan tangan yang masih memegang cincin, dan ia tidak tahu bahwa di padang timur, keputusan lain sudah diambil tanpa ia saksikan. Tidak ada suara yang menghentikan tangan itu. Tidak ada yang lebih tua yang berdiri di antara dua orang bersaudara. Tragedi pertama dalam keluarga ini tidak memerlukan medan perang; ia hanya memerlukan dua hasil usaha yang diletakkan berdampingan, dan salah satu tangan yang tidak sanggup melihat hasilnya diterima.
 
-Seekor burung melintas tinggi di atas tenda, menuju timur. Adam mengikutinya dengan mata sampai ia hilang di balik bukit. Burung itu tidak membawa pesan. Ia hanya terbang.
+Seekor burung melintas tinggi di atas tenda, menuju timur. Adam mengikutinya dengan mata sampai ia hilang di balik bukit. Burung itu tidak membawa pesan. Ia hanya terbang. Adam tidak menyebut arahnya. Ia hanya mengingat bahwa ia pernah mengikuti burung lain dengan cara yang sama, dan bahwa ada kalanya yang diikuti tidak tahu bahwa ia sedang diikuti. Ia tidak tahu mengapa pikiran itu datang sekarang. Ia hanya membiarkannya lewat, seperti ia membiarkan angin lewat dengan ujung kain tenda.
 
-Di bawah cahaya yang makin meredup, Adam memindahkan batu itu beberapa jari agar tidurnya tidak menggesernya. Lalu ia berbaring, dengan cincin masih di jari dan wasiat masih utuh di ingatannya.
+Di bawah cahaya yang makin meredup, Adam memindahkan batu itu beberapa jari agar tidurnya tidak menggesernya. Udara di sisi batu itu lebih dingin dari udara di sisi tenda. Ia menutup batu itu dengan kain tipis, bukan untuk menyembunyikannya, melainkan supaya debu malam tidak menempel di sisi yang sudah ia gosok. Tangannya melakukan itu dengan hati-hati, seperti orang yang menutup mangkuk supaya hangatnya tidak hilang sebelum orang yang akan menerimanya tiba. Lalu ia berbaring, dengan cincin masih di jari dan wasiat masih utuh di ingatannya.
 
 * * *
 
 Qabil tidak pulang ke tenda. Ia berbelok ke arah bukit batu di mana bayang-bayang panjang jatuh lebih awal, dan di sana ada orang yang sudah menunggunya.
 
-Orang itu tidak datang sebagai badai. Ia duduk di atas batu yang rata, dengan kain yang tidak berdebu dan tangan yang kuku-kukunya terlalu bersih untuk orang yang baru saja berjalan. Ia tidak mengangkat suara. Ia tidak berkata bahwa ia datang dari api, tidak juga bahwa ia pernah menolak sujud. Ia hanya menggeser tubuhnya sedikit supaya Qabil bisa duduk di sebelahnya, seperti orang yang sudah lama tahu di mana orang lain akan duduk.
+Orang itu tidak datang sebagai badai. Ia duduk di atas batu yang rata, dengan kain yang tidak berdebu dan tangan yang kuku-kukunya terlalu bersih untuk orang yang baru saja berjalan. Ia tidak mengangkat suara. Ia tidak berkata bahwa ia datang dari api, tidak juga bahwa ia pernah menolak sujud. Ia tidak menyebut nama Iblis, meski itulah namanya di kalangan malaikat. Ia hanya menggeser tubuhnya sedikit supaya Qabil bisa duduk di sebelahnya, seperti orang yang sudah lama tahu di mana orang lain akan duduk. Ia datang dengan tangan yang tahu cara meletakkan kepala.
 
 "Kau masih memegang batu itu," kata orang itu.
 
@@ -190,6 +208,8 @@ Qabil menatap gundukan itu lama. Tangannya masih kosong.
 
 Qabil menelan ludah. Ia memandang dua batu, lalu gundukan itu, lalu tangannya sendiri. Semuanya sudah ada di hadapannya: cara, contoh, dan tanah yang menerima. Yang belum ada hanyalah keputusan, dan keputusan itu ternyata tidak memerlukan suara besar. Ia mencari batu yang lebih besar dari batu kecil tadi, mengangkatnya, merasakan beratnya di pergelangan. Batu itu tidak lebih berat dari batu biasa. Ia tidak ada isinya. Yang berat adalah niat yang sedang ia bawa masuk ke dalamnya.
 
+Ia menurunkan batu itu kembali ke tanah. Ia tidak segera berdiri. Ada jeda di situ, dan di jeda itu ia mendengar dirinya sendiri bernapas dengan cara yang sama seperti saat ia berdiri di depan api tadi pagi. Ia tidak mengira kedua napas itu akan sama. Ternyata sama: napas orang yang sedang menunggu keputusannya sendiri menjadi kenyataan.
+
 "Kau tidak akan berubah pikiran?" tanya orang itu.
 
 "Aku sudah berubah sejak tadi pagi," sahut Qabil. "Aku hanya baru tahu nama gerakannya."
@@ -204,7 +224,7 @@ Qabil berdiri di belakangnya cukup lama sampai bayangnya jatuh ke bahu Habil. Ha
 
 Tangannya masih memegang mangkuk. Di dasar mangkuk itu ada sedikit air yang tadi ia pakai untuk membasuh tangan sebelum memberi minum. Ia tidak menawarkannya. Ia tidak menoleh ke arah batu yang kini bayangnya jatuh melintasi kakinya. Ia hanya berdiri, dengan kambing-kambing di belakangnya yang tidak tahu bahwa kebiasaan pagi ini sedang berhenti.
 
-Ia tidak berkata bahwa ia percaya Qabil akan berhenti. Ia tidak berkata bahwa ia takut. Kalimat apa pun yang ia ucapkan akan menjadi pembelaan, dan ia tidak sedang membela apa pun. Ia hanya menoleh, lalu menunggu.
+Ia tidak berkata bahwa ia percaya Qabil akan berhenti. Ia tidak berkata bahwa ia takut. Kalimat apa pun yang ia ucapkan akan menjadi pembelaan, dan ia tidak sedang membela apa pun. Ia tetap berdiri, lalu menunggu.
 
 "Kau masih di sini," kata Qabil.
 
@@ -238,6 +258,8 @@ Angin di lembah akan lebih dingin nanti. Ia belum sampai ke sana, tetapi ia suda
 
 Ia berjalan ke lembah Yaman tanpa menoleh kembali. Hari itu adalah Rabu terakhir bulan, dan ia akan diingat dengan hari itu, bukan dengan tangisnya. Di perbatasan lembah ada kuda yang tidak pernah ia tunggangi. Ia meletakkan tangannya di punggungnya, menginjak pengganjal, lalu naik. Kuda itu menggigil sekali, bukan karena takut, melainkan karena belum pernah merasakan beban yang sedang ia pikul. Qabil tidak memberi nama pada kuda itu. Ia menggenggam tali, dan kelak orang akan menyebutnya sebagai yang pertama naik kuda. Ia membuka mulut, dan yang keluar bukan penyesalan, melainkan syair pendek tentang tangan yang berani. Ia mengucapkannya sekali. Kelak orang akan menyebut itu sebagai syair pertama.
 
+Lembah itu menyambutnya dengan bau tanah yang lebih lembap dan suara serangga yang lebih banyak. Kuda itu berjalan dengan langkah yang belum ia kenal, naik-turun mengikuti batu, dan ia menyesuaikan pinggulnya dengan gerakan itu sampai tidak lagi merasa jatuh. Ia tidak menoleh ke belakang lagi. Syairnya tinggal satu bait, dan ia mengulangnya ketika angin membawa bau susu dari kejauhan—bau yang tidak ada, atau mungkin ada hanya di ingatannya. Ia membiarkan bait itu menggantikan sesuatu yang tidak ia ucapkan.
+
 Ia tidak menangis. Ia tidak kembali. Ia membawa pengetahuan baru yang tidak ia minta dan tidak ia tolak: bahwa sesuatu yang dilarang bisa dilakukan bila ada yang mau mengajari caranya. Di belakangnya, burung yang tadi menggali sudah terbang tinggi. Ia tidak tahu bahwa gerakannya ditiru. Ia tidak tahu bahwa ada orang yang berdiri di atas kuda sambil mengulang lengkung lehernya di ingatan. Ia hanya terbang, karena itu yang membuatnya tenang.
 
 Dan di sela perjalanan itu, orang yang mengajarinya sudah berdiri di ujian berikutnya, menyenandungkan nada lama dengan mulut yang tidak pernah berdoa tobat. Pintu itu tetap terbuka.
@@ -270,13 +292,25 @@ Gumaman itu tidak sampai ke telinga mana pun. Ia tidak mengucapkannya di depan k
 
 "Kau tidak akan masuk ke sini," katanya pelan, tanpa tahu persis siapa yang ia ajak bicara. "Tidak dengan nama, tidak dengan tangan."
 
-Ia berdiri, memungut mangkuk Habil, dan membawanya pulang. Di langit, burung itu masih terbang, tidak menoleh, tidak membawa potongan tanah sebagai bukti. Sikap seperti itu akan ia bawa ke dalam adabnya kelak: memberi hak kepada yang pergi tanpa menagih pengakuan dari yang tinggal. Ia tidak tahu bahwa ia sedang belajar dari burung yang tidak berniat mengajar. Ia hanya tahu bahwa ia harus pulang, karena ada orang tua yang sedang menunggu untuk menyerahkan sesuatu.
+Sebelum berdiri, ia menyentuh gundukan itu sekali dengan ujung jari, lalu menarik tangannya kembali. Ia tidak mengucapkan doa panjang. Ia tidak mengucapkan sumpah. Ia hanya memastikan tanahnya tidak bergeser, lalu membiarkan tangan itu kosong kembali. Di kejauhan kuda itu sudah kecil sekali, hampir sama kecilnya dengan burung yang baru saja pergi. Ia memandang keduanya bergantian, dan tidak menemukan persamaan yang ia cari. Yang ada hanyalah dua makhluk yang pergi, dan satu orang yang tetap tinggal untuk merapikan tanah.
+
+Ia berdiri, memungut mangkuk Habil, dan membawanya pulang. Ia memutarnya di telapak sambil berjalan, menyentuh bagian dalamnya dengan ujung jari. Masih ada sedikit air di sana, dan air itu tidak lagi sebening tadi; ia keruh oleh tanah dari jarinya sendiri. Ia tidak menuangnya. Ia memiringkan mangkuk itu sampai airnya menyentuh bibir, lalu menghidu. Bau susu sudah hilang. Yang tersisa hanyalah bau tanah dan sedikit bau besi yang ikut terbawa dari tangannya.
+
+"Aku akan membawa ini pulang," katanya. "Bukan sebagai bukti. Aku hanya tidak ingin ia terbaring di sini sendirian."
+
+Ia menyimpan mangkuk itu di samping kainnya, lalu menutupnya dengan daun yang masih hijau. Daun itu tidak cukup lebar untuk menutup seluruh permukaan, tetapi ia tetap merapikannya dan menekannya perlahan supaya tidak terangin. Tangannya melakukan itu dengan sabar, seolah ada yang sedang diajak bicara dan ia tidak ingin memotongnya.
+
+Di seberang bukit, kambing-kambing mulai berdiri. Ia menghitungnya dengan mata, berhenti di yang paling hitam, lalu memandangnya lebih lama. Kambing itu tidak menoleh, tidak pula berhenti mengunyah. Ia tidak memanggilnya. Ia hanya mengingat bahwa Habil memilih yang paling penuh dari kawanan ini, dan bahwa keadaan itu tidak akan berubah karena ia sekarang berdiri di sini sendirian.
+
+Di langit, burung itu masih terbang, tidak menoleh, tidak membawa potongan tanah sebagai bukti. Sikap seperti itu akan ia bawa ke dalam adabnya kelak: memberi hak kepada yang pergi tanpa menagih pengakuan dari yang tinggal. Ia tidak tahu bahwa ia sedang belajar dari burung yang tidak berniat mengajar. Ia hanya tahu bahwa ia harus pulang, karena ada orang tua yang sedang menunggu untuk menyerahkan sesuatu.
 
 * * *
 
 Adam sudah kembali dari Mekah ketika Syits tiba di tenda. Batu merah itu kini berada di sisi rumah yang belum selesai, tidak dipikul lagi. Adam duduk di dalam tenda dengan cincin di jari dan wasiat yang sudah tidak lagi ditundanya. Ia tidak bertanya mengapa mangkuk itu kotor. Ia tidak bertanya mengapa tangan Syits masih mengering darah di kain. Ia hanya menoleh, dan dalam menoleh itu ada keputusan: hari ini bukan hari untuk menanyakan apa yang sudah terjadi di padang. Hari ini untuk menyerahkan apa yang sudah lama ia simpan.
 
-Ia menyebut nama Syits. Lalu ia menyebut nama lain yang diberikan kepadanya: Hibatullah. Nama itu tidak menggantikan yang pertama. Ia berdiri di sampingnya, seperti mangkuk berdiri di samping batu—dua benda yang tidak bisa saling menggantikan, tetapi bisa saling menyimpan. Syits mengulang nama itu dengan bibir yang masih kering. Nama itu terasa asing di lidahnya, bukan karena ia tidak menyukainya, melainkan karena ia baru saja menerima sesuatu yang sudah lama disiapkan untuknya. Ia mengucapkannya lagi, lebih pelan. Kain tenda di atas mereka berhenti bergerak sejenak, lalu kembali bergetar mengikuti angin. Adam tidak mengulang nama itu. Ia sudah menyebutnya sekali, dan sekali sudah cukup untuk orang yang sedang menerima amanah.
+Ia menyebut nama Syits. Lalu ia menyebut nama lain yang diberikan kepadanya: Hibatullah. Di antara dua nama itu ada jeda yang tidak ia isi. Ia sudah lama menunggu jeda ini, sejak ia memikul batu itu dari negeri yang jauh, dan kini ia tidak ingin mengisinya dengan suara lain. Kain tenda berbau debu dan sedikit harum daun kering. Syits duduk lebih dekat dari biasanya, dengan punggung yang belum sepenuhnya lurus setelah perjalanan panjang itu. Adam memandang punggungnya, lalu mengalihkan pandangan ke tangannya sendiri. Tangan itu sudah terlalu lama membawa wasiat; sekarang waktunya melepaskan.
+
+Nama itu tidak menggantikan yang pertama. Ia berdiri di sampingnya, seperti mangkuk berdiri di samping batu—dua benda yang tidak bisa saling menggantikan, tetapi bisa saling menyimpan. Syits mengulang nama itu dengan bibir yang masih kering. Nama itu terasa asing di lidahnya, bukan karena ia tidak menyukainya, melainkan karena ia baru saja menerima sesuatu yang sudah lama disiapkan untuknya. Ia mengucapkannya lagi, lebih pelan. Kain tenda di atas mereka berhenti bergerak sejenak, lalu kembali bergetar mengikuti angin. Adam tidak mengulang nama itu. Ia sudah menyebutnya sekali, dan sekali sudah cukup untuk orang yang sedang menerima amanah.
 
 Adam tidak mengucapkan bahwa Syits akan menjadi Habil. Ia tidak menambahkan kalimat penghibur. Ia hanya meletakkan wasiat itu di hadapannya, dalam urutan yang sudah ia hafal: pegang yang pertama, sampaikan yang kedua, dan biarkan yang ketiga tetap terpisah. Urutan itu ia sampaikan dengan suara yang tidak naik-turun. Ada yang harus dipegang, ada yang harus disampaikan, ada yang tidak boleh dicampur. Syits mengulanginya dalam hati sampai urutannya tidak lagi terasa seperti serangkaian kata, melainkan seperti jari-jari yang saling berdekatan.
 
@@ -306,7 +340,7 @@ Ia tidak wafat dengan suara yang mengumumkan kepergiannya. Ia duduk lebih dulu, 
 
 Ia telah menjalani umur yang panjang dan tangis yang lebih panjang lagi. Angka untuk umurnya berbeda-beda di mulut orang yang akan meriwayatkannya kelak; tidak ada yang berselisih tentang hari wafatnya. Jumat. Hari yang sama dengan hari ia dijadikan, hari yang sama dengan hari ia diampuni, kini menjadi hari ia diserahkan. Ia tidak pergi sebagai orang yang menang atas api. Ia pergi sebagai orang yang menjaga niat tetap lurus ketika api datang menyamar—sebagai kerinduan, sebagai persembahan, sebagai alasan yang terdengar adil.
 
-Tidak ada yang berani menyebut umurnya dengan satu angka di hadapan jenazah itu. Orang akan menyebutnya nanti, dan angka-angka itu akan berjalan sendiri tanpa perlu dipaksa berdamai. Yang disebut orang-orang di tenda itu hanya hari ini, dan hari itu cukup.
+Kain tenda di atas mereka tidak bergerak meski angin lewat. Syits menunggu sampai ujung kain itu berhenti bergetar, baru meletakkan tangannya di lengan Adam. Yang disebut orang-orang di tenda itu hanya hari ini, dan hari itu cukup.
 
 Jenazah itu disiapkan tanpa banyak kata. Kainnya dirapikan oleh tangan yang masih menyimpan garis dari cincin yang sudah ia lepaskan. Di luar tenda, Jibril berdiri dengan tujuh puluh ribu malaikat di belakangnya. Mereka tidak mengisi tanah seperti barisan perang; mereka mengisinya seperti barisan yang tidak ingin ada ruang kosong saat doa diucapkan. Dengung yang selama ini hanya terdengar dari jauh kini dekat, sampai ke tulang dada. Bau tenda yang debu berubah menjadi bau yang lebih kering, hampir seperti bau batu yang baru dicium.
 
@@ -314,7 +348,7 @@ Syits memimpin salat. Ia berdiri lebih dulu, lalu mengangkat takbir. Tujuh puluh
 
 Setelah yang tujuh puluh selesai, ia menambah lima lagi. Lima itu bukan tambahan untuk keutamaan. Lima itu sunnah, dan ia menjaganya seperti orang menjaga biji terakhir di karung supaya tidak ikut terbuang. Tujuh puluh lima takbir. Tidak ada yang tergesa. Tidak ada yang berbicara di antaranya. Barisan di belakangnya tetap diam. Dengung malaikat itu tidak naik menjadi suara. Mereka berdiri supaya doa tidak jatuh ke tanah tanpa penopang, dan tanah di bawah mereka sudah cukup penuh dengan apa yang dititipkan.
 
-Ketika takbir terakhir selesai, cincin itu sudah berpindah jari.
+Ketika takbir terakhir selesai, cincin itu sudah berpindah jari. Syits menurunkan tangan perlahan, lalu mengangkatnya kembali untuk mengakhiri doa dengan gerakan yang tidak pernah ia lakukan secepat itu. Ia tidak menoleh kepada barisan di belakangnya. Ia tidak mengucapkan terima kasih. Ia hanya tetap berdiri sampai kain tenda di atasnya berhenti bergerak, seolah udara sendiri sedang menunggu sampai doa itu selesai benar-benar selesai.
 
 Tenda yang dulu menaungi Adam tetap berdiri di tempat yang sama. Kainnya tidak dikatakan ikut pergi. Batu di sisi rumah tetap sejuk ketika dipegang. Mangkuk Habil tetap berada di samping gundukan kecil di bukit, tidak dibawa pulang lagi. Di satu sisi tanah menyimpan. Di sisi lain cahaya merekam. Di antara keduanya api masih menguji—dan tidak ada yang berhenti sebelum waktunya.
 

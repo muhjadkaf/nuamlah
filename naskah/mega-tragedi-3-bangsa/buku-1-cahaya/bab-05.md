@@ -50,6 +50,20 @@ Malaikat yang memandang ke barisan menoleh.
 
 Di antara mereka, patung itu mengeluarkan satu napas pendek. Napas itu tidak disengaja, tidak diminta, tidak dijawab. Ia keluar karena rahang itu lepas dan karena ada ruang di belakang gigi yang mendadak harus diisi. Debu di bibirnya bergetar. Lalu ada tekanan naik dari hidung, tajam dan kecil, seperti biji lada yang pecah di dalam. Tekanan itu tidak mau menunggu. Ia naik, menggigit langit-langit, dan menuntut jalan keluar yang belum pernah dipakai oleh siapa pun di tubuh itu.
 
+Adam merasakan tekanan itu sebelum ia sempat menyebut hidungnya. Ada selisih kecil antara kejadian dan pengenalan: yang datang lebih dulu adalah gatal itu, yang datang kemudian adalah sadar bahwa gatal itu ada di hidung. Ia belum punya kata untuk selisih itu. Ia hanya memiliki urutan napas—masuk, tertahan, lalu naik lagi—dan urutan itu membuatnya heran. Heran itu tidak ia sampaikan. Ia belum tahu bahwa heran bisa disampaikan.
+
+Jari-jari tangannya, yang tadi menggantung tanpa perintah, mengepal sedikit. Kuku yang baru tumbuh itu menekan telapaknya sendiri, meninggalkan garis pendek yang lebih dalam dari goresan di tanah. Ia tidak sengaja mengepal. Kepalan itu datang bersama tekanan di hidung, seperti tangan yang ikut menahan sesuatu sebelum mulut sempat membuka. Malaikat yang memandang ke barisan melihat garis di telapak itu dan menurunkan pandangannya, memberi ruang bagi mulut Adam untuk menjadi yang pertama bergerak.
+
+"Napasnya tertahan," kata yang memegang pelita.
+
+"Itu bukan tertahan," jawab yang lain. "Itu sedang mencari jalan."
+
+"Jalan apa?"
+
+"Jalan yang belum pernah dipakai."
+
+Di antara mereka, debu di bibir Adam bergetar sekali lagi. Lalu bibir itu terpisah, bukan karena ia memilih untuk membukanya, melainkan karena ada yang sudah terlalu lama menekan dari dalam dan tidak bisa lagi ditahan.
+
 Malaikat yang memegang pelita menurunkan tangannya.
 
 "Suara apa yang akan keluar?" tanyanya.
@@ -340,7 +354,7 @@ Adam menoleh. "Lalu apa?"
 
 "Karena arah sudah ada sebelum engkau memilihnya."
 
-Adam memandang cincin itu lagi. Ia membuka genggamannya, dan butiran tanah jatuh dari telapaknya. Butiran itu tidak berhenti di cincin; ia lewat begitu saja, tidak tertahan, tidak berubah. Adam mengerti—dengan cara yang masih harus memakai tangan untuk mengerti—bahawa logam itu tidak menahan apa pun. Ia tidak menahan tanah, tidak menahan air mata, tidak menahan bersin, tidak menahan langkah di celah barisan. Ia hanya melingkar. Melingkar bukan berarti menguasai. Melingkar berarti ada batas yang dijaga.
+Adam memandang cincin itu lagi. Ia membuka genggamannya, dan butiran tanah jatuh dari telapaknya. Butiran itu tidak berhenti di cincin; ia lewat begitu saja, tidak tertahan, tidak berubah. Adam mengerti—dengan cara yang masih harus memakai tangan untuk mengerti—bahwa logam itu tidak menahan apa pun. Ia tidak menahan tanah, tidak menahan air mata, tidak menahan bersin, tidak menahan langkah di celah barisan. Ia hanya melingkar. Melingkar bukan berarti menguasai. Melingkar berarti ada batas yang dijaga.
 
 Malaikat itu berjongkok. Ia tidak menyujui Adam; ia hanya meletakkan beberapa benda kecil di tanah, di depan tangan Adam. Sebuah kerikil. Serpihan besi yang tipis. Bara kecil yang masih merah. Setetes air dari ujung pelita—bukan dari pelitanya, melainkan dari embun yang ia kumpulkan di pergelangan. Sebuah daun kering yang sebentar kemudian terangkat oleh angin. Sehelai benang yang lebih kecil dari daun itu. Adam menontonnya dengan mata yang sudah tidak lagi berair.
 
@@ -356,7 +370,15 @@ Ia menekuk jari manisnya. Cincin itu menekan kulit sedikit, lalu ia lepas. Ia me
 
 Hangat yang datang menyusul tidak datang seperti tadi. Kali ini ia datang ke jari, bukan ke dada. Logam cincin itu menjadi sedikit lebih hangat, bukan karena dipanaskan, melainkan karena Adam menghembuskan napas ke atasnya. Ia tidak menyebutnya rahmat. Ia tidak memerlukan nama untuk itu. Ia hanya memandang jarinya, lalu menurunkan tangan ke tanah, lalu menekan tanah itu lagi dengan telapak yang sama.
 
-Di celah barisan, api yang tadi sudah dingin di atas tanah tidak pernah memegang rantai itu. Ia hanya salah satu mata rantai. Bukan yang pertama, bukan yang terakhir. Ia bisa mengalahkan besi; ia tidak bisa mengalahkan air. Ia bisa mendengar tanpa suara keras; ia tidak bisa mengubah suara yang sudahkeluar menjadi keluhan. Ia tetap berdiri dengan bentuk malaikat, dan arahnya tetap ke belakang. Tidak ada yang bertobat di sana. Tidak ada yang berdamai. Yang ada hanyalah penantian yang sudah berjalan lebih tua dari patung ini dan akan berjalan lebih panjang dari Adam sendiri.
+Hawwa’ menggeser jarinya sedikit. Ujung jari itu menyentuh sisi cincin dari luar, tidak masuk ke dalam lingkaran, tidak meraih logamnya. Adam merasakan sentuhan itu lewat kulit jari manisnya, lalu lewat cincin, lalu lewat tanah di bawah telapaknya—tiga lapis yang sama-sama dingin dan sama-sama diam. Ia hampir mengangkat tangan untuk memberi Hawwa’ tempat yang lebih dekat, tetapi ia menahan gerakan itu. Ia sudah belajar dari lututnya bahwa keinginan boleh datang lebih dulu, sementara tangan boleh menunggu.
+
+"Engkau tidak mengambilnya," kata malaikat itu, mengangguk ke arah jari Hawwa’.
+
+"Itu bukan untuk diambil," jawab Adam. Kalimat itu keluar lebih rapi daripada ucapannya tadi, dan ia sendiri terkejut mendengarnya. Ia tidak merasa lebih pandai. Ia hanya merasa lebih dekat pada sesuatu yang sudah ia ucapkan berulang kali.
+
+Hawwa’ menurunkan jarinya. Dingin itu pergi, tetapi bekasnya tinggal di kulit Adam, lebih tipis dari garis cincin, lebih awal dari jejak apa pun yang akan datang. Adam menekan tanah lagi dengan telapak yang sama. Tanah itu tidak berubah. Tangan yang menekan itulah yang berubah.
+
+Di celah barisan, api yang tadi sudah dingin di atas tanah tidak pernah memegang rantai itu. Ia hanya salah satu mata rantai. Bukan yang pertama, bukan yang terakhir. Ia bisa mengalahkan besi; ia tidak bisa mengalahkan air. Ia bisa mendengar tanpa suara keras; ia tidak bisa mengubah suara yang sudah keluar menjadi keluhan. Ia tetap berdiri dengan bentuk malaikat, dan arahnya tetap ke belakang. Tidak ada yang bertobat di sana. Tidak ada yang berdamai. Yang ada hanyalah penantian yang sudah berjalan lebih tua dari patung ini dan akan berjalan lebih panjang dari Adam sendiri.
 
 Hawwa’ meletakkan jarinya di punggung tangan Adam, tepat di sebelah cincin. Ia tidak menekan. Ia hanya menyentuh. Adam merasakan dua dingin yang berbeda—dingin logam dan dingin jari—lalu merasakan keduanya menjadi sama karena napasnya. Ia tidak berkata apa-apa. Kali ini tidak perlu. Kalimat yang sudah ia ucapkan tiga kali masih tersisa di udara di antara mereka, cukup untuk menandai semua yang belum ia mengerti.
 

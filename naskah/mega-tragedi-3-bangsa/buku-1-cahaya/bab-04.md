@@ -166,6 +166,10 @@ Pengadukan itu tidak menghasilkan bunyi yang nyaman. Pada mulanya, tanah dan air
 
  ‘Alī mendengarkan suara itu dari awan. Ia tidak seperti suara air yang jatuh dari wadah ke tanah; ia lebih mirip suara kain yang dilipat berulang kali oleh tangan yang tidak pernah puas dengan lipatannya. Ada irama, tetapi tidak ada lagu. Ada gerakan, tetapi tidak ada tujuan yang terlihat dari luar. Kadang ‘Alī hampir yakin bahwa yang sedang diaduk bukan tanah, melainkan kesabaran yang kebetulan berwarna.
 
+ Ia mengamati gerakan itu dari dekat. Jibril tidak memukul campuran itu; ia menekannya, menariknya ke atas, lalu melipatnya kembali ke tengah dengan gerakan yang hampir tidak terlihat. Di setiap lipatan, permukaan yang tawar dan yang asin bertemu sebentar, lalu tenggelam. Bau tanah basah naik dari wadah dan menempel di serat awan, bau yang tidak tajam tetapi terus ada, seperti bau batu yang baru saja disiram. Pengiring ‘Alī menghela napas pendek. "Berapa kali harus diulang?" tanyanya. Jibril tidak mengangkat kepala. "Sampai ia tidak lagi bertanya untuk dibebaskan."
+
+ ‘Alī tidak menanyakan kalimat itu lagi. Ia memandang tangan Jibril yang masih menekan, lalu memandang wadahnya. Di antara dua gerakan itu ada jeda yang sangat pendek, dan di jeda itulah air asin naik lagi ke permukaan, mengilap sejenak, lalu tenggelam. ‘Alī menyimpan urutan itu: tekan, jeda, kilap, tenggelam. Ia tidak akan menyebutnya aturan, karena aturan memerlukan orang yang menetapkannya. Ia akan menyebutnya kebiasaan tanah yang sedang menjadi tubuh. Pengiring itu menggeser kaki, lalu diam. Bau basah itu kini sudah tidak lagi naik ke awan; ia tinggal di wadah, menunggu gerakan berikutnya.
+
 ‘Alī melihat lebih dekat. Di antara jari-jari malaikat itu, tanah berubah menjadi sesuatu yang lengket dan bersih sekaligus—bersih bukan karena kotorannya dibuang, melainkan karena kotoran itu sudah diterima sehingga tidak lagi terlihat sebagai kotoran. Ia mencari kata untuk keadaan itu, dan kata itu datang sebelum ia sempat memilihnya.
 
 "Ṣalṣāl," kata Jibril, seolah ia mengambil kata dari mulut ‘Alī. "Air yang bercampur tanah. Sampai lengket. Sampai berbunyi."
@@ -177,6 +181,14 @@ Pengadukan itu tidak menghasilkan bunyi yang nyaman. Pada mulanya, tanah dan air
 Jibril mengangkat bagian dari campuran itu, lalu meletakkannya kembali. Kali ini ada suara: bukan suara benda yang pecah, melainkan suara yang keluar dari dalam, pendek dan basah, seperti ibu jari yang diangkat dari lempung yang terlalu kental. Suara itu berhenti segera. Namun ‘Alī tetap memandang tempatnya, karena ia baru saja mendengar sesuatu yang tidak boleh didengar oleh telinga mana pun—dan belum ada telinga.
 
  Ia menahan napas sampai suara itu benar-benar hilang. Tidak ada yang mengulanginya. Itu membuatnya lebih berharga, bukan lebih sedikit. ‘Alī pernah mendengar banyak suara yang diulang sampai orang berhenti memandangnya; suara yang hanya datang sekali tidak pernah menjadi biasa. Tanah itu telah bersuara tepat pada saat ia paling tidak memerlukan pendengar.
+
+ ‘Alī mencondongkan badan. "Apakah suara itu akan datang lagi?"
+
+"Tidak," kata Jibril. "Sekali cukup. Yang datang sekali tidak bisa diulang dengan cara yang sama."
+
+"Lalu bagaimana aku akan menyimpannya?"
+
+"Dengan tidak mengulangnya sendiri." Jibril menoleh sebentar, lalu kembali ke wadahnya. ‘Alī mengerti bahwa ia tidak boleh meniru suara itu dengan mulutnya. Ia akan menyimpannya dengan cara yang lebih sulit: dengan membiarkannya tetap tidak terucap.
 
 Tanah itu berbunyi sebelum ada yang mendengar. Ia berbunyi bukan karena hidup, melainkan karena hampir hidup.
 
@@ -262,6 +274,8 @@ Pengiring itu tidak menjawab. Ia memandang dua garis di batu itu dan melihat bah
 
 Jibril mengangguk. "Itu sebabnya ia disebut ‘ahd, bukan hiasan."
 
+ ‘Alī mengulang kata itu dalam diam. Janji yang tidak bisa dikeluarkan bukan lagi barang yang disimpan, melainkan bagian dari tanah yang sama. Ia memandang wadah itu dan tidak lagi melihat permukaannya sebagai permukaan; ia melihatnya sebagai tempat yang sudah menelan sesuatu yang tidak bisa dikembalikan. Pengiringnya bertanya dari awan, apakah janji itu akan membuat tanah itu lebih kuat. Jibril menggeleng. "Lebih kuat bukan berarti lebih ringan," katanya. "Yang disimpan di dalam tanah tetap diam, tetapi orang yang menyimpannya tidak."
+
 Di dalam lempung itu, ‘Alī mengerti ada dua macam air yang tidak akan pernah bisa dipisahkan lagi: air tawar yang dipakai untuk membentuk, dan air yang lain yang ikut terbawa karena tidak ada yang disaring. Dari yang tawar itulah kelak ada nasab. Dari sisi yang sama itulah kelak ada yang disebut kebersamaan—bukan potongan yang diambil untuk merendahkan, melainkan sisi yang dibuka ketika tubuh pertama tertidur, ketika ia sudah punya kelopak mata yang bisa dipejamkan. ‘Alī tidak melihat tidur itu sekarang. Ia hanya melihat tempatnya, di samping patung yang belum sempat berbaring.
 
  Ia menyentuh sisi itu dengan mata, bukan dengan tangan, dan tidak menemukan apa pun yang bisa disebut kekurangan. Di sisi itulah kelak ada yang disebut kebersamaan, dan kebersamaan itu tidak akan datang dari potongan yang diambil sewaktu tubuh tidak sadar. ‘Alī membedakan dua hal yang mudah tertukar: sisi yang dibuka ketika ada yang tertidur, dan cerita yang dikarang orang untuk merendahkan sisi itu. Ia menyimpan yang pertama dan membiarkan yang kedua tidak pernah ia bawa ke sini.
@@ -275,6 +289,8 @@ Seorang malaikat dari barisan yang berdiri agak jauh mengangkat kepala. Pertanya
 Tidak ada jawaban yang turun sebagai suara. ‘Alī menoleh ke arah bumi-bumi yang tadi ia lalui. Di tiga di antaranya, bayang melekat tanpa sumber, dan di empat lainnya, asap naik dari tungku. Pertanyaan malaikat itu tidak muncul dari keraguan tentang tanah ini. Ia muncul dari ingatan tentang apa yang sudah lebih dulu mendiami bumi, tentang para penghuni awal yang tidak lagi menjaga arah, dan tentang kebiasaan yang dibiarkan berjalan sampai tidak ada yang mengingat keadaan sebelumnya. ‘Alī tidak menjawabnya. Ia menyimpan pertanyaan itu di samping hitungan tiga dan empat yang tadi ia bawa pulang, dan ia tidak menyatukan keduanya.
 
  Pertanyaan itu tidak menjadi lebih ringan karena ia tidak dijawab. ‘Alī justru merasa bertambah berat setiap kali malaikat itu mengulangnya dalam diam. Ia telah melihat bumi yang rusak sebelum ada patung ini; ia telah melihat pula bumi yang berpenduduk. Dua penglihatan itu tidak saling membatalkan. Yang satu menjelaskan mengapa patung itu dibuat, yang lain menjelaskan mengapa patung itu harus dijaga. ‘Alī tidak memilih salah satu sebagai alasan tunggal.
+
+ Malaikat itu tidak menurunkan kepalanya. Ia tetap berdiri dengan tangan yang tidak mengganggu apa pun, seolah pertanyaan itu bukan miliknya lagi setelah dilemparkan. ‘Alī memandang cara pertanyaan itu tinggal di udara: tidak jatuh, tidak kembali, tidak berubah menjadi suara lain. Di bawah, lempung masih mengering perlahan, dan bau air asin mulai lebih jelas daripada bau air tawar. ‘Alī menggenggam serat awan sampai buku jarinya dingin. Ia ingin pertanyaan itu dijawab, tetapi ia tidak ingin jawabannya datang sebelum patung itu selesai berdiri. Dua keinginan itu berdiri berdampingan, dan ia tidak memilih salah satu.
 
 "Jawabannya nanti berdiri," kata Jibril, akhirnya, mengakhiri diam yang tidak bisa ia hapus.
 
@@ -301,6 +317,7 @@ Ia berhenti di depan patung. Bau yang datang bersamanya bukan bau asap—‘Alī
 Pertanyaan itu tidak keras. Ia tidak perlu keras, karena patung itu tidak punya telinga yang bisa menolaknya.
 
  ‘Alī melihat pertanyaan itu sebagai alat. Ia tidak dilempar untuk menggali jawaban; ia diletakkan di depan patung supaya ada jarak antara yang bertanya dan yang ditanya. Jika patung itu menjawab, al-Ḥārith akan memiliki sesuatu untuk dibantah. Karena patung itu tidak menjawab, ia memiliki sesuatu untuk disimpulkan. ‘Alī tidak pernah melihat pertanyaan yang digunakan dengan begitu rapi. ‘Alī menunggu, dan tidak ada jawaban. Tanah tetap tanah. Lekuk di wajah itu tetap lekuk. Angin lewat dan tidak membawa pulang apa pun.
+
 
 "Kau tidak menjawab," kata al-Ḥārith. Ia tidak mengatakannya dengan marah. Ia mengatakannya seperti orang yang menemukan pintu yang tepat di tempat yang ia duga.
 
