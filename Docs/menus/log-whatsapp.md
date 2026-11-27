@@ -1,6 +1,6 @@
 # `Log WhatsApp` — Arsitektur & Review
 
-> Status: API lengkap, teruji live
+> Status: teruji sebagian
 > Review terakhir: 2026-11-27
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
@@ -78,16 +78,16 @@ UI widget (WhatsAppLogScreen)
 | Route backend | `namlah-odoo-addons/namlah_api/controllers/admin.py:164,199,260,301,326` |
 | Inventaris | `scripts/api_route_inventory.json:17,27,37,47,57` |
 | Commit terakhir terkait | tidak tersedia (workspace bukan git repo) |
-| Status | API lengkap, teruji live |
+| Status | teruji sebagian |
 | Smoke test | 2026-11-27 (read-only, akun admin; lihat [MENU-SMOKE](../MENU-SMOKE-2026-11-27.md)) — endpoint `whatsapp/logs` OK; retry/update/delete dan kirim manual belum diuji. |
 
 ## 7. Gap, risiko & keputusan owner
 
-- Gap dokumentasi: dokumen `../FULL-FEATURE-PLAN-2026-11-16.md:22` masih menandai WhatsApp dengan ❌, padahal matriks (`../MENU-MATRIX.md:42`) menyebut kode kini punya 6 API untuk menu ini dan audit `../WEBAPP-AUDIT-20261116.md:106` hanya melihat 4 entri. Dokumen lama perlu direvisi.
-- Gap hitungan: matriks menyebut 6 API, tetapi audit baris demi baris menemukan 5 pasangan method klien/route aktif (`fase1_parity.dart:413-513`, `admin.py:164-326`, inventaris 5 entri). Pastikan apakah ada API keenam yang belum terekspos atau catatan matriks perlu dikoreksi.
+- Gap dokumentasi: dokumen `../FULL-FEATURE-PLAN-2026-11-16.md:22` masih menandai WhatsApp dengan ❌, padahal matriks (`../MENU-MATRIX.md`) menyebut kode kini punya 5 API aktif untuk menu ini dan audit `../WEBAPP-AUDIT-20261116.md:106` hanya melihat 4 entri. Dokumen lama perlu direvisi.
+- Hitungan API (dikoreksi 2026-11-27): **5 API aktif** — `GET /api/whatsapp/logs`, `POST /api/whatsapp/logs/<id>/retry`, `PATCH /api/whatsapp/logs/<id>`, `DELETE /api/whatsapp/logs/<id>`, `POST /api/whatsapp/send` (`fase1_parity.dart:413-513`, `admin.py:164-326`, inventaris 5 entri). Angka 6 adalah catatan historis doc 16 Nov, bukan jumlah route aktif.
 - Risiko: Pengiriman manual dapat dikirim ke nomor salah bila validasi `phone` longgar; pastikan nomor dinormalisasi di server dan audit trail tetap lengkap.
 - Risiko: Retry dapat mengirim duplikat bila pengguna menekan berkali-kali; perlu proteksi status/idempotensi di server.
-- Perlu keputusan owner: Validasi jumlah API (5 vs 6) lalu perbarui matriks & dokumen 16 Nov; tentukan apakah tombol kirim manual tetap dipertahankan untuk ratu/admin.
+- Perlu keputusan owner: hitungan API sudah dikoreksi menjadi 5 aktif di matriks dan doc ini (angka 6 historis doc 16 Nov); tentukan apakah tombol kirim manual tetap dipertahankan untuk ratu/admin.
 
 ## 8. Checklist smoke test
 
@@ -100,7 +100,7 @@ UI widget (WhatsAppLogScreen)
 
 ## 9. Referensi
 
-- [`../MENU-MATRIX.md`](../MENU-MATRIX.md) — status & catatan 6 API.
+- [`../MENU-MATRIX.md`](../MENU-MATRIX.md) — status & catatan 5 API aktif (angka 6 historis doc 16 Nov).
 - [`../FULL-FEATURE-PLAN-2026-11-16.md`](../FULL-FEATURE-PLAN-2026-11-16.md) — penanda ❌ yang sudah basi.
 - [`../WEBAPP-AUDIT-20261116.md`](../WEBAPP-AUDIT-20261116.md) — temuan historis 4 entri.
 - `scripts/api_route_inventory.json` — 5 entri route WhatsApp.

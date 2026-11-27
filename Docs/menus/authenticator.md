@@ -1,6 +1,6 @@
 # `Authenticator` — Arsitektur & Review
 
-> Status: API lengkap, teruji live
+> Status: teruji sebagian
 > Review terakhir: 2026-11-27
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
@@ -83,12 +83,12 @@ UI widget (AuthenticatorScreen)
 | Route backend | `namlah-odoo-addons/namlah_api/controllers/authenticator.py:135,174,218,234,273,316` |
 | Keputusan | `namlah-odoo-addons/namlah_api/controllers/authenticator.py:1-4`; [`../API-SESSION-TENANT.md`](../API-SESSION-TENANT.md) |
 | Commit terakhir terkait | tidak tersedia (workspace bukan git repo) |
-| Status | API lengkap, teruji live |
+| Status | teruji sebagian |
 | Smoke test | 2026-11-27 (read-only, akun admin; lihat [MENU-SMOKE](../MENU-SMOKE-2026-11-27.md)) — endpoint `admin/authenticator/status` OK; alur TOTP write (setup/enable/disable/activate) belum diuji. |
 
 ## 7. Gap, risiko & keputusan owner
 
-- Catatan smoke 2026-11-27: bukti live hanya untuk endpoint status; **alur TOTP write belum diuji**, sehingga status `API lengkap, teruji live` mencakup status 2FA saja. Keputusan owner di bawah tetap terbuka.
+- Catatan smoke 2026-11-27: bukti live hanya untuk endpoint status; **alur TOTP write belum diuji**, sehingga status `teruji sebagian` mencakup status 2FA saja. Keputusan owner di bawah tetap terbuka.
 - Gap alur login: menu ini **hanya mendaftarkan dan mengelola TOTP 2FA**. Alur login masih memakai password/PIN seperti biasa dan **belum memakai 2FA** (`authenticator.py:3-4`; `login_screen.dart:85-88` memanggil `api.login`/`api.loginAuto` tanpa langkah TOTP). Lihat juga `../API-SESSION-TENANT.md:38`.
 - Risiko: Mode `activate` membuat faktor kedua melebur ke sesi web; siapa pun yang memegang sesi admin dapat melihat kode (`authenticator.py:18-20`). Ini sudah menjadi keputusan owner, tetapi perlu dicatat dalam pelatihan operator.
 - Risiko: Endpoint `/code` dapat disalahgunakan bila flag dibiarkan aktif setelah enrollment; pastikan `410` kembali aktif begitu TOTP aktif.

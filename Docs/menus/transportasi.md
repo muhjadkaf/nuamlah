@@ -96,6 +96,7 @@ UI widget (TransportasiScreen)
 
 ## 9. Referensi
 
+- [`../TRANSPORTASI-TIKET-OODO-DESIGN.md`](../TRANSPORTASI-TIKET-OODO-DESIGN.md) — keputusan 2026-11-27: data jadwal/tarif dipindah ke Odoo (Fase 1 read + seed); peta/OSRM tetap eksternal.
 - [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
 - `packages/namlah_shared/lib/src/transport_routes.dart`
 - [`../REVIEW-KONDISI-WORKSPACE.md`](../REVIEW-KONDISI-WORKSPACE.md)

@@ -569,7 +569,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1151,
+      "line": 1153,
       "decorator": "namlah_route",
       "handler": "mega_picks_toggle"
     },

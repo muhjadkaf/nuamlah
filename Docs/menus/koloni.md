@@ -1,6 +1,6 @@
 # `Koloni` — Arsitektur & Review
 
-> Status: API lengkap, teruji live
+> Status: teruji sebagian
 > Review terakhir: 2026-11-27
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
@@ -114,7 +114,7 @@ UI widget (tab Buat Koloni)
 | Klien | `fase1_parity.dart:226-331,516-553`; `fase2_validasi_kurasi.dart:41-159,454-489` |
 | Route backend | `colonies.py:417,439,514,626,706,747,850`; `roles.py:158,345`; `semut.py:370` |
 | Commit terakhir terkait | `4b7a144` (commit terakhir yang menyentuh grup berkas Koloni) |
-| Status | API lengkap, teruji live |
+| Status | teruji sebagian |
 | Smoke test | 2026-11-27 (read-only, akun admin; lihat [MENU-SMOKE](../MENU-SMOKE-2026-11-27.md)) — lima route `colonies`, `koloni/kanban`, `koloni/members`, `koloni/network`, `koloni/roles` OK; aksi undang/ubah/hapus anggota belum diuji. |
 
 ## 7. Gap, risiko & keputusan owner

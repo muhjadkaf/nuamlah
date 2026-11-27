@@ -1,6 +1,6 @@
 # `Aktivitas` — Arsitektur & Review
 
-> Status: API lengkap, teruji live
+> Status: teruji sebagian
 > Review terakhir: 2026-11-27
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
@@ -110,7 +110,7 @@ UI widget (pilih koloni saat sesi admin)
 | Route backend | `koloni.py:10`; `dashboard.py:502`; `task.py:149,211,285,354,376`; `colonies.py:747` |
 | Model | `task.py:253-277` (penulisan `project.task` via `namlah_create_mission`), `task.py:404-409` (`namlah_set_stage`) |
 | Commit terakhir terkait | `4b7a144` (commit terakhir yang menyentuh grup berkas Aktivitas) |
-| Status | API lengkap, teruji live |
+| Status | teruji sebagian |
 | Smoke test | 2026-11-27 (read-only, akun admin; lihat [MENU-SMOKE](../MENU-SMOKE-2026-11-27.md)) — endpoint `activity/koloni` dan `tasks/stages` OK; aksi tulis task belum diuji. |
 
 ## 7. Gap, risiko & keputusan owner

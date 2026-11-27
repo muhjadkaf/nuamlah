@@ -11,6 +11,7 @@
 | --- | --- |
 | `API lengkap, belum diuji live` | UI + method klien + route backend ditemukan oleh audit statis; smoke test per role belum tercatat. |
 | `API lengkap, teruji live` | Ada bukti smoke test tanggal tertentu di `../MENU-SMOKE-YYYY-MM-DD.md`. |
+| `teruji sebagian` | Ada bukti smoke test read-only pada 2026-11-27; endpoint utama/alur write atau role selain admin belum diuji. Bukan klaim alur lengkap lolos. |
 | `Bergantung data/role` | Kode ada; perilaku bergantung seed, koloni, atau role tertentu. |
 | `Alias menu lain` | Tidak punya layar sendiri; membuka menu lain. |
 | `Statis/simulasi` | Tidak memakai Odoo; data lokal atau iframe simulasi. |

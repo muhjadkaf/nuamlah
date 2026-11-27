@@ -265,7 +265,7 @@ class NamlahQrApi(http.Controller):
         return json_ok({'item': _qr_dict(rec)}, status=201)
 
     # ---------------------------------------------------------------- update
-    @namlah_route('/api/qr/<int:qr_id>', type='http', auth='none', methods=['PATCH'], csrf=False, peran=['public'], scope=['public'], justification='endpoint publik/webhook sesuai desain')
+    @namlah_route('/api/qr/<int:qr_id>', type='http', auth='none', methods=['PATCH'], csrf=False, peran=['member'], scope=['koloni'])
     def update_qr(self, qr_id, **_):
         actor = get_actor()
         if not actor or not is_admin(actor):
@@ -345,7 +345,7 @@ class NamlahQrApi(http.Controller):
         return json_ok({'item': _qr_dict(rec)})
 
     # ---------------------------------------------------------------- delete
-    @namlah_route('/api/qr/<int:qr_id>', type='http', auth='none', methods=['DELETE'], csrf=False, peran=['public'], scope=['public'], justification='endpoint publik/webhook sesuai desain')
+    @namlah_route('/api/qr/<int:qr_id>', type='http', auth='none', methods=['DELETE'], csrf=False, peran=['member'], scope=['koloni'])
     def delete_qr(self, qr_id, **_):
         actor = get_actor()
         if not actor or not is_admin(actor):
@@ -358,7 +358,7 @@ class NamlahQrApi(http.Controller):
         return json_ok({'deleted': qr_id})
 
     # ------------------------------------------------------- categories CRUD
-    @namlah_route('/api/qr/categories', type='http', auth='none', methods=['GET'], csrf=False, peran=['public'], scope=['public'], justification='endpoint publik/webhook sesuai desain')
+    @namlah_route('/api/qr/categories', type='http', auth='none', methods=['GET'], csrf=False, peran=['member'], scope=['koloni'])
     def list_qr_categories(self, **_):
         actor = get_actor()
         if not actor or not is_admin(actor):
@@ -367,7 +367,7 @@ class NamlahQrApi(http.Controller):
         rows = env['x_namlah.qr.category'].sudo().search([], order='sequence, name')
         return json_ok({'items': [_category_dict(r) for r in rows]})
 
-    @namlah_route('/api/qr/categories', type='http', auth='none', methods=['POST'], csrf=False, peran=['public'], scope=['public'], justification='endpoint publik/webhook sesuai desain')
+    @namlah_route('/api/qr/categories', type='http', auth='none', methods=['POST'], csrf=False, peran=['member'], scope=['koloni'])
     def create_qr_category(self, **_):
         actor = get_actor()
         if not actor or not is_admin(actor):
@@ -392,7 +392,7 @@ class NamlahQrApi(http.Controller):
         })
         return json_ok({'item': _category_dict(rec)}, status=201)
 
-    @namlah_route('/api/qr/categories/<int:category_id>', type='http', auth='none', methods=['PATCH'], csrf=False, peran=['public'], scope=['public'], justification='endpoint publik/webhook sesuai desain')
+    @namlah_route('/api/qr/categories/<int:category_id>', type='http', auth='none', methods=['PATCH'], csrf=False, peran=['member'], scope=['koloni'])
     def update_qr_category(self, category_id, **_):
         actor = get_actor()
         if not actor or not is_admin(actor):
@@ -423,7 +423,7 @@ class NamlahQrApi(http.Controller):
             rec.write(vals)
         return json_ok({'item': _category_dict(rec)})
 
-    @namlah_route('/api/qr/categories/<int:category_id>', type='http', auth='none', methods=['DELETE'], csrf=False, peran=['public'], scope=['public'], justification='endpoint publik/webhook sesuai desain')
+    @namlah_route('/api/qr/categories/<int:category_id>', type='http', auth='none', methods=['DELETE'], csrf=False, peran=['member'], scope=['koloni'])
     def delete_qr_category(self, category_id, **_):
         actor = get_actor()
         if not actor or not is_admin(actor):

@@ -1,6 +1,6 @@
 # `Akun Saya` — Arsitektur & Review
 
-> Status: API lengkap, teruji live
+> Status: teruji sebagian
 > Review terakhir: 2026-11-27
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
@@ -102,7 +102,7 @@ UI widget (AkunScreen)
 | Klien | `packages/namlah_shared/lib/src/namlah_api_parts/fase1_parity.dart:8-39,281-354`; `namlah_api.dart:163-187` |
 | Route backend | `namlah-odoo-addons/namlah_api/controllers/misc.py:318,337`; `auth.py:189,206,230`; `colonies.py:792` |
 | Commit terakhir terkait | tidak tersedia (workspace bukan git repo) |
-| Status | API lengkap, teruji live |
+| Status | teruji sebagian |
 | Smoke test | 2026-11-27 (read-only, akun admin; lihat [MENU-SMOKE](../MENU-SMOKE-2026-11-27.md)) — `auth/session`, `auth/identity`, `roles` OK; ubah role/profil dan join koloni belum diuji. |
 
 ## 7. Gap, risiko & keputusan owner

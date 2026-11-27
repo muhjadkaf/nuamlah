@@ -1,6 +1,6 @@
 # `QR Namlah` — Arsitektur & Review
 
-> Status: API lengkap, teruji live
+> Status: teruji sebagian
 > Review terakhir: 2026-11-27
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
@@ -78,7 +78,7 @@ UI widget (cari produk di form)
 | --- | --- | --- |
 | UI | `qr_manager_screen.dart:12-38,55-77,143-235,240-259`; `qr_form_screen.dart:14-52,90-117` | Dua tab, seleksi/ekspor, form, pratinjau QR |
 | Klien | `chatter_auth_qr_trace.dart:154-229` | 8 method QR; katalog memakai `katalog_lanjutan_komunitas.dart:69` |
-| Route | `GET /api/qr`; `POST /api/qr`; `PATCH /api/qr/<id>`; `DELETE /api/qr/<id>`; `GET /api/qr/categories`; `POST /api/qr/categories`; `PATCH /api/qr/categories/<id>`; `DELETE /api/qr/categories/<id>` | Inventaris memuat 8 entri; decorator sebagian `peran=['public']` tetapi handler tetap `is_admin` — lihat Gap |
+| Route | `GET /api/qr`; `POST /api/qr`; `PATCH /api/qr/<id>`; `DELETE /api/qr/<id>`; `GET /api/qr/categories`; `POST /api/qr/categories`; `PATCH /api/qr/categories/<id>`; `DELETE /api/qr/categories/<id>` | Inventaris memuat 8 entri; seluruh decorator `peran=['member'], scope=['koloni']`, handler tetap `is_admin` |
 | Controller | `qr_admin.py:163-437` | `get_actor()` + `is_admin(actor)` pada semua handler |
 | Model | `x_namlah.qr`, `x_namlah.qr.category`, `product.product` | Akses memakai `.sudo()` di controller; ACL rinci: `perlu verifikasi` |
 | Eksternal | tidak ada | PNG/PDF dibuat di perangkat via `qr_flutter`/`qr_exporter`, bukan layanan luar |
@@ -111,26 +111,26 @@ UI widget (cari produk di form)
 | Route backend | `qr_admin.py:163,201,268,348,361,370,395,426` |
 | Inventaris route | `scripts/api_route_inventory.json` memuat 8 entri `/api/qr*` |
 | Commit terakhir terkait | `4b7a144` (commit terakhir yang menyentuh grup berkas QR Namlah) |
-| Status | API lengkap, teruji live |
+| Status | teruji sebagian |
 | Smoke test | 2026-11-27 (read-only, akun admin; lihat [MENU-SMOKE](../MENU-SMOKE-2026-11-27.md)) — `qr`, `qr/categories`, `identity/card` OK (`identity/card` sempat 500, sudah diperbaiki); CRUD QR/kategori belum diuji. |
 
 ## 7. Gap, risiko & keputusan owner
 
 - **Sudah diperbaiki 2026-11-27:** `GET identity/card` sempat mengalami 500 karena `partner.mobile` tidak ada di Odoo 20. Akses field diganti guard `_fields` di `namlah_qr/controllers/identity_shared.py`, `namlah_api/controllers/misc.py`, dan `namlah_jastip/models/jastip_config.py`; smoke ulang 2026-11-27 mengembalikan `200`. Gap ini selesai, bukan lagi keputusan owner yang terbuka.
-- Gap: enam decorator memakai `peran=['public'], scope=['public'], justification='endpoint publik/webhook sesuai desain'` (`qr_admin.py:268,348,361,370,395,426`), walaupun tiap handler memanggil `is_admin(actor)`. Ini tampaknya konfigurasi deklaratif yang lebih longgar daripada guard aktual; audit statis tidak menemukan jalur tanpa `is_admin`, tetapi deklarasi perlu dirapikan agar tidak menyesatkan.
-- Risiko: penghapusan QR bersifat permanen dan memutus link yang sudah dicetak. Ekspor bergantung pada kemampuan browser/perangkat untuk menyimpan berkas; form pratinjau memakai URL publik `namlah.lokal.or.id/q/<code>`.
-- Perlu keputusan owner: ubah decorator `public` menjadi `member`/`koloni` agar konsisten dengan `is_admin`, atau dokumentasikan pengecualian bila memang ada webhook publik yang belum terlihat di kode.
+- **RESOLVED 2026-11-27 (keputusan owner):** decorator sudah diketatkan menjadi `peran=['member'], scope=['koloni']` untuk enam route yang sebelumnya `public` (`qr_admin.py:268,348,361,370,395,426`), tanpa argumen `justification`. Delapan route `/api/qr*` kini semuanya memakai dekorator `member`/`koloni`, sedangkan handler tetap memanggil `get_actor()` + `is_admin(actor)` (`qr_admin.py:163-437`). Gap dekorator `public` dinyatakan selesai; status doc sengaja tidak diubah. Route `/api/identity/scan/<string:code>` tidak diubah karena memang dipakai pemindai.
+- Sisa risiko: penghapusan QR bersifat permanen dan memutus link yang sudah dicetak. Ekspor bergantung pada kemampuan browser/perangkat untuk menyimpan berkas; form pratinjau memakai URL publik `namlah.lokal.or.id/q/<code>`.
 
 ## 8. Checklist smoke test
 
 - [ ] Buka menu sebagai `admin` → daftar QR dan kategori tampil tanpa error.
 - [ ] Empty state tampil bila belum ada QR/kategori, dan SnackBar tampil bila ekspor tanpa seleksi.
 - [ ] Aksi utama berhasil (buat QR, edit QR, hapus QR dengan konfirmasi, kelola kategori, ekspor PNG/PDF).
-- [ ] Origin/role jahat ditolak (`403`), termasuk mencoba endpoint dengan decorator `public` sebagai member/anonim.
+- [ ] Origin/role jahat ditolak (`403`), termasuk mencoba endpoint `/api/qr*` sebagai member non-admin atau anonim.
 - [ ] Tidak ada error baru di log Odoo/tunnel.
 
 ## 9. Referensi
 
+- [`../MENU-WRITE-2026-11-27.md`](../MENU-WRITE-2026-11-27.md) — cakupan write per role 2026-11-27; mutasi QR sebagai admin belum termasuk dalam uji ini.
 - [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
 - [`../QR-NAMLAH.md`](../QR-NAMLAH.md)
 - [`../QR-TRACE.md`](../QR-TRACE.md)

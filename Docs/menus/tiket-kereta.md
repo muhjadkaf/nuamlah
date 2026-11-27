@@ -97,6 +97,7 @@ UI widget (TiketKeretaScreen)
 
 ## 9. Referensi
 
+- [`../TRANSPORTASI-TIKET-OODO-DESIGN.md`](../TRANSPORTASI-TIKET-OODO-DESIGN.md) — desain pemindahan data jadwal ke Odoo; pemesanan tiket nyata masih menunggu keputusan owner.
 - [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
 - [`../KAI-RESEARCH.md`](../KAI-RESEARCH.md)
 - `apps/namlah_app/lib/kai/kai_timetable.dart`

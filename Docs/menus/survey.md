@@ -1,6 +1,6 @@
 # `Survey` — Arsitektur & Review
 
-> Status: API lengkap, belum diuji live
+> Status: teruji sebagian
 > Review terakhir: 2026-11-27
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
@@ -83,12 +83,12 @@ UI widget (SurveyScreen + BarcodeScanScreen)
 | Klien | `packages/namlah_shared/lib/src/namlah_api_parts/fase2_validasi_kurasi.dart:176-277,343-364`; `katalog_lanjutan_komunitas.dart:129-140` |
 | Route backend | `namlah-odoo-addons/namlah_api/controllers/products.py:106,125,156,252`; `partner.py:98`; `catalog.py:233` |
 | Commit terakhir terkait | tidak tersedia (workspace bukan git repo) |
-| Status | API lengkap, belum diuji live |
+| Status | teruji sebagian |
 | Smoke test | 2026-11-27 (read-only, akun admin; lihat [MENU-SMOKE](../MENU-SMOKE-2026-11-27.md)) — smoke parsial: endpoint read-only terkait (submission, pin, kategori, lookup produk) OK; `POST products/submissions` (alur utama) dan role surveyor belum diuji. |
 
 ## 7. Gap, risiko & keputusan owner
 
-- Gap: Status `API lengkap, belum diuji live` — semua method & route ditemukan secara statis. Smoke 2026-11-27 baru bersifat parsial (read-only, akun admin) pada endpoint read-only terkait; `POST products/submissions` dan role surveyor/ratu belum diuji.
+- Gap: Status `teruji sebagian` — semua method & route ditemukan secara statis. Smoke 2026-11-27 baru bersifat parsial (read-only, akun admin) pada endpoint read-only terkait; `POST products/submissions` dan role surveyor/ratu belum diuji.
 - Gap: `patchSubmission` juga dipakai ratu untuk publish/reject (`fase2_validasi_kurasi.dart:342-364`), tetapi layar `Survey` hanya memanggil `withdraw` (`survey_screen.dart:241,290`). Alur validasi ada di menu Validasi Produk/Ratu, bukan di sini.
 - Risiko: `scan barcode` bergantung barcode terdaftar di `product.product`; barcode baru tetap bisa diajukan namun nama harus diisi manual (`survey_screen.dart:327,334-337`).
 - Risiko: Submission jastip tanpa `storePartnerId` sengaja ditujukan ke katalog scope `jastip` (global), bukan UMKM koloni; pastikan teks form tidak menyesatkan.
@@ -105,6 +105,7 @@ UI widget (SurveyScreen + BarcodeScanScreen)
 
 ## 9. Referensi
 
+- [`../MENU-WRITE-2026-11-27.md`](../MENU-WRITE-2026-11-27.md) — bukti write 2026-11-27: akun `uji_surveyor` berhasil `POST /api/products/submissions` (status `pending`, menunggu kurasi).
 - [`../MENU-MATRIX.md`](../MENU-MATRIX.md) — status Survey & ringkasan fitur.
 - [`../WEBAPP-AUDIT-20261116.md`](../WEBAPP-AUDIT-20261116.md) — catatan hardening koloni/onboarding.
 - [`validasi-produk.md`](validasi-produk.md) — kelanjutan antrean bagi ratu/admin.

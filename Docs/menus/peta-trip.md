@@ -1,6 +1,6 @@
 # `Peta Trip` — Arsitektur & Review
 
-> Status: API lengkap, belum diuji live
+> Status: teruji sebagian
 > Review terakhir: 2026-11-27
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
@@ -96,13 +96,13 @@ UI widget (TaskMapView → Navigasi)
 | Klien | `discuss_keranjang_transport.dart:325-349`; `driver_umkm.dart:58-84` |
 | Route backend | `task_map.py:16-83`; `driver.py:128,179`; `transport_app.py:424` |
 | Commit terakhir terkait | `39ce073` |
-| Status | API lengkap, belum diuji live |
+| Status | teruji sebagian |
 | Smoke test | 2026-11-27 (read-only, akun admin; lihat [MENU-SMOKE](../MENU-SMOKE-2026-11-27.md)) — smoke parsial: endpoint read-only terkait (`transport/profile`, `transport/history`, `umkm/map-points`) OK; `transport/map` serta `acceptJob`/`completeJob`/`rateTrip` belum diuji. |
 
 ## 7. Gap, risiko & keputusan owner
 
 - Gap: **menu ini sebelumnya tidak memiliki dokumentasi sama sekali** — belum disebut dalam doc lama mana pun; matriks 2026-11-27 baru mencatatnya sebagai `Peta Trip`.
-- Catatan smoke 2026-11-27: baru parsial read-only (akun admin) pada endpoint read-only terkait; `transport/map` dan aksi `acceptJob`/`completeJob`/`rateTrip` belum diuji, sehingga status tetap `API lengkap, belum diuji live`.
+- Catatan smoke 2026-11-27: baru parsial read-only (akun admin) pada endpoint read-only terkait; `transport/map` dan aksi `acceptJob`/`completeJob`/`rateTrip` belum diuji, sehingga status `teruji sebagian`.
 - Risiko: snapshot dibatasi 100 task terbaru; koordinat bisa belum tersedia; Odoo Bus perlu koneksi stabil agar badge Live tidak terus reconnect.
 - Perlu keputusan owner: tidak ada gap route; tentukan hanya SLA jumlah task dan kebijakan ratingDriver/ratingCustomer bila belum ada aturan resmi.
 
@@ -116,6 +116,7 @@ UI widget (TaskMapView → Navigasi)
 
 ## 9. Referensi
 
+- [`../MENU-WRITE-2026-11-27.md`](../MENU-WRITE-2026-11-27.md) — bukti 2026-11-27: akun `uji_driver` berhasil simpan profil, baca peta, dan matikan GPS; aksi trip nyata belum diuji.
 - [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
 - [`../ARSITEKTUR-NAMLAH-PROJECT.md`](../ARSITEKTUR-NAMLAH-PROJECT.md)
 - [`../ADR-001-pemilik-modul-project.md`](../ADR-001-pemilik-modul-project.md)

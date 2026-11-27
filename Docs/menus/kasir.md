@@ -1,6 +1,6 @@
 # `Kasir` — Arsitektur & Review
 
-> Status: API lengkap, belum diuji live
+> Status: teruji sebagian
 > Review terakhir: 2026-11-27
 > Bukti: route baru di `namlah-odoo-addons/namlah_api/controllers/cashier.py:321,363,406,450`; inventaris `scripts/api_route_inventory.json` (252 route); guard deny-by-default 0 violation. Perbaikan masih di working tree, belum di-commit.
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
@@ -113,14 +113,19 @@ UI widget (KasirContactsScreen)
 | Route backend | ada: `cashier.py:156,198,321,363,406,450` (orders, detail, kontak) serta `dashboard.py:430`. `qris/*` masih tidak ada — inventaris `scripts/api_route_inventory.json` (`route_count` 252) |
 | Guard & compile | `python3 scripts/check_deny_by_default.py --enforce --check-inventory` → 0 violation, inventory cocok; `compileall` cashier.py lolos |
 | Commit terakhir terkait | `39ce073` (sebelum perbaikan); 4 route baru masih di working tree, belum di-commit |
-| Status | API lengkap, belum diuji live |
+| Status | teruji sebagian |
 | Smoke test | 2026-11-27 (read-only, akun admin; lihat [MENU-SMOKE](../MENU-SMOKE-2026-11-27.md)) — smoke parsial: `cashier/orders` dan `cashier/contacts` OK; `POST/PUT cashier/contacts` (alur utama) dan role kasir/agen belum diuji. |
 
 ## 7. Gap, risiko & keputusan owner
 
 - **Sudah diperbaiki 2026-11-27:** gap route kontak (`GET/POST /api/cashier/contacts`, `PUT /api/cashier/contacts/:id`) dan detail order (`GET /api/cashier/orders/:id`) sudah ditambahkan di `cashier.py:321,363,406,450`. Kontak disimpan sebagai `res.partner` bertipe `delivery` di bawah partner koloni; pembeli buatan agen sendiri memakai `source='own'` (`canEdit=true`), kontak koloni `source='koloni'` (`canEdit=false`). Detail order mengembalikan `CashierOrderDetail` untuk struk. Inventaris route regenerasi dan guard deny-by-default lolos dengan 0 violation.
-- **Sisa catatan:** smoke 2026-11-27 baru parsial read-only (akun admin): `cashier/orders` dan `cashier/contacts` OK. `POST/PUT cashier/contacts` serta pembuatan order belum diuji; status tetap `API lengkap, belum diuji live` sampai ada bukti write dan uji role `kasir`/`agen`, onboarding, serta batas kepemilikan kontak/detail di `../MENU-SMOKE-YYYY-MM-DD.md`.
+- **Sisa catatan:** smoke 2026-11-27 baru parsial read-only (akun admin): `cashier/orders` dan `cashier/contacts` OK. `POST/PUT cashier/contacts` serta pembuatan order belum diuji; status `teruji sebagian` sampai ada bukti write dan uji role `kasir`/`agen`, onboarding, serta batas kepemilikan kontak/detail di `../MENU-SMOKE-YYYY-MM-DD.md`.
 - **Keputusan owner masih terbuka:** QRIS (`POST /api/qris/create-invoice` dan `POST /api/qris/check-status` dari `catalog_kasir.dart:162,192`) masih belum ada di inventaris dan belum dipanggil UI Kasir; tentukan apakah controller QRIS perlu dibuat atau alur QRIS tetap dinonaktifkan. Keputusan penyimpanan kontak (`res.partner` baru vs partner existing) sudah dijawab oleh implementasi di atas.
+- **Catatan QRIS 2026-11-27:** butir "masih terbuka" di atas adalah catatan lama; keputusan owner 2026-11-27 adalah **mencari API QRIS dengan biaya minimal** dari penyedia/bank mana pun. Hasil riset ada di [`../QRIS-COST-RESEARCH-2026-11-27.md`](../QRIS-COST-RESEARCH-2026-11-27.md).
+- **Ringkasan riset:** sejak 1 Okt 2026 MDR QRIS Bank Indonesia **0% untuk UMI sampai Rp500.000**; biaya **gateway/acquirer tetap ada** dan wajib dikonfirmasi tertulis — MDR 0% bukan berarti transaksi tanpa biaya.
+- **Fase 1:** pakai `/api/checkout` dengan `paymentMethod=qris` (Xendit lewat Odoo `payment_xendit`); kredensial disimpan di backend/Odoo settings, bukan di klien/repo.
+- **Fase 2:** evaluasi acquirer bank langsung (kandidat **BRI**, dengan klasifikasi merchant UMI dan penawaran biaya tertulis); baru bangun `/api/qris/create-invoice` dan `/api/qris/check-status` bila memang perlu (route ini belum ada saat ini).
+- **Gap method klien:** `createQrisInvoice()` / `checkQrisStatus()` di `catalog_kasir.dart:162,192` memanggil `/api/qris/*`, yang **tidak punya route backend** saat ini — arahkan ke `/api/checkout` atau nonaktifkan di fase 1.
 
 ## 8. Checklist smoke test
 
@@ -132,6 +137,7 @@ UI widget (KasirContactsScreen)
 
 ## 9. Referensi
 
+- [`../MENU-WRITE-2026-11-27.md`](../MENU-WRITE-2026-11-27.md) — bukti write 2026-11-27: akun `uji_kasir` berhasil POST + PUT kontak pembeli; status tetap `teruji sebagian` karena cakupan terbatas.
 - [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
 - [`../API-SESSION-TENANT.md`](../API-SESSION-TENANT.md)
 - [`../SECURITY-AUDIT-2026-11-15.md`](../SECURITY-AUDIT-2026-11-15.md)

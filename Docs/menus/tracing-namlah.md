@@ -1,6 +1,6 @@
 # `Tracing Namlah` — Arsitektur & Review
 
-> Status: API lengkap, teruji live
+> Status: teruji sebagian
 > Review terakhir: 2026-11-27
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
@@ -125,7 +125,7 @@ UI widget (seed demo dashboard)
 | Route backend | `trace_admin.py:253,284,307,349,360,424,487,520,532,550,629,645,656,704,762,776` |
 | Inventaris route | `scripts/api_route_inventory.json` memuat 16 entri `/api/trace/*` |
 | Commit terakhir terkait | `4b7a144` (commit terakhir yang menyentuh grup berkas Tracing Namlah) |
-| Status | API lengkap, teruji live |
+| Status | teruji sebagian |
 | Smoke test | 2026-11-27 (read-only, akun admin; lihat [MENU-SMOKE](../MENU-SMOKE-2026-11-27.md)) — `trace/summary`, `trace/batches`, `trace/units`, `trace/partners` OK; route write trace belum diuji. |
 
 ## 7. Gap, risiko & keputusan owner

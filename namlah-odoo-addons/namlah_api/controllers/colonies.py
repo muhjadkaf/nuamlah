@@ -1120,8 +1120,10 @@ class NamlahColonies(http.Controller):
         actor = get_actor()
         if not actor:
             return json_error(403, 'Sesi tidak terhubung.')
-        if not is_ratu_or_admin(actor):
-            return json_error(403, 'Kurasi Mega hanya untuk Ratu Mega / admin.')
+        if not is_admin(actor) and (
+            actor.get('koloniCode') != MEGA_CODE or not is_ratu_or_admin(actor)
+        ):
+            return json_error(403, 'Kurasi Mega hanya untuk Ratu koloni mega_lokalkaryabakti / admin.')
         env = service_env()
         # candidates = published submissions non-MEGA
         subs = env['x_namlah.product.submission'].search([
@@ -1153,8 +1155,10 @@ class NamlahColonies(http.Controller):
         actor = get_actor()
         if not actor:
             return json_error(403, 'Sesi tidak terhubung.')
-        if not is_ratu_or_admin(actor):
-            return json_error(403, 'Kurasi Mega hanya untuk Ratu Mega / admin.')
+        if not is_admin(actor) and (
+            actor.get('koloniCode') != MEGA_CODE or not is_ratu_or_admin(actor)
+        ):
+            return json_error(403, 'Kurasi Mega hanya untuk Ratu koloni mega_lokalkaryabakti / admin.')
         body = read_json_body()
         try:
             submission_id = int(body.get('submissionId') or 0)
