@@ -24,7 +24,6 @@ import 'models/notifications.dart';
 import 'models/trip_history.dart';
 import 'models/trip_receipt.dart';
 import 'models/transport.dart';
-import 'models/transport_catalog.dart';
 import 'models/discuss.dart';
 import 'models/chatter.dart';
 import 'models/order.dart';
@@ -54,11 +53,10 @@ part 'namlah_api_parts/fase1_parity.dart';
 part 'namlah_api_parts/fase2_validasi_kurasi.dart';
 part 'namlah_api_parts/katalog_belanja.dart';
 part 'namlah_api_parts/discuss_keranjang_transport.dart';
-part 'namlah_api_parts/transport_catalog_api.dart';
 part 'namlah_api_parts/chatter_auth_qr_trace.dart';
 part 'namlah_api_parts/pustaka_iot.dart';
 
-class NamlahApi extends NamlahApiClientBase with NamlahApiContract, NamlahApiDriverUmkm, NamlahApiCatalogKasir, NamlahApiKoloniOffline, NamlahApiAuthPin, NamlahApiKatalogLanjutan, NamlahApiCheckoutWallet, NamlahApiFase1Parity, NamlahApiFase2Validasi, NamlahApiKatalogBelanja, NamlahApiDiscussTransport, NamlahApiTransportCatalog, NamlahApiChatterTrace, NamlahApiPustakaIot {
+class NamlahApi extends NamlahApiClientBase with NamlahApiContract, NamlahApiDriverUmkm, NamlahApiCatalogKasir, NamlahApiKoloniOffline, NamlahApiAuthPin, NamlahApiKatalogLanjutan, NamlahApiCheckoutWallet, NamlahApiFase1Parity, NamlahApiFase2Validasi, NamlahApiKatalogBelanja, NamlahApiDiscussTransport, NamlahApiChatterTrace, NamlahApiPustakaIot {
   NamlahApi({
     required String baseUrl,
     Duration connectTimeout = const Duration(seconds: 15),

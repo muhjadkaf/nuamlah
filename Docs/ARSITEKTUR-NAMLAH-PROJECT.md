@@ -193,7 +193,7 @@ flowchart TB
 | `namlah_web_backend/models/project_project.py` | `namlah_project/models/project_project.py` | `_compute_company_id` jadi milik owner |
 | `namlah_web_backend/security/restrictions.xml` (3 rule Project) | `namlah_project/security/project_rules.xml` | Rule model `x_namlah.*` tetap di web_backend |
 | 3 override `write()` WA/TG | `namlah_project` hook `_namlah_on_mission_event()` | WA/TG tinggal override hook |
-| Menu `Misi Namlah` | `namlah_project/views/menu_views.xml` | Sudah di sini, tetap |
+| Menu `Aktivitas` dan `Misi Namlah` | `namlah_project/views/menu_views.xml` | Dua action/menu berbeda; lihat [`RENCANA-PEMISAHAN-AKTIVITAS-MISI.md`](RENCANA-PEMISAHAN-AKTIVITAS-MISI.md) |
 
 `namlah_core` **tetap** bergantung ke `project` karena `x_namlah.event` punya
 `x_task_id = Many2one('project.task')`. Itu tidak masalah: yang dipindahkan adalah
@@ -209,6 +209,17 @@ flowchart TB
 | Event `misi.*` | `namlah_project` | Publish hanya lewat method owner; konsumsi lewat hook |
 | Record rule Project | `namlah_project` | Tidak boleh menimpa |
 | Konstanta `step_code`/`required_proof` | `namlah_project/models/mission_lifecycle.py` | Import konstanta, jangan hardcode string |
+
+**Pemisahan menu (hasil wawancara owner 2026-11-27):** `Aktivitas` dan
+`Misi Namlah` adalah dua menu dengan fungsi dan domain berbeda, bukan alias.
+`Aktivitas` = penugasan yang dibuat dan ditetapkan Ratu/admin; `Misi Namlah` =
+penugasan berbasis `x_namlah_role_code` (kurir/surveyor/driver/kasir), dengan
+`x_namlah_plan_code` sebagai metadata opsional. Action `action_namlah_missions`
+yang lama berbasis `plan_code` perlu direvisi ke `roleCode` pada D1. Keduanya tetap
+dimiliki `namlah_project`. Alias klien `Misi Namlah` → `AktivitasScreen` wajib
+dihapus; menu template masih belum diputuskan (bila dibuat mencetak `Aktivitas`).
+Detail rencana dan tahapan ada di
+[`RENCANA-PEMISAHAN-AKTIVITAS-MISI.md`](RENCANA-PEMISAHAN-AKTIVITAS-MISI.md).
 
 ### 4.3 Kontrak Service API (✅ diimplementasikan Fase 1)
 
@@ -495,6 +506,7 @@ schema inti Project.
 - Service API Fase 1: `namlah-odoo-addons/namlah_project/models/mission_service.py`
 - README modul: `namlah-odoo-addons/namlah_project/README.md`
 - Keputusan: [`ADR-001-pemilik-modul-project.md`](ADR-001-pemilik-modul-project.md)
+- Pemisahan menu: [`RENCANA-PEMISAHAN-AKTIVITAS-MISI.md`](RENCANA-PEMISAHAN-AKTIVITAS-MISI.md)
 - Field vocabulary: `namlah-odoo-addons/namlah_project/models/project_task.py`
   (definisi field juga di `project_project.py`, `project_task_type.py`,
   `project_milestone.py` dalam modul yang sama)

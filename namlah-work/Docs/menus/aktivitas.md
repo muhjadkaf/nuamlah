@@ -21,16 +21,17 @@
 | Field | Nilai |
 | --- | --- |
 | Label launcher | `Aktivitas` |
+| Fungsi utama | Penugasan yang dibuat dan ditetapkan oleh Ratu/admin |
 | Kategori | `Koloni` |
-| Role yang melihat | semua |
+| Role yang melihat | semua (membuat, mengubah, mengarsipkan: `ratu`/`admin`) |
 | `instituteOnly` | tidak |
-| Alias | `Misi Namlah` membuka layar yang sama |
+| Alias | tidak ada; `Misi Namlah` direncanakan sebagai menu terpisah berbasis role |
 | File UI utama | `apps/namlah_app/lib/screens/aktivitas_screen.dart` |
 | Layar turunan | `widgets/chatter_sheet.dart` (diskusi task), `koloni_admin_screen.dart` (kelola anggota dari Kanban), `create_koloni_screen.dart`, `trip_route_screen.dart` (rute trip dari task) |
 
 ## 2. Perilaku semestinya
 
-- **Happy path:** Buka menu → Kanban task koloni dimuat bersama milestone e-learning → pengguna memilih koloni bila sesi admin tidak terikat koloni → kartu task dapat dipindah stage, dibuat, diubah, diarsipkan, dan dikomentari → perubahan stage ditulis via Service API Odoo sehingga event `misi.*` dan audit tetap tercatat.
+- **Happy path:** Ratu/admin membuka menu → membuat task, menetapkan penerima dan koloni → Kanban task koloni dimuat bersama milestone e-learning → pengguna memilih koloni bila sesi admin tidak terikat koloni → kartu task dapat dipindah stage, dibuat, diubah, diarsipkan, dan dikomentari → perubahan ditulis via Service API Odoo. Fokus menu ini adalah **penugasan Ratu/admin**, bukan misi berbasis role: task dengan `x_namlah_role_code` terisi menjadi domain `Misi Namlah`, sedangkan `x_namlah_plan_code` hanya metadata opsional.
 - **Empty state:** Tidak ada task → tiap fase menampilkan daftar kosong; milestone e-learning kosong → strip milestone tidak menampilkan entri; daftar koloni kosong → pilih koloni tidak tersedia dan pesan sesuai ditampilkan.
 - **Error state:** Fetch gagal → `friendlyError(e)` + opsi muat ulang; `setTaskStage`, `createTask`, `updateTask`, `deleteTask` mengembalikan `error` klien dan ditampilkan sebagai SnackBar; perubahan stage ditolak bila role/koloni tidak berhak (`403`).
 - **Batas kewenangan:** UI hanya menampilkan tombol Buat/Ubah/Hapus untuk `admin`/`ratu` (`aktivitas_screen.dart:237-239,819,825,880`); backend menolak create/update/delete bukan Ratu/admin (`task.py:214-215,288-289,357-358`). Perpindahan stage oleh anggota tetap tunduk scope koloni dan proof stage (`task.py:376-409`). Klien tidak menentukan koloni secara bebas: server memeriksa `_koloni_scope_ok`/`_task_scope_ok`.
@@ -50,14 +51,14 @@ UI widget (form task Buat/Ubah)
   → POST /api/tasks · PATCH /api/tasks/:id
   → task.task_create / task_update (task.py:211,285)
   → project.task via namlah_create_mission / namlah_set_stage
-  → audit + event misi
+  → audit aktivitas; event `misi.*` hanya bila task ber-`roleCode`
 
 UI widget (hapus task)
   → ApiClient.deleteTask
   → POST atau DELETE /api/tasks/:id/delete
   → task.task_delete (task.py:354)
   → project.task.active = False (arsip, bukan hard delete)
-  → audit misi.diarsipkan
+  → audit arsip; event `misi.*` hanya bila task ber-`roleCode`
 
 UI widget (geser kartu ke fase lain)
   → ApiClient.setTaskStage
@@ -115,9 +116,10 @@ UI widget (pilih koloni saat sesi admin)
 
 ## 7. Gap, risiko & keputusan owner
 
-- Gap: `Misi Namlah` adalah alias ke layar ini (`beranda_screen.dart:580-582`), sehingga dokumentasi keduanya merujuk ke satu implementasi. Tidak ada route e-learning terpisah selain `/api/activity/koloni` yang dipakai UI.
+- Gap: kode saat ini masih menjadikan `Misi Namlah` alias ke layar ini (`beranda_screen.dart:580-582`), dan domain action backend masih berbasis `x_namlah_plan_code` padahal owner menetapkan Misi = penugasan berbasis `x_namlah_role_code`. Sesuai arahan owner 2026-11-27 alias wajib dihapus; pemisahan direncanakan di [`../RENCANA-PEMISAHAN-AKTIVITAS-MISI.md`](../RENCANA-PEMISAHAN-AKTIVITAS-MISI.md). Tidak ada route e-learning terpisah selain `/api/activity/koloni` yang dipakai UI.
 - Risiko: admin tanpa koloni perlu memilih koloni secara eksplisit; bila tidak, data Kanban dapat kosong. Stage bergantung pada task type Odoo; task yang tidak lagi ada menghasilkan `404`. Hapus bersifat arsip agar riwayat tetap ada.
-- Perlu keputusan owner: kebijakan proof wajib per stage dan apakah anggota boleh memindah stage tanpa persetujuan Ratu; pesan `409` perlu diverifikasi terhadap implementasi `namlah_set_stage`.
+- Perlu keputusan owner: kebijakan proof wajib per stage dan apakah anggota boleh memindah stage tanpa persetujuan Ratu; pesan `409` perlu diverifikasi terhadap implementasi `namlah_set_stage`. Keputusan pemisahan menu sudah diambil (alias dihapus, Misi berbasis role), menunggu implementasi D1–D3.
+- Belum diputuskan: menu template project/aktivitas. Bila dibuat, hasil template mencetak `Aktivitas` (penugasan Ratu/admin), bukan Misi otomatis; rencananya menjadi Fase D4 opsional.
 
 ## 8. Checklist smoke test
 
@@ -132,6 +134,7 @@ UI widget (pilih koloni saat sesi admin)
 - [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
 - [`../ARSITEKTUR-NAMLAH-PROJECT.md`](../ARSITEKTUR-NAMLAH-PROJECT.md)
 - [`../ADR-001-pemilik-modul-project.md`](../ADR-001-pemilik-modul-project.md)
+- [`../RENCANA-PEMISAHAN-AKTIVITAS-MISI.md`](../RENCANA-PEMISAHAN-AKTIVITAS-MISI.md)
 - [`../NAMLAH-FIELDS-AUDIT-2026-11-17.md`](../NAMLAH-FIELDS-AUDIT-2026-11-17.md)
 - [`misi-namlah.md`](misi-namlah.md)
 - [`../VERSIONS.md`](../VERSIONS.md)

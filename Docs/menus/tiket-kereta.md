@@ -1,6 +1,6 @@
 # `Tiket Kereta` — Arsitektur & Review
 
-> Status: API lengkap, teruji live
+> Status: Statis/simulasi
 > Review terakhir: 2026-11-27
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
@@ -24,84 +24,80 @@
 | Kategori | `Niaga` |
 | Role yang melihat | semua |
 | `instituteOnly` | tidak |
+| Alias | tidak ada |
 | File UI utama | `apps/namlah_app/lib/screens/tiket_kereta_screen.dart` |
-| Akses API | `peran=['member'], scope=['koloni']` |
-| Fase | 1 — read + seed; booking/pemesanan tidak aktif |
+| Layar turunan | tidak ada; `kai/kai_timetable.dart` dan aset `kai_stations.json`/`kai_trains.json` adalah sumber data lokal, bukan layar |
 
 ## 2. Perilaku semestinya
 
-- **Happy path:** Buka menu → 465 stasiun GAPEKA 2025 dimuat → pilih asal/tujuan (default `JR` → `GMR`) → cari jadwal → tampilkan perjalanan beserta estimasi tarif.
-- **Filter/sort:** `startMs`, `maxTransfers` (≤3), `maxResults` (≤50); sorting transfer, tarif, dan durasi tetap di klien.
-- **Empty state:** Tampil bila tidak ada jadwal; disclaimer **"Harga estimasi — BUKAN tarif resmi KAI"** dan rujukan **Access by KAI** tetap tampil.
-- **Error state:** Bila API gagal dan cache ada (`namlah_rail_stations_cache_v1`, `namlah_rail_journeys_cache_v1:<from>:<to>`), data terakhir dipakai dengan penanda **"data tersimpan — bukan data terbaru"** + waktu cache.
-- **Batas kewenangan:** Tidak ada tombol pesan, bayar, atau pilih kursi.
+- **Happy path:** Buka menu → `KaiTimetable.load()` membaca GAPEKA 2025 dari aset → pilih stasiun asal/tujuan, tanggal berangkat, dan maksimal 2 transit → `searchKaiJourneys` menampilkan jadwal + estimasi harga → pengguna diarahkan mengecek ketersediaan/kursi di Access by KAI.
+- **Empty state:** Tidak ada jadwal yang cocok → daftar hasil kosong; teks error muncul bila aset GAPEKA gagal dimuat.
+- **Error state:** "GAPEKA 2025 tidak bisa dimuat: ..." bila `rootBundle` gagal; tidak ada error jaringan/Odoo karena tidak memakai API.
+- **Batas kewenangan:** Menu adalah simulasi informasi. TIDAK ada pemesanan, pembayaran, penerbitan tiket, atau perubahan data Odoo. Harga adalah estimasi, bukan tarif resmi KAI.
 
 ## 3. Arsitektur (alur data)
 
 ```text
-TiketKeretaScreen
-  → NamlahApi.fetchRailStations / searchRailJourneys
-  → GET /api/rail/stations | /api/rail/journeys/search
-  → @namlah_route(peran=['member'], scope=['koloni'])
-  → model x_namlah.rail.station / train / stop (GAPEKA 2025)
-  → SharedPreferences (fallback baca saja)
+UI widget (TiketKeretaScreen)
+  → KaiTimetable.load()
+  → rootBundle: assets/data/kai_stations.json + kai_trains.json (GAPEKA 2025)
+  → data lokal (stasiun, KA, perhentian)
+  → searchKaiJourneys(maxTransfers: 2)
+  → hasil pencarian di layar
+  → TIDAK ADA ApiClient / TIDAK ADA route Odoo / TIDAK ADA pembelian tiket
 ```
 
 | Komponen | Lokasi | Catatan |
 | --- | --- | --- |
-| UI | `apps/namlah_app/lib/screens/tiket_kereta_screen.dart` | picker, pencarian, sorting, disclaimer, cache |
-| Klien | `transport_catalog_api.dart`, `models/transport_catalog.dart` | `fetchRailStations`, `searchRailJourneys` |
-| Route | `namlah_transport/controllers/catalog.py` | DFS jadwal dengan batas 48 jam dan maksimal transit |
-| Model | `namlah_transport/models/transport_catalog.py` | 465 stasiun, 1.934 kereta, 45.304 perhentian |
-| Eksternal | Access by KAI untuk tarif/kursi final | bukan integrasi transaksi |
+| UI | `tiket_kereta_screen.dart:13-15,47-77,120-235,405,444` | pencarian, hasil, disclaimer |
+| Klien | tidak ada | 0 method `ApiClient` |
+| Route | tidak ada | bukan endpoint Odoo |
+| Controller | tidak ada | — |
+| Model | tidak ada di Odoo | `KaiStation`, `KaiTrain`, `KaiTimetable` adalah kelas Dart lokal |
+| Eksternal | tidak ada | teks mengarahkan ke Access by KAI / kai.id, tanpa integrasi |
 
 ## 4. Kontrak data ringkas
 
 | Method | Request | Respons sukses | Gagal umum |
 | --- | --- | --- | --- |
-| `fetchRailStations` | `GET /api/rail/stations?q=&limit=500` | `stations[]`: `code`, `name`, `lat`, `lng` | 400 bila `q` < 2 karakter; 401/403 |
-| `searchRailJourneys` | `GET /api/rail/journeys/search?from=&to=&startMs=&maxTransfers=&maxResults=` | `journeys[]`: `legs[]`, `departMs`, `arriveMs`, `durationMs`, `transfers`, `totalFareEstimate`; `disclaimer='ESTIMASI'` | 400 kode stasiun invalid; 401/403 |
-
-Tarif dihitung server mengikuti model `kai_route.dart` (per-kelas + km) dan **selalu estimasi**, bukan tarif resmi KAI.
+| `KaiTimetable.load()` | tanpa parameter | `stations[]`, `trains[]` dari aset | `error` bila aset tidak ada |
+| `searchKaiJourneys(...)` | stasiun asal/tujuan, `start`, `maxTransfers: 2` | daftar perjalanan + leg | hasil kosong bila tidak ada kombinasi |
+| `formatKaiMs(ms)` | waktu ms sejak 00:00 | `HH:MM` (+ offset hari) | — |
 
 ## 5. Prasyarat & konfigurasi
 
-- Modul `namlah_transport` terpasang di DB `nml`; seed idempoten dari `scripts/seed_transport_catalog.py`.
-- GAPEKA 2025 dipakai dengan `x_effective_to=2026-11-30`; **GAPEKA 2026 belum diverifikasi**, jadi tidak dipakai.
-- `limit` stasiun maksimal 500 agar seluruh 465 stasiun bisa dipilih UI.
-- Parameter `ir.config_parameter`: tidak ada khusus menu ini.
-- Tidak ada kredensial/acquirer pembayaran pada menu ini.
+- Seed/data minimum: tidak ada seed Odoo; aset `kai_stations.json` dan `kai_trains.json` harus ikut terbundel.
+- Parameter `ir.config_parameter`: tidak ada.
+- Layanan eksternal: tidak ada. Sumber data GAPEKA 2025 tercatat di `KAI-RESEARCH.md:1-4`; posisi KA bila ditampilkan adalah interpolasi jadwal, bukan GPS.
+- Disclaimer wajib tampil: "Harga estimasi — BUKAN tarif resmi KAI" (`tiket_kereta_screen.dart:444`).
 
 ## 6. Status implementasi & bukti
 
 | Item | Bukti |
 | --- | --- |
-| UI | `tiket_kereta_screen.dart` (API + cache + disclaimer) |
-| Klien | `fetchRailStations`, `searchRailJourneys` |
-| Route backend | 2 endpoint `namlah_transport/controllers/catalog.py` |
-| Model/seed | 465 stasiun + 1.934 kereta + 45.304 perhentian di `nml`; seed ulang `0 perubahan` |
-| Commit terakhir terkait | belum di-commit (Fase 1, menunggu push) |
-| Smoke test | [`../MENU-SMOKE-2026-11-27.md`](../MENU-SMOKE-2026-11-27.md) — 26/26 cek OK untuk 5 endpoint Fase 1 |
-| Analisis Dart | `flutter analyze --no-pub lib` → 0 error, 0 warning |
+| UI | `tiket_kereta_screen.dart:13-15,50-76,120-235,405,444` |
+| Klien | tidak ada (0 panggilan `ApiClient`) |
+| Route backend | tidak ada; data lokal statis |
+| Commit terakhir terkait | `39ce073` |
+| Smoke test | belum ada |
 
 ## 7. Gap, risiko & keputusan owner
 
-- Gap: tidak ada endpoint bookingaktif di Fase 1 (`POST /api/rail/bookings` sengaja tidak dibuat).
-- Risiko: jadwal GAPEKA 2025 berakhir 2026-11-30; hasil pencarian adalah estimasi jadwal/harga dan maksimal 2 transit di UI. Kursi dan tarif final wajib dicek di Access by KAI.
-- Perlu keputusan owner: Fase 2 — booking tiket nyata atau hanya jadwal terkelola; belum disetujui, tetap tidak aktif.
+- Gap: tidak ada gap API. Menu ini lokal/statik sesuai matriks dan tidak menjanjikan pembelian tiket.
+- Risiko: data GAPEKA 2025 dapat kedaluwarsa; hasil pencarian hanya estimasi jadwal/harga dan maksimal 2 transit. Kursi kosong serta tarif final harus dicek di kanal resmi KAI.
+- Perlu keputusan owner: tidak ada untuk saat ini; bila ingin transaksi tiket, itu fitur baru dengan kontrak/integrasi terpisah.
 
 ## 8. Checklist smoke test
 
-- [x] Picker 465 stasiun dimuat; default `JR` → `GMR` valid.
-- [x] Pencarian mengembalikan 16 jadwal dengan `disclaimer='ESTIMASI'`.
-- [x] Sorting transfer/tarif/durasi dan empty state dipertahankan.
-- [x] Tanpa sesi → 401; actor tanpa koloni → 403; kode invalid → 400.
-- [x] Tidak ada tombol pesan/bayar/kursi.
-- [ ] GAPEKA 2026 diverifikasi setelah tersedia (belum ada sumber resmi terverifikasi).
+- [ ] Buka menu sebagai `semua role` → layar tidak error.
+- [ ] Empty state tampil bila data kosong.
+- [ ] Aksi utama berhasil (pilih stasiun, cari jadwal, lihat estimasi).
+- [ ] Origin/role jahat ditolak (`403`) — tidak relevan, tanpa API.
+- [ ] Tidak ada error baru di log Odoo/tunnel.
 
 ## 9. Referensi
 
-- [`../TRANSPORTASI-TIKET-OODO-DESIGN.md`](../TRANSPORTASI-TIKET-OODO-DESIGN.md) — kontrak endpoint dan keputusan pemesanan ditunda.
-- [`../TRANSPORT-FASE1-IMPLEMENTASI.md`](../TRANSPORT-FASE1-IMPLEMENTASI.md) — pasang modul, seed, uji, asumsi GAPEKA.
-- [`../KAI-RESEARCH.md`](../KAI-RESEARCH.md) — dasar estimasi tarif dan batas DFS.
-- [`../MENU-SMOKE-2026-11-27.md`](../MENU-SMOKE-2026-11-27.md)
+- [`../TRANSPORTASI-TIKET-OODO-DESIGN.md`](../TRANSPORTASI-TIKET-OODO-DESIGN.md) — desain pemindahan data jadwal ke Odoo; pemesanan tiket nyata masih menunggu keputusan owner.
+- [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
+- [`../KAI-RESEARCH.md`](../KAI-RESEARCH.md)
+- `apps/namlah_app/lib/kai/kai_timetable.dart`

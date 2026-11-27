@@ -76,6 +76,28 @@ Lihat Fase 1–4 di `ARSITEKTUR-NAMLAH-PROJECT.md`.
 > jendela `-u` terkontrol. Prasyarat untuk environment produksi di bawah tetap
 > berlaku saat menerapkan ke sana.
 
+## Amandemen 2026-11-27 — `Aktivitas` dan `Misi Namlah` dua menu
+
+Arahan owner hasil wawancara: `namlah_project` tetap menjadi satu-satunya
+pemilik domain Project, tetapi `Aktivitas` dan `Misi Namlah` **tidak boleh lagi
+dianggap satu menu**. Keduanya memakai `project.task`, namun berbeda fungsi,
+domain, filter, izin, dan bukti pengujian:
+
+- `Aktivitas` = **penugasan yang dibuat dan ditetapkan oleh Ratu/admin**. Fokus
+  pada membuat task, menetapkan penerima, memantau stage, dan mengarsipkan.
+- `Misi Namlah` = **penugasan berbasis role** (`x_namlah_role_code`, misalnya
+  kurir, surveyor, driver, kasir). `x_namlah_plan_code` hanya metadata opsional,
+  bukan penentu Misi.
+
+Alias `Misi Namlah` → `AktivitasScreen` (`beranda_screen.dart:580-582`)
+dinyatakan **harus dihapus**, bukan dipertahankan sebagai transisi permanen.
+Menu template project/aktivitas belum diputuskan; bila dibuat, hasilnya mencetak
+`Aktivitas` dan tidak otomatis menjadi Misi (calon Fase D4 opsional).
+Rencana lengkap, tahapan D0–D4, dan kriteria penerimaan ada di
+[`RENCANA-PEMISAHAN-AKTIVITAS-MISI.md`](RENCANA-PEMISAHAN-AKTIVITAS-MISI.md).
+Amandemen ini hanya mengubah perencanaan; implementasi kode menyusul pada fase
+D1–D3 dan tidak termasuk perubahan dokumen ini.
+
 ## Catatan ratifikasi
 
 Keputusan desain disetujui owner teknis 22 Nov 2026:

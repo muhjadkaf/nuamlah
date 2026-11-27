@@ -716,18 +716,6 @@ mixin NamlahApiContract on NamlahApiClientBase {
     required String role,
   });
   Future<List<OnlineDriver>> fetchOnlineTransport({String role = 'ojek'});
-  // ── Katalog transportasi & kereta (Fase 1, read-only) ──────────────────
-  Future<List<TransportRoute>> fetchTransportRoutes({String mode = 'all', String? q});
-  Future<TransportRouteDetail> fetchTransportRoute(int id);
-  Future<List<RailStation>> fetchRailStations({String? q, int limit = 100});
-  Future<RailJourneyResult> searchRailJourneys({
-    required String from,
-    required String to,
-    int startMs = 0,
-    int maxTransfers = 2,
-    int maxResults = 16,
-  });
-  Future<List<TransportAttribution>> fetchTransportSources();
   Future<List<ChatterMessage>> fetchChatterMessages({
     required String model,
     required int resId,

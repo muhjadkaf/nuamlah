@@ -158,12 +158,14 @@ def build_epub(book, chapters, out_path):
     nav_items = ['      <li><a href="cover.xhtml">Cover</a></li>']
     ncx_nav = []
     for i,ch in enumerate(chapters, start=1):
-        opf_items.append(f'    <item id="{ch["id"]}" href="{ch["id"]}.xhtml" media-type="application/xhtml+xml"/>')
-        opf_spine.append(f'    <itemref idref="{ch["id"]}"/>')
-        nav_items.append(f'      <li><a href="{ch["id"]}.xhtml">{esc(ch["title"])}</a></li>')
+        cid = ch.get("id") or f"ch{i:02d}"
+        ch["_cid"] = cid
+        opf_items.append(f'    <item id="{cid}" href="{cid}.xhtml" media-type="application/xhtml+xml"/>')
+        opf_spine.append(f'    <itemref idref="{cid}"/>')
+        nav_items.append(f'      <li><a href="{cid}.xhtml">{esc(ch["title"])}</a></li>')
         ncx_nav.append(f'''    <navPoint id="navPoint-{i+1}" playOrder="{i+1}">
       <navLabel><text>{esc(ch["title"])}</text></navLabel>
-      <content src="{ch["id"]}.xhtml"/>
+      <content src="{cid}.xhtml"/>
     </navPoint>''')
 
     cover_body = f'''<section epub:type="cover">
@@ -236,9 +238,10 @@ def build_epub(book, chapters, out_path):
         z.writestr('OEBPS/toc.ncx', ncx, compress_type=zipfile.ZIP_DEFLATED)
         z.writestr('OEBPS/style.css', CSS, compress_type=zipfile.ZIP_DEFLATED)
         z.writestr('OEBPS/cover.xhtml', cover_xhtml, compress_type=zipfile.ZIP_DEFLATED)
-        for ch in chapters:
+        for i,ch in enumerate(chapters, start=1):
+            cid = ch.get("_cid") or ch.get("id") or f"ch{i:02d}"
             page = xhtml_page(ch['title'], ch['body_html'], book.get('lang','en'))
-            z.writestr(f'OEBPS/{ch["id"]}.xhtml', page, compress_type=zipfile.ZIP_DEFLATED)
+            z.writestr(f'OEBPS/{cid}.xhtml', page, compress_type=zipfile.ZIP_DEFLATED)
 
 def build_pdf_html(book, chapters):
     body_parts = [f'''<div class="cover-page">
@@ -314,3 +317,88 @@ def pdf_page_count(path):
     except Exception:
         pass
     return None
+
+import importlib.util
+spec = importlib.util.spec_from_file_location('content_data', str(BASE / 'content_data.py'))
+content_data = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(content_data)
+BOOKS = content_data.BOOKS
+
+def build_book(book_meta):
+    bid = book_meta['id']
+    entry = BOOKS.get(bid)
+    if not entry:
+        return {'id': bid, 'title': book_meta['name'], 'status': 'FAILED', 'error': 'No content'}
+    chapters = entry['chapters']
+    desc = entry.get('description', book_meta.get('name',''))
+    book = dict(book_meta)
+    book['description'] = desc
+    # determine source/license
+    is_original = book_meta['year'] >= 2026 or 'kompilasi' in book_meta['author'].lower() or 'original educational' in book_meta['author'].lower()
+    if is_original:
+        source = 'Original educational compilation by Pustaka Namlah / Tim Pustaka Namlah'
+        license_str = 'All rights reserved by Pustaka Namlah (user licensed for Pustaka)'
+    else:
+        source = f"Based on public-domain work: {book_meta['name'].split(':')[0].strip()} by {book_meta['author'].split('(')[0].strip()}"
+        license_str = 'Public domain source; this educational adaptation/guide is user-licensed for Pustaka Namlah'
+
+    epub_path = str(BASE / f"{bid}.epub")
+    pdf_path = str(BASE / f"{bid}.pdf")
+    cover_path = str(BASE / f"{bid}.cover.jpg")
+
+    try:
+        make_cover(book, cover_path)
+    except Exception as e:
+        return {'id': bid, 'title': book_meta['name'], 'status': 'FAILED', 'error': f'cover: {e}'}
+    try:
+        build_epub(book, chapters, epub_path)
+    except Exception as e:
+        return {'id': bid, 'title': book_meta['name'], 'status': 'FAILED', 'error': f'epub: {e}'}
+    try:
+        build_pdf(book, chapters, pdf_path)
+    except Exception as e:
+        return {'id': bid, 'title': book_meta['name'], 'status': 'FAILED', 'error': f'pdf: {e}'}
+
+    pages = pdf_page_count(pdf_path)
+    manifest_entry = {
+        'id': bid,
+        'name': book_meta['name'],
+        'author': book_meta['author'],
+        'year': book_meta['year'],
+        'isbn': book_meta.get('isbn',''),
+        'description': desc,
+        'language': book_meta.get('lang','en'),
+        'source': source,
+        'license': license_str,
+        'page_count': pages if pages is not None else 0,
+        'epub_path': epub_path,
+        'pdf_path': pdf_path,
+        'cover_path': cover_path,
+    }
+    return {'id': bid, 'title': book_meta['name'], 'pages': pages, 'status': 'OK', 'manifest': manifest_entry}
+
+def main():
+    with open(BASE / 'books.json','r',encoding='utf-8') as f:
+        books = json.load(f)
+    manifest = []
+    results = []
+    for b in books:
+        print(f"Building {b['id']} {b['name']}...", flush=True)
+        r = build_book(b)
+        results.append(r)
+        if r['status'] == 'OK':
+            manifest.append(r['manifest'])
+            print(f"  OK pages={r['pages']}", flush=True)
+        else:
+            print(f"  FAILED {r.get('error')}", flush=True)
+    with open(BASE / 'manifest.json','w',encoding='utf-8') as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=2)
+    # summary
+    print("\nSUMMARY")
+    print(f"{'ID':<5} {'Pages':<6} {'Status':<8} Title")
+    for r in results:
+        print(f"{r['id']:<5} {str(r.get('pages','-')):<6} {r['status']:<8} {r['title']}")
+    print(f"\nManifest: {BASE / 'manifest.json'} ({len(manifest)} entries)")
+
+if __name__ == '__main__':
+    main()
