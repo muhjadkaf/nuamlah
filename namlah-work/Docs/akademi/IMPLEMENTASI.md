@@ -192,6 +192,10 @@ Tidak ada perubahan yang menaikkan publish flag; semua konten tetap draft.
 - DB produksi `nml`: `akademi_core` `20.0.1.0.0` terpasang, bridge
   `20.0.2.0.0`, seed **147 objek**, dan `namlah.akademi.publish_enabled=True`.
 - Website `Namlah Akademi` memakai domain `https://akademi.lokal.or.id`.
+- DNS publik: CNAME `akademi.lokal.or.id` → `nml.lokal.or.id` (proxied
+  Cloudflare) dan ingress `nml-app-tunnel` memetakan hostname tersebut ke
+  `http://127.0.0.1:8071`. `web.base.url` dikunci ke
+  `https://akademi.lokal.or.id` (`web.base.url.freeze=True`).
 - Lima course aktif:
   `/slides/kaidah-berpikir-sains-8`, `/slides/matematika-untuk-sains-9`,
   `/slides/listrik-rangkaian-dc-10`, `/slides/medan-magnet-gaya-11`,
@@ -199,7 +203,9 @@ Tidak ada perubahan yang menaikkan publish flag; semua konten tetap draft.
 - Sesuai kontrak, `enroll='invite'` dan `visibility='connected'` dipertahankan:
   pengunjung tanpa undangan/login diarahkan ke
   `/slides?invite_error=no_rights`.
-- Server Odoo untuk DB `nml` berjalan di port `8069` dan `/slides` merespons
-  HTTP 200 dengan Host `akademi.lokal.or.id`.
+- Server Odoo untuk DB `nml` berjalan lewat `odoo-nml.service` di port `8071`
+  dan `https://akademi.lokal.or.id/slides` merespons HTTP 200. Resolver lokal
+  yang masih menyimpan NXDOMAIN lama perlu diperbarui; DNS publik sudah
+  mengembalikan alamat Cloudflare.
 - Admin Odoo (pemilik) menyetujui pembukaan gate publish. Tanda tangan reviewer
   konten fisika masih tertunda dan perlu dilengkapi terpisah.
