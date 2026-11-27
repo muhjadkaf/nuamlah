@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Kasir — home (daftar transaksi + ringkasan hari ini)
+         ============================================================ -->
+    <template id="kasir_home" name="Namlah Kasir — Home">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page" id="wrap">
+                <section class="namlah-hero namlah-driver-hero">
+                    <div class="namlah-hero__body">
+                        <p class="namlah-hero__eyebrow">Namlah Kasir</p>
+                        <h1 class="namlah-hero__title">Kasir — <t t-out="actor['koloni_name']"/></h1>
+                        <p class="namlah-hero__sub">Agen: <strong><t t-out="actor['name']"/></strong> · <t t-out="actor['semut_id']"/></p>
+                    </div>
+                </section>
+
+                <t t-if="message">
+                    <div t-attf-class="namlah-alert namlah-alert--{{ message_style }}" role="alert"><t t-out="message"/></div>
+                </t>
+
+                <div class="namlah-driver-summary">
+                    <div class="namlah-stat"><span class="namlah-stat__num"><t t-out="summary['today_count']"/></span><span class="namlah-stat__label">Transaksi hari ini</span></div>
+                    <div class="namlah-stat"><span class="namlah-stat__num namlah-stat__num--money"><t t-out="summary['today_total']"/></span><span class="namlah-stat__label">Omzet hari ini</span></div>
+                    <div class="namlah-stat"><span class="namlah-stat__num"><t t-out="summary['listed_count']"/></span><span class="namlah-stat__label">Transaksi (30 terakhir)</span></div>
+                    <div class="namlah-stat"><span class="namlah-stat__num namlah-stat__num--money"><t t-out="summary['listed_total']"/></span><span class="namlah-stat__label">Total tercantum</span></div>
+                </div>
+
+                <div class="namlah-kasir-actions">
+                    <a class="namlah-btn namlah-btn--primary namlah-btn--big" href="/namlah/kasir/transaksi"><i class="fa fa-plus"/> Transaksi Baru</a>
+                </div>
+
+                <section class="namlah-section">
+                    <div class="namlah-section__head">
+                        <h2>Transaksi Terakhir</h2>
+                    </div>
+                    <t t-if="not orders">
+                        <div class="namlah-empty">
+                            <i class="fa fa-receipt"/>
+                            <p>Belum ada transaksi kasir di wilayah ini.</p>
+                        </div>
+                    </t>
+                    <div class="namlah-kasir-orders">
+                        <t t-foreach="orders" t-as="o">
+                            <a class="namlah-kasir-order" t-attf-href="/namlah/kasir/struk/#{ o['id'] }">
+                                <div class="namlah-kasir-order__main">
+                                    <span class="namlah-kasir-order__name"><t t-out="o['name']"/></span>
+                                    <span class="namlah-kasir-order__customer"><i class="fa fa-user"/> <t t-out="o['customer']"/></span>
+                                </div>
+                                <div class="namlah-kasir-order__side">
+                                    <span class="namlah-kasir-order__amount"><t t-out="o['amount_label']"/></span>
+                                    <span class="namlah-kasir-order__date"><t t-out="o['date']"/></span>
+                                </div>
+                            </a>
+                        </t>
+                    </div>
+                </section>
+
+                <p class="namlah-footnote"><a href="/namlah">&#8592; Kembali ke beranda Namlah</a></p>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         Kasir — form transaksi
+         ============================================================ -->
+    <template id="kasir_transaksi" name="Namlah Kasir — Transaksi Baru">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page" id="wrap">
+                <h1 class="namlah-catalog-title">Transaksi Baru</h1>
+                <p class="namlah-catalog-sub">Isi pembeli &amp; baris produk. Total dihitung otomatis; harga bisa diubah (harga jual agen).</p>
+
+                <t t-if="error">
+                    <div class="namlah-alert namlah-alert--err" role="alert"><t t-out="error"/></div>
+                </t>
+                <t t-if="not products">
+                    <div class="namlah-alert namlah-alert--err" role="alert">Belum ada produk terbit yang terhubung ke master produk. Terbitkan produk dari panel PIC / jalankan seed dulu.</div>
+                </t>
+
+                <form method="post" action="/namlah/kasir/transaksi" id="kasirForm" class="namlah-kasir-form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="lines_json" id="linesJson" value="[]"/>
+                    <input type="hidden" name="transactionCode" t-att-value="transaction_code"/>
+
+                    <div class="namlah-kasir-grid">
+                        <label class="namlah-field">
+                            <span>Nama pembeli *</span>
+                            <input type="text" name="deliveryCustomerName" required="required" maxlength="120" placeholder="Contoh: Bu Ratna" t-att-value="form.get('customer', '') if form else ''"/>
+                        </label>
+                        <label class="namlah-field">
+                            <span>No. WhatsApp</span>
+                            <input type="tel" name="deliveryPhone" maxlength="30" placeholder="0812xxxxxxx" t-att-value="form.get('phone', '') if form else ''"/>
+                        </label>
+                        <label class="namlah-field namlah-field--wide">
+                            <span>Alamat antar</span>
+                            <input type="text" name="deliveryAddress" maxlength="200" placeholder="Opsional" t-att-value="form.get('address', '') if form else ''"/>
+                        </label>
+                        <label class="namlah-field">
+                            <span>Pembayaran</span>
+                            <select name="payment">
+                                <t t-foreach="payments" t-as="p">
+                                    <option t-att-value="p" t-att-selected="(form and form.get('payment') == p) or (not form and p == 'Tunai')"><t t-out="p"/></option>
+                                </t>
+                            </select>
+                        </label>
+                    </div>
+
+                    <h2 class="namlah-kasir-lines-title">Baris Produk</h2>
+                    <div class="namlah-kasir-table-wrap">
+                        <table class="namlah-kasir-table">
+                            <thead>
+                                <tr><th>Produk</th><th>Qty</th><th>Harga</th><th>Subtotal</th><th></th></tr>
+                            </thead>
+                            <tbody id="lineRows">
+                                <t t-foreach="[1, 2, 3]" t-as="i">
+                                    <tr class="kasir-line">
+                                        <td>
+                                            <select name="line_product" class="line-product">
+                                                <option value="" data-price="0">— pilih produk —</option>
+                                                <t t-foreach="products" t-as="p">
+                                                    <option t-attf-value="#{ p['product_id'] }" t-attf-data-price="#{ p['price_int'] }"><t t-out="p['name']"/> — Rp <t t-out="p['price_int']"/></option>
+                                                </t>
+                                            </select>
+                                        </td>
+                                        <td><input type="number" class="line-qty" min="0" step="1" value="1" inputmode="numeric"/></td>
+                                        <td><input type="number" class="line-price" min="0" step="500" value="" placeholder="0" inputmode="numeric"/></td>
+                                        <td class="line-subtotal">Rp 0</td>
+                                        <td><button type="button" class="line-remove" aria-label="Hapus baris"><i class="fa fa-times"/></button></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button type="button" id="addLineBtn" class="namlah-btn namlah-btn--ghost"><i class="fa fa-plus"/> Tambah baris</button>
+
+                    <div class="namlah-kasir-total">
+                        <label class="namlah-field namlah-field--grow">
+                            <span>Catatan (opsional)</span>
+                            <input type="text" name="note" maxlength="200" placeholder="Contoh: diantar sore" t-att-value="form.get('note', '') if form else ''"/>
+                        </label>
+                        <div class="namlah-kasir-grand">
+                            <span class="namlah-kasir-grand__label">TOTAL</span>
+                            <span class="namlah-kasir-grand__value" id="grandTotal">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="namlah-btn namlah-btn--primary namlah-btn--big"><i class="fa fa-save"/> Simpan Transaksi</button>
+                    <p class="namlah-footnote namlah-footnote--left"><a href="/namlah/kasir">&#8592; Batal, kembali ke kasir</a></p>
+                </form>
+            </div>
+            <script type="text/javascript">
+                (function () {
+                    var form = document.getElementById('kasirForm');
+                    if (form === null) { return; }
+                    var tbody = document.getElementById('lineRows');
+                    var totalEl = document.getElementById('grandTotal');
+                    var linesInput = document.getElementById('linesJson');
+                    function fmt(n) {
+                        return 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                    }
+                    function recalc() {
+                        var total = 0;
+                        var lines = [];
+                        var rows = tbody.querySelectorAll('.kasir-line');
+                        rows.forEach(function (row) {
+                            var sel = row.querySelector('select.line-product');
+                            var qty = parseFloat(row.querySelector('.line-qty').value) || 0;
+                            var price = parseFloat(row.querySelector('.line-price').value) || 0;
+                            var sub = qty * price;
+                            total = total + sub;
+                            row.querySelector('.line-subtotal').textContent = fmt(sub);
+                            if (sel.value) {
+                                if (qty &gt; 0) {
+                                    lines.push({ product_id: parseInt(sel.value, 10), qty: qty, price: price });
+                                }
+                            }
+                        });
+                        totalEl.textContent = fmt(total);
+                        linesInput.value = JSON.stringify(lines);
+                    }
+                    tbody.addEventListener('input', recalc);
+                    tbody.addEventListener('change', function (e) {
+                        if (e.target.matches('select.line-product')) {
+                            var opt = e.target.selectedOptions[0];
+                            var row = e.target.closest('.kasir-line');
+                            row.querySelector('.line-price').value = opt ? opt.dataset.price : 0;
+                        }
+                        recalc();
+                    });
+                    tbody.addEventListener('click', function (e) {
+                        var btn = e.target.closest('.line-remove');
+                        if (btn) {
+                            var row = btn.closest('.kasir-line');
+                            var count = tbody.querySelectorAll('.kasir-line').length;
+                            if (count &gt; 1) { row.remove(); recalc(); }
+                        }
+                    });
+                    document.getElementById('addLineBtn').addEventListener('click', function () {
+                        var count = tbody.querySelectorAll('.kasir-line').length;
+                        if (count &gt;= 20) { return; }
+                        var clone = tbody.querySelector('.kasir-line').cloneNode(true);
+                        clone.querySelector('select.line-product').selectedIndex = 0;
+                        clone.querySelector('.line-qty').value = 1;
+                        clone.querySelector('.line-price').value = '';
+                        clone.querySelector('.line-subtotal').textContent = 'Rp 0';
+                        tbody.appendChild(clone);
+                        recalc();
+                    });
+                    recalc();
+                })();
+            </script>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         Kasir — struk
+         ============================================================ -->
+    <template id="kasir_struk" name="Namlah Kasir — Struk">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page namlah-page--center" id="wrap">
+                <t t-if="error">
+                    <div class="namlah-empty namlah-empty--error">
+                        <i class="fa fa-exclamation-triangle"/>
+                        <p><t t-out="error"/></p>
+                        <a class="namlah-btn" href="/namlah/kasir">&#8592; Kembali ke kasir</a>
+                    </div>
+                </t>
+                <t t-if="order">
+                    <t t-if="message">
+                        <div t-attf-class="namlah-alert namlah-alert--{{ message_style }}" role="alert"><t t-out="message"/></div>
+                    </t>
+
+                    <div class="namlah-struk">
+                        <p class="namlah-struk__brand">NAMLAH LOKALMART</p>
+                        <p class="namlah-struk__sub">Struk Kasir — <t t-out="actor['koloni_name']"/></p>
+                        <p class="namlah-struk__meta"><t t-out="order['name']"/> · <t t-out="order['date']"/></p>
+                        <p class="namlah-struk__meta">Agen: <t t-out="actor['name']"/> (<t t-out="actor['semut_id']"/>)</p>
+
+                        <div class="namlah-struk__dash"/>
+
+                        <div class="namlah-struk__lines">
+                            <t t-foreach="order['lines']" t-as="l">
+                                <div class="namlah-struk__line">
+                                    <div class="namlah-struk__line-name"><t t-out="l['name']"/></div>
+                                    <div class="namlah-struk__line-calc"><t t-out="l['qty']"/> x <t t-out="l['price_label']"/> = <t t-out="l['subtotal_label']"/></div>
+                                </div>
+                            </t>
+                        </div>
+
+                        <div class="namlah-struk__dash"/>
+
+                        <div class="namlah-struk__total"><span>TOTAL</span><span><t t-out="order['amount_label']"/></span></div>
+                        <div class="namlah-struk__row"><span>Pembayaran</span><span><t t-out="order['payment']"/></span></div>
+                        <div class="namlah-struk__row"><span>Pembeli</span><span><t t-out="order['customer']"/></span></div>
+                        <t t-if="order['phone']"><div class="namlah-struk__row"><span>WhatsApp</span><span><t t-out="order['phone']"/></span></div></t>
+                        <t t-if="order['address']"><div class="namlah-struk__row"><span>Alamat</span><span><t t-out="order['address']"/></span></div></t>
+                        <t t-if="order['note']"><p class="namlah-struk__note"><t t-out="order['note']"/></p></t>
+                        <p class="namlah-struk__thanks">Terima kasih sudah berbelanja di Wilayah &#128021;</p>
+                    </div>
+
+                    <div class="namlah-struk-actions">
+                        <a class="namlah-btn namlah-btn--primary" t-att-href="order['wa_link']" target="_blank" rel="noopener noreferrer"><i class="fa fa-whatsapp"/> Kirim via WhatsApp</a>
+                        <button type="button" class="namlah-btn namlah-btn--ghost" onclick="window.print()"><i class="fa fa-print"/> Cetak</button>
+                        <a class="namlah-btn namlah-btn--ghost" href="/namlah/kasir/transaksi"><i class="fa fa-plus"/> Transaksi Baru</a>
+                    </div>
+                    <p class="namlah-footnote"><a href="/namlah/kasir">&#8592; Kembali ke kasir</a></p>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         Kasir — ditolak
+         ============================================================ -->
+    <template id="kasir_forbidden" name="Namlah Kasir — Ditolak">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page namlah-page--center" id="wrap">
+                <div class="namlah-coming">
+                    <span class="namlah-coming__icon"><i class="fa fa-lock"/></span>
+                    <h1>Khusus Kasir</h1>
+                    <p t-if="not message">Halaman ini untuk akun Kasir / PIC / Admin koloni. Hubungi PIC Wilayah untuk mengaktifkan role kasir.</p>
+                    <p t-if="message"><t t-out="message"/></p>
+                    <a class="namlah-btn" href="/namlah">&#8592; Kembali ke beranda</a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

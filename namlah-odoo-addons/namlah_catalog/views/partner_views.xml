@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_namlah_consignment" model="ir.ui.view">
+        <field name="name">res.partner.form.namlah.consignment</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="namlah_whatsapp.view_partner_form_namlah_wa"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='namlah_wa_group']" position="after">
+                <group string="Inventori Namlah" name="namlah_stock_group">
+                    <button name="action_create_consignment_locations" type="object"
+                            string="Buat Lokasi Titipan" class="btn-secondary"
+                            help="Buat/pastikan lokasi virtual per kontrakan di bawah 'Virtual — &lt;koloni&gt;' beserta 'Dalam Kurir'."/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

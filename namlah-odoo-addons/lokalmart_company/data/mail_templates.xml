@@ -1,0 +1,80 @@
+<odoo>
+    <data noupdate="1">
+
+        <!-- Template undangan PIC LokalMart (Bahasa Indonesia, untuk PT Lokal Karya Bakti).
+             Variabel template: object = res.users (user PIC yang diundang). -->
+        <record id="mail_template_pic_invitation" model="mail.template">
+            <field name="name">LokalMart: Undangan PIC (PT Lokal Karya Bakti)</field>
+            <field name="model_id" ref="base.model_res_users"/>
+            <field name="subject">Undangan resmi — Anda diangkat menjadi PIC LokalMart, {{ object.company_id.name }}</field>
+            <field name="email_from">{{ object.company_id.email_formatted or 'LokalMart &lt;no-reply@lokal.or.id&gt;' }}</field>
+            <field name="description">Undangan untuk PIC LokalMart/PT Lokal Karya Bakti: aktivasi akun, login, dan panduan mulai.</field>
+            <field name="email_layout_xmlid">mail.mail_notification_layout</field>
+            <field name="email_layout_force_header" eval="True"/>
+            <field name="email_layout_force_footer" eval="True"/>
+            <field name="lang">{{ object.lang }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html"><t>
+<t t-set="company_name" t-value="object.company_id.name or 'PT Lokal Karya Bakti'"/>
+<t t-set="website_url" t-value="object.get_base_url()"/>
+<t t-set="pic_role" t-value="object.x_lokalmart_pic_role or 'PIC LokalMart'"/>
+<t t-set="pic_branch" t-value="object.company_id.name or ''"/>
+
+Yth. <b t-out="object.name">Bpk/Ibu</b>,<br/><br/>
+
+Selamat. Anda telah diangkat sebagai <b t-out="pic_role">PIC LokalMart</b> di lingkungan <b t-out="pic_branch">PT Lokal Karya Bakti</b>.
+Email ini berisi undangan resmi beserta langkah awal untuk mengaktifkan akun Anda.<br/><br/>
+
+<u>1. Aktivasi akun</u><br/>
+Anda dapat masuk ke portal internal LokalMart dengan kredensial berikut:<br/>
+- Login: <b t-out="object.login or ''">email-anda@lokal.or.id</b><br/>
+- Alamat login: <a t-attf-href="/web/login?login={{ object.login }}" target="_blank"><t t-out="website_url">http://lokal.or.id</t>/web/login</a><br/><br/>
+
+<u>2. Password / PIN</u><br/>
+Password akan dikirimkan melalui kanal yang disepakati dengan pengurus koloni/wilayah Anda (umumnya WhatsApp resmi PT Lokal Karya Bakti, bukan email ini).
+Bila Anda belum menerima kredensial, hubungi PIC Nasional melalui kanal resmi atau balas email ini ke pengurus.<br/>
+Catatan keamanan: jangan membagikan atau meneruskan kredensial Anda kepada siapa pun, termasuk pengurus.<br/><br/>
+
+<u>3. Langkah pertama yang wajib</u><br/>
+Sebelum tugas aktif dibuka, selesaikan kursus onboarding wajib di aplikasi LokalMart (menu <b>Aktivitas</b>).
+Kursus ini berisi standar operasional, etika, dan alur kerja PIC. Aktivitas Anda akan terkunci sampai kursus selesai.<br/><br/>
+
+<u>4. Bantuan</u><br/>
+Jika Anda butuh bantuan saat aktivasi, hubungi tim kami:<br/>
+Email: <a t-attf-href="mailto:help@lokal.or.id">help@lokal.or.id</a><br/>
+WhatsApp: +62-XXX-XXXX-XXXX (nomor resmi PT Lokal Karya Bakti)<br/><br/>
+
+Hormat kami,<br/>
+<b>PIC Nasional PT Lokal Karya Bakti</b><br/>
+Tim LokalMart<br/><br/>
+
+--<br/>
+Email ini dikirim otomatis oleh sistem LokalMart (Odoo).<br/>
+Jangan membalas email ini dengan password atau PIN Anda.<br/>
+</t></field>
+        </record>
+
+        <!-- Tombol "Kirim Undangan" form user — kirim mail template di atas ke user yang dipilih -->
+        <record id="action_send_pic_invitation" model="ir.actions.server">
+            <field name="name">LokalMart: Kirim Undangan PIC</field>
+            <field name="model_id" ref="base.model_res_users"/>
+            <field name="binding_model_id" ref="base.model_res_users"/>
+            <field name="binding_type">action</field>
+            <field name="state">code</field>
+            <field name="code">
+for user in records:
+    try:
+        env.ref('lokalmart_company.mail_template_pic_invitation').send_mail(user.id, force_send=True)
+    except Exception as err:
+        raise UserError(
+            'Gagal mengirim undangan ke %s (%s).\n\nPenyebab: %s\n\n'
+            'Periksa konfigurasi SMTP: Settings → Technical → Outgoing Mail Servers '
+            '(harus ada minimal satu server aktif). Setelah SMTP dikonfigurasi, kirim ulang dari sini.'
+            % (user.name, user.partner_id.email or '-', err)
+        ) from err
+    user.partner_id.message_post(body='LokalMart: undangan PIC terkirim.')
+            </field>
+        </record>
+
+    </data>
+</odoo>

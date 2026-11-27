@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <asset id="namlah_portal.assets_frontend" name="Namlah Portal frontend" active="True">
+            <bundle>web.assets_frontend</bundle>
+            <path>namlah_portal/static/src/css/namlah_portal.css</path>
+            <field name="sequence" eval="99"/>
+        </asset>
+    </data>
+</odoo>

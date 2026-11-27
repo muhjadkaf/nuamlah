@@ -1,0 +1,16 @@
+<odoo>
+    <!-- Jurnal khusus rekap harian (Y-3). BNK1/BNK2 tetap untuk kas & bank. -->
+    <record id="journal_rekap_kasir" model="account.journal">
+        <field name="name">Rekap Kasir Namlah</field>
+        <field name="code">RKAS</field>
+        <field name="type">general</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <!-- Jurnal penjualan untuk invoice trip ojek/kurir (SO -> account.move). -->
+    <record id="journal_faktur_namlah" model="account.journal">
+        <field name="name">Faktur Namlah</field>
+        <field name="code">INVNM</field>
+        <field name="type">sale</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+</odoo>

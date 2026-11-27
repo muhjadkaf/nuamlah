@@ -1,0 +1,101 @@
+{
+ "updated": [
+  {
+   "id": 17729,
+   "name": "Tepung Terigu Cakra Kembar 1kg",
+   "image_source": "bogasari.com/product/1310afda-524f-4264-baba-e3006d96ccfc"
+  },
+  {
+   "id": 17730,
+   "name": "Tepung Terigu Kunci Biru 1kg",
+   "image_source": "bogasari.com/product/5180cc9d-9da8-4b1e-8d59-952fb78e0b94"
+  },
+  {
+   "id": 17731,
+   "name": "Tepung Terigu Segitiga Biru 1kg",
+   "image_source": "bogasari.com/product/2398ceba-c210-4017-a40b-daa17038fae5"
+  },
+  {
+   "id": 17732,
+   "name": "Tepung Terigu Kunci Biru 25kg",
+   "image_source": "bogasari.com/product/5180cc9d-9da8-4b1e-8d59-952fb78e0b94"
+  },
+  {
+   "id": 17733,
+   "name": "Tepung Terigu Cakra Kembar 25kg (sak)",
+   "image_source": "bogasari.com/product/1310afda-524f-4264-baba-e3006d96ccfc"
+  },
+  {
+   "id": 17734,
+   "name": "Blue Band Margarin Serba Guna 1kg",
+   "image_source": "sedapfoodgroup.com (distributor, packshot kaleng 1kg); alternatif lazcdn"
+  },
+  {
+   "id": 17735,
+   "name": "Blue Band Margarin Serba Guna 500gr",
+   "image_source": "blueband.com (packshot regional 500g tub; varian Serbaguna 500g tidak ada di katalog resmi ID)"
+  },
+  {
+   "id": 17736,
+   "name": "Blue Band Margarin Serba Guna 250gr",
+   "image_source": "blueband.com (RESMI ID, Serbaguna Tub 250g)"
+  },
+  {
+   "id": 17737,
+   "name": "Amanda Margarin 1kg",
+   "image_source": "lazada.co.id (Amanda Margarin Krim 1kg)"
+  },
+  {
+   "id": 17738,
+   "name": "MamaSuka Pancake Mix 190gr",
+   "image_source": "mamasuka.com/produk/pancake-mix-original (RESMI)"
+  },
+  {
+   "id": 17739,
+   "name": "Kecap ABC Jerigen 6kg",
+   "image_source": "lazada.co.id (Kecap Manis ABC jerigen 6kg); fallback tokoelmanna.com"
+  },
+  {
+   "id": 17740,
+   "name": "Sambal ABC Jerigen 5,7kg",
+   "image_source": "pasarbadung.com (ABC Sambal Asli 5,7kg)"
+  },
+  {
+   "id": 17741,
+   "name": "Lee Kum Kee Saus Plum (Plum Sauce) Kaleng 2,31kg",
+   "image_source": "id.lkk.com (RESMI foodservices)"
+  },
+  {
+   "id": 17742,
+   "name": "Winchees Gold Keju 2kg",
+   "image_source": "kejuwincheez.com/product/P0004 (RESMI)"
+  },
+  {
+   "id": 17743,
+   "name": "Oatside Oat Milk Chocolate Hazelnut 1L",
+   "image_source": "organic-village.shop (packshot Oatside Hazelnut 1L)"
+  },
+  {
+   "id": 17745,
+   "name": "Sunbay Susu Evaporasi 380gr",
+   "image_source": "lazada.co.id (Sunbay Evaporated Milk 380g)"
+  },
+  {
+   "id": 17746,
+   "name": "Bernadi Two Go Beef Burger 140gr",
+   "image_source": "bernardi.co.id/bernardi-product/burger-two-go/ (RESMI)"
+  },
+  {
+   "id": 17747,
+   "name": "Prochiz Slice 10s",
+   "image_source": "garudafood.co.id/prochiz-id (RESMI, Prochiz Cheddar Slices 10s)"
+  }
+ ],
+ "skipped": [
+  [
+   "Keripik Lumba-Lumba Pisang Asin 300gr",
+   "tidak ada gambar langsung yang bisa diakses (situs resmi mati/redirect Shopee; FB CDN tidak bisa diunduh) — perlu foto dari toko"
+  ]
+ ],
+ "failed": []
+}

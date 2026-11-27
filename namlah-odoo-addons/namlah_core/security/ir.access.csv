@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+namlah_access_membership,x_namlah.membership crud,x_namlah.membership,base.group_user,crud,
+namlah_access_product_submission,x_namlah.product.submission crud,x_namlah.product.submission,base.group_user,crud,
+namlah_access_product_image,x_namlah.product.image crud,x_namlah.product.image,base.group_user,crud,
+namlah_access_product_review,x_namlah.product.review crud,x_namlah.product.review,base.group_user,crud,
+namlah_access_product_review_image,x_namlah.product.review.image crud,x_namlah.product.review.image,base.group_user,crud,
+namlah_access_chat_message,x_namlah.chat.message crud,x_namlah.chat.message,base.group_user,crud,
+namlah_access_koloni_link,x_namlah.koloni.link crud,x_namlah.koloni.link,base.group_user,crud,
+namlah_access_article_comment,x_namlah.article.comment crud,x_namlah.article.comment,base.group_user,crud,
+namlah_access_mega_catalog_pick,x_namlah.mega.catalog.pick crud,x_namlah.mega.catalog.pick,base.group_user,crud,
+namlah_access_event,x_namlah.event crud,x_namlah.event,base.group_user,crud,

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============ Form Pengaturan Jastip ============ -->
+    <record id="jastip_config_form" model="ir.ui.view">
+        <field name="name">Jastip — Pengaturan</field>
+        <field name="model">x_namlah.jastip.config</field>
+        <field name="arch" type="xml">
+            <form string="Pengaturan Jastip Namlah">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Jastip — Toko Eksternal</h1>
+                        <p class="text-muted">Program beli-titip Mr DIY / Indomaret &amp; toko eksternal lainnya. Ubah fee &amp; aturan di sini — berlaku langsung tanpa deploy.</p>
+                    </div>
+                    <group>
+                        <group string="Program">
+                            <field name="x_active"/>
+                            <field name="mr_diy_enabled"/>
+                            <field name="indomaret_enabled"/>
+                            <field name="other_chain_enabled"/>
+                        </group>
+                        <group string="Model transaksi &amp; batas">
+                            <field name="transaction_model"/>
+                            <field name="max_order_total"/>
+                            <field name="require_store_permit"/>
+                        </group>
+                    </group>
+                    <group string="Fee">
+                        <group>
+                            <field name="fee_jastip"/>
+                            <field name="fee_jastip_percent"/>
+                        </group>
+                        <group>
+                            <field name="fee_antar"/>
+                        </group>
+                    </group>
+                    <separator string="Syarat &amp; Ketentuan (tampil di /jastip)"/>
+                    <field name="terms_text" nolabel="1" placeholder="Tulis syarat &amp; ketentuan untuk pembeli…"/>
+                    <group string="Internal">
+                        <field name="note" placeholder="Catatan internal (tidak tampil di publik)…"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="jastip_config_action" model="ir.actions.act_window">
+        <field name="name">Pengaturan Jastip</field>
+        <field name="res_model">x_namlah.jastip.config</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="namlah_jastip.jastip_config_default"/>
+    </record>
+
+</odoo>

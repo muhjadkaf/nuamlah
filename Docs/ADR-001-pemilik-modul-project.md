@@ -1,0 +1,89 @@
+# ADR-001 — `namlah_project` sebagai pemilik tunggal domain Project
+
+> **Catatan path (26 Nov 2026):** path absolut mesin tertentu sudah diganti placeholder relatif (`<workspace>`, `<config_path>`, `<backup_dir>`, dll.). Prosedur instalasi/backup aktif: [`DEPLOY-LINUX-SELFHOST.md`](DEPLOY-LINUX-SELFHOST.md).
+
+
+- **Status:** Accepted (disetujui owner teknis 22 Nov 2026)
+- **Tanggal:** 22 Nov 2026
+- **Tertoolak oleh:** perubahan modifikasi Project yang tersebar di 6 addon
+- **Terhubung dengan:** [`ARSITEKTUR-NAMLAH-PROJECT.md`](ARSITEKTUR-NAMLAH-PROJECT.md)
+
+## Konteks
+
+Pengetahuan tentang siklus hidup misi Namlah saat ini tersebar:
+
+- field `x_namlah_*` untuk `project.*` ada di `namlah_core`;
+- view Project ada di `namlah_views`;
+- guard, compute, event, dan menu ada di `namlah_project`;
+- record rule Project ada di `namlah_web_backend`;
+- notifikasi ada di `namlah_whatsapp` dan `namlah_telegram` lewat override `write()`;
+- logika stage/proof ditulis ulang di `namlah_api` dan portal.
+
+Dampaknya: perubahan kecil harus menyentuh banyak file, urutan override sulit
+diprediksi, dan konsumen bisa langsung menulis ke Odoo tanpa melalui kontrak Namlah.
+
+## Keputusan
+
+1. **`namlah_project` adalah satu-satunya pemilik** schema, view, perilaku,
+   event, hook, dan record rule untuk model `project.*`.
+2. Semua perubahan misi dari modul lain **wajib** memanggil Service API
+   (`namlah_create_mission`, `namlah_assign`, `namlah_set_stage`,
+   `namlah_submit_proof`, `namlah_decide_proof`).
+3. Efek samping (WA/Telegram) **wajib** memakai hook
+   `_namlah_on_mission_event()`, bukan override `write()`.
+4. `namlah_core` tetap menyimpan model `x_namlah.event` dan vocabulary non-Project;
+   field `project.*` dipindahkan ke `namlah_project`.
+5. Konsumen dinyatakan benar hanya jika `depends` memuat `namlah_project`,
+   bukan sekadar `project`.
+
+## Alternatif yang dipertimbangkan
+
+| Alternatif | Mengapa ditolak |
+|------------|-----------------|
+| Biarkan tersebar, tambah konvensi penamaan | Tidak mencegah duplikasi logika; override `write()` tetap bertumpuk |
+| Buat modul baru `namlah_project_core` | Menambah layer tanpa mengurangi jumlah pemilik; `namlah_project` sudah ada dan sudah di-install |
+| Pindahkan semua field ke tiap konsumen | Field sama akan didefinisikan berulang; konflik `ir.model.fields` |
+
+## Konsekuensi
+
+**Positif**
+
+- Satu tempat untuk mengubah aturan proof/guard/event.
+- Urutan eksekusi deterministic (hook dipanggil owner).
+- Kontrak bisa diuji dan diverifikasi CI.
+
+**Negatif / biaya**
+
+- 4 file field, 1 file view, 1 compute company, dan 3 record rule harus dipindah.
+- ~7 manifest perlu update `depends`.
+- Field berpindah kepemilikan modul; harus migrasi dengan `-u`, bukan reinstall.
+
+## Rencana & status implementasi
+
+Lihat Fase 1–4 di `ARSITEKTUR-NAMLAH-PROJECT.md`.
+
+- **Fase 0** selesai (dokumen ini + arsitektur) — ADR diratifikasi owner teknis
+  22 Nov 2026.
+- **Fase 1** selesai: Service API + hook ditambahkan di `namlah_project`;
+  tidak ada schema, field, atau view yang dipindah. Branch
+  `feat/namlah-project-fase1` sudah digabung ke `master`.
+- **Fase 2–4** selesai dan dieksekusi (25 Nov 2026): Service API dipakai
+  konsumen, schema/view/record rule Project pindah ke `namlah_project`, dan CI
+  guard kepemilikan `project.*` aktif.
+
+> Catatan 25 Nov 2026: Fase 3–4 dieksekusi di DB dev lokal `namlah` dengan
+> backup `<backup_dir>/backup-pre-fase3-20261125-090558.dump` dan
+> jendela `-u` terkontrol. Prasyarat untuk environment produksi di bawah tetap
+> berlaku saat menerapkan ke sana.
+
+## Catatan ratifikasi
+
+Keputusan desain disetujui owner teknis 22 Nov 2026:
+
+- [x] Owner teknis menyetujui pemindahan field keluar dari `namlah_core`.
+
+Prasyarat operasional yang **wajib dipenuhi sebelum Fase 3** (bukan syarat
+status `Accepted`):
+
+- [ ] Environment produksi memiliki backup DB sebelum Fase 3.
+- [ ] Jendela `-u` modul disepakati (perubahan Python cukup restart, XML butuh `-u`).

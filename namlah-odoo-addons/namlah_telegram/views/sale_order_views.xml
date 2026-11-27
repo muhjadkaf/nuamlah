@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_form_namlah_tg" model="ir.ui.view">
+        <field name="name">sale.order.form.namlah.tg</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_send_telegram" type="object" string="Kirim Telegram"
+                        class="btn-secondary" help="Kirim rincian penawaran/pesanan ini ke Telegram pelanggan (yang sudah terhubung)"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="project_task_form2_namlah_tg" model="ir.ui.view">
+        <field name="name">project.task.form.namlah.tg</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_send_telegram" type="object" string="Kabari Telegram"
+                        class="btn-secondary" help="Kabarkan status task ini ke Telegram semua assignee (yang sudah terhubung)"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

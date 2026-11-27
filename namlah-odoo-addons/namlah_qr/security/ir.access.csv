@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+namlah_access_qr,x_namlah.qr crud,x_namlah.qr,base.group_user,crud,
+namlah_access_qr_category,x_namlah.qr.category crud,x_namlah.qr.category,base.group_user,crud,

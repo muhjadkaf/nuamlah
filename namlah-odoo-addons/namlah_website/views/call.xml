@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="call_page" name="Namlah Call — Undangan Publik">
+        <t t-call="website.layout">
+            <t t-if="not valid or not invite">
+                <div class="container py-5">
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Tautan tidak valid.</strong>
+                        Undangan panggilan tidak ditemukan atau sudah kedaluwarsa.
+                        Minta tautan baru kepada penyelenggara panggilan.
+                    </div>
+                </div>
+            </t>
+            <t t-else="">
+                <div class="container nk_public_call" id="namlah-call-app"
+                     t-att-data-invite="invite"
+                     t-att-data-room="room">
+                    <div class="nk_call_intro">
+                        <h1 t-esc="call_title or 'Panggilan Namlah'"/>
+                        <p>Ruang panggilan Namlah. Masuk lewat tautan undangan — tidak perlu akun.</p>
+                    </div>
+
+                    <div class="nk_call_card">
+                        <div class="nk_call_status" data-role="status" aria-live="polite">Siap bergabung.</div>
+
+                        <div class="nk_call_join" data-role="join-form">
+                            <label for="nk_guest_name">Nama Anda</label>
+                            <input id="nk_guest_name" type="text" maxlength="40"
+                                   placeholder="Mis. Andi" data-role="name" autocomplete="name"/>
+
+                            <div class="nk_call_consent">
+                                <label class="nk_call_consent_label" for="nk_guest_consent">
+                                    <input id="nk_guest_consent" type="checkbox" data-role="consent"/>
+                                    <span>Saya setuju suara dan/atau gambar saya diproses untuk mengikuti panggilan ini.</span>
+                                </label>
+                                <p class="nk_call_consent_note">
+                                    Media diproses secara transien lewat LiveKit Cloud dan tidak direkam. Baca
+                                    <a href="/privasi" target="_blank" rel="noopener">Kebijakan Privasi</a>.
+                                </p>
+                            </div>
+
+                            <button type="button" class="btn btn-primary" data-role="join" disabled="disabled">Gabung panggilan</button>
+                        </div>
+
+                        <div class="nk_call_stage" data-role="stage" style="display:none;">
+                            <div class="nk_call_tiles" data-role="tiles"></div>
+                        </div>
+
+                        <div class="nk_call_controls" data-role="controls" style="display:none;">
+                            <button type="button" class="btn btn-outline-secondary" data-role="mic">Matikan mic</button>
+                            <button type="button" class="btn btn-outline-secondary" data-role="cam">Matikan kamera</button>
+                            <button type="button" class="btn btn-danger" data-role="leave">Akhiri</button>
+                        </div>
+                    </div>
+                </div>
+
+                <script src="/namlah_discuss/static/lib/livekit-client.umd.min.js"></script>
+                <script><![CDATA[
+                (function () {
+                    const root = document.getElementById('namlah-call-app');
+                    if (!root) return;
+                    const invite = root.dataset.invite || '';
+                    const roomName = root.dataset.room || '';
+                    const statusEl = root.querySelector('[data-role="status"]');
+                    const joinForm = root.querySelector('[data-role="join-form"]');
+                    const nameInput = root.querySelector('[data-role="name"]');
+                    const consentInput = root.querySelector('[data-role="consent"]');
+                    const joinBtn = root.querySelector('[data-role="join"]');
+                    const stage = root.querySelector('[data-role="stage"]');
+                    const tiles = root.querySelector('[data-role="tiles"]');
+                    const controls = root.querySelector('[data-role="controls"]');
+                    const micBtn = root.querySelector('[data-role="mic"]');
+                    const camBtn = root.querySelector('[data-role="cam"]');
+                    const leaveBtn = root.querySelector('[data-role="leave"]');
+                    let activeRoom = null;
+                    let joining = false;
+
+                    function setStatus(text, isError) {
+                        statusEl.textContent = text || '';
+                        statusEl.classList.toggle('text-danger', !!isError);
+                    }
+
+                    function syncJoinButton() {
+                        if (!joinBtn) return;
+                        if (activeRoom || joining) return;
+                        const consented = !!(consentInput && consentInput.checked);
+                        joinBtn.disabled = !consented;
+                        if (!consented) {
+                            setStatus('Centang persetujuan untuk bergabung.', false);
+                        } else if (statusEl.textContent === 'Centang persetujuan untuk bergabung.') {
+                            setStatus('Siap bergabung.');
+                        }
+                    }
+
+                    if (consentInput) {
+                        consentInput.addEventListener('change', syncJoinButton);
+                    }
+                    syncJoinButton();
+
+                    function publication(participant, kind) {
+                        return participant && typeof participant.getTrackPublication === 'function'
+                            ? participant.getTrackPublication(kind) : null;
+                    }
+
+                    function makeTile(person) {
+                        const tile = document.createElement('div');
+                        tile.className = 'nk_call_tile';
+                        const label = document.createElement('div');
+                        label.className = 'nk_call_tile_name';
+                        label.textContent = person.name || 'Peserta';
+                        if (person.videoTrack) {
+                            const video = document.createElement('video');
+                            video.autoplay = true;
+                            video.muted = !!person.self;
+                            video.playsInline = true;
+                            video.className = 'nk_call_tile_video';
+                            person.videoTrack.attach(video);
+                            tile.appendChild(video);
+                        } else {
+                            const avatar = document.createElement('div');
+                            avatar.className = 'nk_call_tile_avatar';
+                            avatar.textContent = (person.name || '?').slice(0, 1).toUpperCase();
+                            tile.appendChild(avatar);
+                        }
+                        if (person.audioTrack && !person.self) {
+                            const audio = document.createElement('audio');
+                            audio.autoplay = true;
+                            person.audioTrack.attach(audio);
+                            tile.appendChild(audio);
+                        }
+                        tile.appendChild(label);
+                        return tile;
+                    }
+
+                    function render() {
+                        if (!activeRoom) return;
+                        const local = activeRoom.localParticipant;
+                        const localCam = publication(local, 'camera');
+                        const people = [{
+                            name: (local.name || 'Anda') + ' (Anda)',
+                            self: true,
+                            videoTrack: localCam && localCam.track ? localCam.track : null,
+                            audioTrack: null,
+                        }];
+                        activeRoom.remoteParticipants.forEach(function (remote) {
+                            const mic = publication(remote, 'microphone');
+                            const cam = publication(remote, 'camera');
+                            people.push({
+                                name: remote.name || remote.identity || 'Tamu',
+                                self: false,
+                                videoTrack: cam && cam.isSubscribed && cam.track ? cam.track : null,
+                                audioTrack: mic && mic.isSubscribed && mic.track ? mic.track : null,
+                            });
+                        });
+                        tiles.innerHTML = '';
+                        people.forEach(function (person) { tiles.appendChild(makeTile(person)); });
+
+                        const mic = publication(local, 'microphone');
+                        const camPub = publication(local, 'camera');
+                        micBtn.textContent = (mic && mic.track && !mic.isMuted) ? 'Matikan mic' : 'Aktifkan mic';
+                        camBtn.textContent = (camPub && camPub.track) ? 'Matikan kamera' : 'Aktifkan kamera';
+                    }
+
+                    function bindEvents(room) {
+                        ['ParticipantConnected', 'ParticipantDisconnected',
+                         'TrackPublished', 'TrackSubscribed', 'TrackUnsubscribed',
+                         'TrackMuted', 'TrackUnmuted',
+                         'LocalTrackPublished', 'LocalTrackUnpublished',
+                         'Disconnected'].forEach(function (name) { room.on(name, render); });
+                    }
+
+                    joinBtn.addEventListener('click', async function () {
+                        if (!consentInput || !consentInput.checked) {
+                            setStatus('Centang persetujuan terlebih dahulu.', true);
+                            syncJoinButton();
+                            return;
+                        }
+                        const name = (nameInput.value || '').trim().slice(0, 40) || 'Tamu';
+                        joining = true;
+                        joinBtn.disabled = true;
+                        setStatus('Menyiapkan panggilan…');
+                        try {
+                            const resp = await fetch('/api/livekit/guest-token', {
+                                method: 'POST',
+                                credentials: 'same-origin',
+                                headers: {'Content-Type': 'application/json'},
+                                body: JSON.stringify({invite: invite, name: name}),
+                            });
+                            const data = await resp.json().catch(function () { return {}; });
+                            if (!resp.ok || !data.ok || !data.url || !data.token) {
+                                setStatus('Gagal: ' + ((data && data.error) || resp.status), true);
+                                joining = false;
+                                syncJoinButton();
+                                return;
+                            }
+                            const LC = window.LivekitClient;
+                            if (!LC || !LC.Room) {
+                                setStatus('Klien LiveKit belum termuat di halaman ini.', true);
+                                joining = false;
+                                syncJoinButton();
+                                return;
+                            }
+                            activeRoom = new LC.Room({adaptiveStream: true, dynacast: true});
+                            bindEvents(activeRoom);
+                            await activeRoom.connect(data.url, data.token, {autoSubscribe: true});
+                            await activeRoom.localParticipant.setMicrophoneEnabled(true);
+                            await activeRoom.localParticipant.setCameraEnabled(false);
+                            joinForm.style.display = 'none';
+                            stage.style.display = 'block';
+                            controls.style.display = 'flex';
+                            setStatus('Terhubung ke ' + (data.room || roomName));
+                            render();
+                        } catch (error) {
+                            setStatus('Gagal tersambung: ' + (error && error.message ? error.message : error), true);
+                            activeRoom = null;
+                            joining = false;
+                            syncJoinButton();
+                        } finally {
+                            joining = false;
+                        }
+                    });
+
+                    micBtn.addEventListener('click', async function () {
+                        if (!activeRoom) return;
+                        const local = activeRoom.localParticipant;
+                        const mic = publication(local, 'microphone');
+                        const on = !!(mic && mic.track && !mic.isMuted);
+                        await local.setMicrophoneEnabled(!on);
+                        render();
+                    });
+
+                    camBtn.addEventListener('click', async function () {
+                        if (!activeRoom) return;
+                        const local = activeRoom.localParticipant;
+                        const cam = publication(local, 'camera');
+                        await local.setCameraEnabled(!(cam && cam.track));
+                        render();
+                    });
+
+                    leaveBtn.addEventListener('click', async function () {
+                        if (activeRoom) {
+                            try { await activeRoom.disconnect(); } catch (e) { /* abaikan */ }
+                            activeRoom = null;
+                        }
+                        tiles.innerHTML = '';
+                        stage.style.display = 'none';
+                        controls.style.display = 'none';
+                        joinForm.style.display = 'block';
+                        setStatus('Panggilan diakhiri.');
+                        syncJoinButton();
+                    });
+                })();
+                ]]></script>
+
+                <style>
+                    .nk_public_call { max-width: 860px; padding: 32px 16px 56px; }
+                    .nk_call_intro h1 { font-size: 28px; margin-bottom: 6px; }
+                    .nk_call_intro p { color: #5c6b60; margin-bottom: 20px; }
+                    .nk_call_card { border: 1px solid #dfe6dd; border-radius: 16px; padding: 20px; background: #fff; }
+                    .nk_call_status { margin-bottom: 16px; font-weight: 600; }
+                    .nk_call_join label { display: block; font-weight: 600; margin-bottom: 6px; }
+                    .nk_call_join input[type="text"] { max-width: 360px; margin-bottom: 12px; }
+                    .nk_call_consent { margin: 4px 0 14px; }
+                    .nk_call_consent_label { display: flex; align-items: flex-start; gap: 8px; font-weight: 500; margin-bottom: 4px; cursor: pointer; }
+                    .nk_call_consent_label input { margin-top: 3px; }
+                    .nk_call_consent_note { font-size: 13px; color: #5c6b60; margin: 0 0 0 26px; }
+                    .nk_call_tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+                    .nk_call_tile { position: relative; min-height: 160px; border-radius: 12px; overflow: hidden; background: #1d2a24; display: flex; align-items: center; justify-content: center; }
+                    .nk_call_tile_video { width: 100%; height: 100%; object-fit: cover; }
+                    .nk_call_tile_avatar { color: #f4c95d; font-size: 42px; font-weight: 700; }
+                    .nk_call_tile_name { position: absolute; left: 8px; bottom: 8px; color: #fff; font-size: 12px; background: rgba(0,0,0,.45); padding: 3px 8px; border-radius: 8px; }
+                    .nk_call_controls { gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+                </style>
+            </t>
+        </t>
+    </template>
+</odoo>

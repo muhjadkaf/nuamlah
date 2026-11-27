@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Toko — dashboard UMKM
+         ============================================================ -->
+    <template id="toko_home" name="Namlah Toko — Home">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page" id="wrap">
+                <section class="namlah-hero namlah-driver-hero">
+                    <div class="namlah-hero__body">
+                        <p class="namlah-hero__eyebrow">Namlah Toko</p>
+                        <h1 class="namlah-hero__title">Etalase — <t t-out="actor['koloni_name']"/></h1>
+                        <p class="namlah-hero__sub">Pemilik: <strong><t t-out="actor['name']"/></strong> · <t t-out="actor['semut_id']"/></p>
+                    </div>
+                </section>
+
+                <t t-if="message">
+                    <div t-attf-class="namlah-alert namlah-alert--{{ message_style }}" role="alert"><t t-out="message"/></div>
+                </t>
+
+                <div class="namlah-toko-stats">
+                    <div class="namlah-toko-stat"><span class="namlah-toko-stat__val"><t t-out="summary['published']"/></span><span class="namlah-toko-stat__lbl">Produk terbit</span></div>
+                    <div class="namlah-toko-stat"><span class="namlah-toko-stat__val"><t t-out="summary['pending']"/></span><span class="namlah-toko-stat__lbl">Menunggu kurasi</span></div>
+                    <div class="namlah-toko-stat"><span class="namlah-toko-stat__val"><t t-out="summary['total']"/></span><span class="namlah-toko-stat__lbl">Total produk</span></div>
+                    <div class="namlah-toko-stat"><span class="namlah-toko-stat__val"><t t-out="summary['sell_on']"/></span><span class="namlah-toko-stat__lbl">Jual di Lokalmart</span></div>
+                </div>
+
+                <div class="namlah-kasir-actions">
+                    <a class="namlah-btn namlah-btn--primary namlah-btn--big" href="/namlah/toko/tambah"><i class="fa fa-plus"/> Tambah Produk</a>
+                    <a class="namlah-btn namlah-btn--ghost namlah-btn--big" href="/namlah/toko/profil"><i class="fa fa-store"/> Profil Toko</a>
+                </div>
+
+                <section class="namlah-section">
+                    <div class="namlah-section__head">
+                        <h2>Produk Toko</h2>
+                    </div>
+                    <t t-if="not products">
+                        <div class="namlah-toko-empty">
+                            <span class="namlah-toko-empty__icon"><i class="fa fa-shopping-basket"/></span>
+                            <p>Belum ada produk di etalase wilayah ini.</p>
+                            <a class="namlah-btn namlah-btn--primary" href="/namlah/toko/tambah">Tambah produk pertama</a>
+                        </div>
+                    </t>
+                    <div class="namlah-toko-grid">
+                        <t t-foreach="products" t-as="p">
+                            <article class="namlah-toko-card">
+                                <t t-if="p['image_url']">
+                                    <img class="namlah-toko-card__img" t-attf-src="{{ p['image_url'] }}" t-att-alt="p['name']"/>
+                                </t>
+                                <t t-else="">
+                                    <div class="namlah-toko-card__img"></div>
+                                </t>
+                                <div class="namlah-toko-card__meta">
+                                    <p class="namlah-toko-card__name"><t t-out="p['name']"/></p>
+                                    <p class="namlah-toko-card__price"><t t-out="p['price_label']"/></p>
+                                    <div class="namlah-toko-card__row">
+                                        <span class="namlah-badge" t-attf-class="namlah-badge--{{ p['status'] }}"><t t-out="p['status_label']"/></span>
+                                        <span class="namlah-toko-card__price" style="font-size:.78rem;color:#6b7a74;font-weight:600;"><t t-out="p['kind']"/></span>
+                                        <form method="POST" t-attf-action="/namlah/toko/sell-toggle/{{ p['id'] }}" style="margin:0;" class="csrf_container">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <button type="submit" class="namlah-btn--toggle" t-attf-class="{{ 'namlah-btn--toggle is-off' if not p['sell_on_lokalmart'] else 'namlah-btn--toggle' }}"><t t-out="'Tampilkan' if p['sell_on_lokalmart'] else 'Sembunyikan'"/></button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </article>
+                        </t>
+                    </div>
+                </section>
+
+                <p class="namlah-footnote"><a href="/namlah">&#8592; Kembali ke beranda Namlah</a></p>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         Toko — no koloni
+         ============================================================ -->
+    <template id="toko_no_koloni" name="Namlah Toko — No Koloni">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page namlah-page--center" id="wrap">
+                <div class="namlah-coming">
+                    <span class="namlah-coming__icon"><i class="fa fa-info-circle"/></span>
+                    <h1>Toko belum tersedia</h1>
+                    <p>Akun Anda belum terhubung ke koloni. Hubungi PIC koloni untuk diaktifkan.</p>
+                    <a class="namlah-btn" href="/namlah">&#8592; Kembali ke beranda</a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         Toko — profil form
+         ============================================================ -->
+    <template id="toko_profil" name="Namlah Toko — Profil">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page" id="wrap">
+                <h1 class="namlah-title">Profil Toko</h1>
+
+                <t t-if="message">
+                    <div t-attf-class="namlah-alert namlah-alert--{{ message_style }}" role="alert"><t t-out="message"/></div>
+                </t>
+
+                <form method="POST" class="namlah-toko-form" action="/namlah/toko/profil">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="namlah-field">Nama Toko
+                        <input name="name" t-att-value="store.get('name', '') if store else ''" placeholder="Toko Demo Koloni"/>
+                    </label>
+                    <label class="namlah-field">Telepon/WA
+                        <input name="phone" t-att-value="store.get('phone', '') if store else ''" inputmode="tel" placeholder="0812xxxx"/>
+                    </label>
+                    <label class="namlah-field namlah-field--wide">Alamat
+                        <textarea name="street" rows="2" placeholder="Jl. Pasar Baru No. 1"><t t-out="store.get('street', '')"/></textarea>
+                    </label>
+                    <label class="namlah-field">Latitude
+                        <input name="latitude" t-att-value="store.get('latitude', '') if store else ''" inputmode="decimal" placeholder="-8.171833"/>
+                    </label>
+                    <label class="namlah-field">Longitude
+                        <input name="longitude" t-att-value="store.get('longitude', '') if store else ''" inputmode="decimal" placeholder="113.690278"/>
+                    </label>
+                    <div class="namlah-form-actions">
+                        <button type="submit" class="namlah-btn namlah-btn--primary"><i class="fa fa-save"/> Simpan Profil</button>
+                        <a class="namlah-btn" href="/namlah/toko">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         Toko — tambah produk
+         ============================================================ -->
+    <template id="toko_tambah" name="Namlah Toko — Tambah Produk">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page" id="wrap">
+                <h1 class="namlah-title">Tambah Produk</h1>
+
+                <t t-if="message">
+                    <div t-attf-class="namlah-alert namlah-alert--{{ message_style }}" role="alert"><t t-out="message"/></div>
+                </t>
+
+                <form method="POST" class="namlah-toko-form" action="/namlah/toko/tambah">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="namlah-field namlah-field--wide">Nama Produk
+                        <input name="name" required="required" placeholder="Keripik Singkong 250g Original"/>
+                    </label>
+                    <label class="namlah-field">Harga (Rp)
+                        <input name="price" required="required" inputmode="numeric" placeholder="15000"/>
+                    </label>
+                    <label class="namlah-field">Kategori
+                        <input name="category" placeholder="Pangan"/>
+                    </label>
+                    <label class="namlah-field namlah-field--wide">Catatan
+                        <textarea name="notes" rows="3" placeholder="Detail mis. berat, rasa, atau kondisi barang"/></label>
+                    <div class="namlah-form-actions">
+                        <button type="submit" class="namlah-btn namlah-btn--primary"><i class="fa fa-plus"/> Ajukan Produk</button>
+                        <a class="namlah-btn" href="/namlah/toko">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         Toko — ditolak
+         ============================================================ -->
+    <template id="toko_ditolak" name="Namlah Toko — Ditolak">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page namlah-page--center" id="wrap">
+                <div class="namlah-coming">
+                    <span class="namlah-coming__icon"><i class="fa fa-lock"/></span>
+                    <h1>Khusus Pedagang</h1>
+                    <p><t t-out="reason"/></p>
+                    <a class="namlah-btn" href="/namlah/toko">&#8592; Kembali ke etalase</a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

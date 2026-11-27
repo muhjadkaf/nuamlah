@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <asset id="namlah_discuss_komunitas_css" name="Namlah Discuss Komunitas CSS" active="True">
+        <bundle>web.assets_backend</bundle>
+        <path>namlah_discuss/static/src/komunitas/komunitas.css</path>
+        <field name="sequence" eval="95"/>
+    </asset>
+    <asset id="namlah_discuss_sarang_semut_css" name="Namlah Discuss Sarang Semut reskin (Discuss bawaan)" active="True">
+        <bundle>web.assets_backend</bundle>
+        <path>namlah_discuss/static/src/komunitas/discuss_sarang_semut.css</path>
+        <field name="sequence" eval="95"/>
+    </asset>
+    <asset id="namlah_discuss_livekit_client_umd" name="Namlah Discuss LiveKit client (UMD)" active="True">
+        <bundle>web.assets_backend</bundle>
+        <path>namlah_discuss/static/lib/livekit-client.umd.min.js</path>
+        <field name="sequence" eval="96"/>
+    </asset>
+    <asset id="namlah_discuss_komunitas_xml" name="Namlah Discuss Komunitas templates" active="True">
+        <bundle>web.assets_backend</bundle>
+        <path>namlah_discuss/static/src/komunitas/komunitas.xml</path>
+        <field name="sequence" eval="97"/>
+    </asset>
+    <asset id="namlah_discuss_komunitas_js" name="Namlah Discuss Komunitas JS" active="True">
+        <bundle>web.assets_backend</bundle>
+        <path>namlah_discuss/static/src/komunitas/komunitas.js</path>
+        <field name="sequence" eval="98"/>
+    </asset>
+</odoo>

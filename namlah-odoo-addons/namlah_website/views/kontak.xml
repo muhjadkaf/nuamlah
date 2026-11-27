@@ -1,0 +1,83 @@
+<odoo>
+
+    <template id="kontak_page" name="Kontak Namlah">
+        <t t-call="website.layout" pageName.f="kontak">
+            <div id="wrap" class="oe_structure">
+
+                <!-- HERO -->
+                <section class="nm-hero">
+                    <div class="container py-5">
+                        <div class="row align-items-center gy-5 py-2">
+                            <div class="col-lg-7">
+                                <span class="nm-eyebrow">Kontak</span>
+                                <h1 class="mt-3">Bantuan tercepat<br/>selalu lewat Ratu Koloni.</h1>
+                                <p class="nm-hero-sub">Namlah sengaja tidak punya hotline satu angka. Setiap masalah — pesanan, produk, akun — diselesaikan oleh orang terdekat Anda: Ratu Koloni dan toko tempat Anda belanja.</p>
+                                <div class="d-flex flex-wrap gap-3 mt-4">
+                                    <a href="/namlah" class="btn btn-namlah">Masuk ke Portal Namlah</a>
+                                    <a href="/katalog" class="btn btn-namlah-outline">Lihat Katalog</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CARA MENGHUBUNGI -->
+                <section class="nm-section nm-section-paper">
+                    <div class="container">
+                        <div class="nm-section-head">
+                            <h2>Cara menghubungi kami</h2>
+                            <p class="nm-section-note">Pilih jalur yang sesuai — semua tersambung langsung ke ekosistem yang sama.</p>
+                        </div>
+                        <div class="row gy-4">
+                            <div class="col-lg-4">
+                                <div class="nm-card h-100">
+                                    <div class="nm-card-icon">🧾</div>
+                                    <h3>Soal pesanan</h3>
+                                    <p>Kembali ke toko/kasir tempat Anda membeli, atau tanyakan ke Ratu Koloni Anda. Sebut nama pemesan dan nomor order (mis. S00092) — kasir akan bantu cek status.</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="nm-card h-100">
+                                    <div class="nm-card-icon">🧭</div>
+                                    <h3>Soal produk &amp; UMKM</h3>
+                                    <p>Masuk ke <a href="/namlah">Portal Namlah</a> sebagai UMKM dan ajukan pertanyaan/produk Anda ke Ratu Koloni. Kurasi selalu dilakukan oleh orang terdekat, bukan lewat formulir kontak.</p>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="nm-card h-100">
+                                    <div class="nm-card-icon">💬</div>
+                                    <h3>Soal komunitas</h3>
+                                    <p>Diskusi warga, kabar terbaru, dan cara gabung ada di <a href="/forum">Forum Koloni</a> dan <a href="/namlah/komunitas">Komunitas</a>. Bergabung juga bisa lewat aplikasi LokalMart (Android).</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- UNTUK YANG MAU GABUNG -->
+                <section class="nm-section">
+                    <div class="container">
+                        <div class="row align-items-center gy-4">
+                            <div class="col-lg-7">
+                                <h2 class="mb-3">Belum jadi Semut?</h2>
+                                <p class="lead mb-3">Daftar lewat aplikasi LokalMart pakai nomor WhatsApp — PIN 6 digit dikirim lewat Telegram. Setelah masuk, ikuti arahan Ratu Koloni Anda.</p>
+                                <p class="mb-0"><a href="/namlah/pin" class="btn btn-namlah">Masuk dengan PIN</a> <a href="/tentang" class="btn btn-namlah-outline">Pelajari Namlah</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </t>
+    </template>
+
+    <record id="kontak_page_record" model="website.page">
+        <field name="name">Kontak</field>
+        <field name="url">/kontak</field>
+        <field name="website_published" eval="True"/>
+        <field name="website_meta_description">Cara menghubungi Namlah / LokalMart: lewat Ratu Koloni, toko tempat Anda membeli, Forum Koloni, atau aplikasi LokalMart.</field>
+        <field name="view_id" ref="kontak_page"/>
+        <field name="is_published" eval="True"/>
+    </record>
+
+</odoo>

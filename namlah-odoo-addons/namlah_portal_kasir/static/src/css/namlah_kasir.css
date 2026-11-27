@@ -1,0 +1,91 @@
+/* =============================================================
+   Namlah Kasir — form transaksi, struk (Sarang Semut)
+   ============================================================= */
+
+.namlah-kasir-actions { margin: 4px 0 18px; }
+
+.namlah-kasir-orders { display: flex; flex-direction: column; gap: 12px; }
+a.namlah-kasir-order { transition: transform .15s ease, box-shadow .15s ease; }
+a.namlah-kasir-order:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #F0B848; }
+.namlah-kasir-order {
+    display: flex; justify-content: space-between; align-items: center; gap: 14px;
+    background: #FFFDF4; border: 3px solid #102017;
+    border-left: 10px solid #D63031; border-radius: 16px;
+    padding: 12px 16px; text-decoration: none; color: inherit; box-shadow: 4px 4px 0 #102017;
+}
+.namlah-kasir-order__main { display: flex; flex-direction: column; gap: 2px; }
+.namlah-kasir-order__name { font-weight: 800; font-family: 'Space Grotesk Namlah', sans-serif; }
+.namlah-kasir-order__customer { font-size: 0.8rem; color: #4E5A50; }
+.namlah-kasir-order__side { text-align: right; }
+.namlah-kasir-order__amount { display: block; font-weight: 800; color: #102017; font-family: 'Space Grotesk Namlah', sans-serif; }
+.namlah-kasir-order__date { display: block; font-size: 0.75rem; color: #4E5A50; }
+
+/* ---------- Form transaksi ---------- */
+.namlah-kasir-form { display: flex; flex-direction: column; gap: 16px; max-width: 880px; }
+.namlah-kasir-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+}
+.namlah-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: #102017; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
+.namlah-field--wide { grid-column: span 2; }
+.namlah-field--grow { flex: 1 1 auto; }
+.namlah-field input, .namlah-field select {
+    border: 2px solid #102017; border-radius: 12px;
+    padding: 10px 12px; font: inherit; color: #102017; background: #FFFDF4; font-weight: 600;
+}
+.namlah-field input:focus, .namlah-field select:focus { border-color: #102017; outline: 3px solid #F0B848; outline-offset: 2px; }
+
+.namlah-kasir-lines-title { font-size: 1rem; font-weight: 800; margin: 0; font-family: 'Space Grotesk Namlah', sans-serif; color: #102017; }
+.namlah-kasir-table-wrap { overflow-x: auto; border: 3px solid #102017; border-radius: 18px; background: #FFFDF4; }
+.namlah-kasir-table { width: 100%; border-collapse: collapse; background: #FFFDF4; }
+.namlah-kasir-table th {
+    text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #FFF3C9; background: #102017; padding: 10px 12px; border-bottom: 3px solid #F0B848;
+}
+.namlah-kasir-table td { padding: 8px 10px; border-bottom: 2px solid rgba(16, 32, 23, 0.12); vertical-align: middle; }
+.namlah-kasir-table tr:last-child td { border-bottom: none; }
+.namlah-kasir-table select, .namlah-kasir-table input {
+    width: 100%; border: 2px solid #102017; border-radius: 10px;
+    padding: 8px 10px; font: inherit; background: #FFFEF0; color: #102017;
+}
+.line-qty { max-width: 84px; }
+.line-price { max-width: 120px; }
+.line-subtotal { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.line-remove { border: 2px solid #102017; border-radius: 10px; background: #FFD6D6; color: #102017; font-weight: 800; cursor: pointer; padding: 4px 10px; }
+
+.namlah-kasir-total { display: flex; gap: 16px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+.namlah-kasir-grand { text-align: right; padding: 14px 22px; background: #FFF3C9; border-radius: 20px; border: 3px solid #102017; box-shadow: 6px 6px 0 #102017; }
+.namlah-kasir-grand__label { display: block; font-size: 0.68rem; letter-spacing: 0.12em; color: #102017; font-weight: 800; text-transform: uppercase; }
+.namlah-kasir-grand__value { display: block; font-size: 1.8rem; font-weight: 800; color: #D63031; font-variant-numeric: tabular-nums; font-family: 'Space Grotesk Namlah', sans-serif; }
+
+/* ---------- Struk ---------- */
+.namlah-struk {
+    background: #FFFDF4; border: 3px solid #102017;
+    border-radius: 12px; padding: 24px 26px; width: 100%; max-width: 380px;
+    box-shadow: 10px 10px 0 #102017;
+    font-family: ui-monospace, 'Courier New', monospace;
+}
+.namlah-struk__brand { text-align: center; font-weight: 800; font-size: 1.3rem; letter-spacing: 0.14em; margin: 0; font-family: 'Space Grotesk Namlah', sans-serif; }
+.namlah-struk__sub { text-align: center; font-size: 0.78rem; color: #4E5A50; margin: 2px 0 8px; }
+.namlah-struk__meta { text-align: center; font-size: 0.72rem; color: #4E5A50; margin: 2px 0; }
+.namlah-struk__dash { border-top: 2px dashed rgba(16, 32, 23, 0.45); margin: 12px 0; }
+.namlah-struk__line { margin-bottom: 8px; }
+.namlah-struk__line-name { font-weight: 700; font-size: 0.82rem; }
+.namlah-struk__line-calc { font-size: 0.78rem; color: #2d3f35; font-variant-numeric: tabular-nums; }
+.namlah-struk__total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; margin-bottom: 6px; }
+.namlah-struk__row { display: flex; justify-content: space-between; gap: 12px; font-size: 0.78rem; margin-top: 4px; }
+.namlah-struk__row span:first-child { color: #4E5A50; }
+.namlah-struk__note { border-top: 1px dashed rgba(16, 32, 23, 0.4); padding-top: 8px; margin-top: 8px; font-size: 0.75rem; white-space: pre-wrap; }
+.namlah-struk__thanks { text-align: center; font-size: 0.78rem; margin: 14px 0 0; }
+.namlah-struk-actions { display: flex; gap: 10px; margin: 18px 0 8px; flex-wrap: wrap; justify-content: center; }
+
+@media print {
+    header, footer, nav, .namlah-footnote, .namlah-alert { display: none !important; }
+    body { background: #fff !important; }
+    .namlah-struk { box-shadow: none; border: none; }
+    .namlah-struk-actions { display: none !important; }
+}
+
+@media (max-width: 640px) {
+    .namlah-kasir-grid { grid-template-columns: 1fr; }
+    .namlah-field--wide { grid-column: span 1; }
+}

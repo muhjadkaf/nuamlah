@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 90" role="img" aria-label="Semut Namlah">
+  <g stroke="#102017" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <!-- kaki belakang -->
+    <line x1="76" y1="52" x2="92" y2="74"/>
+    <line x1="104" y1="54" x2="120" y2="76"/>
+    <line x1="132" y1="52" x2="148" y2="74"/>
+    <!-- kaki depan -->
+    <line x1="76" y1="34" x2="92" y2="12"/>
+    <line x1="104" y1="32" x2="120" y2="10"/>
+    <line x1="132" y1="34" x2="148" y2="12"/>
+    <!-- antenna -->
+    <path d="M182 34 L196 18" fill="none"/>
+    <path d="M192 40 L208 28" fill="none"/>
+    <!-- perut -->
+    <circle cx="66" cy="44" r="28" fill="#f4bd42"/>
+  </g>
+  <g stroke="#102017" stroke-width="6" stroke-linejoin="round">
+    <!-- dada -->
+    <circle cx="112" cy="44" r="15" fill="#31a866"/>
+    <!-- kepala -->
+    <circle cx="150" cy="44" r="17" fill="#f4bd42"/>
+  </g>
+  <circle cx="146" cy="40" r="3.2" fill="#102017"/>
+  <circle cx="156" cy="40" r="3.2" fill="#102017"/>
+</svg>

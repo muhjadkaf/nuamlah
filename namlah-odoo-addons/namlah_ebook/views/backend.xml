@@ -1,0 +1,166 @@
+<odoo>
+    <!-- ============================================================
+         Menu: Namlah Koloni → Pustaka (Ebook)
+         ============================================================ -->
+    <menuitem id="namlah_menu_ebook" name="Pustaka (Ebook)" parent="namlah_core.namlah_menu_root" sequence="56" groups="base.group_user"/>
+
+    <!-- ============================================================
+         x_namlah.ebook.category
+         ============================================================ -->
+    <record id="ebook_category_view_list" model="ir.ui.view">
+        <field name="name">x_namlah.ebook.category.list</field>
+        <field name="model">x_namlah.ebook.category</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="x_description"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="ebook_category_view_form" model="ir.ui.view">
+        <field name="name">x_namlah.ebook.category.form</field>
+        <field name="model">x_namlah.ebook.category</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="Nama kategori"/></h1></div>
+                    <group>
+                        <field name="sequence"/>
+                        <field name="active"/>
+                        <field name="x_description" placeholder="Deskripsi singkat (opsional)"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="ebook_category_action" model="ir.actions.act_window">
+        <field name="name">Kategori</field>
+        <field name="res_model">x_namlah.ebook.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="namlah_menu_ebook_category" name="Kategori" parent="namlah_menu_ebook" sequence="10" action="ebook_category_action" groups="base.group_user"/>
+
+    <!-- ============================================================
+         x_namlah.ebook
+         ============================================================ -->
+    <record id="ebook_view_list" model="ir.ui.view">
+        <field name="name">x_namlah.ebook.list</field>
+        <field name="model">x_namlah.ebook</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="x_author"/>
+                <field name="x_category_id"/>
+                <field name="x_koloni_code"/>
+                <field name="x_access" widget="badge"/>
+                <field name="x_published" widget="boolean_toggle"/>
+                <field name="x_page_count"/>
+                <field name="x_read_count"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="ebook_view_form" model="ir.ui.view">
+        <field name="name">x_namlah.ebook.form</field>
+        <field name="model">x_namlah.ebook</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="x_published" widget="boolean_toggle"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Judul buku"/></h1>
+                    </div>
+                    <group>
+                        <group string="Metadata">
+                            <field name="x_author" placeholder="Nama penulis"/>
+                            <field name="x_publisher"/>
+                            <field name="x_year"/>
+                            <field name="x_isbn"/>
+                            <field name="x_language"/>
+                            <field name="x_category_id"/>
+                        </group>
+                        <group string="Penerbitan">
+                            <field name="x_access"/>
+                            <field name="x_koloni_code" placeholder="Kosong = pustaka global"/>
+                            <field name="x_page_count"/>
+                            <field name="x_read_count" readonly="1"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Cover">
+                        <field name="x_cover" widget="image" class="oe_avatar"/>
+                    </group>
+                    <notebook>
+                        <page string="Ringkasan">
+                            <field name="x_description" placeholder="Ringkasan isi buku…"/>
+                        </page>
+                        <page string="Berkas">
+                            <group>
+                                <group string="PDF">
+                                    <field name="x_file_pdf" filename="x_file_pdf_name"/>
+                                    <field name="x_file_pdf_name" invisible="1"/>
+                                </group>
+                                <group string="EPUB">
+                                    <field name="x_file_epub" filename="x_file_epub_name"/>
+                                    <field name="x_file_epub_name" invisible="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="ebook_view_search" model="ir.ui.view">
+        <field name="name">x_namlah.ebook.search</field>
+        <field name="model">x_namlah.ebook</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="x_author"/>
+                <field name="x_category_id"/>
+                <filter name="published" string="Terbit" domain="[('x_published', '=', True)]"/>
+                <filter name="draft" string="Draf" domain="[('x_published', '=', False)]"/>
+                <filter name="public" string="Akses Publik" domain="[('x_access', '=', 'public')]"/>
+                <filter name="member" string="Akses Anggota" domain="[('x_access', '=', 'member')]"/>
+                <filter name="group_category" string="Kategori" context="{'group_by': 'x_category_id'}"/>
+                <filter name="group_access" string="Akses" context="{'group_by': 'x_access'}"/>
+                <filter name="group_koloni" string="Koloni" context="{'group_by': 'x_koloni_code'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="ebook_action" model="ir.actions.act_window">
+        <field name="name">Ebook</field>
+        <field name="res_model">x_namlah.ebook</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="ebook_view_search"/>
+    </record>
+    <menuitem id="namlah_menu_ebook_book" name="Ebook" parent="namlah_menu_ebook" sequence="20" action="ebook_action" groups="base.group_user"/>
+
+    <!-- ============================================================
+         x_namlah.ebook.progress (baca-saja untuk monitoring)
+         ============================================================ -->
+    <record id="ebook_progress_view_list" model="ir.ui.view">
+        <field name="name">x_namlah.ebook.progress.list</field>
+        <field name="model">x_namlah.ebook.progress</field>
+        <field name="arch" type="xml">
+            <list create="false">
+                <field name="x_ebook_id"/>
+                <field name="x_user_id"/>
+                <field name="x_percent" widget="progressbar"/>
+                <field name="x_page"/>
+                <field name="x_updated"/>
+            </list>
+        </field>
+    </record>
+    <record id="ebook_progress_action" model="ir.actions.act_window">
+        <field name="name">Progres Baca</field>
+        <field name="res_model">x_namlah.ebook.progress</field>
+        <field name="view_mode">list</field>
+    </record>
+    <menuitem id="namlah_menu_ebook_progress" name="Progres Baca" parent="namlah_menu_ebook" sequence="30" action="ebook_progress_action" groups="base.group_user"/>
+</odoo>

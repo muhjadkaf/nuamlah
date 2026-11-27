@@ -1,0 +1,8 @@
+id,name,model_id,group_id/id,operation,domain
+namlah_ebook_category_user,x_namlah.ebook.category user crud,x_namlah.ebook.category,base.group_user,crud,
+namlah_ebook_user,x_namlah.ebook user crud,x_namlah.ebook,base.group_user,crud,
+namlah_ebook_progress_user,x_namlah.ebook.progress user crud,x_namlah.ebook.progress,base.group_user,crud,
+namlah_ebook_category_portal,x_namlah.ebook.category portal read,x_namlah.ebook.category,base.group_portal,r,
+namlah_ebook_portal,x_namlah.ebook portal read,x_namlah.ebook,base.group_portal,r,"['|', ('x_access', '=', 'public'), '|', ('x_koloni_code', '=', False), ('x_koloni_code', '=', user.x_namlah_active_koloni_code)]"
+namlah_ebook_progress_portal,x_namlah.ebook.progress portal read,x_namlah.ebook.progress,base.group_portal,r,"[('x_user_id', '=', user.id)]"
+namlah_ebook_progress_portal_own,x_namlah.ebook.progress portal create-update own,x_namlah.ebook.progress,base.group_portal,cu,"[('x_user_id', '=', user.id)]"

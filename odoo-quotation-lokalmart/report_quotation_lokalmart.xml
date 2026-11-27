@@ -1,0 +1,489 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LOKALMART QUOTATION TEMPLATE — Odoo 18.0
+  File master untuk import 1x via Settings > Technical > Views (atau Studio).
+  Berisi: paperformat, external layout, 2 template cetak (Tabel + Katalog Grid),
+  dan email template.
+
+  CARA IMPORT:
+  1. Settings > Technical > Views > Import > pilih file ini.
+  2. Jika sukses, buka Sales > Orders > Quotations > klik Print (panah) >
+     pilih "Quotation Lokalmart (Tabel)" atau "Katalog Promo Lokalmart (Grid Foto)".
+  3. Jika tombol belum muncul, buka Settings > Technical > Reports > Actions >
+     buat action baru dari 2 template di bawah (lihat komentar report action di file ini).
+
+  Catatan modul: saat import lewat Technical Views, Odoo menyimpan template
+  di modul "__export__". Saat dipakai sebagai addon, ganti "__export__."
+  dengan "lokalmart_quotation." pada field report_name.
+-->
+<odoo>
+
+    <!-- ================= PAPERFORMAT ================= -->
+    <record id="paperformat_lokalmart_a4" model="report.paperformat">
+        <field name="name">Lokalmart A4 Margin 12mm</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">18</field>
+        <field name="margin_bottom">18</field>
+        <field name="margin_left">12</field>
+        <field name="margin_right">12</field>
+        <field name="header_line">False</field>
+        <field name="header_spacing">6</field>
+        <field name="disable_smart_width">True</field>
+    </record>
+
+    <!-- ================= EXTERNAL LAYOUT KOP & FOOTER ================= -->
+    <!-- Kop utama: dibaca dari company (logo, alamat, telp, website) + aksen promo -->
+    <template id="external_layout_lokalmart_quotation" inherit_id="web.external_layout">
+        <xpath expr="//div[hasclass('header')]" position="replace">
+            <div class="header">
+                <div class="row" style="border-bottom:3px solid #0E7A3E; padding-bottom:8px;">
+                    <div class="col-7">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="width:72px; height:72px; object-fit:contain;"/>
+                            <div>
+                                <div style="font-size:26px; font-weight:800; color:#0E7A3E; letter-spacing:0.5px; line-height:1;">
+                                    LOKALMART
+                                </div>
+                                <div style="font-size:10px; color:#555; margin-top:4px; font-weight:600;">
+                                    Mitra Belanja Keluarga Indonesia • Member Koloni
+                                </div>
+                                <div style="font-size:9px; color:#666; margin-top:2px;">
+                                    <t t-if="company.street"><t t-esc="company.street"/>, </t><t t-esc="company.city or ''"/>
+                                    <t t-if="company.phone"> • <t t-esc="company.phone"/></t>
+                                    <t t-if="company.website"> • <t t-esc="company.website"/></t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-5 text-right" style="padding-top:6px;">
+                        <div style="display:inline-block; background:#F59E0B; color:#fff; font-weight:700; font-size:10px; padding:5px 10px; border-radius:20px; letter-spacing:0.5px;">
+                            PROMO MEMBER LOKALMART
+                        </div>
+                        <div style="font-size:9px; color:#0E7A3E; font-weight:700; margin-top:6px;">
+                            PENAWARAN KHUSUS • HARGA BAKU
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//div[hasclass('footer')]" position="replace">
+            <div class="footer" style="border-top:2px solid #0E7A3E; padding-top:8px;">
+                <div class="row">
+                    <div class="col-8" style="font-size:8.5px; color:#555;">
+                        <span style="font-weight:700; color:#0E7A3E;">LOKALMART</span> •
+                        <t t-if="company.street"><t t-esc="company.street"/>, </t><t t-esc="company.city or ''"/>
+                        <t t-if="company.phone"> • WA <t t-esc="company.phone"/></t>
+                        <br/>
+                        Harga dapat berubah sewaktu-waktu • Stok terbatas selama masa promo •
+                        Screenshot &amp; share ke status WA kamu!
+                    </div>
+                    <div class="col-4 text-right" style="font-size:9px; color:#888;">
+                        Halaman <span class="page"/> / <span class="topage"/>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- ================= TEMPLATE 1: TABEL FORMAL ================= -->
+    <template id="report_saleorder_lokalmart" inherit_id="sale.report_saleorder">
+        <xpath expr="//t[@t-call='web.external_layout']" position="replace">
+            <t t-call="external_layout_lokalmart_quotation">
+                <t t-set="doc" t-value="doc"/>
+                <t t-set="o" t-value="doc"/>
+                <t t-set="company" t-value="doc.company_id"/>
+
+                <div class="page" style="font-family:'DejaVu Sans', Helvetica, Arial, sans-serif; color:#222;">
+                    <!-- Judul Penawaran -->
+                    <div style="margin-top:6px; margin-bottom:10px;">
+                        <div style="font-size:18px; font-weight:800; color:#0E7A3E;">PENAWARAN HARGA</div>
+                        <div style="font-size:11px; color:#666;">Daftar harga produk khusus member — untuk dibagikan &amp; di menjadi status WhatsApp</div>
+                    </div>
+
+                    <!-- Meta quotation -->
+                    <table style="width:100%; font-size:10px; margin-bottom:12px; border:0;">
+                        <tr>
+                            <td style="width:50%; vertical-align:top; padding:8px; background:#F2F7F3; border-radius:8px;">
+                                <div style="font-size:9px; font-weight:700; color:#0E7A3E; margin-bottom:4px;">KEPADA</div>
+                                <div style="font-size:12px; font-weight:800;"><t t-esc="doc.partner_id.name"/></div>
+                                <div style="color:#555; margin-top:2px;">
+                                    <t t-if="doc.partner_id.street"><t t-esc="doc.partner_id.street"/>, </t>
+                                    <t t-esc="doc.partner_id.city or ''"/>
+                                    <t t-if="doc.partner_id.phone"> • <t t-esc="doc.partner_id.phone"/></t>
+                                </div>
+                                <div t-if="doc.partner_shipping_id and doc.partner_shipping_id != doc.partner_id" style="margin-top:6px; font-size:9px; color:#777;">
+                                    Kirim ke: <br/><t t-esc="doc.partner_shipping_id.name"/> — <t t-esc="doc.partner_shipping_id.street or ''"/>, <t t-esc="doc.partner_shipping_id.city or ''"/>
+                                </div>
+                            </td>
+                            <td style="width:50%; vertical-align:top; padding:8px 8px 8px 12px;">
+                                <table style="width:100%; font-size:10px;">
+                                    <tr>
+                                        <td style="color:#888; width:42%;">No. Penawaran</td>
+                                        <td style="font-weight:800; color:#0E7A3E;"><t t-esc="doc.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="color:#888;">Tanggal</td>
+                                        <td><t t-esc="doc.date_order.strftime('%d %B %Y') if doc.date_order else ''"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="color:#888;">Berlaku sampai</td>
+                                        <td><t t-esc="doc.validity_date.strftime('%d %B %Y') if doc.validity_date else ''"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="color:#888;">Sales</td>
+                                        <td><t t-esc="doc.user_id.name or ''"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="color:#888;">Mata Uang</td>
+                                        <td><t t-esc="doc.currency_id.name"/></td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <t t-if="doc.note">
+                        <div style="background:#FFF7ED; border-left:4px solid #F59E0B; padding:8px 10px; font-size:10px; margin-bottom:12px; border-radius:0 8px 8px 0;">
+                            <span style="font-weight:700; color:#B45309;">Catatan:</span>
+                            <span t-esc="doc.note"/>
+                        </div>
+                    </t>
+
+                    <!-- Tabel produk -->
+                    <table class="table table-sm" style="width:100%; font-size:10px; border:1px solid #E5E7EB;">
+                        <thead>
+                            <tr style="background:#0E7A3E; color:#fff;">
+                                <th style="padding:7px 6px; text-align:center; width:4%;">No</th>
+                                <th style="padding:7px 6px; text-align:center; width:13%;">Foto</th>
+                                <th style="padding:7px 6px; width:32%;">Produk</th>
+                                <th style="padding:7px 6px; text-align:center; width:9%;">Qty</th>
+                                <th style="padding:7px 6px; text-align:right; width:15%;">Harga Satuan</th>
+                                <th style="padding:7px 6px; text-align:center; width:9%;">Diskon</th>
+                                <th style="padding:7px 6px; text-align:right; width:18%;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="counter" t-value="1"/>
+                            <tr t-foreach="doc.order_line" t-as="line" style="border-bottom:1px solid #E5E7EB;">
+                                <td style="padding:6px; text-align:center; vertical-align:middle; color:#888;"><t t-esc="counter"/><t t-set="counter" t-value="counter+1"/></td>
+                                <td style="padding:4px; text-align:center; vertical-align:middle;">
+                                    <div style="width:56px; height:56px; margin:0 auto; background:#F3F4F6; border-radius:8px; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+                                        <img t-if="line.product_id.image_1920" t-att-src="image_data_uri(line.product_id.image_1920)" style="width:56px; height:56px; object-fit:cover;"/>
+                                        <span t-else="" style="font-size:8px; color:#9CA3AF; font-weight:700; text-align:center; padding:4px;">FOTO<br/>PRODUK</span>
+                                    </div>
+                                </td>
+                                <td style="padding:6px; vertical-align:middle;">
+                                    <div style="font-weight:700; font-size:11px;"><t t-esc="line.product_id.name or line.name"/></div>
+                                    <div style="font-size:9px; color:#666; margin-top:2px;">
+                                        <t t-esc="line.name"/> — <t t-esc="line.product_uom.name"/>
+                                    </div>
+                                    <div t-if="line.product_id.barcode" style="font-size:8px; color:#999; margin-top:2px;">Barcode: <t t-esc="line.product_id.barcode"/></div>
+                                    <!-- Harga hemat (jika diskon &gt; 0) -->
+                                    <div t-if="line.discount &gt; 0" style="font-size:8.5px; color:#B45309; font-weight:700; margin-top:2px;">
+                                        Hemat <t t-esc="('%0.0f' % ((line.price_unit * line.discount / 100) * line.product_uom_qty))"/>
+                                    </div>
+                                </td>
+                                <td style="padding:6px; text-align:center; vertical-align:middle;">
+                                    <t t-esc="('%g' % line.product_uom_qty)"/>
+                                </td>
+                                <td style="padding:6px; text-align:right; vertical-align:middle;">
+                                    <t t-esc="line.price_unit" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                    <br/>
+                                    <span style="font-size:8px; color:#999;">per <t t-esc="line.product_uom.name"/></span>
+                                </td>
+                                <td style="padding:6px; text-align:center; vertical-align:middle;">
+                                    <t t-if="line.discount &gt; 0">
+                                        <span style="background:#FEF3C7; color:#92400E; font-weight:700; padding:2px 6px; border-radius:10px; font-size:9px;">
+                                            -<t t-esc="('%g' % line.discount)"/>%
+                                        </span>
+                                    </t>
+                                    <t t-else="">-</t>
+                                </td>
+                                <td style="padding:6px; text-align:right; vertical-align:middle; font-weight:700;">
+                                    <t t-esc="line.price_subtotal" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Total & Payment -->
+                    <div class="row" style="margin-top:12px;">
+                        <div class="col-7" style="font-size:10px;">
+                            <div style="font-weight:800; font-size:11px; color:#0E7A3E; margin-bottom:4px;">SYARAT &amp; KETENTUAN</div>
+                            <div t-if="doc.payment_term_id" style="margin-bottom:4px;">
+                                <span style="color:#888;">Pembayaran:</span> <b><t t-esc="doc.payment_term_id.name"/></b>
+                            </div>
+                            <div style="color:#666; line-height:1.5;">
+                                1. Harga di atas berlaku s.d. <t t-esc="doc.validity_date.strftime('%d %B %Y') if doc.validity_date else '-'"/> (lihat kop penawaran).<br/>
+                                2. Stok terbatas selama masa promo — siapa cepat dia dapat.<br/>
+                                3. Bayar di tempat / transfer / QRIS sesuai kesepakatan.<br/>
+                                4. Harga dapat berubah sewaktu-waktu.
+                            </div>
+                            <div style="margin-top:8px; background:#ECFDF5; padding:8px; border-radius:8px;">
+                                <div style="font-size:10px; font-weight:800; color:#065F46;">CARA ORDER</div>
+                                <div style="font-size:10px; margin-top:2px;">Screenshot katalog ini → kirim WA ke member / admin → sebut nomor penawaran <b><t t-esc="doc.name"/></b>. Simpel!</div>
+                            </div>
+                        </div>
+                        <div class="col-5">
+                            <table style="width:100%; font-size:11px;">
+                                <tr>
+                                    <td style="color:#888;">Subtotal</td>
+                                    <td style="text-align:right;"><t t-esc="doc.amount_untaxed" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                </tr>
+                                <tr>
+                                    <td style="color:#888;">Pajak</td>
+                                    <td style="text-align:right;"><t t-esc="doc.amount_tax" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                </tr>
+                                <tr>
+                                    <td style="background:#0E7A3E; color:#fff; font-weight:800; padding:8px 8px 8px 10px; border-radius:8px 0 0 8px;">TOTAL</td>
+                                    <td style="background:#0E7A3E; color:#fff; font-weight:800; text-align:right; padding:8px 10px 8px 8px; border-radius:0 8px 8px 0; font-size:13px;">
+                                        <t t-esc="doc.amount_total" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tanda tangan -->
+                    <div class="row" style="margin-top:24px; font-size:10px; text-align:center;">
+                        <div class="col-4">
+                            <div>Hormat kami,</div>
+                            <div style="margin-top:32px; border-top:1px solid #333; padding-top:4px; font-weight:700;">
+                                <t t-esc="doc.user_id.name or 'Sales Lokalmart'"/>
+                            </div>
+                            <div style="color:#888;">Sales</div>
+                        </div>
+                        <div class="col-4"/>
+                        <div class="col-4">
+                            <div>Disetujui,</div>
+                            <div style="margin-top:32px; border-top:1px solid #333; padding-top:4px; font-weight:700;">
+                                <t t-esc="doc.partner_id.name"/>
+                            </div>
+                            <div style="color:#888;">Member / Customer</div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- ================= TEMPLATE 2: KATALOG GRID (untuk Status WA) ================= -->
+    <template id="report_saleorder_catalog_lokalmart" inherit_id="sale.report_saleorder">
+        <xpath expr="//t[@t-call='web.external_layout']" position="replace">
+            <t t-call="external_layout_lokalmart_quotation">
+                <t t-set="doc" t-value="doc"/>
+                <t t-set="o" t-value="doc"/>
+                <t t-set="company" t-value="doc.company_id"/>
+
+                <div class="page" style="font-family:'DejaVu Sans', Helvetica, Arial, sans-serif; color:#222;">
+                    <!-- Hero banner -->
+                    <div style="background:linear-gradient(135deg, #0E7A3E 0%, #16A34A 60%, #F59E0B 100%); color:#fff; padding:12px 14px; border-radius:12px; margin-top:6px; margin-bottom:12px;">
+                        <div style="font-size:18px; font-weight:800; letter-spacing:0.3px;">PROMO MINGGU INI — <t t-esc="doc.name"/></div>
+                        <div style="font-size:10.5px; opacity:0.95; margin-top:2px;">
+                            Berlaku s.d. <t t-esc="doc.validity_date.strftime('%d %B %Y') if doc.validity_date else '-'"/> • Khusus member koloni • Order via WA
+                        </div>
+                        <div style="font-size:9px; margin-top:6px; background:rgba(0,0,0,0.18); display:inline-block; padding:3px 8px; border-radius:14px;">
+                            Screenshot katalog ini → share ke Status WhatsApp kamu
+                        </div>
+                    </div>
+
+                    <!-- Grid 3 kolom -->
+                    <table style="width:100%; border-collapse:separate; border-spacing:8px 8px; margin:0 -8px;">
+                        <tr t-foreach="doc.order_line" t-as="line" t-if="lines_loop.index % 3 == 0">
+                            <td style="width:33.33%; vertical-align:top; border:1px solid #E5E7EB; border-radius:12px; padding:0; overflow:hidden;">
+                                <div style="background:#F3F4F6; height:120px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                                    <img t-if="line.product_id.image_1920" t-att-src="image_data_uri(line.product_id.image_1920)" style="width:100%; height:120px; object-fit:cover;"/>
+                                    <span t-else="" style="color:#9CA3AF; font-size:11px; font-weight:800; text-align:center;">FOTO PRODUK</span>
+                                </div>
+                                <div style="padding:8px 9px 10px 9px;">
+                                    <div t-if="line.discount &gt; 0" style="display:inline-block; background:#F59E0B; color:#fff; font-size:8px; font-weight:800; padding:2px 7px; border-radius:10px; margin-bottom:5px;">
+                                        DISKON <t t-esc="('%g' % line.discount)"/>%
+                                    </div>
+                                    <div style="font-size:11px; font-weight:800; line-height:1.25; min-height:28px;"><t t-esc="line.product_id.name"/></div>
+                                    <div style="font-size:9px; color:#666; margin-top:3px;"><t t-esc="line.product_uom.name"/> • <t t-if="line.product_id.categ_id"><t t-esc="line.product_id.categ_id.name"/></t></div>
+                                    <div style="margin-top:6px;">
+                                        <span style="font-size:13px; font-weight:800; color:#0E7A3E;"><t t-esc="line.price_unit" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></span>
+                                        <span style="font-size:9px; color:#999;"> / <t t-esc="line.product_uom.name"/></span>
+                                    </div>
+                                    <div t-if="line.discount &gt; 0" style="font-size:9px; color:#999;">
+                                        <s><t t-esc="((100/(100-line.discount))*line.price_unit) if (100-line.discount) != 0 else line.price_unit" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></s>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Kolom 2 -->
+                            <t t-set="line2" t-value="doc.order_line[lines_loop.index + 1] if lines_loop.index + 1 &lt; len(doc.order_line) else None"/>
+                            <td style="width:33.33%; vertical-align:top; border:1px solid #E5E7EB; border-radius:12px; padding:0; overflow:hidden;" t-if="line2">
+                                <div style="background:#F3F4F6; height:120px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                                    <img t-if="line2.product_id.image_1920" t-att-src="image_data_uri(line2.product_id.image_1920)" style="width:100%; height:120px; object-fit:cover;"/>
+                                    <span t-else="" style="color:#9CA3AF; font-size:11px; font-weight:800; text-align:center;">FOTO PRODUK</span>
+                                </div>
+                                <div style="padding:8px 9px 10px 9px;">
+                                    <div t-if="line2.discount &gt; 0" style="display:inline-block; background:#F59E0B; color:#fff; font-size:8px; font-weight:800; padding:2px 7px; border-radius:10px; margin-bottom:5px;">
+                                        DISKON <t t-esc="('%g' % line2.discount)"/>%
+                                    </div>
+                                    <div style="font-size:11px; font-weight:800; line-height:1.25; min-height:28px;"><t t-esc="line2.product_id.name"/></div>
+                                    <div style="font-size:9px; color:#666; margin-top:3px;"><t t-esc="line2.product_uom.name"/> • <t t-if="line2.product_id.categ_id"><t t-esc="line2.product_id.categ_id.name"/></t></div>
+                                    <div style="margin-top:6px;">
+                                        <span style="font-size:13px; font-weight:800; color:#0E7A3E;"><t t-esc="line2.price_unit" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></span>
+                                        <span style="font-size:9px; color:#999;"> / <t t-esc="line2.product_uom.name"/></span>
+                                    </div>
+                                    <div t-if="line2.discount &gt; 0" style="font-size:9px; color:#999;">
+                                        <s><t t-esc="((100/(100-line2.discount))*line2.price_unit) if (100-line2.discount) != 0 else line2.price_unit" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></s>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="width:33.33%; border:0; padding:0;" t-else=""/>
+
+                            <!-- Kolom 3 -->
+                            <t t-set="line3" t-value="doc.order_line[lines_loop.index + 2] if lines_loop.index + 2 &lt; len(doc.order_line) else None"/>
+                            <td style="width:33.33%; vertical-align:top; border:1px solid #E5E7EB; border-radius:12px; padding:0; overflow:hidden;" t-if="line3">
+                                <div style="background:#F3F4F6; height:120px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                                    <img t-if="line3.product_id.image_1920" t-att-src="image_data_uri(line3.product_id.image_1920)" style="width:100%; height:120px; object-fit:cover;"/>
+                                    <span t-else="" style="color:#9CA3AF; font-size:11px; font-weight:800; text-align:center;">FOTO PRODUK</span>
+                                </div>
+                                <div style="padding:8px 9px 10px 9px;">
+                                    <div t-if="line3.discount &gt; 0" style="display:inline-block; background:#F59E0B; color:#fff; font-size:8px; font-weight:800; padding:2px 7px; border-radius:10px; margin-bottom:5px;">
+                                        DISKON <t t-esc="('%g' % line3.discount)"/>%
+                                    </div>
+                                    <div style="font-size:11px; font-weight:800; line-height:1.25; min-height:28px;"><t t-esc="line3.product_id.name"/></div>
+                                    <div style="font-size:9px; color:#666; margin-top:3px;"><t t-esc="line3.product_uom.name"/> • <t t-if="line3.product_id.categ_id"><t t-esc="line3.product_id.categ_id.name"/></t></div>
+                                    <div style="margin-top:6px;">
+                                        <span style="font-size:13px; font-weight:800; color:#0E7A3E;"><t t-esc="line3.price_unit" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></span>
+                                        <span style="font-size:9px; color:#999;"> / <t t-esc="line3.product_uom.name"/></span>
+                                    </div>
+                                    <div t-if="line3.discount &gt; 0" style="font-size:9px; color:#999;">
+                                        <s><t t-esc="((100/(100-line3.discount))*line3.price_unit) if (100-line3.discount) != 0 else line3.price_unit" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></s>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="width:33.33%; border:0; padding:0;" t-else=""/>
+
+                            <!-- CATATAN: loop dengan t-foreach + t-if pada <tr> tidak stabil di semua Odoo.
+                                 Jika grid pecah (>9 produk), template Tabel tetap aman untuk semua jumlah baris.
+                                 Untuk katalog >9 produk, pecah quotation menjadi 9 produk per dokumen. -->
+                        </tr>
+                    </table>
+
+                    <!-- Footer CTA -->
+                    <div style="background:#0E7A3E; color:#fff; border-radius:12px; padding:12px 14px; text-align:center; margin-top:8px;">
+                        <div style="font-size:13px; font-weight:800;">MAU ORDER? LANGSUNG WA SAJA!</div>
+                        <div style="font-size:10.5px; margin-top:4px;">Sebutkan nama produk + jumlah • Kirim screenshot ini • Kami siapkan untukmu</div>
+                        <div style="font-size:11px; font-weight:800; margin-top:6px; background:#fff; color:#0E7A3E; display:inline-block; padding:5px 14px; border-radius:20px;">
+                            WA <t t-esc="company.phone or '0812-3456-7890'"/>
+                        </div>
+                        <div style="font-size:9px; margin-top:6px; opacity:0.9;">
+                            <t t-esc="company.street or ''"/>, <t t-esc="company.city or ''"/> • No. Penawaran <t t-esc="doc.name"/> • Berlaku s.d. <t t-esc="doc.validity_date.strftime('%d %B %Y') if doc.validity_date else '-'"/>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- ================= EMAIL TEMPLATE ================= -->
+    <record id="mail_template_quotation_lokalmart" model="mail.template">
+        <field name="name">Quotation Lokalmart — Promo Member</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="subject">Penawaran Harga Lokalmart — {{ object.name }} Berlaku s.d. {{ object.validity_date or '7 hari' }}</field>
+        <field name="body_html"><![CDATA[
+            <div style="font-family:Arial,sans-serif; color:#222; max-width:640px;">
+                <div style="background:#0E7A3E; color:#fff; padding:14px 18px; border-radius:10px 10px 0 0;">
+                    <div style="font-size:20px; font-weight:800;">LOKALMART</div>
+                    <div style="font-size:12px; opacity:0.9;">Penawaran Harga Khusus Member</div>
+                </div>
+                <div style="border:1px solid #E5E7EB; border-top:0; padding:16px 18px; border-radius:0 0 10px 10px;">
+                    <p>Halo <b>{{ object.partner_id.name }}</b>,</p>
+                    <p>Ini penawaran harga <b>{{ object.name }}</b> dari Lokalmart. Silakan lihat PDF terlampir untuk foto produk, harga, dan diskonnya. Cocok untuk dibagikan ke status WhatsApp!</p>
+                    <p><b>Berlaku sampai:</b> {{ object.validity_date }}<br/>
+                    <b>Total:</b> {{ object.amount_total }} {{ object.currency_id.name }}</p>
+                    <p style="background:#F2F7F3; padding:10px; border-radius:8px;">
+                        <b>Order:</b> Screenshot PDF ini lalu kirim via WhatsApp ke admin. Sebutkan nomor penawaran <b>{{ object.name }}</b>.
+                    </p>
+                    <p>Terima kasih sudah belanja di Lokalmart!<br/><b>Tim Lokalmart</b></p>
+                </div>
+            </div>
+        ]]></field>
+        <field name="auto_delete">False</field>
+    </record>
+
+    <!-- ================= REPORT ACTIONS (aktifkan bila mode addon) =================
+         Saat import via Technical Views (modul __export__), buat action ini manual:
+         Settings > Technical > Reports > Actions > New:
+           Model: sale.order
+           Report Type: PDF
+           Report Name: __export__.report_saleorder_lokalmart  (atau lokalmart_quotation.report_saleorder_lokalmart bila addon)
+           Paperformat: Lokalmart A4 Margin 12mm
+           Print Report Name: 'LOKALMART-' + object.name + '.pdf'
+         Ulangi untuk katalog: __export__.report_saleorder_catalog_lokalmart
+
+         Di bawah ini sudah disediakan record siap pakai untuk mode addon (modul lokalmart_quotation).
+         Jika kamu import file ini sebagai addon, hapus tanda komentar di blok berikut.
+    -->
+    <!--
+    <record id="action_report_saleorder_lokalmart" model="ir.actions.report">
+        <field name="name">Quotation Lokalmart (Tabel)</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">lokalmart_quotation.report_saleorder_lokalmart</field>
+        <field name="report_file">lokalmart_quotation.report_saleorder_lokalmart</field>
+        <field name="paperformat_id" ref="paperformat_lokalmart_a4"/>
+        <field name="print_report_name">'LOKALMART-' + object.name + '.pdf'</field>
+    </record>
+    <record id="action_report_saleorder_catalog_lokalmart" model="ir.actions.report">
+        <field name="name">Katalog Promo Lokalmart (Grid Foto)</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">lokalmart_quotation.report_saleorder_catalog_lokalmart</field>
+        <field name="report_file">lokalmart_quotation.report_saleorder_catalog_lokalmart</field>
+        <field name="paperformat_id" ref="paperformat_lokalmart_a4"/>
+        <field name="print_report_name">'LOKALMART-KATALOG-' + object.name + '.pdf'</field>
+    </record>
+    -->
+
+    <!-- ================= TEMPLATE 3: MENU MAKAN SIANG (margin tipis) ================= -->
+    <template id="report_saleorder_lunch_lokalmart" inherit_id="sale.report_saleorder">
+        <xpath expr="//t[@t-call='web.external_layout']" position="replace">
+            <t t-call="external_layout_lokalmart_quotation">
+                <t t-set="doc" t-value="doc"/>
+                <t t-set="o" t-value="doc"/>
+                <t t-set="company" t-value="doc.company_id"/>
+                <div class="page" style="font-family:'DejaVu Sans', Helvetica, Arial, sans-serif; font-size:9px; color:#1F2937;">
+                    <div style="background:#EA580C; color:#FFFFFF; padding:10px 12px; border-radius:10px; margin-top:2px; margin-bottom:8px;">
+                        <div style="font-size:9px; font-weight:700; letter-spacing:2px;">LOKALMART • SENIN–JUMAT 11.00–14.00 WIB</div>
+                        <div style="font-size:22px; font-weight:900; line-height:1.1; margin-top:2px;">MENU MAKAN SIANG LOKALMART</div>
+                        <div style="font-size:11px; font-weight:700; margin-top:3px; background:#FFFFFF; color:#9A3412; display:inline-block; padding:3px 8px; border-radius:12px;">HEMAT • KENYANG • FRESH SETIAP HARI</div>
+                        <div style="font-size:9px; margin-top:7px;">Order maks jam 10.00 pagi • Nasi + Lauk + Sayur + Kerupuk + Es Teh • <t t-esc="doc.name"/> • Berlaku s.d. <t t-esc="doc.validity_date.strftime('%d %B %Y') if doc.validity_date else '-'"/></div>
+                    </div>
+                    <div style="font-size:8.5px; color:#6B7280; margin-bottom:8px; border-bottom:1px dashed #FDBA74; padding-bottom:6px;">
+                        <span style="font-weight:700; color:#9A3412;">Cara order:</span> screenshot menu ini → kirim WA ke <b><t t-esc="company.phone or '0812-3456-7890'"/></b> • Untuk: <b><t t-esc="doc.partner_id.name"/></b>
+                    </div>
+                    <div>
+                        <div t-foreach="doc.order_line" t-as="line" style="width:31.5%; display:inline-block; vertical-align:top; border:1px solid #FED7AA; border-radius:10px; margin:0 1% 8px 0; overflow:hidden; background:#FFF7ED;">
+                            <div style="background:#FFEDD5; height:88px; overflow:hidden;">
+                                <img t-if="line.product_id.image_1920" t-att-src="image_data_uri(line.product_id.image_1920)" style="width:100%; height:88px; object-fit:cover;"/>
+                                <div t-else="" style="padding-top:32px; text-align:center; color:#9CA3AF; font-size:10px; font-weight:800;">FOTO MENU</div>
+                            </div>
+                            <div style="padding:6px 7px 7px 7px;">
+                                <span t-if="line.discount &gt; 0" style="background:#EA580C; color:#fff; font-size:7.5px; font-weight:800; padding:2px 6px; border-radius:10px;">- <t t-esc="('%g' % line.discount)"/>%</span>
+                                <div style="font-size:10px; font-weight:800; margin-top:4px; line-height:1.2; min-height:24px;"><t t-esc="line.product_id.name"/></div>
+                                <div style="font-size:7.5px; color:#78716C;">Nasi + Lauk + Sayur + Kerupuk + Teh • <t t-esc="line.product_uom.name"/></div>
+                                <div style="font-size:12px; font-weight:900; color:#9A3412; margin-top:5px;"><t t-esc="line.price_unit" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></div>
+                                <div t-if="line.discount &gt; 0" style="font-size:8px; color:#A8A29E;"><s><t t-esc="((100/(100-line.discount))*line.price_unit) if (100-line.discount) != 0 else line.price_unit" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></s></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background:#431407; color:#FFFFFF; border-radius:10px; padding:9px 12px; text-align:center; margin-top:2px;">
+                        <div style="font-size:12px; font-weight:900;">LAPER? ORDER SEKARANG, DIANTAR JAM 11–14!</div>
+                        <div style="font-size:9px; margin-top:3px;">Screenshot + share ke Status WA • WA <b><t t-esc="company.phone or '0812-3456-7890'"/></b> • <t t-esc="company.street or ''"/>, <t t-esc="company.city or ''"/></div>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>
