@@ -87,7 +87,7 @@ Riwayat 88–128 mengatur batas anggota tubuh yang dibasuh, urutan, siwak, dan a
 |---|---|---|---|
 | 65–75 (33–43) | Hadits 65–87 | Pembagian shalat, rukun, kadar air, dan wudhu Nabi serta ‘Ali. | [baca](https://ablibrary.net/books/2594?page=65) |
 | 76–88 (44–56) | Hadits 88–128 | Batas wudhu, siwak, dan ‘illah anggota yang disucikan. | [baca](https://ablibrary.net/books/2594?page=76) |
-| 89–96 (57–64) | Pembukaan tanpa nomor; hadits 129–147 | Wudhu terputus, keraguan, pembatal, dan najasah pakaian. | [baca](https://ablibrary.net/books/2594?page=89) |
+| 89–96 (57–64) | Pembukaan tanpa nomor; hadits 129–147 | Wudhu terputus, keraguan, pembatal, dan najasah pakaian. | [baca](https://ablibrary.net/books/2594?page=90) |
 | 97–106 (65–74) | Hadits 148–167 | Najasah jasad dan pakaian, disusul sebab wajib ghusl. | [baca](https://ablibrary.net/books/2594?page=97) |
 
 **Tema bab ini:** thaharah diperlakukan sebagai syarat yang masuk ke dalam shalat sejak takbiratul ihram, sehingga keraguan dan kelalaian tentangnya berdampak langsung pada ibadah.
@@ -152,8 +152,8 @@ Halaman 312 membahas usia anak yang mulai diajak shalat, lalu halaman 313 membuk
 | Hal. (cetak) | Penanda | Ringkasan singkat | Tautan |
 |---|---|---|---|
 | 260–278 (228–246) | Hadits 680–745 | Keutamaan masjid dan tempat-tempat yang dibolehkan untuk shalat. | [baca](https://ablibrary.net/books/2594?page=260) |
-| 279–311 (247–279) | Hadits 746–857 | Pakaian shalat, `ما يسجد عليه`, ’illah larangan sujud, dan anak-anak. | [baca](https://ablibrary.net/books/2594?page=300) |
-| 312–331 (280–299) | Hadits 858–914 | `الأذان والإقامة` dan pahala orang yang mengumandangkannya. | [baca](https://ablibrary.net/books/2594?page=313) |
+| 279–311 (247–279) | Hadits 746–857 | Pakaian shalat, `ما يسجد عليه`, ’illah larangan sujud, dan anak-anak. | [baca](https://ablibrary.net/books/2594?page=279) |
+| 312–331 (280–299) | Hadits 858–914 | `الأذان والإقامة` dan pahala orang yang mengumandangkannya. | [baca](https://ablibrary.net/books/2594?page=312) |
 
 **Tema bab ini:** ruang shalat diatur sampai ke permukaan tempat sujud, dan adzan menjadi pintu masuk yang diiringi doa serta pahala tersendiri.
 
@@ -201,7 +201,7 @@ Halaman 512–515 berisi doa bangun tidur, ucapan saat ayam berkokok, dan doa se
 | Hal. (cetak) | Penanda | Ringkasan singkat | Tautan |
 |---|---|---|---|
 | 501–508 (469–476) | Hadits 1350–1374 | Doa menjelang tidur, pahala, dan waktu shalat malam. | [baca](https://ablibrary.net/books/2594?page=501) |
-| 509–515 (477–483) | Hadits 1375–1398 | Doa bangun, kokok ayam, dan doa berdiri malam. | [baca](https://ablibrary.net/books/2594?page=512) |
+| 509–515 (477–483) | Hadits 1375–1398 | Doa bangun, kokok ayam, dan doa berdiri malam. | [baca](https://ablibrary.net/books/2594?page=509) |
 | 516–531 (484–499) | Hadits 1399–1432 | Shalat malam, qunut witir, dan nawafil. | [baca](https://ablibrary.net/books/2594?page=516) |
 | 532–535 (500–503) | Hadits 1434–1449 | Tanda subuh dan larangan tidur setelahnya. | [baca](https://ablibrary.net/books/2594?page=532) |
 

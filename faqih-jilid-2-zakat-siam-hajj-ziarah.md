@@ -127,7 +127,7 @@ Halaman 167–174 mengakhiri `كتاب الصوم` dengan takbir malam dan hari 
 | 155–160 (155–160) | Hadits 2014–2031 | Malam istimewa Ramadan, lailat al-qadr, dan adab tamu serta suami yang berpuasa sunah. | [baca](https://ablibrary.net/books/2595?page=155) |
 | 161–166 (161–166) | Hadits 2032–2033 | Doa malam demi malam pada `العشر الأواخر` dan awal doa perpisahan Ramadan. | [baca](https://ablibrary.net/books/2595?page=161) |
 | 167–168 (167–168) | Hadits 2034–2038 | Takbir Idul Fitri, sujud syukur, dan ketentuan Idul Fitri berdasarkan penglihatan hilal. | [baca](https://ablibrary.net/books/2595?page=167) |
-| 169–174 (169–174) | Hadits 2039–2060 | Nawadir puasa: orang yang tidak berpuasa, laporan al-Rida, dan pahala hari pertama Syawal. | [baca](https://ablibrary.net/books/2595?page=169) |
+| 169–175 (169–175) | Hadits 2039–2060 | Nawadir puasa: orang yang tidak berpuasa, laporan al-Rida, dan pahala hari pertama Syawal. | [baca](https://ablibrary.net/books/2595?page=169) |
 
 **Tema bab ini:** Ramadan ditutup dengan doa, takbir, dan ingatan bahwa amal puasa berujung pada penerimaan dan kebersamaan, bukan sekadar berhentinya lapar.
 
