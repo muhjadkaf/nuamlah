@@ -19,7 +19,7 @@ class NamlahHealth(http.Controller):
                 'configured': True,
                 'apiMode': 'json',
                 'target': {
-                    'urlHost': '127.0.0.1:8069',
+                    'urlHost': request.httprequest.host,
                     'db': get_db_name(),
                     'username': get_session_login(),
                 },
