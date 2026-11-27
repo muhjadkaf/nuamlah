@@ -8,7 +8,7 @@ Ringkasan deployment yang dipakai di mesin lokal (`nml`) per 27 Nov 2026.
 | --- | --- | --- |
 | `nml.lokal.or.id` | Odoo DB `nml` (web + API) | `127.0.0.1:8071` |
 | `app.lokal.or.id` | Flutter web superapp Namlah | `127.0.0.1:8085` → proxy `/api/` ke `8071` |
-| `namlah.lokal.or.id` | Instance lama / Perpustakaan JBP | `127.0.0.1:8069` (jangan diubah) |
+| `namlah.lokal.or.id` | PC lama (LAN pilot) | `192.168.3.6:8069` (dikembalikan 27 Nov 2026) |
 
 Keduanya memakai tunnel Cloudflare `namlah` (`0038b34c-2121-495c-ac1f-81d8fff0f345`)
 lewat Public Hostname + CNAME proxied, bukan A record.
