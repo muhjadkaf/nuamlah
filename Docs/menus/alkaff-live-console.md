@@ -65,10 +65,15 @@ Body `POST /alkaff/control`:
 ```
 
 Perintah: `keyword`, `scene`, `play`, `reset`, `split`, `chat`, `clearChat`,
-`presenter`, `speak`, `robot`.
+`presenter`, `speak`, `robot`, `reward`, `rewardReplay`, `rewardClear`,
+`rewardRevoke`, `customDraft`.
 
 State yang dipublikasikan theater: `scene`, `status`, `theme`, `cta`, `products`,
-`split`, `chat`, `presenterMode`, `robotAction`, `speaking`.
+`split`, `chat`, `presenterMode`, `robotAction`, `speaking`, `rewardId`,
+`rewardTier`, `rewardDelivery`, `rewardPoints`, `rewardName`, `rewardRecipe`,
+`rewardStatus`, `rewardDecision`, `draftRef`, `draftNoticeVisible`, `qrVisible`,
+`qrWindowMs`, `qrCodeMasked`, `qrStartedAt`, `qrEndedAt`, `bottleType`,
+`bottlePhoto`, `bottleName`.
 
 ### Mode presenter
 
@@ -90,6 +95,27 @@ Aksi robot: `idle`, `scan`, `mix`, `qc`, `pour`, `point`. Teks `speak` memakai
 Web Speech `id-ID` bila tersedia; rahang tetap digerakkan dari perkiraan suku kata
 sebagai fallback. Tidak ada subtitle di layar.
 
+### Panel reward → produk / draft custom
+
+Panel ini memakai `POST /alkaff/reward/decide` (bukan API TikTok). Operator
+mengisi alias, keyword/tema, poin 1 atau 5, format (`rollon`/`spray`/`usap`),
+intent (`auto`/`existing`/`custom`), notes aman, dan checkbox opt-in nama.
+Tombol **Analisis** memanggil decision engine; **Terapkan** mengirim perintah
+`reward` (`existing_product`) atau `customDraft` (`custom_draft`) ke bus.
+
+- `existing_product`: produk harus ada di allowlist dengan URL terverifikasi;
+  QR `/a/<token>` muncul ≈3 detik, token opaque TTL 24 jam, replay maks 2.
+- `custom_draft`: kartu “permintaan dicatat” tanpa QR/harga/janji produk jadi.
+  Nama penonton dipakai sebagai label hanya dengan opt-in + approval admin.
+- Klaim terlarang ditolak 422; lihat
+  [`../alkaff-reward-qr-custom-draft.md`](../alkaff-reward-qr-custom-draft.md).
+- Tombol **Ulangi QR**, **Hapus**, **Cabut** memakai `rewardId` dari state.
+- Sinkron Odoo opsional via JSON-RPC `auth="user"`; gagal bila belum ada sesi
+  login. Draft lokal tetap tersimpan.
+- Review admin memakai token dari `NAMLAH_WEB_ADMIN_TOKEN` (environment, bukan
+  repo). Tanpa token → 503; token salah → 403. Kontrak lengkap ada di dokumen
+  reward di atas.
+
 ## 5. Prasyarat & konfigurasi
 
 - `alkaff-web.service` dan `namlah-web.service` aktif dan memakai `serve.py` yang sama.
@@ -106,6 +132,10 @@ sebagai fallback. Tidak ada subtitle di layar.
 | Route backend | tidak ada route Odoo; endpoint disediakan `serve.py` |
 | Robot & lip-sync | `lib/robot_presenter.dart` + `_startSpeaking()` di `main.dart` |
 | Smoke test | manual lewat channel uji (`uitest`) |
+| Panel reward/decision | `alkaff_live_console_screen.dart` → `/alkaff/reward/decide` |
+| Draft Odoo | addon `alkaff_custom_request` terpasang di `nml` (ACL `ir_access`) |
+| QA reward CDP | 3002/3016/3010 ms, replay, revoke, tanpa error console |
+| QA custom draft | opt-in, pagar klaim 422, approve/reject, kartu tanpa QR |
 
 ## 7. Risiko & keputusan owner
 
@@ -122,4 +152,9 @@ sebagai fallback. Tidak ada subtitle di layar.
 - [ ] Mode `robot`: tombol Bicara + dropdown gerak mengubah theater.
 - [ ] Mode `host`: robot hilang, narasi berhenti, CG tetap jadi latar.
 - [ ] Tidak ada teks yang menyiratkan DM otomatis atau harga/supplier.
+- [ ] Panel reward: Analisis → keputusan `existing_product` atau `custom_draft`.
+- [ ] Terapkan `existing_product`: botol tampil, QR hilang setelah ~3 detik.
+- [ ] Terapkan `custom_draft`: kartu draft tampil tanpa QR/harga.
+- [ ] Klaim `tahan 24 jam` ditolak 422.
+- [ ] Token admin benar → draft bisa dimuat/disetujui; salah → 403.
 - [ ] Tidak ada error baru di console browser.

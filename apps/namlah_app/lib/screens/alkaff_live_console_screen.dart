@@ -33,6 +33,13 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   final _comment = TextEditingController(text: 'kopi dingin');
   final _speakText = TextEditingController();
 
+  // Panel reward + decision engine.
+  final _rewardAlias = TextEditingController(text: 'viewer_demo');
+  final _rewardKeyword = TextEditingController(text: 'kopi dingin');
+  final _rewardNotes = TextEditingController();
+  final _rewardLabel = TextEditingController();
+  final _adminToken = TextEditingController();
+
   final List<_ChatLine> _chat = [];
   String _channel = 'live';
   String _scene = 'boot';
@@ -45,6 +52,24 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   String _robotAction = 'idle';
   bool _speaking = false;
   String? _error;
+
+  Map<String, dynamic> _allowlist = {'products': {}, 'themes': []};
+  String? _selectedProductRef;
+  String? _selectedTheme;
+  Map<String, dynamic>? _decision;
+  String? _decisionError;
+  String _points = '5';
+  String _delivery = 'spray';
+  String _intent = 'auto';
+  bool _consentOptIn = false;
+  String _odooSync = 'Draft lokal tersimpan. Sinkron Odoo opsional (perlu sesi login).';
+  bool _deciding = false;
+  String _rewardId = '';
+  String _rewardStatus = '';
+  String _rewardDecision = '';
+  String _draftRef = '';
+  String _adminDrafts = '—';
+  List<dynamic> _adminDraftRows = const [];
 
   @override
   void initState() {
@@ -59,6 +84,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
       (_) => _pollState(),
     );
     _pollState();
+    _loadAllowlist();
   }
 
   @override
@@ -68,6 +94,11 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     _username.dispose();
     _comment.dispose();
     _speakText.dispose();
+    _rewardAlias.dispose();
+    _rewardKeyword.dispose();
+    _rewardNotes.dispose();
+    _rewardLabel.dispose();
+    _adminToken.dispose();
     _dio.close();
     super.dispose();
   }
@@ -94,6 +125,10 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
         if (['host', 'robot', 'autopilot'].contains(mode)) _presenterMode = mode;
         _robotAction = '${state['robotAction'] ?? 'idle'}';
         _speaking = state['speaking'] is bool ? state['speaking'] as bool : false;
+        _rewardId = '${state['rewardId'] ?? ''}';
+        _rewardStatus = '${state['rewardStatus'] ?? ''}';
+        _rewardDecision = '${state['rewardDecision'] ?? ''}';
+        _draftRef = '${state['draftRef'] ?? ''}';
       });
     } catch (_) {
       // Bus belum aktif — panel tetap menampilkan status terakhir.
@@ -147,6 +182,187 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     _pollState();
   }
 
+  Future<void> _loadAllowlist() async {
+    try {
+      final response = await _dio.get('/alkaff/reward/allowlist');
+      final data = response.data;
+      if (data is! Map) return;
+      final products = data['products'];
+      final themes = data['themes'];
+      if (!mounted) return;
+      setState(() {
+        if (products is Map) _allowlist = Map<String, dynamic>.from(data);
+        if (themes is List && themes.isNotEmpty) {
+          _selectedTheme ??= '${themes.first}';
+        }
+        if (products is Map && products.isNotEmpty) {
+          _selectedProductRef ??= '${products.keys.first}';
+        }
+      });
+    } catch (_) {
+      // Allowlist belum tersedia; panel tetap bisa dipakai dengan input manual.
+    }
+  }
+
+  String _errorFrom(Object error) {
+    if (error is DioException) {
+      final data = error.response?.data;
+      if (data is Map && data['error'] != null) return '${data['error']}';
+      return '${error.message}';
+    }
+    return '$error';
+  }
+
+  Future<void> _decide() async {
+    setState(() {
+      _deciding = true;
+      _decisionError = null;
+      _decision = null;
+      _odooSync = 'Draft lokal tersimpan. Sinkron Odoo opsional (perlu sesi login).';
+    });
+    try {
+      final response = await _dio.post('/alkaff/reward/decide', data: {
+        'source': _source,
+        'channel': _channel,
+        'alias': _rewardAlias.text.trim(),
+        'keyword': _rewardKeyword.text.trim(),
+        'points': _points,
+        'delivery': _delivery,
+        'intent': _intent,
+        'consentOptIn': _consentOptIn,
+        'labelName': _consentOptIn ? _rewardLabel.text.trim() : '',
+        'notesAman': _rewardNotes.text.trim(),
+      });
+      final data = response.data;
+      if (!mounted) return;
+      if (data is Map && data['ok'] == true) {
+        setState(() => _decision = Map<String, dynamic>.from(data));
+        final draft = data['draft'];
+        if (draft is Map) await _syncDraftToOdoo(Map<String, dynamic>.from(draft));
+      } else {
+        setState(() => _decisionError = _errorFrom(data is Map && data['error'] != null
+            ? data['error'] : 'Keputusan gagal'));
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _decisionError = _errorFrom(error));
+    } finally {
+      if (mounted) setState(() => _deciding = false);
+    }
+  }
+
+  Future<void> _syncDraftToOdoo(Map<String, dynamic> draft) async {
+    try {
+      final response = await _dio.post('/alkaff/api/custom-request', data: {
+        'jsonrpc': '2.0',
+        'method': 'call',
+        'id': 1,
+        'params': {
+          'alias': draft['alias'] ?? '',
+          'labelName': draft['labelName'] ?? '',
+          'consentOptIn': draft['consentOptIn'] == true,
+          'themeRef': draft['themeRef'] ?? '',
+          'notesAman': draft['notesAman'] ?? '',
+          'bottleType': draft['bottleType'] ?? 'spray',
+          'intent': draft['intent'] ?? 'custom',
+          'reason': draft['reason'] ?? '',
+        },
+      });
+      final payload = response.data;
+      final result = payload is Map ? payload['result'] : null;
+      if (result is Map && result['ok'] == true) {
+        final saved = result['draft'];
+        setState(() => _odooSync = 'Draft masuk Odoo: ${saved is Map ? saved['draftRef'] : 'ok'}'
+            ' · status draft, belum dipublish.');
+      } else {
+        setState(() => _odooSync = 'Draft lokal tersimpan; Odoo: '
+            '${result is Map ? (result['error'] ?? 'gagal') : 'sesi belum login'}');
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _odooSync = 'Draft lokal tersimpan; Odoo belum tersinkron '
+          '(perlu sesi login Odoo di browser).');
+    }
+  }
+
+  Future<void> _applyDecision() async {
+    final decision = _decision;
+    if (decision == null) return;
+    if (decision['decision'] == 'custom_draft') {
+      final command = decision['draftCommand'];
+      final payload = command is Map ? command['payload'] : null;
+      await _send('customDraft', payload is Map
+          ? Map<String, dynamic>.from(payload)
+          : <String, dynamic>{});
+      return;
+    }
+    final payload = decision['rewardPayload'];
+    if (payload is! Map) return;
+    final out = Map<String, dynamic>.from(payload);
+    // Operator boleh mengganti ref sebelum kirim; server tetap memverifikasi
+    // allowlist + URL sebelum membuat QR.
+    if (_selectedProductRef != null && _selectedProductRef!.isNotEmpty) {
+      out['productRef'] = _selectedProductRef;
+    }
+    if (_selectedTheme != null && _selectedTheme!.isNotEmpty) {
+      out['recipeRef'] = _selectedTheme;
+    }
+    await _send('reward', out);
+  }
+
+  Future<void> _loadAdminDrafts() async {
+    final token = _adminToken.text.trim();
+    if (token.isEmpty) {
+      setState(() => _adminDrafts = 'Isi token admin dari environment dulu.');
+      return;
+    }
+    try {
+      final response = await _dio.get(
+        '/alkaff/reward/drafts',
+        options: Options(headers: {'X-Admin-Token': token}),
+      );
+      final data = response.data;
+      final rows = data is Map && data['drafts'] is List ? data['drafts'] as List : const [];
+      if (!mounted) return;
+      setState(() {
+        _adminDraftRows = rows;
+        _adminDrafts = rows.isEmpty ? 'Belum ada draft.' : '${rows.length} draft ditemukan.';
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _adminDrafts = _errorFrom(error));
+    }
+  }
+
+  Future<void> _reviewDraft(String ref, String action) async {
+    final token = _adminToken.text.trim();
+    if (token.isEmpty) return;
+    try {
+      await _dio.post(
+        '/alkaff/reward/drafts/$ref/$action',
+        data: {'source': 'alkaff-admin', 'adminToken': token, 'approvedBy': 'konsol'},
+      );
+      await _loadAdminDrafts();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _adminDrafts = _errorFrom(error));
+    }
+  }
+
+  Map<String, dynamic> get _productsMap {
+    final products = _allowlist['products'];
+    if (products is! Map) return {};
+    return Map<String, dynamic>.from(
+      products.map((key, value) => MapEntry('$key', value)),
+    );
+  }
+
+  List<String> get _themesList {
+    final themes = _allowlist['themes'];
+    if (themes is! List) return const [];
+    return themes.map((item) => '$item').toList();
+  }
+
   String get _theaterUrl => '$_theaterBase/?controls=0&channel=${Uri.encodeComponent(_channel)}';
 
   @override
@@ -198,6 +414,10 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                 _sectionTitle('STATUS THEATER'),
                 const SizedBox(height: 8),
                 _statusCard(),
+                const SizedBox(height: 16),
+                _sectionTitle('REWARD → PRODUK / DRAFT CUSTOM'),
+                const SizedBox(height: 8),
+                _rewardPanel(),
                 const SizedBox(height: 16),
                 _sectionTitle('MODE PRESENTER'),
                 const SizedBox(height: 8),
@@ -446,6 +666,276 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _rewardPanel() {
+    final products = _productsMap;
+    final themes = _themesList;
+    final decision = _decision;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: kSurface3,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _rewardAlias,
+                  decoration: const InputDecoration(
+                    labelText: 'Alias penonton', prefixText: '@', isDense: true,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: _rewardKeyword,
+                  decoration: const InputDecoration(
+                    labelText: 'Tema / keyword', isDense: true,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              for (final value in ['1', '5'])
+                ChoiceChip(
+                  label: Text('$value poin', style: const TextStyle(fontSize: 11)),
+                  selected: _points == value,
+                  onSelected: (_) => setState(() => _points = value),
+                ),
+              const SizedBox(width: 4),
+              DropdownButton<String>(
+                value: _delivery,
+                isDense: true,
+                items: const [
+                  DropdownMenuItem(value: 'rollon', child: Text('Roll-on')),
+                  DropdownMenuItem(value: 'spray', child: Text('Spray')),
+                  DropdownMenuItem(value: 'usap', child: Text('Usap')),
+                ],
+                onChanged: (value) {
+                  if (value != null) setState(() => _delivery = value);
+                },
+              ),
+              DropdownButton<String>(
+                value: _intent,
+                isDense: true,
+                items: const [
+                  DropdownMenuItem(value: 'auto', child: Text('Otomatis')),
+                  DropdownMenuItem(value: 'existing', child: Text('Existing')),
+                  DropdownMenuItem(value: 'custom', child: Text('Custom/rebrand')),
+                ],
+                onChanged: (value) {
+                  if (value != null) setState(() => _intent = value);
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (themes.isNotEmpty)
+            DropdownButtonFormField<String>(
+              initialValue: _selectedTheme ?? themes.first,
+              isDense: true,
+              decoration: const InputDecoration(labelText: 'Resep/tema allowlist', isDense: true),
+              items: [
+                for (final theme in themes)
+                  DropdownMenuItem(value: theme, child: Text(theme)),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => _selectedTheme = value);
+              },
+            ),
+          if (products.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedProductRef ?? products.keys.first,
+              isDense: true,
+              decoration: const InputDecoration(labelText: 'Produk allowlist', isDense: true),
+              items: [
+                for (final entry in products.entries)
+                  DropdownMenuItem(
+                    value: entry.key,
+                    child: Text('${entry.key} · ${entry.value['name'] ?? ''}'),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => _selectedProductRef = value);
+              },
+            ),
+          ],
+          const SizedBox(height: 8),
+          TextField(
+            controller: _rewardNotes,
+            maxLines: 2,
+            decoration: const InputDecoration(
+              labelText: 'Notes aman (edukasi; bukan formula produksi)',
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: 6),
+          CheckboxListTile(
+            value: _consentOptIn,
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Opt-in: nama boleh jadi label produk nyata',
+                style: TextStyle(fontSize: 11)),
+            onChanged: (value) => setState(() => _consentOptIn = value == true),
+          ),
+          if (_consentOptIn)
+            TextField(
+              controller: _rewardLabel,
+              decoration: const InputDecoration(
+                labelText: 'Label nama penonton', isDense: true,
+              ),
+            ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: _deciding ? null : _decide,
+                  icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                  label: Text(_deciding ? 'Menganalisis…' : 'Analisis'),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: decision == null ? null : _applyDecision,
+                  icon: const Icon(Icons.send_rounded, size: 18),
+                  label: const Text('Terapkan'),
+                ),
+              ),
+            ],
+          ),
+          if (_decisionError != null) ...[
+            const SizedBox(height: 8),
+            Text(_decisionError!, style: const TextStyle(color: Colors.red, fontSize: 11)),
+          ],
+          if (decision != null) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0A1712),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Keputusan: ${decision['decision']}',
+                    style: const TextStyle(color: kGold, fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  Text('${decision['reason'] ?? ''}',
+                      style: const TextStyle(color: kMuted, fontSize: 11)),
+                  const SizedBox(height: 4),
+                  Text('${decision['notice'] ?? ''}',
+                      style: const TextStyle(color: kMuted, fontSize: 10, height: 1.4)),
+                  if (decision['product'] is Map)
+                    Text(
+                      'Produk: ${decision['product']['ref']} · ${decision['product']['name']}',
+                      style: const TextStyle(color: kGreen, fontSize: 11),
+                    ),
+                  if (decision['draft'] is Map)
+                    Text(
+                      'Draft: ${decision['draft']['draftRef']} · ${decision['draft']['status']}',
+                      style: const TextStyle(color: kGreen, fontSize: 11),
+                    ),
+                  const SizedBox(height: 4),
+                  Text(_odooSync, style: const TextStyle(color: kMuted, fontSize: 10)),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            children: [
+              ActionChip(
+                label: const Text('Ulangi QR'),
+                onPressed: _rewardId.isEmpty
+                    ? null
+                    : () => _send('rewardReplay', {'rewardId': _rewardId}),
+              ),
+              ActionChip(
+                label: const Text('Hapus'),
+                onPressed: () => _send('rewardClear', {'rewardId': _rewardId}),
+              ),
+              ActionChip(
+                label: const Text('Cabut'),
+                onPressed: _rewardId.isEmpty
+                    ? null
+                    : () => _send('rewardRevoke', {'rewardId': _rewardId}),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Reward: $_rewardId · $_rewardStatus · $_rewardDecision · $_draftRef',
+            style: const TextStyle(color: kMuted, fontSize: 10),
+          ),
+          const Divider(height: 20),
+          TextField(
+            controller: _adminToken,
+            obscureText: true,
+            decoration: const InputDecoration(
+              labelText: 'Token admin (dari environment, tidak disimpan)',
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: 6),
+          OutlinedButton.icon(
+            onPressed: _loadAdminDrafts,
+            icon: const Icon(Icons.admin_panel_settings_outlined, size: 18),
+            label: const Text('Muat draft untuk review'),
+          ),
+          const SizedBox(height: 4),
+          Text(_adminDrafts, style: const TextStyle(color: kMuted, fontSize: 10)),
+          for (final row in _adminDraftRows.take(5))
+            if (row is Map)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${row['draftRef']} · ${row['status']} · ${row['alias']}',
+                        style: const TextStyle(color: kMuted, fontSize: 10),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => _reviewDraft('${row['draftRef']}', 'approve'),
+                      child: const Text('Setujui'),
+                    ),
+                    TextButton(
+                      onPressed: () => _reviewDraft('${row['draftRef']}', 'reject'),
+                      child: const Text('Tolak'),
+                    ),
+                  ],
+                ),
+              ),
+          const SizedBox(height: 6),
+          const Text(
+            'QR hanya untuk produk existing terverifikasi. Custom draft tidak '
+            'memiliki QR, harga, atau janji produk jadi. Pembelian tetap '
+            'dimulai penonton; tidak ada auto-cart/auto-DM.',
+            style: TextStyle(color: kMuted, fontSize: 10, height: 1.4),
+          ),
+        ],
       ),
     );
   }
