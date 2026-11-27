@@ -10,8 +10,13 @@ Ringkasan deployment yang dipakai di mesin lokal (`nml`) per 27 Nov 2026.
 | `app.lokal.or.id` | Flutter web superapp Namlah | `127.0.0.1:8085` → proxy `/api/` ke `8071` |
 | `namlah.lokal.or.id` | PC lama (LAN pilot) | `192.168.3.6:8069` (dikembalikan 27 Nov 2026) |
 
-Keduanya memakai tunnel Cloudflare `namlah` (`0038b34c-2121-495c-ac1f-81d8fff0f345`)
-lewat Public Hostname + CNAME proxied, bukan A record.
+`nml` dan `app` memakai tunnel Cloudflare khusus `nml-app`
+(`f0bab5e8-6938-4d3e-94e0-de4e4e9dd509`), unit `deploy/cloudflared-nml.service`.
+`namlah.lokal.or.id` tetap memakai tunnel lama `namlah`
+(`0038b34c-2121-495c-ac1f-81d8fff0f345`) ke PC lama `192.168.3.6:8069`.
+Semua memakai Public Hostname + CNAME proxied, bukan A record. Tunnel dipisah
+karena koneksi tunnel lama sering menghasilkan `502` di edge Cloudflare untuk
+`nml`/`app`.
 
 Zone `lokal.or.id` sudah mengaktifkan **Always Use HTTPS**: `http://` otomatis
 di-redirect `301` ke `https://` (menghindari badge browser "Not secure").
