@@ -1,5 +1,11 @@
 # Namlah QR — Manajemen & Engineering QR Code (19 Nov 2026)
 
+> **Catatan perbaikan (27 Nov 2026):** `identity_payload` sempat mengembalikan 500 karena
+> `partner.mobile` tidak tersedia di Odoo 20; akses field tersebut diganti guard `_fields`
+> di `namlah_qr/controllers/identity_shared.py`, `namlah_api/controllers/misc.py`, dan
+> `namlah_jastip/models/jastip_config.py`. `GET /api/identity/card` diverifikasi `200`
+> pada smoke 2026-11-27 ([`MENU-SMOKE-2026-11-27.md`](MENU-SMOKE-2026-11-27.md)).
+
 > **Catatan versi (26 Nov 2026):** angka versi modul di dokumen ini adalah catatan historis pada saat penulisan, **bukan sumber kebenaran**. Versi aktual: [`VERSIONS.md`](VERSIONS.md) (turunan `__manifest__.py`).
 
 

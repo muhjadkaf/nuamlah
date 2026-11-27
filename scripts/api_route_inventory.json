@@ -1,7 +1,7 @@
 {
   "version": 1,
   "root": "namlah-odoo-addons",
-  "route_count": 242,
+  "route_count": 252,
   "routes": [
     {
       "path": "/api/admin/stats",
@@ -69,7 +69,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/auth.py",
-      "line": 90,
+      "line": 95,
       "decorator": "namlah_route",
       "handler": "login"
     },
@@ -79,7 +79,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/auth.py",
-      "line": 174,
+      "line": 179,
       "decorator": "namlah_route",
       "handler": "logout_route"
     },
@@ -89,7 +89,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/auth.py",
-      "line": 184,
+      "line": 189,
       "decorator": "namlah_route",
       "handler": "session_info"
     },
@@ -99,7 +99,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/auth.py",
-      "line": 201,
+      "line": 206,
       "decorator": "namlah_route",
       "handler": "identity"
     },
@@ -109,7 +109,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/auth.py",
-      "line": 225,
+      "line": 230,
       "decorator": "namlah_route",
       "handler": "identity_switch"
     },
@@ -279,7 +279,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/cashier.py",
-      "line": 112,
+      "line": 156,
       "decorator": "namlah_route",
       "handler": "orders"
     },
@@ -289,9 +289,49 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/cashier.py",
-      "line": 154,
+      "line": 198,
       "decorator": "namlah_route",
       "handler": "create_order"
+    },
+    {
+      "path": "/api/cashier/contacts",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/cashier.py",
+      "line": 321,
+      "decorator": "namlah_route",
+      "handler": "contacts"
+    },
+    {
+      "path": "/api/cashier/contacts",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/cashier.py",
+      "line": 363,
+      "decorator": "namlah_route",
+      "handler": "create_contact"
+    },
+    {
+      "path": "/api/cashier/contacts/<int:contact_id>",
+      "method": [
+        "PUT"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/cashier.py",
+      "line": 406,
+      "decorator": "namlah_route",
+      "handler": "update_contact"
+    },
+    {
+      "path": "/api/cashier/orders/<int:order_id>",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/cashier.py",
+      "line": 450,
+      "decorator": "namlah_route",
+      "handler": "order_detail"
     },
     {
       "path": "/api/catalog/products",
@@ -1882,7 +1922,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 314,
+      "line": 440,
       "decorator": "namlah_route",
       "handler": "pustaka_categories"
     },
@@ -1892,7 +1932,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 335,
+      "line": 461,
       "decorator": "namlah_route",
       "handler": "pustaka_books"
     },
@@ -1902,7 +1942,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 367,
+      "line": 493,
       "decorator": "namlah_route",
       "handler": "pustaka_book_detail"
     },
@@ -1912,7 +1952,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 385,
+      "line": 513,
       "decorator": "namlah_route",
       "handler": "pustaka_cover"
     },
@@ -1922,9 +1962,19 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 399,
+      "line": 547,
       "decorator": "namlah_route",
       "handler": "pustaka_file"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>/download",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 565,
+      "decorator": "namlah_route",
+      "handler": "pustaka_download"
     },
     {
       "path": "/api/pustaka/books/<int:book_id>/progress",
@@ -1932,9 +1982,59 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 426,
+      "line": 585,
       "decorator": "namlah_route",
       "handler": "pustaka_progress"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>/reviews",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 611,
+      "decorator": "namlah_route",
+      "handler": "pustaka_reviews_get"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>/reviews",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 629,
+      "decorator": "namlah_route",
+      "handler": "pustaka_reviews_post"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>/entitlement",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 656,
+      "decorator": "namlah_route",
+      "handler": "pustaka_entitlement_check"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>/checkout",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 679,
+      "decorator": "namlah_route",
+      "handler": "pustaka_checkout"
+    },
+    {
+      "path": "/api/pustaka/my",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 710,
+      "decorator": "namlah_route",
+      "handler": "pustaka_my_library"
     },
     {
       "path": "/api/pustaka/categories",
@@ -1942,7 +2042,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 454,
+      "line": 749,
       "decorator": "namlah_route",
       "handler": "pustaka_category_create"
     },
@@ -1952,7 +2052,7 @@
         "PATCH"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 473,
+      "line": 768,
       "decorator": "namlah_route",
       "handler": "pustaka_category_update"
     },
@@ -1962,7 +2062,7 @@
         "DELETE"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 498,
+      "line": 793,
       "decorator": "namlah_route",
       "handler": "pustaka_category_archive"
     },
@@ -1972,7 +2072,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 511,
+      "line": 806,
       "decorator": "namlah_route",
       "handler": "pustaka_book_create"
     },
@@ -1982,7 +2082,7 @@
         "PATCH"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 539,
+      "line": 834,
       "decorator": "namlah_route",
       "handler": "pustaka_book_update"
     },
@@ -1992,7 +2092,7 @@
         "DELETE"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 576,
+      "line": 871,
       "decorator": "namlah_route",
       "handler": "pustaka_book_archive"
     },
@@ -2002,7 +2102,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 587,
+      "line": 882,
       "decorator": "namlah_route",
       "handler": "pustaka_book_publish"
     },
@@ -2012,7 +2112,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
-      "line": 600,
+      "line": 895,
       "decorator": "namlah_route",
       "handler": "pustaka_book_unpublish"
     },

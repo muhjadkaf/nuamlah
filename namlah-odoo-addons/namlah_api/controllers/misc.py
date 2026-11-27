@@ -67,7 +67,7 @@ class NamlahMisc(http.Controller):
         buyers = [{
             'id': p.id,
             'name': p.name or '',
-            'phone': p.phone or p.mobile or '',
+            'phone': p.phone or (p.mobile if 'mobile' in p._fields else '') or '',
             'address': p.street or '',
         } for p in partners]
         return json_ok({'buyers': buyers})
@@ -133,7 +133,7 @@ class NamlahMisc(http.Controller):
             'buyer': {
                 'id': partner.id,
                 'name': partner.name or '',
-                'phone': partner.phone or partner.mobile or '',
+                'phone': partner.phone or (partner.mobile if 'mobile' in partner._fields else '') or '',
                 'address': partner.street or '',
             },
         })

@@ -236,7 +236,8 @@ class XNamlahJastipConfig(models.Model):
         store = self._resolve_store(cfg, body)
 
         ship_name = (body.get('shipName') or '').strip() or (partner.name or 'Penerima')
-        ship_phone = (body.get('shipPhone') or '').strip() or (partner.mobile or partner.phone or '')
+        mobile = partner.mobile if 'mobile' in partner._fields else ''  # Odoo 20 tidak punya field ini
+        ship_phone = (body.get('shipPhone') or '').strip() or (mobile or partner.phone or '')
         ship_address = (body.get('shipAddress') or '').strip()
         if len(ship_address) < 6:
             raise ValidationError('Alamat pengantaran wajib diisi (min 6 karakter).')

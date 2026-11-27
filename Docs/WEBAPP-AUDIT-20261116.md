@@ -1,5 +1,9 @@
 # Audit Web App Namlah (/app/) — 16 Nov 2026
 
+> **Addendum 2026-11-27:** Angka **64 endpoint** dan seluruh status ✅/❌ di bawah bersifat historis (audit 16 Nov 2026, DB `namlah_v2`, kini tidak aktif). Inventaris terkini memuat **252 route `/api/...` dari 95 file**; guard `python3 scripts/check_deny_by_default.py --enforce --check-inventory` → **0 violation**.
+> QRIS (**`/api/qris/create-invoice`**, `/api/qris/check-status`) masih belum dipakai UI. Rute Kasir sudah ditambahkan: `GET/POST /api/cashier/contacts`, `PUT /api/cashier/contacts/<int:contact_id>`, `GET /api/cashier/orders/<int:order_id>`; statusnya `API lengkap, belum diuji live`.
+> Rujuk status terkini di [`MENU-MATRIX.md`](MENU-MATRIX.md), doc per menu di [`menus/`](menus/), dan [`MENU-SMOKE-2026-11-27.md`](MENU-SMOKE-2026-11-27.md). Tabel historis di bawah sengaja tidak diubah.
+
 Status hasil audit feature-by-feature terhadap web app Namlah (Flutter web di `/app/`).
 
 ## Tes langsung (16 Nov 2026, akun `bot@namlah.lokal.or.id`)

@@ -54,6 +54,12 @@ def role_label(code, fallback='Semut Koloni'):
     return _ROLE_LABELS.get((code or '').strip().lower(), fallback)
 
 
+def _partner_phone(partner):
+    """Telepon partner; `mobile` dibaca hanya bila field-nya memang ada (Odoo 20 tidak punya)."""
+    mobile = partner.mobile if 'mobile' in partner._fields else ''
+    return partner.phone or mobile or ''
+
+
 def find_identity(env, code):
     """Cari QR identitas aktif berdasarkan kode URL."""
     clean = (code or '').strip().lower()
@@ -194,7 +200,7 @@ def identity_payload(env, rec, tier):
 
     # owner / ops / admin — data operasional lengkap.
     payload.update({
-        'phone': partner.phone or partner.mobile or '',
+        'phone': _partner_phone(partner),
         'email': partner.email or '',
         'address': ' '.join(filter(None, [
             partner.street, partner.street2, partner.city, partner.zip or '',
