@@ -13,6 +13,9 @@ Ringkasan deployment yang dipakai di mesin lokal (`nml`) per 27 Nov 2026.
 Keduanya memakai tunnel Cloudflare `namlah` (`0038b34c-2121-495c-ac1f-81d8fff0f345`)
 lewat Public Hostname + CNAME proxied, bukan A record.
 
+Zone `lokal.or.id` sudah mengaktifkan **Always Use HTTPS**: `http://` otomatis
+di-redirect `301` ke `https://` (menghindari badge browser "Not secure").
+
 ## Build Flutter web
 
 Sumber: `apps/namlah_app`. Flutter SDK `3.50.1` / Dart `3.14.0`.
