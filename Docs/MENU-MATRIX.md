@@ -50,12 +50,12 @@ Pemeriksaan konsistensi doc: `python3 scripts/check_menu_docs.py --enforce` → 
 | 11 | Paket | Niaga | kurir & driver | [`paket.md`](menus/paket.md) | Bergantung data/role | `acceptJob`, `completeJob` |
 | 12 | Survey | Komunitas | surveyor | [`survey.md`](menus/survey.md) | teruji sebagian | `submitProductSurvey`, `submitJastip`, scan barcode; smoke parsial 2026-11-27 (read-only terkait OK, `POST products/submissions` belum diuji) |
 | 13 | Toko | Niaga | ratu, admin | [`toko.md`](menus/toko.md) | Bergantung data/role | `fetchStore`, `updateStore`, `updateStoreLocation` |
-| 14 | Transportasi | Niaga | driver angkutan | [`transportasi.md`](menus/transportasi.md) | Statis/simulasi | Rute dihitung lokal dari data Wikimedia (ODbL-1.0) |
+| 14 | Transportasi | Niaga | driver angkutan | [`transportasi.md`](menus/transportasi.md) | API lengkap, teruji live | Fase 1: rute/atribusi dari Odoo; peta OSM eksternal; estimasi, bukan armada realtime |
 | 15 | Ojek | Niaga | semua | [`ojek.md`](menus/ojek.md) | Bergantung data/role | GPS browser + `fetchOnlineTransport` |
 | 16 | Peta Trip | Niaga | semua | [`peta-trip.md`](menus/peta-trip.md) | teruji sebagian | `TaskMapScreen`; sebelumnya tidak disebut doc mana pun; smoke parsial 2026-11-27 (read-only terkait OK, `transport/map` & aksi trip belum diuji) |
 | 17 | E-Wallet | Niaga | semua | [`e-wallet.md`](menus/e-wallet.md) | Bergantung data/role | `fetchWallet`, top-up, approve/reject |
 | 18 | Barang Bekas | Niaga | semua | [`barang-bekas.md`](menus/barang-bekas.md) | Bergantung data/role | `submitUsedGoods` + katalog |
-| 19 | Tiket Kereta | Niaga | semua | [`tiket-kereta.md`](menus/tiket-kereta.md) | Statis/simulasi | Estimasi GAPEKA 2025; bukan pemesanan tiket |
+| 19 | Tiket Kereta | Niaga | semua | [`tiket-kereta.md`](menus/tiket-kereta.md) | API lengkap, teruji live | Fase 1: jadwal GAPEKA 2025 dari Odoo; estimasi tarif; booking belum aktif |
 | 20 | Log WhatsApp | Kurasi | ratu, admin | [`log-whatsapp.md`](menus/log-whatsapp.md) | teruji sebagian | 5 API aktif: `GET /api/whatsapp/logs`, `POST /api/whatsapp/logs/<id>/retry`, `PATCH /api/whatsapp/logs/<id>`, `DELETE /api/whatsapp/logs/<id>`, `POST /api/whatsapp/send`; angka 6 historis doc 16 Nov (❌ basi); smoke 2026-11-27 read-only pada `whatsapp/logs` OK |
 | 21 | Authenticator | Kurasi | ratu, admin | [`authenticator.md`](menus/authenticator.md) | teruji sebagian | 6 API TOTP; smoke 2026-11-27 read-only pada endpoint status OK, alur TOTP write belum diuji; login belum memakai 2FA |
 | 22 | Jejaring Koloni | Koloni | ratu, admin | [`jejaring-koloni.md`](menus/jejaring-koloni.md) | Bergantung data/role | `proposeLink`, `reviewKoloniLink` |

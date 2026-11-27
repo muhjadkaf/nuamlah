@@ -113,9 +113,13 @@ class _MapScreenState extends State<MapScreen> {
 
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Data jalur angkot belum bisa dimuat.')));
       }
+      // Rute yang dipilih di TransportasiScreen dikirim lewat arguments;
+      // tampilkan sebagai satu-satunya jalur angkot agar mudah dilihat.
+      final argument = ModalRoute.of(context)?.settings.arguments;
+      final selected = argument is AngkotRoute ? _fromApiRoute(argument) : null;
       setState(() {
         _pins = pins.where((p) => p.latitude != 0 && p.longitude != 0).toList();
-        _routes = [...routes, ...rail.pseudo];
+        _routes = selected != null ? [selected] : [...routes, ...rail.pseudo];
         _railPolylines = rail.lines;
         _railStationCircles = rail.circles;
         _timetable = timetable;
@@ -170,6 +174,20 @@ class _MapScreenState extends State<MapScreen> {
       debugPrint('MapScreen: jalur rel gagal dimuat: $e');
       return (lines: <Polyline>[], circles: <CircleMarker>[], pseudo: <_AngkotRoute>[]);
     }
+  }
+
+  /// Konversi rute dari endpoint detail API ke bentuk internal peta.
+  _AngkotRoute _fromApiRoute(AngkotRoute source) {
+    final hex = source.color.replaceFirst('#', '');
+    final parsed = int.tryParse(hex.length == 6 ? 'FF$hex' : hex, radix: 16);
+    return _AngkotRoute(
+      code: source.code,
+      name: source.relation,
+      color: Color(parsed ?? 0xFF8A3B12),
+      lines: source.lines
+          .map((line) => line.map((p) => LatLng(p[0], p[1])).toList())
+          .toList(),
+    );
   }
 
   Future<List<_AngkotRoute>> _loadAngkot() async {
