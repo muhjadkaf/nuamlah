@@ -1,7 +1,7 @@
 {
   "version": 1,
   "root": "namlah-odoo-addons",
-  "route_count": 263,
+  "route_count": 268,
   "routes": [
     {
       "path": "/api/akademi/v1/courses",
@@ -2605,6 +2605,56 @@
       "line": 776,
       "decorator": "namlah_route",
       "handler": "seed_demo"
+    },
+    {
+      "path": "/api/transport/routes",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_transport/controllers/catalog.py",
+      "line": 298,
+      "decorator": "namlah_route",
+      "handler": "transport_routes"
+    },
+    {
+      "path": "/api/transport/routes/<int:route_id>",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_transport/controllers/catalog.py",
+      "line": 318,
+      "decorator": "namlah_route",
+      "handler": "transport_route_detail"
+    },
+    {
+      "path": "/api/rail/stations",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_transport/controllers/catalog.py",
+      "line": 341,
+      "decorator": "namlah_route",
+      "handler": "rail_stations"
+    },
+    {
+      "path": "/api/rail/journeys/search",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_transport/controllers/catalog.py",
+      "line": 367,
+      "decorator": "namlah_route",
+      "handler": "rail_journeys_search"
+    },
+    {
+      "path": "/api/transport/reference/sources",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_transport/controllers/catalog.py",
+      "line": 401,
+      "decorator": "namlah_route",
+      "handler": "transport_reference_sources"
     },
     {
       "path": "/api/semut/academy/login",
