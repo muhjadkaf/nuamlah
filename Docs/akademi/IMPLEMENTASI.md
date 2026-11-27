@@ -177,8 +177,29 @@ Tidak ada perubahan yang menaikkan publish flag; semua konten tetap draft.
 | Static | `check_akademi_static.py` 0 FAIL; SKIP hanya untuk artefak yang memang belum dibuat |
 | Bridge | Q1–Q9 hijau, termasuk preflight dua origin, 403 origin asing, token lama, aud salah, 429 + `Retry-After`, replay idempoten, dan envelope lama |
 | Konten | Empat tupel kanonik ditandatangani guru reviewer fisika |
-| Publish | `namlah.akademi.publish_enabled=False` sampai reviewer + admin menandatangani |
+| Publish | `namlah.akademi.publish_enabled=False` sampai admin membuka gate; status aktual produksi ada di §7 |
 
 > **Peringatan:** menonaktifkan `namlah.security.origin_check_enabled`,
 > menimpa allowlist, atau mengisi `cors='*'` untuk "mengejar hijau" adalah
 > pelanggaran deny-by-default dan membatalkan gate ini.
+
+---
+
+## 7. Status produksi (27 Nov 2026)
+
+- Commit `ab59e12` sudah di-push ke `origin/main` (seluruh perubahan workspace
+  atas persetujuan pemilik).
+- DB produksi `nml`: `akademi_core` `20.0.1.0.0` terpasang, bridge
+  `20.0.2.0.0`, seed **147 objek**, dan `namlah.akademi.publish_enabled=True`.
+- Website `Namlah Akademi` memakai domain `https://akademi.lokal.or.id`.
+- Lima course aktif:
+  `/slides/kaidah-berpikir-sains-8`, `/slides/matematika-untuk-sains-9`,
+  `/slides/listrik-rangkaian-dc-10`, `/slides/medan-magnet-gaya-11`,
+  `/slides/induksi-elektromagnetik-12`.
+- Sesuai kontrak, `enroll='invite'` dan `visibility='connected'` dipertahankan:
+  pengunjung tanpa undangan/login diarahkan ke
+  `/slides?invite_error=no_rights`.
+- Server Odoo untuk DB `nml` berjalan di port `8069` dan `/slides` merespons
+  HTTP 200 dengan Host `akademi.lokal.or.id`.
+- Admin Odoo (pemilik) menyetujui pembukaan gate publish. Tanda tangan reviewer
+  konten fisika masih tertunda dan perlu dilengkapi terpisah.
