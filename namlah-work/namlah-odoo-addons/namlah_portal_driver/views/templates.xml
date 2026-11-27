@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Driver — beranda (daftar job koloni)
+         ============================================================ -->
+    <template id="driver_home" name="Namlah Driver — Home">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page" id="wrap">
+
+                <!-- Header ringkas -->
+                <section class="namlah-hero namlah-driver-hero">
+                    <div class="namlah-hero__body">
+                        <p class="namlah-hero__eyebrow">Namlah Driver</p>
+                        <h1 class="namlah-hero__title">Halo, <t t-out="actor['name']"/></h1>
+                        <p class="namlah-hero__sub">Wilayah: <strong><t t-out="actor['koloni_name']"/></strong></p>
+                        <div class="namlah-chips">
+                            <span class="namlah-chip namlah-chip--id"><i class="fa fa-id-badge"/> <t t-out="actor['semut_id']"/></span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Flash message -->
+                <t t-if="message">
+                    <div t-attf-class="namlah-alert namlah-alert--{{ message_style }}" role="alert"><t t-out="message"/></div>
+                </t>
+
+                <!-- Ringkasan -->
+                <div class="namlah-driver-summary">
+                    <div class="namlah-stat"><span class="namlah-stat__num"><t t-out="summary['waiting']"/></span><span class="namlah-stat__label">Menunggu</span></div>
+                    <div class="namlah-stat"><span class="namlah-stat__num"><t t-out="summary['enroute']"/></span><span class="namlah-stat__label">Diantar</span></div>
+                    <div class="namlah-stat"><span class="namlah-stat__num"><t t-out="summary['done']"/></span><span class="namlah-stat__label">Selesai</span></div>
+                    <div class="namlah-stat"><span class="namlah-stat__num namlah-stat__num--money"><t t-out="summary['fare_total']"/></span><span class="namlah-stat__label">Ongkir selesai</span></div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="namlah-tabs" role="tablist">
+                    <a t-attf-class="namlah-tab{{ '' if active_tab else ' is-active' }}" href="/namlah/driver">Semua <span class="namlah-tab__count"><t t-out="len(all_jobs)"/></span></a>
+                    <a t-attf-class="namlah-tab{{ ' is-active' if active_tab == 'waiting' else '' }}" href="/namlah/driver?stage=waiting">Menunggu <span class="namlah-tab__count"><t t-out="summary['waiting']"/></span></a>
+                    <a t-attf-class="namlah-tab{{ ' is-active' if active_tab == 'enroute' else '' }}" href="/namlah/driver?stage=enroute">Diantar <span class="namlah-tab__count"><t t-out="summary['enroute']"/></span></a>
+                    <a t-attf-class="namlah-tab{{ ' is-active' if active_tab == 'done' else '' }}" href="/namlah/driver?stage=done">Selesai <span class="namlah-tab__count"><t t-out="summary['done']"/></span></a>
+                </div>
+
+                <!-- Daftar job -->
+                <div class="namlah-jobs">
+                    <t t-if="not jobs">
+                        <div class="namlah-empty">
+                            <i class="fa fa-inbox"/>
+                            <p>Tidak ada job pada tab ini.</p>
+                        </div>
+                    </t>
+                    <t t-foreach="jobs" t-as="job">
+                        <div class="namlah-job">
+                            <div class="namlah-job__top">
+                                <span t-attf-class="namlah-job__kind namlah-job__kind--{{ 'ojek' if 'Ojek' in job['kind'] else 'kurir' }}"><t t-out="job['kind']"/></span>
+                                <span t-attf-class="namlah-job__stage namlah-job__stage--{{ job['stage'] }}"><t t-out="job['stage_name']"/></span>
+                                <span class="namlah-job__fare"><t t-out="job['fare_label']"/></span>
+                            </div>
+                            <h3 class="namlah-job__name"><t t-out="job['name']"/></h3>
+                            <div class="namlah-job__route">
+                                <span><i class="fa fa-map-marker"/> <t t-out="job['pickup']"/></span>
+                                <i class="fa fa-long-arrow-right"/>
+                                <span><i class="fa fa-flag-checkered"/> <t t-out="job['dropoff']"/></span>
+                            </div>
+                            <div class="namlah-job__meta">
+                                <t t-if="job['passenger']"><span><i class="fa fa-user"/> <t t-out="job['passenger']"/></span></t>
+                                <t t-if="job['assigned_names']"><span><i class="fa fa-id-card-o"/> <t t-out="job['assigned_names']"/></span></t>
+                                <span><i class="fa fa-clock-o"/> <t t-out="job['updated']"/></span>
+                            </div>
+                            <div class="namlah-job__actions">
+                                <t t-if="job['stage'] == 'waiting'">
+                                    <form method="post" t-attf-action="/namlah/driver/jobs/#{ job['id'] }/accept" class="namlah-inline-form">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit" class="namlah-btn namlah-btn--primary">Ambil Job</button>
+                                    </form>
+                                    <a t-attf-href="/namlah/driver/jobs/#{ job['id'] }" class="namlah-btn namlah-btn--ghost">Detail</a>
+                                </t>
+                                <t t-elif="job['stage'] == 'enroute' and job['assigned_to_me']">
+                                    <a t-attf-href="/namlah/driver/jobs/#{ job['id'] }" class="namlah-btn namlah-btn--primary">Selesaikan</a>
+                                </t>
+                                <t t-else="">
+                                    <a t-attf-href="/namlah/driver/jobs/#{ job['id'] }" class="namlah-btn namlah-btn--ghost">Detail</a>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+
+                <p class="namlah-footnote"><a href="/namlah">&#8592; Kembali ke beranda Namlah</a></p>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         Driver — detail job
+         ============================================================ -->
+    <template id="driver_job_detail" name="Namlah Driver — Job Detail">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page" id="wrap">
+                <t t-if="error">
+                    <div class="namlah-empty namlah-empty--error">
+                        <i class="fa fa-exclamation-triangle"/>
+                        <p><t t-out="error"/></p>
+                        <a class="namlah-btn" href="/namlah/driver">&#8592; Kembali ke daftar job</a>
+                    </div>
+                </t>
+                <t t-if="job">
+                    <t t-if="message">
+                        <div t-attf-class="namlah-alert namlah-alert--{{ message_style }}" role="alert"><t t-out="message"/></div>
+                    </t>
+
+                    <div class="namlah-detail-head">
+                        <span t-attf-class="namlah-job__kind namlah-job__kind--{{ 'ojek' if 'Ojek' in job['kind'] else 'kurir' }}"><t t-out="job['kind']"/></span>
+                        <span t-attf-class="namlah-job__stage namlah-job__stage--{{ job['stage'] }}"><t t-out="job['stage_name']"/></span>
+                    </div>
+                    <h1 class="namlah-detail-title"><t t-out="job['name']"/></h1>
+                    <p class="namlah-detail-fare"><t t-out="job['fare_label']"/></p>
+
+                    <div class="namlah-detail-card">
+                        <div class="namlah-detail-row"><span class="namlah-detail-label"><i class="fa fa-map-marker"/> Jemput</span><span class="namlah-detail-value"><t t-out="job['pickup']"/></span></div>
+                        <div class="namlah-detail-row"><span class="namlah-detail-label"><i class="fa fa-flag-checkered"/> Antar</span><span class="namlah-detail-value"><t t-out="job['dropoff']"/></span></div>
+                        <t t-if="job['passenger']"><div class="namlah-detail-row"><span class="namlah-detail-label"><i class="fa fa-user"/> Penumpang</span><span class="namlah-detail-value"><t t-out="job['passenger']"/></span></div></t>
+                        <t t-if="job['assigned_names']"><div class="namlah-detail-row"><span class="namlah-detail-label"><i class="fa fa-id-card-o"/> Pengemudi</span><span class="namlah-detail-value"><t t-out="job['assigned_names']"/></span></div></t>
+                        <div class="namlah-detail-row"><span class="namlah-detail-label"><i class="fa fa-clock-o"/> Diperbarui</span><span class="namlah-detail-value"><t t-out="job['updated']"/></span></div>
+                    </div>
+
+                    <div class="namlah-detail-actions">
+                        <t t-if="job['stage'] == 'waiting'">
+                            <form method="post" t-attf-action="/namlah/driver/jobs/#{ job['id'] }/accept">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="namlah-btn namlah-btn--primary namlah-btn--big">Ambil Job Ini</button>
+                            </form>
+                        </t>
+                        <t t-elif="job['stage'] == 'enroute' and job['assigned_to_me']">
+                            <form method="post" t-attf-action="/namlah/driver/jobs/#{ job['id'] }/complete" class="namlah-complete-form">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <label for="note" class="namlah-detail-label">Catatan selesai (opsional)</label>
+                                <textarea id="note" name="note" maxlength="200" rows="2" placeholder="Contoh: paket diterima ibu pemilik toko"></textarea>
+                                <button type="submit" class="namlah-btn namlah-btn--primary namlah-btn--big">Selesaikan Job</button>
+                            </form>
+                        </t>
+                        <t t-elif="job['stage'] == 'done'">
+                            <p class="namlah-detail-done"><i class="fa fa-check-circle"/> Job ini sudah diselesaikan.</p>
+                        </t>
+                        <t t-else="">
+                            <p class="namlah-detail-done namlah-detail-done--muted">Job ini sedang diantar pengemudi lain.</p>
+                        </t>
+                    </div>
+
+                    <p class="namlah-footnote"><a href="/namlah/driver">&#8592; Kembali ke daftar job</a></p>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         Driver — ditolak (bukan role pengemudi)
+         ============================================================ -->
+    <template id="driver_forbidden" name="Namlah Driver — Ditolak">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page namlah-page--center" id="wrap">
+                <div class="namlah-coming">
+                    <span class="namlah-coming__icon"><i class="fa fa-lock"/></span>
+                    <h1>Khusus Pengemudi</h1>
+                    <p t-if="not message">Halaman ini untuk akun dengan role Kurir/Driver koloni. Role Anda belum terdaftar sebagai pengemudi - hubungi PIC Wilayah.</p>
+                    <p t-if="message"><t t-out="message"/></p>
+                    <a class="namlah-btn" href="/namlah">&#8592; Kembali ke beranda</a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

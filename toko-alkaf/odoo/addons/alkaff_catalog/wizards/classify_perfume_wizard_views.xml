@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_classify_perfume_wizard_form" model="ir.ui.view">
+        <field name="name">alkaff.catalog.classify.wizard.form</field>
+        <field name="model">alkaff.catalog.classify.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Klasifikasi Tag Parfum Alkaff">
+                <group>
+                    <field name="state" invisible="1"/>
+                </group>
+                <div class="alert alert-info" role="alert">
+                    menerapkan tag keluarga, gender, konsentrasi, momen, dan notes
+                    ke seluruh produk parfum. Tag buatan user lain tidak dihapus.
+                </div>
+                <group invisible="state != 'done'">
+                    <field name="result_text" readonly="1" nolabel="1"/>
+                    <field name="log_id" readonly="1"/>
+                </group>
+                <footer>
+                    <button name="action_classify" type="object"
+                            string="Terapkan Tag Klasifikasi" class="btn-primary"/>
+                    <button string="Tutup" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_classify_perfume_wizard" model="ir.actions.act_window">
+        <field name="name">Klasifikasi Tag Parfum</field>
+        <field name="res_model">alkaff.catalog.classify.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_classify_perfume_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_alkaff_catalog_classify" name="Klasifikasi Tag Parfum"
+              parent="menu_alkaff_catalog_root"
+              action="action_classify_perfume_wizard"
+              groups="base.group_system"
+              sequence="20"/>
+</odoo>

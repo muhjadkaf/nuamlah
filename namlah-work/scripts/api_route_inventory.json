@@ -1,0 +1,2532 @@
+{
+  "version": 1,
+  "root": "namlah-odoo-addons",
+  "route_count": 252,
+  "routes": [
+    {
+      "path": "/api/admin/stats",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/admin.py",
+      "line": 131,
+      "decorator": "namlah_route",
+      "handler": "admin_stats"
+    },
+    {
+      "path": "/api/whatsapp/logs",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/admin.py",
+      "line": 164,
+      "decorator": "namlah_route",
+      "handler": "whatsapp_logs"
+    },
+    {
+      "path": "/api/whatsapp/logs/<int:log_id>/retry",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/admin.py",
+      "line": 199,
+      "decorator": "namlah_route",
+      "handler": "whatsapp_log_retry"
+    },
+    {
+      "path": "/api/whatsapp/logs/<int:log_id>",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/admin.py",
+      "line": 260,
+      "decorator": "namlah_route",
+      "handler": "whatsapp_log_update"
+    },
+    {
+      "path": "/api/whatsapp/logs/<int:log_id>",
+      "method": [
+        "DELETE"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/admin.py",
+      "line": 301,
+      "decorator": "namlah_route",
+      "handler": "whatsapp_log_delete"
+    },
+    {
+      "path": "/api/whatsapp/send",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/admin.py",
+      "line": 326,
+      "decorator": "namlah_route",
+      "handler": "whatsapp_send"
+    },
+    {
+      "path": "/api/auth/login",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/auth.py",
+      "line": 95,
+      "decorator": "namlah_route",
+      "handler": "login"
+    },
+    {
+      "path": "/api/auth/logout",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/auth.py",
+      "line": 179,
+      "decorator": "namlah_route",
+      "handler": "logout_route"
+    },
+    {
+      "path": "/api/auth/session",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/auth.py",
+      "line": 189,
+      "decorator": "namlah_route",
+      "handler": "session_info"
+    },
+    {
+      "path": "/api/auth/identity",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/auth.py",
+      "line": 206,
+      "decorator": "namlah_route",
+      "handler": "identity"
+    },
+    {
+      "path": "/api/auth/identity",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/auth.py",
+      "line": 230,
+      "decorator": "namlah_route",
+      "handler": "identity_switch"
+    },
+    {
+      "path": "/api/auth/pin",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/auth2.py",
+      "line": 75,
+      "decorator": "namlah_route",
+      "handler": "pin_status"
+    },
+    {
+      "path": "/api/auth/pin",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/auth2.py",
+      "line": 83,
+      "decorator": "namlah_route",
+      "handler": "pin_set"
+    },
+    {
+      "path": "/api/auth/pin",
+      "method": [
+        "DELETE"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/auth2.py",
+      "line": 105,
+      "decorator": "namlah_route",
+      "handler": "pin_delete"
+    },
+    {
+      "path": "/api/auth/change-password",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/auth2.py",
+      "line": 125,
+      "decorator": "namlah_route",
+      "handler": "change_password"
+    },
+    {
+      "path": "/api/auth/sapaan",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/auth2.py",
+      "line": 146,
+      "decorator": "namlah_route",
+      "handler": "sapaan_get"
+    },
+    {
+      "path": "/api/auth/sapaan",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/auth2.py",
+      "line": 155,
+      "decorator": "namlah_route",
+      "handler": "sapaan_set"
+    },
+    {
+      "path": "/api/auth/sapaan",
+      "method": [
+        "DELETE"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/auth2.py",
+      "line": 168,
+      "decorator": "namlah_route",
+      "handler": "sapaan_clear"
+    },
+    {
+      "path": "/api/semut/verify",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/auth2.py",
+      "line": 178,
+      "decorator": "namlah_route",
+      "handler": "semut_verify"
+    },
+    {
+      "path": "/api/admin/authenticator/activate",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/authenticator.py",
+      "line": 135,
+      "decorator": "namlah_route",
+      "handler": "activate"
+    },
+    {
+      "path": "/api/admin/authenticator/code",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/authenticator.py",
+      "line": 174,
+      "decorator": "namlah_route",
+      "handler": "code"
+    },
+    {
+      "path": "/api/admin/authenticator/status",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/authenticator.py",
+      "line": 218,
+      "decorator": "namlah_route",
+      "handler": "status"
+    },
+    {
+      "path": "/api/admin/authenticator/setup",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/authenticator.py",
+      "line": 234,
+      "decorator": "namlah_route",
+      "handler": "setup"
+    },
+    {
+      "path": "/api/admin/authenticator/enable",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/authenticator.py",
+      "line": 273,
+      "decorator": "namlah_route",
+      "handler": "enable"
+    },
+    {
+      "path": "/api/admin/authenticator/disable",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/authenticator.py",
+      "line": 316,
+      "decorator": "namlah_route",
+      "handler": "disable"
+    },
+    {
+      "path": "/api/beranda/notifications",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/beranda_notifications.py",
+      "line": 283,
+      "decorator": "namlah_route",
+      "handler": "notifications"
+    },
+    {
+      "path": "/api/beranda/pnl",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/beranda_notifications.py",
+      "line": 324,
+      "decorator": "namlah_route",
+      "handler": "pnl"
+    },
+    {
+      "path": "/api/cashier/orders",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/cashier.py",
+      "line": 156,
+      "decorator": "namlah_route",
+      "handler": "orders"
+    },
+    {
+      "path": "/api/cashier/orders",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/cashier.py",
+      "line": 198,
+      "decorator": "namlah_route",
+      "handler": "create_order"
+    },
+    {
+      "path": "/api/cashier/contacts",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/cashier.py",
+      "line": 321,
+      "decorator": "namlah_route",
+      "handler": "contacts"
+    },
+    {
+      "path": "/api/cashier/contacts",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/cashier.py",
+      "line": 363,
+      "decorator": "namlah_route",
+      "handler": "create_contact"
+    },
+    {
+      "path": "/api/cashier/contacts/<int:contact_id>",
+      "method": [
+        "PUT"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/cashier.py",
+      "line": 406,
+      "decorator": "namlah_route",
+      "handler": "update_contact"
+    },
+    {
+      "path": "/api/cashier/orders/<int:order_id>",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/cashier.py",
+      "line": 450,
+      "decorator": "namlah_route",
+      "handler": "order_detail"
+    },
+    {
+      "path": "/api/catalog/products",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/catalog.py",
+      "line": 229,
+      "decorator": "namlah_route",
+      "handler": "catalog_products"
+    },
+    {
+      "path": "/api/catalog/categories",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/catalog.py",
+      "line": 233,
+      "decorator": "namlah_route",
+      "handler": "catalog_categories"
+    },
+    {
+      "path": "/api/checkout",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/checkout.py",
+      "line": 248,
+      "decorator": "namlah_route",
+      "handler": "checkout"
+    },
+    {
+      "path": "/api/koloni/members/options",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 363,
+      "decorator": "namlah_route",
+      "handler": "koloni_member_options"
+    },
+    {
+      "path": "/api/koloni/roles",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 417,
+      "decorator": "namlah_route",
+      "handler": "koloni_roles"
+    },
+    {
+      "path": "/api/koloni/members",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 439,
+      "decorator": "namlah_route",
+      "handler": "koloni_members"
+    },
+    {
+      "path": "/api/koloni/invite-member",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 514,
+      "decorator": "namlah_route",
+      "handler": "koloni_invite_member"
+    },
+    {
+      "path": "/api/koloni/members/<int:member_ref>/role",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 626,
+      "decorator": "namlah_route",
+      "handler": "koloni_member_set_role"
+    },
+    {
+      "path": "/api/koloni/members/<int:membership_id>/remove",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 706,
+      "decorator": "namlah_route",
+      "handler": "koloni_member_remove"
+    },
+    {
+      "path": "/api/colonies",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 747,
+      "decorator": "namlah_route",
+      "handler": "colonies"
+    },
+    {
+      "path": "/api/colonies/<string:koloni_code>/join",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 792,
+      "decorator": "namlah_route",
+      "handler": "colonies_join"
+    },
+    {
+      "path": "/api/colonies/requests",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 850,
+      "decorator": "namlah_route",
+      "handler": "colonies_requests"
+    },
+    {
+      "path": "/api/colonies/requests/<int:request_id>/approve",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 868,
+      "decorator": "namlah_route",
+      "handler": "colonies_request_approve"
+    },
+    {
+      "path": "/api/colonies/requests/<int:request_id>/reject",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 872,
+      "decorator": "namlah_route",
+      "handler": "colonies_request_reject"
+    },
+    {
+      "path": "/api/colonies/<string:koloni_code>/parent-request",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 916,
+      "decorator": "namlah_route",
+      "handler": "colonies_parent_request"
+    },
+    {
+      "path": "/api/colonies/<string:koloni_code>/parent-approval",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 920,
+      "decorator": "namlah_route",
+      "handler": "colonies_parent_approval"
+    },
+    {
+      "path": "/api/colonies/<string:koloni_code>/policy",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 924,
+      "decorator": "namlah_route",
+      "handler": "colonies_policy"
+    },
+    {
+      "path": "/api/koloni/joinable",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 929,
+      "decorator": "namlah_route",
+      "handler": "joinable"
+    },
+    {
+      "path": "/api/koloni/cities",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 959,
+      "decorator": "namlah_route",
+      "handler": "cities"
+    },
+    {
+      "path": "/api/koloni/network",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 987,
+      "decorator": "namlah_route",
+      "handler": "network"
+    },
+    {
+      "path": "/api/koloni/network",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 1040,
+      "decorator": "namlah_route",
+      "handler": "network_propose"
+    },
+    {
+      "path": "/api/koloni/network/<int:link_id>",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 1082,
+      "decorator": "namlah_route",
+      "handler": "network_review"
+    },
+    {
+      "path": "/api/koloni/mega-picks",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 1118,
+      "decorator": "namlah_route",
+      "handler": "mega_picks"
+    },
+    {
+      "path": "/api/koloni/mega-picks",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
+      "line": 1153,
+      "decorator": "namlah_route",
+      "handler": "mega_picks_toggle"
+    },
+    {
+      "path": "/api/customer/promo",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/customer.py",
+      "line": 26,
+      "decorator": "namlah_route",
+      "handler": "customer_promo"
+    },
+    {
+      "path": "/api/dashboard/koloni",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/dashboard.py",
+      "line": 395,
+      "decorator": "namlah_route",
+      "handler": "dashboard_koloni"
+    },
+    {
+      "path": "/api/ratu/dashboard",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/dashboard.py",
+      "line": 414,
+      "decorator": "namlah_route",
+      "handler": "ratu_dashboard"
+    },
+    {
+      "path": "/api/cashier/monitor",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/dashboard.py",
+      "line": 430,
+      "decorator": "namlah_route",
+      "handler": "cashier_monitor"
+    },
+    {
+      "path": "/api/activity",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/dashboard.py",
+      "line": 458,
+      "decorator": "namlah_route",
+      "handler": "activity_list"
+    },
+    {
+      "path": "/api/activity",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/dashboard.py",
+      "line": 474,
+      "decorator": "namlah_route",
+      "handler": "activity_add"
+    },
+    {
+      "path": "/api/activity/koloni",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/dashboard.py",
+      "line": 502,
+      "decorator": "namlah_route",
+      "handler": "activity_koloni"
+    },
+    {
+      "path": "/api/driver/jobs",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/driver.py",
+      "line": 60,
+      "decorator": "namlah_route",
+      "handler": "list_jobs"
+    },
+    {
+      "path": "/api/driver/jobs/<int:task_id>/accept",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/driver.py",
+      "line": 128,
+      "decorator": "namlah_route",
+      "handler": "accept_job"
+    },
+    {
+      "path": "/api/driver/jobs/<int:task_id>/complete",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/driver.py",
+      "line": 179,
+      "decorator": "namlah_route",
+      "handler": "complete_job"
+    },
+    {
+      "path": "/api/odoo/health",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/health.py",
+      "line": 11,
+      "decorator": "namlah_route",
+      "handler": "health"
+    },
+    {
+      "path": "/api/jastip/public",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/jastip.py",
+      "line": 32,
+      "decorator": "namlah_route",
+      "handler": "jastip_compare"
+    },
+    {
+      "path": "/api/koloni/kanban",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/koloni.py",
+      "line": 10,
+      "decorator": "namlah_route",
+      "handler": "kanban"
+    },
+    {
+      "path": "/api/kpi/detail",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/kpi.py",
+      "line": 48,
+      "decorator": "namlah_route",
+      "handler": "detail"
+    },
+    {
+      "path": "/api/kurasi/queue",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/kurasi.py",
+      "line": 54,
+      "decorator": "namlah_route",
+      "handler": "queue"
+    },
+    {
+      "path": "/api/kurasi/<int:submission_id>/approve",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/kurasi.py",
+      "line": 67,
+      "decorator": "namlah_route",
+      "handler": "approve"
+    },
+    {
+      "path": "/api/kurasi/<int:submission_id>/reject",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/kurasi.py",
+      "line": 92,
+      "decorator": "namlah_route",
+      "handler": "reject"
+    },
+    {
+      "path": "/api/livekit/invite",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/livekit.py",
+      "line": 286,
+      "decorator": "namlah_route",
+      "handler": "invite"
+    },
+    {
+      "path": "/api/livekit/invite/revoke",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/livekit.py",
+      "line": 366,
+      "decorator": "namlah_route",
+      "handler": "invite_revoke"
+    },
+    {
+      "path": "/api/livekit/guest-token",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/livekit.py",
+      "line": 403,
+      "decorator": "namlah_route",
+      "handler": "guest_token"
+    },
+    {
+      "path": "/api/livekit/token",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/livekit.py",
+      "line": 445,
+      "decorator": "namlah_route",
+      "handler": "token"
+    },
+    {
+      "path": "/api/livekit/room-status",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/livekit.py",
+      "line": 497,
+      "decorator": "namlah_route",
+      "handler": "room_status"
+    },
+    {
+      "path": "/api/messages/<string:model>/<int:res_id>",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/messages.py",
+      "line": 72,
+      "decorator": "namlah_route",
+      "handler": "messages"
+    },
+    {
+      "path": "/api/messages/<string:model>/<int:res_id>",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/messages.py",
+      "line": 98,
+      "decorator": "namlah_route",
+      "handler": "messages_post"
+    },
+    {
+      "path": "/api/buyers",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 56,
+      "decorator": "namlah_route",
+      "handler": "buyers_list"
+    },
+    {
+      "path": "/api/buyers",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 75,
+      "decorator": "namlah_route",
+      "handler": "buyers_create"
+    },
+    {
+      "path": "/api/buyers/<int:buyer_id>",
+      "method": [
+        "PUT",
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 106,
+      "decorator": "namlah_route",
+      "handler": "buyers_update"
+    },
+    {
+      "path": "/api/buyers/<int:buyer_id>",
+      "method": [
+        "DELETE"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 141,
+      "decorator": "namlah_route",
+      "handler": "buyers_delete"
+    },
+    {
+      "path": "/api/compare/product/<int:product_id>",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 158,
+      "decorator": "namlah_route",
+      "handler": "compare_product"
+    },
+    {
+      "path": "/api/cs/contacts",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 179,
+      "decorator": "namlah_route",
+      "handler": "cs_contacts"
+    },
+    {
+      "path": "/api/forum/posts",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 208,
+      "decorator": "namlah_route",
+      "handler": "forum_posts_list"
+    },
+    {
+      "path": "/api/forum/posts",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 245,
+      "decorator": "namlah_route",
+      "handler": "forum_posts_create"
+    },
+    {
+      "path": "/api/forum/spaces",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 294,
+      "decorator": "namlah_route",
+      "handler": "forum_spaces"
+    },
+    {
+      "path": "/api/account/profile",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 318,
+      "decorator": "namlah_route",
+      "handler": "profile_get"
+    },
+    {
+      "path": "/api/account/profile",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 337,
+      "decorator": "namlah_route",
+      "handler": "profile_update"
+    },
+    {
+      "path": "/api/auth/avatar",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 371,
+      "decorator": "namlah_route",
+      "handler": "avatar"
+    },
+    {
+      "path": "/api/transport/service",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 384,
+      "decorator": "namlah_route",
+      "handler": "transport_service"
+    },
+    {
+      "path": "/api/store/profile",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 431,
+      "decorator": "namlah_route",
+      "handler": "store_profile_get"
+    },
+    {
+      "path": "/api/store/profile",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 458,
+      "decorator": "namlah_route",
+      "handler": "store_profile_patch"
+    },
+    {
+      "path": "/api/umkm/store/create",
+      "method": [
+        "POST",
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 498,
+      "decorator": "namlah_route",
+      "handler": "umkm_store_create"
+    },
+    {
+      "path": "/api/umkm/onboard",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 562,
+      "decorator": "namlah_route",
+      "handler": "umkm_onboard"
+    },
+    {
+      "path": "/api/blog/posts",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 583,
+      "decorator": "namlah_route",
+      "handler": "blog_posts"
+    },
+    {
+      "path": "/api/odoo/schema-audit",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 620,
+      "decorator": "namlah_route",
+      "handler": "schema_audit"
+    },
+    {
+      "path": "/api/odoo/portal-login",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 634,
+      "decorator": "namlah_route",
+      "handler": "portal_login"
+    },
+    {
+      "path": "/api/catalog/jastip",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 642,
+      "decorator": "namlah_route",
+      "handler": "catalog_jastip"
+    },
+    {
+      "path": "/api/projects/from-template",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
+      "line": 657,
+      "decorator": "namlah_route",
+      "handler": "projects_from_template"
+    },
+    {
+      "path": "/api/orders/mine",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/order.py",
+      "line": 12,
+      "decorator": "namlah_route",
+      "handler": "mine"
+    },
+    {
+      "path": "/api/partners/search",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/partner.py",
+      "line": 32,
+      "decorator": "namlah_route",
+      "handler": "search"
+    },
+    {
+      "path": "/api/partners/surveyors",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/partner.py",
+      "line": 65,
+      "decorator": "namlah_route",
+      "handler": "surveyors"
+    },
+    {
+      "path": "/api/partners/locations",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/partner.py",
+      "line": 98,
+      "decorator": "namlah_route",
+      "handler": "locations"
+    },
+    {
+      "path": "/api/partners/locations",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/partner.py",
+      "line": 150,
+      "decorator": "namlah_route",
+      "handler": "locations_update"
+    },
+    {
+      "path": "/api/ratu/photo-tasks",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/phototasks.py",
+      "line": 119,
+      "decorator": "namlah_route",
+      "handler": "ratu_list"
+    },
+    {
+      "path": "/api/ratu/photo-tasks",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/phototasks.py",
+      "line": 137,
+      "decorator": "namlah_route",
+      "handler": "ratu_create"
+    },
+    {
+      "path": "/api/survey/photo-tasks",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/phototasks.py",
+      "line": 237,
+      "decorator": "namlah_route",
+      "handler": "surveyor_list"
+    },
+    {
+      "path": "/api/survey/photo-tasks/<int:task_id>/photos",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/phototasks.py",
+      "line": 253,
+      "decorator": "namlah_route",
+      "handler": "surveyor_submit"
+    },
+    {
+      "path": "/api/ratu/photo-tasks/<int:task_id>/decide",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/phototasks.py",
+      "line": 305,
+      "decorator": "namlah_route",
+      "handler": "ratu_decide"
+    },
+    {
+      "path": "/api/products/lookup",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/products.py",
+      "line": 106,
+      "decorator": "namlah_route",
+      "handler": "products_lookup"
+    },
+    {
+      "path": "/api/products/submissions",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/products.py",
+      "line": 125,
+      "decorator": "namlah_route",
+      "handler": "submissions"
+    },
+    {
+      "path": "/api/products/submissions",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/products.py",
+      "line": 156,
+      "decorator": "namlah_route",
+      "handler": "submissions_create"
+    },
+    {
+      "path": "/api/products/submissions/<int:submission_id>",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/products.py",
+      "line": 252,
+      "decorator": "namlah_route",
+      "handler": "submissions_action"
+    },
+    {
+      "path": "/api/products/move",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/products.py",
+      "line": 413,
+      "decorator": "namlah_route",
+      "handler": "products_move"
+    },
+    {
+      "path": "/api/products/<int:odoo_id>/gallery",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/products.py",
+      "line": 503,
+      "decorator": "namlah_route",
+      "handler": "gallery"
+    },
+    {
+      "path": "/api/products/<int:odoo_id>/reviews",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/products.py",
+      "line": 525,
+      "decorator": "namlah_route",
+      "handler": "reviews"
+    },
+    {
+      "path": "/api/products/<int:odoo_id>/reviews",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/products.py",
+      "line": 549,
+      "decorator": "namlah_route",
+      "handler": "reviews_create"
+    },
+    {
+      "path": "/api/products/<int:odoo_id>/reviews/<int:review_id>",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/products.py",
+      "line": 596,
+      "decorator": "namlah_route",
+      "handler": "reviews_action"
+    },
+    {
+      "path": "/api/auth/forgot-pin",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/recovery.py",
+      "line": 94,
+      "decorator": "namlah_route",
+      "handler": "forgot_pin"
+    },
+    {
+      "path": "/api/auth/reset-pin",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/recovery.py",
+      "line": 113,
+      "decorator": "namlah_route",
+      "handler": "reset_pin"
+    },
+    {
+      "path": "/api/auth/forgot-password",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/recovery.py",
+      "line": 141,
+      "decorator": "namlah_route",
+      "handler": "forgot_password"
+    },
+    {
+      "path": "/api/auth/reset-password",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/recovery.py",
+      "line": 160,
+      "decorator": "namlah_route",
+      "handler": "reset_password"
+    },
+    {
+      "path": "/api/auth/send-verification-email",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/recovery.py",
+      "line": 188,
+      "decorator": "namlah_route",
+      "handler": "send_verification_email"
+    },
+    {
+      "path": "/api/auth/verify-email",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/recovery.py",
+      "line": 221,
+      "decorator": "namlah_route",
+      "handler": "verify_email"
+    },
+    {
+      "path": "/api/roles",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/roles.py",
+      "line": 158,
+      "decorator": "namlah_route",
+      "handler": "roles_list"
+    },
+    {
+      "path": "/api/roles/apply",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/roles.py",
+      "line": 183,
+      "decorator": "namlah_route",
+      "handler": "roles_apply"
+    },
+    {
+      "path": "/api/roles/<int:request_id>/approve",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/roles.py",
+      "line": 237,
+      "decorator": "namlah_route",
+      "handler": "roles_approve"
+    },
+    {
+      "path": "/api/roles/<string:request_id>/cancel",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/roles.py",
+      "line": 277,
+      "decorator": "namlah_route",
+      "handler": "roles_cancel"
+    },
+    {
+      "path": "/api/roles/<string:request_id>/revoke",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/roles.py",
+      "line": 302,
+      "decorator": "namlah_route",
+      "handler": "roles_revoke"
+    },
+    {
+      "path": "/api/roles/task/<int:task_id>/decide",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/roles.py",
+      "line": 345,
+      "decorator": "namlah_route",
+      "handler": "roles_task_decide"
+    },
+    {
+      "path": "/api/semut/register",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/semut.py",
+      "line": 177,
+      "decorator": "namlah_route",
+      "handler": "register"
+    },
+    {
+      "path": "/api/koloni/create",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/semut.py",
+      "line": 370,
+      "decorator": "namlah_route",
+      "handler": "koloni_create"
+    },
+    {
+      "path": "/api/catalog/snapshot",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/snapshot.py",
+      "line": 30,
+      "decorator": "namlah_route",
+      "handler": "catalog_snapshot"
+    },
+    {
+      "path": "/api/social/contacts",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/social.py",
+      "line": 104,
+      "decorator": "namlah_route",
+      "handler": "contacts"
+    },
+    {
+      "path": "/api/social/messages",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/social.py",
+      "line": 127,
+      "decorator": "namlah_route",
+      "handler": "messages"
+    },
+    {
+      "path": "/api/social/messages",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/social.py",
+      "line": 161,
+      "decorator": "namlah_route",
+      "handler": "messages_post"
+    },
+    {
+      "path": "/api/social/comments",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/social.py",
+      "line": 216,
+      "decorator": "namlah_route",
+      "handler": "comments"
+    },
+    {
+      "path": "/api/social/comments",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/social.py",
+      "line": 253,
+      "decorator": "namlah_route",
+      "handler": "comments_post"
+    },
+    {
+      "path": "/api/social/unread",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/social.py",
+      "line": 296,
+      "decorator": "namlah_route",
+      "handler": "unread"
+    },
+    {
+      "path": "/api/store/status",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/store.py",
+      "line": 76,
+      "decorator": "namlah_route",
+      "handler": "store_status"
+    },
+    {
+      "path": "/api/tasks/stages",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/task.py",
+      "line": 149,
+      "decorator": "namlah_route",
+      "handler": "task_stages"
+    },
+    {
+      "path": "/api/tasks",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/task.py",
+      "line": 211,
+      "decorator": "namlah_route",
+      "handler": "task_create"
+    },
+    {
+      "path": "/api/tasks/<string:task_id>",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/task.py",
+      "line": 285,
+      "decorator": "namlah_route",
+      "handler": "task_update"
+    },
+    {
+      "path": "/api/tasks/<string:task_id>/delete",
+      "method": [
+        "POST",
+        "DELETE"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/task.py",
+      "line": 354,
+      "decorator": "namlah_route",
+      "handler": "task_delete"
+    },
+    {
+      "path": "/api/tasks/<string:task_id>/status",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/task.py",
+      "line": 376,
+      "decorator": "namlah_route",
+      "handler": "update_status"
+    },
+    {
+      "path": "/api/tasks/<string:task_id>/proof",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/task.py",
+      "line": 414,
+      "decorator": "namlah_route",
+      "handler": "submit_proof"
+    },
+    {
+      "path": "/api/transport/map",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/task_map.py",
+      "line": 16,
+      "decorator": "namlah_route",
+      "handler": "transport_map"
+    },
+    {
+      "path": "/api/transport/profile",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/transport_app.py",
+      "line": 133,
+      "decorator": "namlah_route",
+      "handler": "transport_profile"
+    },
+    {
+      "path": "/api/transport/profile",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/transport_app.py",
+      "line": 143,
+      "decorator": "namlah_route",
+      "handler": "transport_profile_save"
+    },
+    {
+      "path": "/api/transport/online",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/transport_app.py",
+      "line": 171,
+      "decorator": "namlah_route",
+      "handler": "transport_online"
+    },
+    {
+      "path": "/api/transport/gps",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/transport_app.py",
+      "line": 198,
+      "decorator": "namlah_route",
+      "handler": "transport_gps"
+    },
+    {
+      "path": "/api/transport/book",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/transport_app.py",
+      "line": 243,
+      "decorator": "namlah_route",
+      "handler": "transport_book"
+    },
+    {
+      "path": "/api/transport/history",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/transport_app.py",
+      "line": 351,
+      "decorator": "namlah_route",
+      "handler": "transport_history"
+    },
+    {
+      "path": "/api/transport/rate",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/transport_app.py",
+      "line": 424,
+      "decorator": "namlah_route",
+      "handler": "transport_rate"
+    },
+    {
+      "path": "/api/transport/share",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/transport_share.py",
+      "line": 141,
+      "decorator": "namlah_route",
+      "handler": "transport_share"
+    },
+    {
+      "path": "/api/transport/share/resolve",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/transport_share.py",
+      "line": 164,
+      "decorator": "namlah_route",
+      "handler": "transport_share_resolve"
+    },
+    {
+      "path": "/api/umkm/store",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/umkm.py",
+      "line": 139,
+      "decorator": "namlah_route",
+      "handler": "store_profile"
+    },
+    {
+      "path": "/api/umkm/store",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/umkm.py",
+      "line": 184,
+      "decorator": "namlah_route",
+      "handler": "store_update"
+    },
+    {
+      "path": "/api/umkm/store/location",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/umkm.py",
+      "line": 219,
+      "decorator": "namlah_route",
+      "handler": "store_location"
+    },
+    {
+      "path": "/api/umkm/products",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/umkm.py",
+      "line": 253,
+      "decorator": "namlah_route",
+      "handler": "products_list"
+    },
+    {
+      "path": "/api/umkm/products",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/umkm.py",
+      "line": 288,
+      "decorator": "namlah_route",
+      "handler": "products_create"
+    },
+    {
+      "path": "/api/umkm/products/<int:submission_id>/sell-toggle",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/umkm.py",
+      "line": 335,
+      "decorator": "namlah_route",
+      "handler": "sell_toggle"
+    },
+    {
+      "path": "/api/umkm/partners",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/umkm.py",
+      "line": 350,
+      "decorator": "namlah_route",
+      "handler": "partner_options"
+    },
+    {
+      "path": "/api/umkm/map-points",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/umkm.py",
+      "line": 396,
+      "decorator": "namlah_route",
+      "handler": "map_points"
+    },
+    {
+      "path": "/api/wallet",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/wallet.py",
+      "line": 107,
+      "decorator": "namlah_route",
+      "handler": "wallet"
+    },
+    {
+      "path": "/api/wallet/history",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/wallet.py",
+      "line": 115,
+      "decorator": "namlah_route",
+      "handler": "history"
+    },
+    {
+      "path": "/api/wallet/topup",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/wallet.py",
+      "line": 128,
+      "decorator": "namlah_route",
+      "handler": "topup"
+    },
+    {
+      "path": "/api/wallet/topups",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/wallet.py",
+      "line": 162,
+      "decorator": "namlah_route",
+      "handler": "topups"
+    },
+    {
+      "path": "/api/wallet/topups/<int:topup_id>/approve",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/wallet.py",
+      "line": 194,
+      "decorator": "namlah_route",
+      "handler": "approve_topup"
+    },
+    {
+      "path": "/api/wallet/topups/<int:topup_id>/reject",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_api/controllers/wallet.py",
+      "line": 211,
+      "decorator": "namlah_route",
+      "handler": "reject_topup"
+    },
+    {
+      "path": "/api/iot/sites",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_cctv/controllers/api_cctv.py",
+      "line": 275,
+      "decorator": "namlah_route",
+      "handler": "iot_sites"
+    },
+    {
+      "path": "/api/iot/sites/<int:site_id>/cameras",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_cctv/controllers/api_cctv.py",
+      "line": 300,
+      "decorator": "namlah_route",
+      "handler": "iot_cameras"
+    },
+    {
+      "path": "/api/iot/cameras/<int:camera_id>/snapshot",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_cctv/controllers/api_cctv.py",
+      "line": 322,
+      "decorator": "namlah_route",
+      "handler": "iot_snapshot"
+    },
+    {
+      "path": "/api/iot/sites",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_cctv/controllers/api_cctv.py",
+      "line": 343,
+      "decorator": "namlah_route",
+      "handler": "iot_site_create"
+    },
+    {
+      "path": "/api/iot/sites/<int:site_id>",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_cctv/controllers/api_cctv.py",
+      "line": 357,
+      "decorator": "namlah_route",
+      "handler": "iot_site_update"
+    },
+    {
+      "path": "/api/iot/sites/<int:site_id>",
+      "method": [
+        "DELETE"
+      ],
+      "file": "namlah-odoo-addons/namlah_cctv/controllers/api_cctv.py",
+      "line": 375,
+      "decorator": "namlah_route",
+      "handler": "iot_site_archive"
+    },
+    {
+      "path": "/api/iot/sites/<int:site_id>/cameras",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_cctv/controllers/api_cctv.py",
+      "line": 389,
+      "decorator": "namlah_route",
+      "handler": "iot_camera_create"
+    },
+    {
+      "path": "/api/iot/cameras",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_cctv/controllers/api_cctv.py",
+      "line": 408,
+      "decorator": "namlah_route",
+      "handler": "iot_camera_create_with_site_id"
+    },
+    {
+      "path": "/api/iot/cameras/<int:camera_id>",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_cctv/controllers/api_cctv.py",
+      "line": 422,
+      "decorator": "namlah_route",
+      "handler": "iot_camera_update"
+    },
+    {
+      "path": "/api/iot/cameras/<int:camera_id>",
+      "method": [
+        "DELETE"
+      ],
+      "file": "namlah-odoo-addons/namlah_cctv/controllers/api_cctv.py",
+      "line": 440,
+      "decorator": "namlah_route",
+      "handler": "iot_camera_archive"
+    },
+    {
+      "path": "/api/iot/cameras/<int:camera_id>/status",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_cctv/controllers/api_cctv.py",
+      "line": 451,
+      "decorator": "namlah_route",
+      "handler": "iot_camera_status"
+    },
+    {
+      "path": "/api/iot/cameras/<int:camera_id>/heartbeat",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_cctv/controllers/api_cctv.py",
+      "line": 472,
+      "decorator": "namlah_route",
+      "handler": "iot_camera_heartbeat"
+    },
+    {
+      "path": "/api/iot/cameras/<int:camera_id>/snapshot/upload",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_cctv/controllers/api_cctv.py",
+      "line": 497,
+      "decorator": "namlah_route",
+      "handler": "iot_snapshot_upload"
+    },
+    {
+      "path": "/api/discuss/channels",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_discuss/controllers/api.py",
+      "line": 126,
+      "decorator": "namlah_route",
+      "handler": "channels"
+    },
+    {
+      "path": "/api/discuss/channel/<int:channel_id>/messages",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_discuss/controllers/api.py",
+      "line": 181,
+      "decorator": "namlah_route",
+      "handler": "channel_messages"
+    },
+    {
+      "path": "/api/discuss/channel/<int:channel_id>/message",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_discuss/controllers/api.py",
+      "line": 227,
+      "decorator": "namlah_route",
+      "handler": "channel_post"
+    },
+    {
+      "path": "/api/discuss/channel/<int:channel_id>/seen",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_discuss/controllers/api.py",
+      "line": 265,
+      "decorator": "namlah_route",
+      "handler": "channel_seen"
+    },
+    {
+      "path": "/api/pustaka/categories",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 440,
+      "decorator": "namlah_route",
+      "handler": "pustaka_categories"
+    },
+    {
+      "path": "/api/pustaka/books",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 461,
+      "decorator": "namlah_route",
+      "handler": "pustaka_books"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 493,
+      "decorator": "namlah_route",
+      "handler": "pustaka_book_detail"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>/cover",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 513,
+      "decorator": "namlah_route",
+      "handler": "pustaka_cover"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>/file",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 547,
+      "decorator": "namlah_route",
+      "handler": "pustaka_file"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>/download",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 565,
+      "decorator": "namlah_route",
+      "handler": "pustaka_download"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>/progress",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 585,
+      "decorator": "namlah_route",
+      "handler": "pustaka_progress"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>/reviews",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 611,
+      "decorator": "namlah_route",
+      "handler": "pustaka_reviews_get"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>/reviews",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 629,
+      "decorator": "namlah_route",
+      "handler": "pustaka_reviews_post"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>/entitlement",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 656,
+      "decorator": "namlah_route",
+      "handler": "pustaka_entitlement_check"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>/checkout",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 679,
+      "decorator": "namlah_route",
+      "handler": "pustaka_checkout"
+    },
+    {
+      "path": "/api/pustaka/my",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 710,
+      "decorator": "namlah_route",
+      "handler": "pustaka_my_library"
+    },
+    {
+      "path": "/api/pustaka/categories",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 749,
+      "decorator": "namlah_route",
+      "handler": "pustaka_category_create"
+    },
+    {
+      "path": "/api/pustaka/categories/<int:category_id>",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 768,
+      "decorator": "namlah_route",
+      "handler": "pustaka_category_update"
+    },
+    {
+      "path": "/api/pustaka/categories/<int:category_id>",
+      "method": [
+        "DELETE"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 793,
+      "decorator": "namlah_route",
+      "handler": "pustaka_category_archive"
+    },
+    {
+      "path": "/api/pustaka/books",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 806,
+      "decorator": "namlah_route",
+      "handler": "pustaka_book_create"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 834,
+      "decorator": "namlah_route",
+      "handler": "pustaka_book_update"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>",
+      "method": [
+        "DELETE"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 871,
+      "decorator": "namlah_route",
+      "handler": "pustaka_book_archive"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>/publish",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 882,
+      "decorator": "namlah_route",
+      "handler": "pustaka_book_publish"
+    },
+    {
+      "path": "/api/pustaka/books/<int:book_id>/unpublish",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_ebook/controllers/api_ebook.py",
+      "line": 895,
+      "decorator": "namlah_route",
+      "handler": "pustaka_book_unpublish"
+    },
+    {
+      "path": "/api/jastip/config",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_jastip/controllers/jastip_api.py",
+      "line": 64,
+      "decorator": "namlah_route",
+      "handler": "jastip_config"
+    },
+    {
+      "path": "/api/jastip/stores",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_jastip/controllers/jastip_api.py",
+      "line": 71,
+      "decorator": "namlah_route",
+      "handler": "jastip_stores"
+    },
+    {
+      "path": "/api/jastip/order",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_jastip/controllers/jastip_api.py",
+      "line": 79,
+      "decorator": "namlah_route",
+      "handler": "jastip_order"
+    },
+    {
+      "path": "/api/jastip/jobs/<int:task_id>/receipt",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_jastip/controllers/jastip_api.py",
+      "line": 101,
+      "decorator": "namlah_route",
+      "handler": "jastip_receipt"
+    },
+    {
+      "path": "/api/pinjam/items",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
+      "line": 76,
+      "decorator": "namlah_route",
+      "handler": "items"
+    },
+    {
+      "path": "/api/pinjam/request",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
+      "line": 127,
+      "decorator": "namlah_route",
+      "handler": "request_loan"
+    },
+    {
+      "path": "/api/pinjam/mine",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
+      "line": 198,
+      "decorator": "namlah_route",
+      "handler": "mine"
+    },
+    {
+      "path": "/api/pinjam/queue",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
+      "line": 210,
+      "decorator": "namlah_route",
+      "handler": "queue"
+    },
+    {
+      "path": "/api/pinjam/<int:loan_id>/photo",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
+      "line": 226,
+      "decorator": "namlah_route",
+      "handler": "upload_photo"
+    },
+    {
+      "path": "/api/pinjam/<int:loan_id>/confirm",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
+      "line": 264,
+      "decorator": "namlah_route",
+      "handler": "confirm"
+    },
+    {
+      "path": "/api/pinjam/<int:loan_id>/return",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
+      "line": 275,
+      "decorator": "namlah_route",
+      "handler": "return_loan"
+    },
+    {
+      "path": "/api/pinjam/<int:loan_id>/lost",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
+      "line": 287,
+      "decorator": "namlah_route",
+      "handler": "lost"
+    },
+    {
+      "path": "/api/pinjam/serial/<string:serial>",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
+      "line": 299,
+      "decorator": "namlah_route",
+      "handler": "serial_history"
+    },
+    {
+      "path": "/api/identity/card",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/identity_api.py",
+      "line": 28,
+      "decorator": "namlah_route",
+      "handler": "my_card"
+    },
+    {
+      "path": "/api/identity/scan/<string:code>",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/identity_api.py",
+      "line": 40,
+      "decorator": "namlah_route",
+      "handler": "scan_card"
+    },
+    {
+      "path": "/api/qr",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 163,
+      "decorator": "namlah_route",
+      "handler": "list_qr"
+    },
+    {
+      "path": "/api/qr",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 201,
+      "decorator": "namlah_route",
+      "handler": "create_qr"
+    },
+    {
+      "path": "/api/qr/<int:qr_id>",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 268,
+      "decorator": "namlah_route",
+      "handler": "update_qr"
+    },
+    {
+      "path": "/api/qr/<int:qr_id>",
+      "method": [
+        "DELETE"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 348,
+      "decorator": "namlah_route",
+      "handler": "delete_qr"
+    },
+    {
+      "path": "/api/qr/categories",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 361,
+      "decorator": "namlah_route",
+      "handler": "list_qr_categories"
+    },
+    {
+      "path": "/api/qr/categories",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 370,
+      "decorator": "namlah_route",
+      "handler": "create_qr_category"
+    },
+    {
+      "path": "/api/qr/categories/<int:category_id>",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 395,
+      "decorator": "namlah_route",
+      "handler": "update_qr_category"
+    },
+    {
+      "path": "/api/qr/categories/<int:category_id>",
+      "method": [
+        "DELETE"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 426,
+      "decorator": "namlah_route",
+      "handler": "delete_qr_category"
+    },
+    {
+      "path": "/api/trace/summary",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 253,
+      "decorator": "namlah_route",
+      "handler": "summary"
+    },
+    {
+      "path": "/api/trace/batches",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 284,
+      "decorator": "namlah_route",
+      "handler": "list_batches"
+    },
+    {
+      "path": "/api/trace/batches",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 307,
+      "decorator": "namlah_route",
+      "handler": "create_batch"
+    },
+    {
+      "path": "/api/trace/batches/<int:batch_id>",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 349,
+      "decorator": "namlah_route",
+      "handler": "batch_detail"
+    },
+    {
+      "path": "/api/trace/batches/<int:batch_id>",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 360,
+      "decorator": "namlah_route",
+      "handler": "update_batch"
+    },
+    {
+      "path": "/api/trace/batches/<int:batch_id>/generate",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 424,
+      "decorator": "namlah_route",
+      "handler": "generate_serials"
+    },
+    {
+      "path": "/api/trace/cartons",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 487,
+      "decorator": "namlah_route",
+      "handler": "create_carton"
+    },
+    {
+      "path": "/api/trace/cartons/<int:carton_id>",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 520,
+      "decorator": "namlah_route",
+      "handler": "carton_detail"
+    },
+    {
+      "path": "/api/trace/lookup",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 532,
+      "decorator": "namlah_route",
+      "handler": "lookup"
+    },
+    {
+      "path": "/api/trace/transfer",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 550,
+      "decorator": "namlah_route",
+      "handler": "transfer"
+    },
+    {
+      "path": "/api/trace/units",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 629,
+      "decorator": "namlah_route",
+      "handler": "list_units"
+    },
+    {
+      "path": "/api/trace/units/<string:serial>",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 645,
+      "decorator": "namlah_route",
+      "handler": "unit_passport"
+    },
+    {
+      "path": "/api/trace/units/<string:serial>",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 656,
+      "decorator": "namlah_route",
+      "handler": "update_unit"
+    },
+    {
+      "path": "/api/trace/units/bulk-edit",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 704,
+      "decorator": "namlah_route",
+      "handler": "bulk_edit_units"
+    },
+    {
+      "path": "/api/trace/partners",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 762,
+      "decorator": "namlah_route",
+      "handler": "partners_lookup"
+    },
+    {
+      "path": "/api/trace/seed-demo",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
+      "line": 776,
+      "decorator": "namlah_route",
+      "handler": "seed_demo"
+    },
+    {
+      "path": "/api/semut/academy/login",
+      "method": [
+        "POST",
+        "OPTIONS"
+      ],
+      "file": "namlah-odoo-addons/semut_academy_bridge/controllers/main.py",
+      "line": 129,
+      "decorator": "namlah_route",
+      "handler": "login"
+    },
+    {
+      "path": "/api/semut/academy/sync",
+      "method": [
+        "POST",
+        "OPTIONS"
+      ],
+      "file": "namlah-odoo-addons/semut_academy_bridge/controllers/main.py",
+      "line": 146,
+      "decorator": "namlah_route",
+      "handler": "sync"
+    }
+  ]
+}

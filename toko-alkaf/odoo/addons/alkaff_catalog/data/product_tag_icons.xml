@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ikon simbol per tag. File tanpa noupdate agar ikon ikut terpasang saat upgrade. -->
+    <record id="tag_cat_parfum" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_cat_parfum.png"/>
+    </record>
+    <record id="tag_cat_lokal_indonesia" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_cat_lokal_indonesia.png"/>
+    </record>
+    <record id="tag_cat_attar_oud" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_cat_attar_oud.png"/>
+    </record>
+    <record id="tag_cat_laundry" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_cat_laundry.png"/>
+    </record>
+    <record id="tag_cat_bibit_parfum" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_cat_bibit_parfum.png"/>
+    </record>
+    <record id="tag_fam_citrus_segar" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_fam_citrus_segar.png"/>
+    </record>
+    <record id="tag_fam_aquatik_laut" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_fam_aquatik_laut.png"/>
+    </record>
+    <record id="tag_fam_floral_putih_bouquet" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_fam_floral_putih_bouquet.png"/>
+    </record>
+    <record id="tag_fam_floral_fruity" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_fam_floral_fruity.png"/>
+    </record>
+    <record id="tag_fam_fruity" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_fam_fruity.png"/>
+    </record>
+    <record id="tag_fam_gourmand" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_fam_gourmand.png"/>
+    </record>
+    <record id="tag_fam_woody" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_fam_woody.png"/>
+    </record>
+    <record id="tag_fam_amber_oriental" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_fam_amber_oriental.png"/>
+    </record>
+    <record id="tag_fam_musk_powdery" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_fam_musk_powdery.png"/>
+    </record>
+    <record id="tag_fam_aromatic_herbal" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_fam_aromatic_herbal.png"/>
+    </record>
+    <record id="tag_fam_spicy_leather" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_fam_spicy_leather.png"/>
+    </record>
+    <record id="tag_fam_attar_oud" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_fam_attar_oud.png"/>
+    </record>
+    <record id="tag_fam_laundry_clean" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_fam_laundry_clean.png"/>
+    </record>
+    <record id="tag_fam_bibit_konsentrat" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_fam_bibit_konsentrat.png"/>
+    </record>
+    <record id="tag_gen_wanita" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_gen_wanita.png"/>
+    </record>
+    <record id="tag_gen_pria" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_gen_pria.png"/>
+    </record>
+    <record id="tag_gen_unisex" model="product.tag">
+        <field name="name">⚧ Unisex</field>
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_gen_unisex.png"/>
+    </record>
+    <record id="tag_conc_extrait" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_conc_extrait.png"/>
+    </record>
+    <record id="tag_conc_edp" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_conc_edp.png"/>
+    </record>
+    <record id="tag_conc_edt" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_conc_edt.png"/>
+    </record>
+    <record id="tag_conc_edc" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_conc_edc.png"/>
+    </record>
+    <record id="tag_conc_body_mist" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_conc_body_mist.png"/>
+    </record>
+    <record id="tag_time_pagi" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_time_pagi.png"/>
+    </record>
+    <record id="tag_time_siang" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_time_siang.png"/>
+    </record>
+    <record id="tag_time_malam" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_time_malam.png"/>
+    </record>
+    <record id="tag_time_kantor" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_time_kantor.png"/>
+    </record>
+    <record id="tag_time_sehari_hari" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_time_sehari_hari.png"/>
+    </record>
+    <record id="tag_time_hangout" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_time_hangout.png"/>
+    </record>
+    <record id="tag_time_kencan" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_time_kencan.png"/>
+    </record>
+    <record id="tag_time_formal" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_time_formal.png"/>
+    </record>
+    <record id="tag_time_olahraga" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_time_olahraga.png"/>
+    </record>
+    <record id="tag_time_ibadah" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_time_ibadah.png"/>
+    </record>
+    <record id="tag_time_workshop_produksi" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_time_workshop_produksi.png"/>
+    </record>
+    <record id="tag_season_semi" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_season_semi.png"/>
+    </record>
+    <record id="tag_season_panas" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_season_panas.png"/>
+    </record>
+    <record id="tag_season_hujan" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_season_hujan.png"/>
+    </record>
+    <record id="tag_season_dingin" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_season_dingin.png"/>
+    </record>
+    <record id="tag_note_top" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_note_top.png"/>
+    </record>
+    <record id="tag_note_heart" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_note_heart.png"/>
+    </record>
+    <record id="tag_note_base" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_note_base.png"/>
+    </record>
+    <record id="tag_mat_musk" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_musk.png"/>
+    </record>
+    <record id="tag_mat_jasmine" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_jasmine.png"/>
+    </record>
+    <record id="tag_mat_bergamot" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_bergamot.png"/>
+    </record>
+    <record id="tag_mat_amber" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_amber.png"/>
+    </record>
+    <record id="tag_mat_rose" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_rose.png"/>
+    </record>
+    <record id="tag_mat_vanilla" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_vanilla.png"/>
+    </record>
+    <record id="tag_mat_woody_accord" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_woody_accord.png"/>
+    </record>
+    <record id="tag_mat_citrus_accord" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_citrus_accord.png"/>
+    </record>
+    <record id="tag_mat_cedar" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_cedar.png"/>
+    </record>
+    <record id="tag_mat_sandalwood" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_sandalwood.png"/>
+    </record>
+    <record id="tag_mat_pear" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_pear.png"/>
+    </record>
+    <record id="tag_mat_lemon" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_lemon.png"/>
+    </record>
+    <record id="tag_mat_peach" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_peach.png"/>
+    </record>
+    <record id="tag_mat_saffron" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_saffron.png"/>
+    </record>
+    <record id="tag_mat_oud" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_oud.png"/>
+    </record>
+    <record id="tag_mat_spices" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_spices.png"/>
+    </record>
+    <record id="tag_mat_raspberry" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_raspberry.png"/>
+    </record>
+    <record id="tag_mat_tonka" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_tonka.png"/>
+    </record>
+    <record id="tag_mat_lily" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_lily.png"/>
+    </record>
+    <record id="tag_mat_cardamom" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_cardamom.png"/>
+    </record>
+    <record id="tag_mat_lavender" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_lavender.png"/>
+    </record>
+    <record id="tag_mat_leather" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_leather.png"/>
+    </record>
+    <record id="tag_mat_marine_sea_notes" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_marine_sea_notes.png"/>
+    </record>
+    <record id="tag_mat_pink_pepper" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_pink_pepper.png"/>
+    </record>
+    <record id="tag_mat_mandarin" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_mandarin.png"/>
+    </record>
+    <record id="tag_mat_green_notes" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_green_notes.png"/>
+    </record>
+    <record id="tag_mat_apple" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_apple.png"/>
+    </record>
+    <record id="tag_mat_iris" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_iris.png"/>
+    </record>
+    <record id="tag_mat_caramel" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_caramel.png"/>
+    </record>
+    <record id="tag_mat_white_musk" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_white_musk.png"/>
+    </record>
+    <record id="tag_mat_patchouli" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_patchouli.png"/>
+    </record>
+    <record id="tag_mat_coffee" model="product.tag">
+        <field name="image" type="bytes" file="alkaff_catalog/static/icon/tag_mat_coffee.png"/>
+    </record>
+</odoo>

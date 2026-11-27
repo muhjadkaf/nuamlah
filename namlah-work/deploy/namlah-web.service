@@ -1,0 +1,16 @@
+[Unit]
+Description=Namlah Flutter Web (app.lokal.or.id) static server + Odoo proxy
+After=network.target odoo-nml.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/mintbag/namlah-web
+Environment=NAMLAH_WEB_PORT=8085
+Environment=NAMLAH_WEB_WWW=/home/mintbag/namlah-web/www
+Environment=NAMLAH_WEB_UPSTREAM=http://127.0.0.1:8071
+ExecStart=/usr/bin/python3 /home/mintbag/namlah-web/serve.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

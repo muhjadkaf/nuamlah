@@ -1,0 +1,45 @@
+{
+  "vendor": {
+    "name": "Toko Harli (Harli Home Cook)",
+    "ref": "TOKO-HARLI",
+    "is_company": true,
+    "supplier_rank": 1,
+    "street": "Jl. Gajah Mada No. 267 Lantai 2",
+    "street2": "Depan Gedung Telkom, sebelah Pasar Pelita, sebelum Conato",
+    "city": "Jember",
+    "zip": "68131",
+    "phone": "0331-424222",
+    "mobile": "081 750 750 50",
+    "x_namlah_partner_kind": "toko_jastip",
+    "x_jastip_chain": "other",
+    "x_jastip_store_code": "TOKO-HARLI-JBR",
+    "_comment": "Toko kebutuhan rumah tangga & bahan kue/roti (Jember). Sumber: facebook.com/TokoHarli & facebook.com/HarliHomeCook, instagram.com/harlihomecook (1486 flw), x.com/HarliHomeCook, shopee.co.id/harlichan. Toko BELUM memberi izin kerja sama — partner dibuat NONAKTIF (x_jastip_active=false, permit='none') sampai izin lisan/tertulis/MOU tercatat di menu Jastip. Email & GPS belum diketahui."
+  },
+  "_notes": [
+    "Data dikumpulkan 18 Nov 2026 HANYA dari postingan publik (Facebook/X/IG/Shopee). Tidak ada katalog/pricelist resmi dari toko.",
+    "Sebagian besar harga berasal dari postingan 2019 — SUDAH USANG, hanya patokan. Harga promo 2022-2024 lebih relevan tapi tetap perlu konfirmasi ke toko (0331-424222).",
+    "Produk masuk sebagai x_namlah.product.submission (kind=jastip, status=pending) — menunggu validasi Ratu sebelum tampil di katalog.",
+    "Produk yang diketahuidijual tetapi TANPA harga tercantum (tidak dimasukkan): susu segar/UHT, gula, baking soda, tepung premiks/premix, mentega, isian/filling roti, ragi instan, detergen, sabun, shampoo, minyak goreng/masakan, saus tomat ABC jerigen 5kg, Lifebuoy Hand Sanitizer 4L, tepung Segitiga Biru 25kg (promo Okt-Nov 2025), Oatside varian lain (mulai Rp 3.000-an eceran)."
+  ],
+  "products": [
+    { "name": "Tepung Terigu Cakra Kembar 1kg", "price": 9900, "uom": "Unit", "category_text": "Kebutuhan Dapur > Bahan Roti & Kue > Tepung", "source": "https://www.facebook.com/HarliHomeCook/photos/1984074458368751/", "price_date": "2019-04-26", "stale": true },
+    { "name": "Tepung Terigu Kunci Biru 1kg", "price": 8900, "uom": "Unit", "category_text": "Kebutuhan Dapur > Bahan Roti & Kue > Tepung", "source": "https://www.facebook.com/HarliHomeCook/photos/1984074458368751/", "price_date": "2019-04-26", "stale": true, "note": "Post X mencantumkan Rp 9.100 — verifikasi." },
+    { "name": "Tepung Terigu Segitiga Biru 1kg", "price": 9400, "uom": "Unit", "category_text": "Kebutuhan Dapur > Bahan Roti & Kue > Tepung", "source": "https://www.facebook.com/HarliHomeCook/photos/1984074458368751/", "price_date": "2019-04-26", "stale": true },
+    { "name": "Tepung Terigu Kunci Biru 25kg", "price": 164800, "uom": "Karung", "category_text": "Kebutuhan Dapur > Bahan Roti & Kue > Tepung", "source": "https://www.facebook.com/HarliHomeCook/photos/1984074458368751/", "price_date": "2019-04-26", "stale": true },
+    { "name": "Tepung Terigu Cakra Kembar 25kg (sak)", "price": 250000, "uom": "Sak", "category_text": "Kebutuhan Dapur > Bahan Roti & Kue > Tepung", "source": "https://www.facebook.com/groups/710809035662100/posts/6307985369277744/", "price_date": "2019-05-04", "stale": true, "note": "Promo \"10.000/kg\"." },
+    { "name": "Blue Band Margarin Serba Guna 1kg", "price": 22800, "uom": "Unit", "category_text": "Kebutuhan Dapur > Bahan Roti & Kue > Keju & Mentega", "source": "https://www.facebook.com/HarliHomeCook/photos/1999407460168784/", "price_date": "2019-05-06", "stale": true, "note": "Post X mencantumkan Rp 22.100 — verifikasi." },
+    { "name": "Blue Band Margarin Serba Guna 500gr", "price": 11400, "uom": "Unit", "category_text": "Kebutuhan Dapur > Bahan Roti & Kue > Keju & Mentega", "source": "https://www.facebook.com/HarliHomeCook/photos/1999407460168784/", "price_date": "2019-05-06", "stale": true },
+    { "name": "Blue Band Margarin Serba Guna 250gr", "price": 5900, "uom": "Unit", "category_text": "Kebutuhan Dapur > Bahan Roti & Kue > Keju & Mentega", "source": "https://www.facebook.com/HarliHomeCook/photos/1999407460168784/", "price_date": "2019-05-06", "stale": true, "note": "Post X mencantumkan Rp 5.700 — verifikasi." },
+    { "name": "Amanda Margarin 1kg", "price": 10200, "uom": "Unit", "category_text": "Kebutuhan Dapur > Bahan Roti & Kue > Keju & Mentega", "source": "https://www.facebook.com/HarliHomeCook/photos/1999407460168784/", "price_date": "2019-05-06", "stale": true },
+    { "name": "MamaSuka Pancake Mix 190gr", "price": 10000, "uom": "Unit", "category_text": "Kebutuhan Dapur > Bahan Roti & Kue > Tepung", "source": "https://www.facebook.com/HarliHomeCook/photos/tepung-pancake-mix-mamasuka-190gram-harga-rp-10000mamasuka-pancake-mix-merupakan/6084061715036651/", "price_date": "2020-01-01", "stale": true, "note": "Tanggal post tidak pasti (~2020)." },
+    { "name": "Kecap ABC Jerigen 6kg", "price": 106800, "uom": "Jerigen", "category_text": "Kebutuhan Dapur > Bumbu & Pelengkap Masakan", "source": "https://www.facebook.com/TokoHarli/posts/murah-harga-bersaing-untuk-pengusaha-kuliner-kecap-abc-jerigen-6-kg-rp-106800-sa/1921552061234608/", "price_date": "2022-01-01", "stale": true, "note": "Target: pengusaha kuliner." },
+    { "name": "Sambal ABC Jerigen 5,7kg", "price": 107800, "uom": "Jerigen", "category_text": "Kebutuhan Dapur > Bumbu & Pelengkap Masakan", "source": "https://www.facebook.com/TokoHarli/posts/murah-harga-bersaing-untuk-pengusaha-kuliner-kecap-abc-jerigen-6-kg-rp-106800-sa/1921552061234608/", "price_date": "2022-01-01", "stale": true, "note": "Target: pengusaha kuliner." },
+    { "name": "Lee Kum Kee Saus Plum (Plum Sauce) Kaleng 2,31kg", "price": 161000, "uom": "Kaleng", "category_text": "Kebutuhan Dapur > Bumbu & Pelengkap Masakan", "source": "https://www.facebook.com/TokoHarli/posts/lee-kum-kee-saus-plum-231kg-sauce-kalengharga-rp-161000toko-harlijl-gajah-mada-2/733086665524693/", "price_date": "2023-01-01", "stale": true },
+    { "name": "Winchees Gold Keju 2kg", "price": 96500, "uom": "Unit", "category_text": "Kebutuhan Dapur > Bahan Roti & Kue > Keju & Mentega", "source": "https://www.facebook.com/TokoHarli/", "price_date": "2024-01-01", "stale": true, "note": "Tanggal post tidak pasti." },
+    { "name": "Oatside Oat Milk Chocolate Hazelnut 1L", "price": 48000, "uom": "Pouch 1L", "category_text": "Minuman > Produk Olahan Susu > Susu Cair", "source": "https://www.facebook.com/TokoHarli/posts/skd-oatside-oat-milk-chocolate-hazelnut-1literharga-rp-48000harga-promo-sisa-4pc/729787922521234/", "price_date": "2024-01-01", "stale": true, "note": "Harga promo sisa 4 pcs." },
+    { "name": "Keripik Lumba-Lumba Pisang Asin 300gr", "price": 3000, "uom": "Unit", "category_text": "Makanan > Makanan Ringan > Keripik & Kerupuk", "source": "https://www.facebook.com/TokoHarli/", "price_date": "2024-01-01", "stale": true, "note": "Tanggal post tidak pasti." },
+    { "name": "Sunbay Susu Evaporasi 380gr", "price": 9000, "uom": "Kaleng", "category_text": "Minuman > Produk Olahan Susu > Susu Cair", "source": "https://www.facebook.com/TokoHarli/posts/rp-9000exp-15-desember-2022sunbay-susu-lemak-nabati-evaporasi-380grsusu-evaporas/493511359482226/", "price_date": "2022-12-01", "stale": true, "note": "Exp 15 Des 2022 — harga/stok nyaris pasti berubah." },
+    { "name": "Bernadi Two Go Beef Burger 140gr", "price": 22000, "uom": "Unit", "category_text": "Makanan > Daging & Olahan", "source": "https://www.facebook.com/TokoHarli/posts/bernadi-two-go-beef-burger-140gramharga-rp-22000toko-harlijl-gajah-mada-267-lant/733093502190676/", "price_date": "2023-10-01", "stale": true },
+    { "name": "Prochiz Slice 10s", "price": 13000, "uom": "Unit", "category_text": "Kebutuhan Dapur > Bahan Roti & Kue > Keju & Mentega", "source": "https://www.scribd.com/document/1011550210/Detail-Pembelian-1-Oct-2024-25-Oct-2024", "price_date": "2024-10-15", "stale": true, "note": "Sumber: dokumen pembelian pihak ketiga (bukan post resmi toko) — verifikasi ke toko." }
+  ]
+}

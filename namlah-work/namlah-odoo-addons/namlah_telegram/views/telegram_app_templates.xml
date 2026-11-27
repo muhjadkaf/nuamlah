@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="mini_app" name="Namlah Telegram Mini App">
+        <html lang="id">
+        <head>
+            <meta charset="utf-8"/>
+            <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+            <title>Namlah — Superapp Lokal</title>
+            <script src="https://telegram.org/js/telegram-web-app.js"></script>
+            <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+            <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+            <style>
+                :root {
+                    --ink: #0f172a; --sky: #0284c7; --sky-soft: #e0f2fe;
+                    --ok: #166534; --ok-soft: #f0fdf4; --muted: #71717a; --line: #e4e4e7;
+                }
+                * { box-sizing: border-box; margin: 0; padding: 0; }
+                body { font-family: Arial, Helvetica, sans-serif; background: #f4f4f5; color: var(--ink); padding-bottom: 76px; }
+                header { background: var(--ink); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20; }
+                header small { color: #38bdf8; letter-spacing: 2px; font-size: 10px; text-transform: uppercase; display: block; }
+                header h1 { font-size: 17px; margin-top: 2px; }
+                .banner { background: var(--sky-soft); color: #075985; font-size: 12px; padding: 8px 16px; border-bottom: 1px solid #bae6fd; display: none; }
+                .banner a { color: #075985; font-weight: 800; }
+                main { padding: 12px 12px 90px; }
+                .section { display: none; }
+                .section.active { display: block; }
+                h2 { font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 14px 2px 8px; }
+                .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+                .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+                .card .name { font-size: 13px; font-weight: 700; line-height: 1.35; min-height: 36px; }
+                .card .code { font-size: 10px; color: var(--muted); }
+                .card .price { font-size: 15px; font-weight: 800; color: var(--sky); margin-top: 2px; }
+                .card .stock { font-size: 10px; color: var(--muted); }
+                .addbtn { margin-top: 6px; background: var(--ink); color: #fff; border: 0; border-radius: 10px; padding: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+                .addbtn:disabled { background: #a1a1aa; }
+                .cartfab { position: fixed; right: 14px; bottom: 150px; z-index: 30; background: var(--sky); color: #fff; border: 0; border-radius: 999px; padding: 12px 18px; font-size: 13px; font-weight: 800; box-shadow: 0 6px 20px rgba(2,132,199,.4); cursor: pointer; display: none; }
+                .cartdrawer { display: none; position: fixed; inset-inline: 0; bottom: 0; z-index: 40; background: #fff; border-radius: 18px 18px 0 0; border-top: 1px solid var(--line); max-height: 70vh; overflow: auto; padding: 16px; }
+                .cartdrawer.open { display: block; }
+                .citem { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+                .citem button { border: 0; background: #fee2e2; color: #b91c1c; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+                .incdec button { border: 0; background: #e4e4e7; color: #0f172a; border-radius: 8px; padding: 4px 10px; cursor: pointer; margin-right: 4px; }
+                .checkout { width: 100%; margin-top: 12px; background: var(--ok); color: #fff; border: 0; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; }
+                .checkout:disabled { background: #a1a1aa; }
+                .order { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--sky); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px; }
+                .order b { font-size: 14px; }
+                .badge { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--sky-soft); color: #075985; margin-left: 6px; }
+                .badge.sale, .badge.done, .badge.sent { background: #dcfce7; color: #166534; }
+                .badge.cancel { background: #fee2e2; color: #b91c1c; }
+                #map { height: 380px; border-radius: 14px; border: 1px solid var(--line); }
+                .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 12px; z-index: 50; display: none; max-width: 90vw; text-align: center; }
+                nav { position: fixed; bottom: 0; inset-inline: 0; z-index: 20; display: flex; background: #fff; border-top: 1px solid var(--line); }
+                nav button { flex: 1; border: 0; background: none; padding: 10px 4px 14px; font-size: 11px; color: var(--muted); cursor: pointer; }
+                nav button.active { color: var(--sky); font-weight: 800; }
+                nav button .ico { display: block; font-size: 18px; margin-bottom: 2px; }
+                .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 30px 10px; }
+                .np { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 12px; padding: 12px; font-size: 12px; line-height: 1.6; }
+                .np a { color: #0284c7; font-weight: 700; }
+            </style>
+        </head>
+        <body>
+            <header>
+                <small>Namlah Superapp</small>
+                <h1>Belanja Produk Lokal</h1>
+            </header>
+            <div class="banner" id="bannerNotLinked">Akun Telegram Anda belum terhubung ke Namlah. <a href="/namlah/telegram/link" target="_blank" rel="noopener" onclick="var tg = window.Telegram; if (tg) { tg.WebApp.openLink(window.location.origin + '/namlah/telegram/link'); return false; }">Hubungkan sekarang →</a></div>
+
+            <main>
+                <section class="section active" id="tab-katalog">
+                    <h2>Katalog</h2>
+                    <div class="grid" id="productGrid"><div class="empty">Memuat katalog…</div></div>
+                </section>
+                <section class="section" id="tab-pesanan">
+                    <h2>Pesanan Saya</h2>
+                    <div id="orderList"><div class="empty">Memuat…</div></div>
+                </section>
+                <section class="section" id="tab-peta">
+                    <h2>Peta Koloni</h2>
+                    <div id="map"></div>
+                    <p style="font-size:11px;color:var(--muted);margin-top:8px;">Ketuk marker untuk melihat nama koloni.</p>
+                </section>
+            </main>
+
+            <button type="button" class="cartfab" id="cartFab">Keranjang (<span id="cartCount">0</span>)</button>
+
+            <div class="cartdrawer" id="cartDrawer">
+                <h2 style="margin-top:0;">Keranjang</h2>
+                <div id="cartItems"></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-weight:800;"><span>Total</span><span id="cartTotal">Rp 0</span></div>
+                <textarea id="note" placeholder="Catatan untuk penjual (opsional)" style="width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;min-height:56px;"></textarea>
+                <button type="button" class="checkout" id="checkoutBtn">Pesan Sekarang</button>
+                <button type="button" id="closeCart" style="width:100%;margin-top:8px;background:transparent;border:0;color:var(--muted);padding:8px;">Tutup</button>
+            </div>
+
+            <div class="toast" id="toast"></div>
+
+            <nav>
+                <button type="button" class="active" data-tab="tab-katalog"><span class="ico">🛒</span>Katalog</button>
+                <button type="button" data-tab="tab-pesanan"><span class="ico">📦</span>Pesanan</button>
+                <button type="button" data-tab="tab-peta"><span class="ico">🗺️</span>Peta</button>
+            </nav>
+
+            <script>
+            //<![CDATA[
+            var tg = window.Telegram && window.Telegram.WebApp;
+            if (tg) { tg.ready(); tg.expand(); }
+            var INIT_DATA = (tg && tg.initData) ? tg.initData : '';
+            var state = { products: [], cart: JSON.parse(localStorage.getItem('namlah_cart') || '[]'), linked: false, map: null };
+
+            const $ = (s) => document.querySelector(s);
+            const $$ = (s) => document.querySelectorAll(s);
+            const fmt = (n) => 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            const api = (path, body) => fetch(path, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(Object.assign({ init_data: INIT_DATA }, body || {})),
+            }).then(r => r.json());
+            const toast = (msg, ms) => { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, ms || 3200); };
+            const escapeHtml = (s) => { const d = document.createElement('div'); d.textContent = String(s == null ? '' : s); return d.innerHTML; };
+
+            $$('nav button').forEach(btn => btn.addEventListener('click', () => {
+                $$('nav button').forEach(b => b.classList.remove('active'));
+                $$('.section').forEach(s => s.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+                if (btn.dataset.tab === 'tab-pesanan') loadOrders();
+                if (btn.dataset.tab === 'tab-peta') loadMap();
+                if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+            }));
+
+            async function loadCatalog() {
+                const data = await api('/namlah/telegram/app/api/catalog');
+                state.products = data.products || [];
+                const grid = $('#productGrid');
+                if (!state.products.length) { grid.innerHTML = '<div class="empty">Katalog masih kosong.</div>'; return; }
+                grid.innerHTML = state.products.map(p => `
+                    <div class="card" data-id="${p.id}">
+                        <div class="name">${escapeHtml(p.name)}</div>
+                        <div class="code">${escapeHtml(p.code)}</div>
+                        <div class="price">${fmt(p.price)}</div>
+                        <div class="stock">${escapeHtml(p.categ || '')} · ${escapeHtml(p.uom)}${p.qty > 0 ? ' · stok ' + p.qty : ''}</div>
+                        <button type="button" class="addbtn" data-add="${p.id}">+ Keranjang</button>
+                    </div>`).join('');
+                grid.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => addToCart(+b.dataset.add, 1)));
+            }
+
+            const saveCart = () => localStorage.setItem('namlah_cart', JSON.stringify(state.cart));
+            const cartQty = () => state.cart.reduce((a, c) => a + c.qty, 0);
+            const cartTotal = () => state.cart.reduce((a, c) => a + c.qty * c.price, 0);
+            function addToCart(id, qty) {
+                const p = state.products.find(x => x.id === id); if (!p) return;
+                const item = state.cart.find(x => x.id === id);
+                if (item) item.qty += qty; else state.cart.push({ id, name: p.name, price: p.price, qty });
+                saveCart(); renderCart(); toast('Ditambahkan ke keranjang');
+            }
+            function renderCart() {
+                $('#cartFab').style.display = cartQty() > 0 ? 'block' : 'none';
+                $('#cartCount').textContent = cartQty();
+                $('#cartTotal').textContent = fmt(cartTotal());
+                const box = $('#cartItems');
+                if (!state.cart.length) { box.innerHTML = '<div class="empty">Keranjang kosong.</div>'; return; }
+                box.innerHTML = state.cart.map(c => `
+                    <div class="citem">
+                        <span>${escapeHtml(c.name)} × ${c.qty}<br/><small>${fmt(c.price * c.qty)}</small></span>
+                        <span class="incdec"><button type="button" data-inc="${c.id}">+</button><button type="button" data-dec="${c.id}">−</button><button type="button" data-del="${c.id}">Hapus</button></span>
+                    </div>`).join('');
+                box.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => changeQty(+b.dataset.inc, 1)));
+                box.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => changeQty(+b.dataset.dec, -1)));
+                box.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => removeItem(+b.dataset.del)));
+            }
+            function changeQty(id, delta) { const item = state.cart.find(c => c.id === id); if (!item) return; item.qty += delta; if (item.qty <= 0) state.cart = state.cart.filter(c => c.id !== id); saveCart(); renderCart(); }
+            function removeItem(id) { state.cart = state.cart.filter(c => c.id !== id); saveCart(); renderCart(); }
+            $('#cartFab').addEventListener('click', () => $('#cartDrawer').classList.add('open'));
+            $('#closeCart').addEventListener('click', () => $('#cartDrawer').classList.remove('open'));
+
+            $('#checkoutBtn').addEventListener('click', async () => {
+                if (!state.cart.length) return toast('Keranjang kosong');
+                $('#checkoutBtn').disabled = true; $('#checkoutBtn').textContent = 'Memproses…';
+                try {
+                    const res = await api('/namlah/telegram/app/api/checkout', {
+                        items: state.cart.map(c => ({ product_id: c.id, qty: c.qty })),
+                        note: $('#note').value,
+                    });
+                    if (res.ok) {
+                        state.cart = []; saveCart(); renderCart();
+                        $('#note').value = ''; $('#cartDrawer').classList.remove('open');
+                        toast('Pesanan ' + res.order_name + ' tercatat!', 4000);
+                        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+                    } else {
+                        toast(res.error || 'Gagal membuat pesanan');
+                    }
+                } catch (e) { toast('Gagal terhubung. Coba lagi.'); }
+                $('#checkoutBtn').disabled = false; $('#checkoutBtn').textContent = 'Pesan Sekarang';
+            });
+
+            async function loadOrders() {
+                const box = $('#orderList'); box.innerHTML = '<div class="empty">Memuat…</div>';
+                const data = await api('/namlah/telegram/app/api/orders');
+                if (!data.linked) { box.innerHTML = '<div class="np">Akun belum terhubung. <a href="/namlah/telegram/link" target="_blank" rel="noopener" onclick="if (window.Telegram && window.Telegram.WebApp) { Telegram.WebApp.openLink(window.location.origin + \'/namlah/telegram/link\'); return false; }">Hubungkan Telegram Anda</a> untuk melihat pesanan.</div>'; return; }
+                if (!data.orders.length) { box.innerHTML = '<div class="empty">Belum ada pesanan.</div>'; return; }
+                box.innerHTML = data.orders.map(o => `
+                    <div class="order">
+                        <b>${escapeHtml(o.name)}</b><span class="badge ${escapeHtml(o.state_key)}">${escapeHtml(o.state)}</span>
+                        <div style="margin-top:4px;color:#71717a;font-size:11px;">${escapeHtml(o.date)} · ${o.lines.length} jenis item</div>
+                        ${o.lines.map(l => `<div style="font-size:12px;">• ${escapeHtml(l.name)} × ${l.qty}</div>`).join('')}
+                        <div style="margin-top:6px;font-weight:800;">${fmt(o.total)}</div>
+                    </div>`).join('');
+            }
+
+            async function loadMap() {
+                if (state.map) { state.map.invalidateSize(); return; }
+                const data = await api('/namlah/telegram/app/api/koloni');
+                const map = L.map('map').setView([-8.17, 113.70], 11);
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+                (data.koloni || []).forEach(k => {
+                    L.marker([k.lat, k.lng]).addTo(map).bindPopup('<b>' + escapeHtml(k.name) + '</b><br/>' + escapeHtml(k.code) + (k.street ? '<br/>' + escapeHtml(k.street) : ''));
+                });
+                state.map = map;
+            }
+
+            (async function boot() {
+                const status = await api('/namlah/telegram/app/api/status');
+                state.linked = !!status.linked;
+                if (!state.linked) $('#bannerNotLinked').style.display = 'block';
+                await loadCatalog();
+                renderCart();
+            })();
+            //]]>
+            </script>
+        </body>
+        </html>
+    </template>
+</odoo>

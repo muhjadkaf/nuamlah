@@ -1,0 +1,670 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <!-- ================================================= bubble pesan -->
+    <t t-name="namlah_discuss.KomunitasLivekitTile">
+        <div class="nk_call_tile" t-att-class="{ 'nk_call_tile_self': this.props.participant.isSelf }">
+            <video t-if="this.props.participant.isVideo" class="nk_call_tile_video" t-att-muted="this.props.participant.isSelf" t-ref="this.videoRef" playsinline="true" autoplay="true"/>
+            <div t-else="" class="nk_call_tile_avatar"><t t-esc="this.initials()"/></div>
+            <audio t-if="!this.props.participant.isSelf" t-ref="this.audioRef" autoplay="true"/>
+            <div class="nk_call_tile_name" t-esc="this.name"/>
+            <div class="nk_call_tile_state">
+                <span t-if="this.props.participant.isMuted" class="nk_call_tile_badge" title="Mic off"><i class="fa fa-microphone-slash"/></span>
+            </div>
+        </div>
+    </t>
+    <t t-name="namlah_discuss.KomunitasMessageBubble">
+        <div class="nk_msg" t-att-class="{ 'nk_msg_self': message.isSelf }">
+            <div class="nk_avatar" t-att-style="'background:' + this.avatarColor(message.author)">
+                <t t-esc="this.initialsOf(message.author)"/>
+            </div>
+            <div class="nk_bubble">
+                <div class="nk_bubble_head">
+                    <span class="nk_bubble_author" t-esc="message.author"/>
+                    <span class="nk_bubble_time" t-esc="this.formatDateTime(message.date)"/>
+                </div>
+                <div class="nk_bubble_body" t-if="message.bodyText" t-esc="message.bodyText"/>
+                <div t-if="message.attachments and message.attachments.length" class="nk_msg_attachments">
+                    <t t-foreach="message.attachments" t-as="att" t-key="att.id">
+                        <a t-if="att.isImage" class="nk_attach_img" t-att-href="att.imageUrl" target="_blank" rel="noopener">
+                            <img t-att-src="att.imageUrl" t-att-alt="att.name" loading="lazy"/>
+                        </a>
+                        <a t-else="" class="nk_attach_file" t-att-href="att.url" target="_blank" rel="noopener">
+                            <i class="fa fa-paperclip"/> <span t-esc="att.name"/>
+                        </a>
+                    </t>
+                </div>
+                <div class="nk_bubble_actions">
+                    <button class="nk_action_btn" t-att-class="{ 'nk_action_active': message.liked }"
+                        t-on-click="() => this.toggleMessageLike(message)" title="Suka">
+                        <span class="nk_like_icon"> </span>
+                        <span t-if="message.likeCount" t-esc="message.likeCount"/>
+                    </button>
+                    <button class="nk_action_btn" t-on-click="() => this.openThread(message)" title="Balas / lihat thread">
+                        <i class="fa fa-comment-o"/>
+                        <span t-if="message.replies" t-esc="message.replies"/>
+                        <span t-else="" class="nk_action_hint">Balas</span>
+                    </button>
+                    <button t-if="message.isSelf" class="nk_action_btn nk_action_danger" t-on-click="() => this.deleteMessage(message)" title="Hapus pesan">
+                        <i class="fa fa-trash-o"/>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- ============================================== panel chat kanan -->
+    <t t-name="namlah_discuss.KomunitasChatPane">
+        <div class="nk_chat d-flex flex-column h-100">
+            <div class="nk_chat_head d-flex align-items-center gap-2 px-3">
+                <button class="nk_back_btn btn nk_icon_ghost" t-on-click="() => this.closeSelectedChannel()" title="Kembali ke daftar"><i class="fa fa-arrow-left"/></button>
+                <div class="nk_avatar nk_avatar_lg" t-att-style="'background:' + this.avatarColor(this.state.selectedChannel.name)">
+                    <t t-esc="this.initialsOf(this.state.selectedChannel.name)"/>
+                </div>
+                <div class="nk_chat_head_info min-w-0">
+                    <div class="nk_chat_title">
+                        <span t-if="this.state.selectedChannel.channelType === 'chat'">@</span><span t-else="">#</span><t t-esc="this.state.selectedChannel.name"/>
+                        <span t-if="this.state.selectedChannel.isReadonly" class="nk_chip nk_chip_readonly" title="Channel read-only"><i class="fa fa-bullhorn"/> READ-ONLY</span>
+                    </div>
+                    <div class="nk_chat_sub">
+                        <span t-if="this.state.selectedChannel.description" t-esc="this.state.selectedChannel.description"/>
+                        <span t-else=""><t t-esc="this.state.selectedChannel.memberCount"/> anggota</span>
+                    </div>
+                </div>
+                <div class="ms-auto d-flex align-items-center gap-2 flex-wrap justify-content-end">
+                    <button class="nk_call_btn nk_call_btn_labeled" t-att-class="{ 'nk_call_btn_active': this.state.lkRoomActive and !this.state.lkCallOpen }" t-on-click="() => this.toggleLivekitCall('voice')" t-att-title="this.state.lkRoomActive and !this.state.lkCallOpen ? 'Gabung panggilan suara (' + this.state.lkRoomCount + ' peserta)' : 'Mulai/Gabung panggilan suara'">
+                        <i class="fa fa-phone"/><span class="nk_call_btn_text">Telepon</span>
+                        <span t-if="this.state.lkRoomActive and !this.state.lkCallOpen and this.state.lkRoomCount" class="nk_call_badge" t-esc="this.state.lkRoomCount"/>
+                    </button>
+                    <button class="nk_call_btn nk_call_btn_labeled" t-att-class="{ 'nk_call_btn_active': this.state.lkRoomActive and !this.state.lkCallOpen }" t-on-click="() => this.toggleLivekitCall('video')" t-att-title="this.state.lkRoomActive and !this.state.lkCallOpen ? 'Gabung video call (' + this.state.lkRoomCount + ' peserta)' : 'Mulai/Gabung video call'">
+                        <i class="fa fa-video-camera"/><span class="nk_call_btn_text">Video</span>
+                        <span t-if="this.state.lkRoomActive and !this.state.lkCallOpen and this.state.lkRoomCount" class="nk_call_badge" t-esc="this.state.lkRoomCount"/>
+                    </button>
+                    <button class="nk_call_btn" t-on-click="() => this.copyGuestLink()" title="Salin tautan tamu"><i class="fa fa-share-alt"/></button>
+                    <button t-if="!this.state.selectedChannel.member" class="btn nk_primary_btn btn-sm" t-on-click="() => this.joinSelectedChannel()">Ikuti</button>
+                    <button t-elif="this.state.selectedChannel.member" class="btn nk_ghost_btn btn-sm" t-on-click="() => this.leaveSelectedChannel()">Keluar</button>
+                </div>
+            </div>
+
+            <!-- ============================ ruang panggilan channel (selalu ada) ============================ -->
+            <div t-if="this.state.lkCallOpen" class="nk_call_panel" t-att-class="{ 'nk_call_panel_voice': this.state.lkKind === 'voice', 'nk_call_panel_video': this.state.lkKind !== 'voice' }">
+                <div class="nk_call_head d-flex align-items-center gap-2">
+                    <div class="nk_call_avatar"><i t-att-class="this.state.lkKind === 'video' ? 'fa fa-video-camera' : 'fa fa-phone'"/></div>
+                    <div class="nk_call_head_text min-w-0">
+                        <div class="nk_call_title">
+                            <t t-if="this.state.lkKind === 'voice'">Panggilan Suara</t><t t-else="">Video Call</t>
+                            · <t t-if="this.state.selectedChannel.channelType === 'chat'">@</t><t t-else="">#</t><t t-esc="this.state.selectedChannel.name"/>
+                        </div>
+                        <div class="nk_call_sub"><t t-esc="this.state.lkParticipants.length"/> peserta · Ruang channel ini selalu tersedia</div>
+                    </div>
+                    <button class="nk_icon_ghost nk_call_close btn btn-sm ms-auto" t-on-click="() => this.leaveLivekitCall()" title="Keluar panggilan"><i class="fa fa-times"/></button>
+                </div>
+
+                <!-- Tampilan telepon (suara) -->
+                <div t-if="this.state.lkKind === 'voice'" class="nk_call_voice_stage">
+                    <div t-if="!this.state.lkParticipants.length" class="nk_call_voice_wait">
+                        <div class="nk_call_voice_ring"><i class="fa fa-phone"/></div>
+                        <div class="fw-bold mt-2">Menghubungkan…</div>
+                        <div class="text-muted small mt-1">Ruang <t t-if="this.state.selectedChannel.channelType === 'chat'">@</t><t t-else="">#</t><t t-esc="this.state.selectedChannel.name"/></div>
+                    </div>
+                    <div t-else="" class="nk_call_voice_people">
+                        <t t-foreach="this.state.lkParticipants" t-as="p" t-key="p.key">
+                            <div class="nk_call_voice_person" t-att-class="{ 'nk_call_voice_self': p.isSelf, 'nk_call_voice_muted': p.isMuted }">
+                                <div class="nk_call_voice_avatar"><t t-esc="p.initials"/></div>
+                                <div class="nk_call_voice_name" t-esc="p.name"/>
+                                <div class="nk_call_voice_state">
+                                    <i t-if="p.isMuted" class="fa fa-microphone-slash"/>
+                                    <i t-else="" class="fa fa-microphone"/>
+                                    <span t-if="p.isSelf" class="nk_call_voice_you">Anda</span>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <!-- hidden tiles for LiveKit audio track attachment -->
+                    <div style="display:none" aria-hidden="true">
+                        <t t-foreach="this.state.lkParticipants" t-as="p" t-key="'voice-' + p.key">
+                            <NamlahLivekitTile participant="p"/>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Tampilan conference (video) -->
+                <div t-else="" class="nk_call_tiles">
+                    <t t-if="!this.state.lkParticipants.length">
+                        <div class="nk_call_tile nk_call_tile_wait"><i class="fa fa-video-camera fa-2x"/><div class="mt-2 fw-bold">Menghubungkan…</div></div>
+                    </t>
+                    <t t-foreach="this.state.lkParticipants" t-as="p" t-key="p.key">
+                        <NamlahLivekitTile participant="p"/>
+                    </t>
+                </div>
+
+                <div class="nk_call_controls">
+                    <button class="nk_call_ctrl" t-att-class="{ 'nk_call_ctrl_active': this.state.lkLocalMicOn, 'nk_call_ctrl_muted': !this.state.lkLocalMicOn }" t-on-click="() => this.toggleLocalMic()" title="Mic"><i t-att-class="this.state.lkLocalMicOn ? 'fa fa-microphone' : 'fa fa-microphone-slash'"/></button>
+                    <button class="nk_call_ctrl" t-att-class="{ 'nk_call_ctrl_active': this.state.lkLocalCameraOn }" t-on-click="() => this.toggleLocalCamera()" t-att-title="this.state.lkKind === 'voice' ? 'Aktifkan kamera' : 'Kamera'"><i t-att-class="this.state.lkLocalCameraOn ? 'fa fa-video-camera' : 'fa fa-video-camera'"/></button>
+                    <button class="nk_call_end_btn" t-on-click="() => this.leaveLivekitCall()"><i class="fa fa-phone"/> Keluar</button>
+                </div>
+            </div>
+
+            <div t-if="!this.state.lkCallOpen and this.state.lkRoomActive" class="nk_call_live_banner px-3 py-2 d-flex align-items-center gap-2 flex-wrap">
+                <div class="nk_call_live_dot"/>
+                <div class="nk_call_live_text">
+                    <strong>Ruang panggilan aktif</strong>
+                    <span> · <t t-esc="this.state.lkRoomCount"/> peserta</span>
+                    <span t-if="this.state.lkRoomParticipants.some((p) => p.isGuest)" class="nk_call_live_guest"> · ada tamu di ruang</span>
+                </div>
+                <div class="ms-auto d-flex gap-2">
+                    <button class="btn nk_primary_btn btn-sm" t-on-click="() => this.toggleLivekitCall('voice')"><i class="fa fa-phone"/> Gabung Suara</button>
+                    <button class="btn nk_ghost_btn btn-sm" t-on-click="() => this.toggleLivekitCall('video')"><i class="fa fa-video-camera"/> Gabung Video</button>
+                </div>
+            </div>
+
+            <div t-if="!this.state.lkCallOpen and !this.state.lkRoomActive and this.state.selectedChannel.member" class="nk_call_room_bar px-3 py-2 d-flex align-items-center gap-2 flex-wrap">
+                <i class="fa fa-comments-o nk_call_room_icon"/>
+                <div class="nk_call_live_text min-w-0">
+                    <strong>Ruang Panggilan</strong>
+                    <span class="text-muted"> · <t t-if="this.state.selectedChannel.channelType === 'chat'">@</t><t t-else="">#</t><t t-esc="this.state.selectedChannel.name"/> selalu tersedia</span>
+                </div>
+                <div class="ms-auto d-flex gap-2">
+                    <button class="btn nk_ghost_btn btn-sm" t-on-click="() => this.toggleLivekitCall('voice')"><i class="fa fa-phone"/> Telepon</button>
+                    <button class="btn nk_ghost_btn btn-sm" t-on-click="() => this.toggleLivekitCall('video')"><i class="fa fa-video-camera"/> Video</button>
+                </div>
+            </div>
+
+            <div class="nk_chat_search px-3 py-2" t-if="this.state.selectedChannel.member">
+                <input type="text" class="form-control nk_member_search nk_chat_search_input" placeholder="Cari pesan di channel..." t-att-value="this.state.messageQuery" t-on-input="(ev) => this.state.messageQuery = ev.target.value"/>
+            </div>
+            <div class="nk_chat_body" t-ref="chatBody">
+                <div t-if="this.state.messagesLoading" class="nk_center"><i class="fa fa-spinner fa-spin fa-2x text-muted"/></div>
+                <div t-elif="!this.filteredMessages.length" class="nk_center nk_empty">
+                    <i t-att-class="this.state.messageQuery ? 'fa fa-search fa-2x' : 'fa fa-comments-o fa-2x'"/>
+                    <div t-if="this.state.messageQuery">
+                        <div class="fw-bold">Pesan tidak ditemukan</div>
+                        <div class="text-muted small">Coba kata kunci lain.</div>
+                    </div>
+                    <div t-elif="!this.state.selectedChannel.member">
+                        <div class="fw-bold">Kamu belum bergabung</div>
+                        <div class="text-muted small">Gabung channel ini dulu untuk melihat &amp; mengirim pesan.</div>
+                    </div>
+                    <div t-else="">
+                        <div class="fw-bold">Belum ada pesan</div>
+                        <div class="text-muted small">Jadilah yang pertama menulis.</div>
+                    </div>
+                </div>
+                <div t-else="" class="nk_messages">
+                    <t t-foreach="this.filteredMessages" t-as="message" t-key="message.id">
+                        <t t-call="namlah_discuss.KomunitasMessageBubble" message="message"/>
+                    </t>
+                </div>
+            </div>
+
+            <div t-if="this.canPostInChannel(this.state.selectedChannel)" class="nk_chat_composer px-3 py-2">
+                <div t-if="this.state.pendingAttachments.length" class="nk_pending_atts mb-2">
+                    <t t-foreach="this.state.pendingAttachments" t-as="att" t-key="att.id">
+                        <span class="nk_pending_att">
+                            <i t-att-class="att.isImage ? 'fa fa-image' : 'fa fa-paperclip'"/>
+                            <span class="nk_pending_att_name" t-esc="att.name"/>
+                            <button class="nk_pending_att_remove" t-on-click="() => this.removePendingAttachment(att.id)" title="Hapus lampiran"><i class="fa fa-times"/></button>
+                        </span>
+                    </t>
+                </div>
+                <div class="d-flex gap-2 align-items-end">
+                    <input type="file" class="d-none" t-ref="chatFile" multiple="true" t-on-change="(ev) => this.onChatFileChange(ev)"/>
+                    <button class="btn nk_icon_ghost nk_attach_btn" t-on-click="() => this.openChatFilePicker()" t-att-disabled="this.state.uploadingAttachment" title="Lampirkan file"><i t-att-class="this.state.uploadingAttachment ? 'fa fa-spinner fa-spin' : 'fa fa-paperclip'"/></button>
+                    <textarea class="form-control nk_composer_input" rows="1" placeholder="Tulis pesan  (Enter untuk kirim)"
+                        t-att-value="this.state.chatComposer" t-on-input="(ev) => this.state.chatComposer = ev.target.value" t-on-keydown="(ev) => this.onChatComposerKeydown(ev)"/>
+                    <button class="btn nk_send_btn" t-on-click="() => this.sendChatMessage()" title="Kirim"><i class="fa fa-paper-plane"/></button>
+                </div>
+            </div>
+            <div t-else="" class="nk_chat_composer_readonly px-3 py-2 text-center text-muted small">
+                <i class="fa fa-lock"/> Channel read-only   hanya admin/owner yang bisa menulis.
+            </div>
+        </div>
+    </t>
+
+    <!-- ======================================================= panel thread -->
+    <t t-name="namlah_discuss.KomunitasThreadPane">
+        <div class="nk_thread d-flex flex-column">
+            <div class="nk_thread_head d-flex align-items-center gap-2 px-3">
+                <i class="fa fa-comments-o"/>
+                <div class="fw-bold text-truncate">Balasan ke <t t-esc="this.state.threadParent.author"/></div>
+                <button class="btn nk_icon_ghost btn-sm ms-auto" t-on-click="() => this.closeThread()" title="Tutup"><i class="fa fa-times"/></button>
+            </div>
+            <div class="nk_thread_body">
+                <div class="nk_thread_parent">
+                    <t t-call="namlah_discuss.KomunitasMessageBubble" message="this.state.threadParent"/>
+                </div>
+                <div class="nk_thread_divider">Thread</div>
+                <div t-if="!this.state.threadMessages.length" class="text-muted small text-center py-3">Belum ada balasan.</div>
+                <t t-foreach="this.state.threadMessages" t-as="message" t-key="message.id">
+                    <t t-call="namlah_discuss.KomunitasMessageBubble" message="message"/>
+                </t>
+            </div>
+            <div class="nk_chat_composer d-flex gap-2 px-3 py-2">
+                <textarea class="form-control nk_composer_input" rows="1" placeholder="Tulis balasan  (Enter untuk kirim)"
+                    t-att-value="this.state.replyComposer" t-on-input="(ev) => this.state.replyComposer = ev.target.value" t-on-keydown="(ev) => this.onReplyComposerKeydown(ev)"/>
+                <button class="btn nk_send_btn" t-on-click="() => this.sendThreadMessage()" title="Kirim balasan"><i class="fa fa-paper-plane"/></button>
+            </div>
+        </div>
+    </t>
+
+    <!-- ============================================================ layout -->
+    <t t-name="namlah_discuss.Komunitas">
+        <div class="nk_root d-flex flex-column h-100" t-att-class="{ 'nk_has_selection': !!this.state.selectedChannel }">
+
+            <!-- header (menggantikan main navbar Odoo) -->
+            <header class="nk_header d-flex align-items-center gap-3 px-4">
+                <img class="nk_ant" src="/namlah_theme/static/src/img/ant.svg" alt="Komunitas Namlah"/>
+                <div class="nk_brand">
+                    <div class="nk_brand_title">KOMUNITAS <span>NAMLAH</span></div>
+                    <div class="nk_brand_sub">internal koloni</div>
+                </div>
+                <nav class="nk_menu_nav d-flex align-items-stretch gap-2 ms-4">
+                    <button class="nk_menu_pill nk_menu_pill_active" t-on-click="() => this.openApp('namlah_discuss.action_namlah_komunitas')"><i class="fa fa-home"/> Beranda</button>
+                    <button class="nk_menu_pill" t-on-click="() => this.openApp('mail.action_discuss')"><i class="fa fa-comments"/> Diskusi</button>
+                    <button class="nk_menu_pill" t-on-click="() => this.openApp('mail.discuss_channel_action')"><i class="fa fa-hashtag"/> Channels</button>
+                    <button class="nk_menu_pill" t-on-click="() => this.openApp('mail.discuss_call_history_action')"><i class="fa fa-phone"/> Call History</button>
+                    <button t-if="this.state.isAdmin" class="nk_menu_pill" t-on-click="() => this.openApp('mail.action_open_discuss_settings')"><i class="fa fa-cog"/> Configuration</button>
+                </nav>
+                <div class="ms-auto d-flex align-items-center gap-2">
+                    <button class="nk_icon_btn" t-on-click="() => this.refresh()" title="Muat ulang"><i class="fa fa-refresh"/></button>
+                </div>
+            </header>
+
+            <!-- tabs -->
+            <nav class="nk_tabs d-flex align-items-stretch gap-2 px-3">
+                <button class="nk_tab" t-att-class="{ 'nk_tab_active': this.state.tab === 'kabar' }" t-on-click="() => this.setTab('kabar')">
+                    <i class="fa fa-bullhorn"/> KABAR
+                </button>
+                <button class="nk_tab" t-att-class="{ 'nk_tab_active': this.state.tab === 'artikel' }" t-on-click="() => this.setTab('artikel')">
+                    <i class="fa fa-newspaper-o"/> ARTIKEL
+                </button>
+                <button class="nk_tab" t-att-class="{ 'nk_tab_active': this.state.tab === 'forum' }" t-on-click="() => this.setTab('forum')">
+                    <i class="fa fa-comments-o"/> FORUM
+                    <span t-if="this.unreadChannelTotal" class="nk_badge" t-esc="this.unreadChannelTotal"/>
+                </button>
+                <button class="nk_tab" t-att-class="{ 'nk_tab_active': this.state.tab === 'pesan' }" t-on-click="() => this.setTab('pesan')">
+                    <i class="fa fa-envelope-o"/> PESAN
+                    <span t-if="this.unreadDmTotal" class="nk_badge" t-esc="this.unreadDmTotal"/>
+                </button>
+                <button class="nk_tab" t-att-class="{ 'nk_tab_active': this.state.tab === 'kelas' }" t-on-click="() => this.setTab('kelas')">
+                    <i class="fa fa-graduation-cap"/> KELAS
+                </button>
+            </nav>
+
+            <div t-if="this.state.error" class="nk_error d-flex align-items-center gap-2 mx-4">
+                <i class="fa fa-exclamation-circle"/>
+                <span class="small flex-grow-1" t-esc="this.state.error"/>
+                <button class="btn btn-sm nk_error_close" t-on-click="() => { this.state.error = ''; }"><i class="fa fa-times"/></button>
+            </div>
+
+            <div t-if="this.state.loading" class="nk_center flex-grow-1"><i class="fa fa-spinner fa-spin fa-3x text-muted"/></div>
+
+            <div t-else="" class="nk_body flex-grow-1 d-flex overflow-hidden">
+
+                <!-- ============================== KABAR ============================== -->
+                <div t-if="this.state.tab === 'kabar'" class="nk_scroll nk_center_col flex-grow-1">
+                    <div t-if="this.kabarCanPost" class="nk_card nk_kabar_composer">
+                        <div class="nk_card_head">
+                            <div class="nk_avatar nk_avatar_gold"><i class="fa fa-bullhorn"/></div>
+                            <div class="nk_card_head_text">
+                                <div class="nk_card_author">Tulis pengumuman</div>
+                                <div class="nk_card_meta">
+                                    Posting ke <b t-esc="'#' + (this.kabarPostChannel ? this.kabarPostChannel.name : '')"/>   khusus admin/owner channel read-only.
+                                </div>
+                            </div>
+                        </div>
+                        <textarea class="form-control nk_composer_input mt-2" rows="2" placeholder="Tulis kabar untuk semua koloni "
+                            t-att-value="this.state.kabarComposer" t-on-input="(ev) => this.state.kabarComposer = ev.target.value"/>
+                        <div class="d-flex justify-content-end mt-2">
+                            <button class="btn nk_primary_btn" t-on-click="() => this.sendKabarMessage()"><i class="fa fa-send"/> KIRIM KABAR</button>
+                        </div>
+                    </div>
+
+                    <div t-if="!this.state.kabar.length" class="nk_card nk_empty my-3">
+                        <i class="fa fa-bullhorn fa-2x"/>
+                        <div class="fw-bold mt-2">Belum ada kabar</div>
+                        <div class="text-muted small">Pengumuman dari channel read-only (mis. Kabar Koloni) akan tampil di sini.</div>
+                    </div>
+
+                    <t t-foreach="this.state.kabar" t-as="message" t-key="message.id">
+                        <div class="nk_card nk_kabar_item">
+                            <div class="nk_card_head">
+                                <div class="nk_avatar" t-att-style="'background:' + this.avatarColor(message.author)">
+                                    <t t-esc="this.initialsOf(message.author)"/>
+                                </div>
+                                <div class="nk_card_head_text">
+                                    <div class="nk_card_author" t-esc="message.author"/>
+                                    <div class="nk_card_meta"><i class="fa fa-hashtag"/><t t-esc="message.channelName"/>   <t t-esc="this.formatDateTime(message.date)"/></div>
+                                </div>
+                            </div>
+                            <div class="nk_card_body" t-esc="message.bodyText"/>
+                            <div class="nk_card_actions">
+                                <button class="nk_action_btn" t-att-class="{ 'nk_action_active': message.liked }"
+                                    t-on-click="() => this.likeKabar(message)">
+                                    <span class="nk_like_icon"> </span>
+                                    <span t-if="message.likeCount" t-esc="message.likeCount"/>
+                                </button>
+                                <button class="nk_action_btn" t-on-click="() => this.replyFromKabar(message)">
+                                    <i class="fa fa-comment-o"/>
+                                    <span t-if="message.replies" t-esc="message.replies"/>
+                                    <span t-else="" class="nk_action_hint">Komentar</span>
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+
+                <!-- ============================== ARTIKEL ============================== -->
+                <div t-if="this.state.tab === 'artikel'" class="nk_scroll flex-grow-1">
+
+                    <div t-if="this.state.articleDetail" class="nk_center_col nk_article_detail">
+                        <button class="btn nk_ghost_btn nk_back_btn mb-2" t-on-click="() => this.closeArticleDetail()"><i class="fa fa-arrow-left"/> Kembali ke daftar artikel</button>
+                        <div class="nk_card nk_article_full">
+                            <div class="nk_card_meta mb-2">
+                                <span t-if="this.state.articleDetail.channelName" class="nk_chip"><i class="fa fa-hashtag"/><t t-esc="this.state.articleDetail.channelName"/></span>
+                                <span class="nk_dot"> </span>
+                                <t t-esc="this.formatDateTime(this.state.articleDetail.createDate)"/>
+                            </div>
+                            <h2 class="nk_article_title" t-esc="this.state.articleDetail.title"/>
+                            <div class="nk_card_head mt-2">
+                                <div class="nk_avatar" t-att-style="'background:' + this.avatarColor(this.state.articleDetail.author)">
+                                    <t t-esc="this.initialsOf(this.state.articleDetail.author)"/>
+                                </div>
+                                <div class="nk_card_head_text">
+                                    <div class="nk_card_author" t-esc="this.state.articleDetail.author"/>
+                                    <div class="nk_card_meta">Penulis</div>
+                                </div>
+                            </div>
+                            <div class="nk_article_body" t-out="this.markup(this.state.articleDetail.bodyHtml)"/>
+                            <div class="nk_card_actions pt-2 mt-2 border-top">
+                                <button class="nk_action_btn nk_action_btn_lg" t-att-class="{ 'nk_action_active': this.state.articleDetail.liked }"
+                                    t-on-click="() => this.toggleArticleLike(this.state.articleDetail)">
+                                    <span class="nk_like_icon"> </span>
+                                    <t t-esc="this.state.articleDetail.likeCount"/>   Suka
+                                </button>
+                                <span class="nk_action_btn nk_action_btn_lg pe-none"><i class="fa fa-comment-o"/> <t t-esc="this.state.articleDetail.commentCount"/>   Komentar</span>
+                            </div>
+                        </div>
+
+                        <div class="nk_card nk_article_comments">
+                            <div class="nk_section_label">Komentar</div>
+                            <div t-if="!this.state.articleComments.length" class="text-muted small py-2">Belum ada komentar   jadi yang pertama.</div>
+                            <t t-foreach="this.state.articleComments" t-as="message" t-key="message.id">
+                                <t t-call="namlah_discuss.KomunitasMessageBubble" message="message"/>
+                            </t>
+                            <div class="d-flex gap-2 mt-2">
+                                <textarea class="form-control nk_composer_input" rows="1" placeholder="Tulis komentar  (Enter untuk kirim)"
+                                    t-att-value="this.state.articleCommentComposer" t-on-input="(ev) => this.state.articleCommentComposer = ev.target.value" t-on-keydown="(ev) => this.onArticleCommentKeydown(ev)"/>
+                                <button class="btn nk_send_btn" t-on-click="() => this.postArticleComment()" title="Kirim komentar"><i class="fa fa-paper-plane"/></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div t-else="" class="nk_center_col">
+                        <div class="nk_list_head">
+                            <div>
+                                <div class="nk_list_title">Artikel Komunitas</div>
+                                <div class="nk_list_sub">Tulis artikel panjang; pilih channel agar jadi post di channel itu.</div>
+                            </div>
+                            <button class="btn nk_primary_btn" t-on-click="() => this.openArticleForm()"><i class="fa fa-pencil-square-o"/> TULIS ARTIKEL</button>
+                        </div>
+                        <div t-if="this.state.articlesLoading" class="nk_center py-5"><i class="fa fa-spinner fa-spin fa-2x text-muted"/></div>
+                        <div t-elif="!this.state.articles.length" class="nk_card nk_empty my-3">
+                            <i class="fa fa-newspaper-o fa-2x"/>
+                            <div class="fw-bold mt-2">Belum ada artikel</div>
+                            <div class="text-muted small">Bagikan SOP, kabar, panduan   klik "Tulis Artikel".</div>
+                        </div>
+                        <div class="nk_article_grid">
+                            <t t-foreach="this.state.articles" t-as="article" t-key="article.id">
+                                <div class="nk_card nk_article_card" t-on-click="() => this.openArticleDetail(article)">
+                                    <div class="nk_card_meta">
+                                        <span t-if="article.channelName" class="nk_chip"><i class="fa fa-hashtag"/><t t-esc="article.channelName"/></span>
+                                        <span t-else="" class="nk_chip nk_chip_ink">UMUM</span>
+                                        <span class="nk_dot"> </span>
+                                        <t t-esc="this.formatDateTime(article.createDate)"/>
+                                    </div>
+                                    <div class="nk_article_card_title" t-esc="article.title"/>
+                                    <div class="nk_article_card_excerpt" t-esc="article.excerpt"/>
+                                    <div class="nk_article_card_foot">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="nk_avatar nk_avatar_sm" t-att-style="'background:' + this.avatarColor(article.author)"><t t-esc="this.initialsOf(article.author)"/></div>
+                                            <span class="small text-muted" t-esc="article.author"/>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2 small">
+                                            <span class="nk_foot_stat" t-att-class="{ 'nk_foot_liked': article.liked }">  <t t-esc="article.likeCount"/></span>
+                                            <span class="nk_foot_stat">  <t t-esc="article.commentCount"/></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================== FORUM ============================== -->
+                <div t-if="this.state.tab === 'forum'" class="d-flex flex-grow-1 overflow-hidden">
+                    <div class="nk_list_pane d-flex flex-column h-100">
+                        <div class="nk_list_head nk_list_head_pane">
+                            <div class="nk_list_title_row">
+                                <div class="nk_list_title">FORUM KOLONI</div>
+                                <button class="btn nk_create_btn" t-on-click="() => this.openChannelForm()" title="Buat channel komunitas baru"><i class="fa fa-plus"/> BUAT</button>
+                            </div>
+                            <div class="nk_list_sub">Ruang bahasan per koloni/topik   internal user.</div>
+                            <input type="text" class="form-control nk_member_search" placeholder="Cari channel..." t-att-value="this.state.channelQuery" t-on-input="(ev) => this.state.channelQuery = ev.target.value"/>
+                        </div>
+                        <div class="nk_scroll flex-grow-1">
+                            <div t-if="this.state.loadingList" class="nk_center py-4"><i class="fa fa-spinner fa-spin fa-2x text-muted"/></div>
+                            <t t-foreach="this.channelsByCategory()" t-as="group" t-key="group[0]">
+                                <div class="nk_group_label"><i class="fa fa-folder-open-o"/> <t t-esc="group[0]"/></div>
+                                <t t-foreach="group[1]" t-as="channel" t-key="channel.id">
+                                    <button class="nk_channel_row" t-att-class="{ 'nk_channel_active': this.state.selectedChannel &amp;&amp; this.state.selectedChannel.id === channel.id }"
+                                        t-on-click="() => this.openChannel(channel)">
+                                        <div class="nk_avatar nk_avatar_sm" t-att-style="'background:' + this.avatarColor(channel.name)">
+                                            <t t-esc="this.initialsOf(channel.name)"/>
+                                        </div>
+                                        <div class="nk_channel_text min-w-0">
+                                            <div class="nk_channel_name">
+                                                <i t-if="channel.isReadonly" class="fa fa-bullhorn text-muted me-1" title="Read-only"/><span t-esc="channel.name"/>
+                                            </div>
+                                            <div class="nk_channel_preview" t-esc="channel.lastMessage ? channel.lastMessage.author + ': ' + channel.lastMessage.bodyText : (channel.description || 'Belum ada pesan')"/>
+                                        </div>
+                                        <div class="nk_channel_meta">
+                                            <span t-if="this.state.selectedChannel and this.state.selectedChannel.id === channel.id and this.state.lkRoomActive" class="nk_channel_call_dot" title="Panggilan aktif"><i class="fa fa-phone"/></span>
+                                            <span t-if="channel.lastMessage" class="nk_channel_time" t-esc="this.formatDateTime(channel.lastMessage.date)"/>
+                                            <span t-if="channel.unread" class="nk_badge" t-esc="channel.unread"/>
+                                        </div>
+                                    </button>
+                                </t>
+                            </t>
+                            <div t-if="!this.state.channelList.length" class="nk_empty py-4"><i class="fa fa-hashtag fa-2x"/><div class="fw-bold mt-2">Belum ada channel</div><div class="text-muted small">Klik "Buat" untuk membuat channel komunitas pertama.</div></div>
+                            <div t-elif="!this.channelsByCategory().length" class="nk_empty py-4"><i class="fa fa-search fa-2x"/><div class="fw-bold mt-2">Channel tidak ditemukan</div><div class="text-muted small">Coba kata kunci lain.</div></div>
+                        </div>
+                    </div>
+
+                    <div t-if="this.state.selectedChannel" class="nk_chat_wrap d-flex h-100">
+                        <div class="flex-grow-1 min-w-0 border-end">
+                            <t t-call="namlah_discuss.KomunitasChatPane"/>
+                        </div>
+                        <t t-if="this.state.threadOpen &amp;&amp; this.state.threadParent">
+                            <t t-call="namlah_discuss.KomunitasThreadPane"/>
+                        </t>
+                    </div>
+                    <div t-else="" class="nk_center flex-grow-1 nk_empty">
+                        <div class="nk_big_sign">#</div>
+                        <div class="fw-bold mt-2">Pilih channel</div>
+                        <div class="text-muted small">Pilih channel di kiri, atau buat yang baru dengan tombol "Buat".</div>
+                    </div>
+                </div>
+
+                <!-- ============================== PESAN ============================== -->
+                <div t-if="this.state.tab === 'pesan'" class="d-flex flex-grow-1 overflow-hidden">
+                    <div class="nk_list_pane d-flex flex-column h-100">
+                        <div class="nk_list_head nk_list_head_pane">
+                            <div class="nk_list_title_row">
+                                <div class="nk_list_title">ANGGOTA</div>
+                                <span class="nk_chip nk_chip_ink"><t t-esc="this.filteredMembers.length"/> ORANG</span>
+                            </div>
+                            <input type="text" class="form-control nk_member_search" placeholder="Cari nama, Semut-ID, koloni " t-att-value="this.state.memberQuery" t-on-input="(ev) => this.state.memberQuery = ev.target.value"/>
+                            <select class="form-select nk_member_koloni" t-att-value="this.state.memberKoloni" t-on-change="(ev) => this.state.memberKoloni = ev.target.value">
+                                <option value="">Semua koloni / wilayah</option>
+                                <t t-foreach="this.koloniOptions()" t-as="opt" t-key="opt.koloni || 'none'">
+                                    <option t-att-value="opt.koloni"><t t-esc="opt.koloni ? 'Koloni ' + opt.koloni : 'Koloni Pusat'"/>   <t t-esc="opt.count"/></option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="nk_scroll flex-grow-1">
+                            <div t-if="this.state.membersLoading" class="nk_center py-4"><i class="fa fa-spinner fa-spin fa-2x text-muted"/></div>
+                            <t t-foreach="this.filteredMembers" t-as="member" t-key="member.id">
+                                <div class="nk_member_row" t-on-click="() => this.openMemberChat(member)">
+                                    <div class="nk_avatar nk_avatar_sm" t-att-style="'background:' + this.avatarColor(member.name)">
+                                        <t t-esc="this.initialsOf(member.name)"/>
+                                    </div>
+                                    <div class="nk_member_text min-w-0">
+                                        <div class="nk_member_name" t-esc="member.sapaan || member.name"/>
+                                        <div class="nk_member_meta">
+                                            <span class="nk_member_semut" t-if="member.semutId"><t t-esc="member.semutId"/></span>
+                                            <span class="nk_member_koloni"><t t-esc="this.memberKoloniLabel(member.koloni)"/></span>
+                                        </div>
+                                        <div class="nk_member_badges">
+                                            <span class="nk_chip nk_badge_role" t-att-class="this.roleBadge(member.role).cls" t-esc="this.roleBadge(member.role).label"/>
+                                        </div>
+                                    </div>
+                                    <div class="nk_member_actions">
+                                        <button class="nk_member_btn nk_member_btn_chat" t-on-click.stop="() => this.openMemberChat(member)" title="Chat"><i class="fa fa-comment-o"/></button>
+                                        <button class="nk_member_btn nk_member_btn_call" t-on-click.stop="() => this.callMember(member, 'voice')" title="Telepon"><i class="fa fa-phone"/></button>
+                                        <button class="nk_member_btn nk_member_btn_video" t-on-click.stop="() => this.callMember(member, 'video')" title="Video call"><i class="fa fa-video-camera"/></button>
+                                    </div>
+                                </div>
+                            </t>
+                            <div t-if="!this.state.membersLoading &amp;&amp; !this.filteredMembers.length" class="nk_empty py-4"><i class="fa fa-search fa-2x"/><div class="fw-bold mt-2">Tidak ada anggota cocok</div><div class="text-muted small">Coba ubah kata kunci atau filter koloni.</div></div>
+                        </div>
+                    </div>
+
+                    <div t-if="this.state.selectedChannel" class="nk_chat_wrap d-flex h-100">
+                        <div class="flex-grow-1 min-w-0 border-end">
+                            <t t-call="namlah_discuss.KomunitasChatPane"/>
+                        </div>
+                        <t t-if="this.state.threadOpen &amp;&amp; this.state.threadParent">
+                            <t t-call="namlah_discuss.KomunitasThreadPane"/>
+                        </t>
+                    </div>
+                    <div t-else="" class="nk_center flex-grow-1 nk_empty">
+                        <div class="nk_big_sign">@</div>
+                        <div class="fw-bold mt-2">Pilih anggota</div>
+                        <div class="text-muted small">Klik nama anggota untuk chat, atau ikon telepon/video untuk langsung panggil.</div>
+                    </div>
+                </div>
+
+                <!-- ============================== KELAS ============================== -->
+                <div t-if="this.state.tab === 'kelas'" class="nk_scroll flex-grow-1">
+                    <div class="nk_center_col">
+                        <div class="nk_list_head">
+                            <div>
+                                <div class="nk_list_title">Kelas eLearning</div>
+                                <div class="nk_list_sub">Kelas resmi Sarang Semut   onboarding role, paket UMKM &amp; kursus. Progres tersimpan otomatis.</div>
+                            </div>
+                        </div>
+                        <div t-if="this.state.kelasLoading" class="nk_center py-5"><i class="fa fa-spinner fa-spin fa-2x text-muted"/></div>
+                        <div t-elif="!this.state.kelasList.length" class="nk_card nk_empty my-3">
+                            <i class="fa fa-graduation-cap fa-2x"/>
+                            <div class="fw-bold mt-2">Belum ada kelas</div>
+                            <div class="text-muted small">Belum ada kelas eLearning yang dipublikasikan.</div>
+                        </div>
+                        <div class="nk_kelas_grid">
+                            <t t-foreach="this.state.kelasList" t-as="kelas" t-key="kelas.id">
+                                <div class="nk_kelas_card">
+                                    <div class="nk_kelas_strip" t-att-class="{ 'nk_kelas_done': kelas.member &amp;&amp; kelas.member.status === 'completed' }"></div>
+                                    <div class="nk_kelas_body">
+                                        <div class="nk_card_meta">
+                                            <span class="nk_chip nk_chip_ink"><i class="fa fa-folder-o"/> <t t-esc="(kelas.channelType || 'training').toUpperCase()"/></span>
+                                            <span class="nk_dot"> </span>
+                                            <i class="fa fa-play-circle-o"/> <t t-esc="kelas.totalSlides"/> slide
+                                        </div>
+                                        <div class="nk_kelas_title" t-esc="kelas.name"/>
+                                        <div class="nk_kelas_desc" t-esc="kelas.description || 'Kelas resmi Sarang Semut.'"/>
+                                        <div t-if="kelas.member" class="nk_progress" title="Progres belajar kamu">
+                                            <div class="nk_progress_bar" t-att-style="'width:' + kelas.member.completion + '%'"></div>
+                                        </div>
+                                        <div class="nk_kelas_foot">
+                                            <span t-if="kelas.member &amp;&amp; kelas.member.status === 'completed'" class="nk_chip nk_chip_done"><i class="fa fa-check"/> SELESAI</span>
+                                            <span t-elif="kelas.member" class="nk_chip nk_chip_gold"><i class="fa fa-play"/> <t t-esc="kelas.member.completion"/>%</span>
+                                            <span t-else="" class="nk_chip nk_chip_plain">BELUM IKUT</span>
+                                            <div class="nk_kelas_actions">
+                                                <button t-if="!kelas.member &amp;&amp; kelas.enroll === 'public'" class="btn nk_primary_btn btn-sm" t-on-click="() => this.joinKelas(kelas)"><i class="fa fa-plus"/> Ikuti</button>
+                                                <button class="btn nk_ghost_btn btn-sm" t-on-click="() => this.openKelas(kelas)"><i class="fa fa-book"/> Buka Kelas</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ============================= toast ============================= -->
+            <div t-if="this.state.toast" class="nk_toast"><i class="fa fa-check-circle"/> <t t-esc="this.state.toast"/></div>
+
+            <!-- ==================== modal: tulis artikel ==================== -->
+            <div t-if="this.state.showArticleForm" class="nk_modal_backdrop" t-on-click="() => this.closeArticleForm()">
+                <div class="nk_modal" t-on-click.stop="() => {}">
+                    <div class="nk_modal_head">
+                        <div class="fw-bold"><i class="fa fa-newspaper-o"/> Tulis Artikel</div>
+                        <button class="btn nk_icon_ghost btn-sm" t-on-click="() => this.closeArticleForm()"><i class="fa fa-times"/></button>
+                    </div>
+                    <div class="nk_modal_body">
+                        <label class="form-label small fw-bold">Judul</label>
+                        <input type="text" class="form-control" placeholder="Judul artikel " t-att-value="this.state.articleForm.title" t-on-input="(ev) => this.state.articleForm.title = ev.target.value"/>
+                        <label class="form-label small fw-bold mt-3">Post ke channel <span class="text-muted fw-normal">(opsional)</span></label>
+                        <select class="form-select" t-att-value="this.state.articleForm.channelId" t-on-change="(ev) => this.state.articleForm.channelId = ev.target.value">
+                            <option value="">  Tanpa channel (artikel umum)  </option>
+                            <t t-foreach="this.state.channelList" t-as="channel" t-key="channel.id">
+                                <option t-att-value="channel.id" t-esc="channel.name"/>
+                            </t>
+                        </select>
+                        <div class="text-muted small mt-1">Jika dipilih, artikel jadi post teaser di channel tersebut.</div>
+                        <label class="form-label small fw-bold mt-3">Isi</label>
+                        <textarea class="form-control" rows="8" placeholder="Tulis isi artikel " t-att-value="this.state.articleForm.body" t-on-input="(ev) => this.state.articleForm.body = ev.target.value"/>
+                        <div t-if="this.state.articleFormError" class="text-danger small mt-2"><i class="fa fa-exclamation-circle"/> <t t-esc="this.state.articleFormError"/></div>
+                    </div>
+                    <div class="nk_modal_foot">
+                        <button class="btn nk_ghost_btn" t-on-click="() => this.closeArticleForm()">Batal</button>
+                        <button class="btn nk_primary_btn" t-on-click="() => this.createArticle()"><i class="fa fa-send"/> PUBLIKASIKAN</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== modal: buat channel ==================== -->
+            <div t-if="this.state.showChannelForm" class="nk_modal_backdrop" t-on-click="() => { this.state.showChannelForm = false; }">
+                <div class="nk_modal" t-on-click.stop="() => {}">
+                    <div class="nk_modal_head">
+                        <div class="fw-bold"><i class="fa fa-hashtag"/> Buat Channel Komunitas</div>
+                        <button class="btn nk_icon_ghost btn-sm" t-on-click="() => { this.state.showChannelForm = false; }"><i class="fa fa-times"/></button>
+                    </div>
+                    <div class="nk_modal_body">
+                        <label class="form-label small fw-bold">Nama channel</label>
+                        <input type="text" class="form-control" placeholder="mis. Koloni Jember, Sharing UMKM " t-att-value="this.state.channelForm.name" t-on-input="(ev) => this.state.channelForm.name = ev.target.value"/>
+                        <label class="form-label small fw-bold mt-3">Deskripsi</label>
+                        <input type="text" class="form-control" placeholder="Deskripsi singkat (opsional)" t-att-value="this.state.channelForm.description" t-on-input="(ev) => this.state.channelForm.description = ev.target.value"/>
+                        <label class="form-label small fw-bold mt-3">Kategori</label>
+                        <select class="form-select" t-att-value="this.state.channelForm.categoryId" t-on-change="(ev) => this.state.channelForm.categoryId = ev.target.value">
+                            <option value="">  Tanpa kategori  </option>
+                            <t t-foreach="this.state.categories" t-as="category" t-key="category.id">
+                                <option t-att-value="category.id" t-esc="category.name"/>
+                            </t>
+                        </select>
+                        <div class="text-muted small mt-2">Channel baru otomatis masuk grup internal (semua internal user bisa melihat &amp; gabung).</div>
+                        <div t-if="this.state.channelFormError" class="text-danger small mt-2"><i class="fa fa-exclamation-circle"/> <t t-esc="this.state.channelFormError"/></div>
+                    </div>
+                    <div class="nk_modal_foot">
+                        <button class="btn nk_ghost_btn" t-on-click="() => { this.state.showChannelForm = false; }">Batal</button>
+                        <button class="btn nk_primary_btn" t-on-click="() => this.createChannel()"><i class="fa fa-check"/> BUAT CHANNEL</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </t>
+
+</templates>

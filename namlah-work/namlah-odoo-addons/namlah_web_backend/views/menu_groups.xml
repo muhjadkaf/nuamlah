@@ -1,0 +1,36 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tampilan per peran (Menu) untuk webapp /web Namlah.
+
+         Yang disembunyikan dari Ratu/internal koloni (dipindah ke group_system):
+         menu lintas-koloni / operasional pusat. Isinya tetap dilindungi record
+         rules; ini lapisan kedua (defense in depth) agar Ratu tidak melihat
+         menu yang memang bukan miliknya.
+
+         group_namlah_ratu & group_namlah_admin mendapat implied
+         project.group_project_user supaya menu "Misi Namlah" (parent
+         project.menu_project_management) tampil. Data tetap di-scope rules. -->
+
+    <record id="namlah_core.namlah_menu_koloni_link" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+    </record>
+    <record id="namlah_core.namlah_menu_mega_pick" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+    </record>
+    <record id="namlah_whatsapp.namlah_menu_whatsapp_log" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+    </record>
+    <record id="namlah_telegram.namlah_menu_telegram_log" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+    </record>
+    <record id="namlah_catalog.namlah_menu_kurasi_katalog" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+    </record>
+
+    <record id="namlah_security.group_namlah_ratu" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('project.group_project_user'))]"/>
+    </record>
+    <record id="namlah_security.group_namlah_admin" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('project.group_project_user'))]"/>
+    </record>
+</odoo>

@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+namlah_catalog_category_user,product.category cru,product.category,base.group_user,cru,
+namlah_catalog_koloni_dashboard_ratu,koloni dashboard ratu cru,x_namlah.koloni.dashboard,namlah_security.group_namlah_ratu,cru,
+namlah_catalog_koloni_dashboard_admin,koloni dashboard admin crud,x_namlah.koloni.dashboard,namlah_security.group_namlah_admin,crud,
+namlah_catalog_koloni_dashboard_system,koloni dashboard system crud,x_namlah.koloni.dashboard,base.group_system,crud,

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- ============ Badge Semut Academy ============ -->
+    <!-- Bronze -->
+    <record id="badge_sm_first" model="gamification.badge">
+        <field name="name">Langkah Pertama Semut</field>
+        <field name="description"><![CDATA[<p>Menyelesaikan pelajaran pertama di Semut Academy.</p>]]></field>
+        <field name="level">bronze</field>
+        <field name="rule_auth">everyone</field>
+        <field name="image_1920" type="base64" file="semut_academy_bridge/static/img/badge_bronze.png"/>
+    </record>
+    <record id="badge_sm_kalimba1" model="gamification.badge">
+        <field name="name">Kenalan dengan Kalimba</field>
+        <field name="description"><![CDATA[<p>Lulus Kalimba Kelas 1 di Semut Academy.</p>]]></field>
+        <field name="level">bronze</field>
+        <field name="rule_auth">everyone</field>
+        <field name="image_1920" type="base64" file="semut_academy_bridge/static/img/badge_bronze.png"/>
+    </record>
+    <record id="badge_sm_biola1" model="gamification.badge">
+        <field name="name">Senar Bergetar</field>
+        <field name="description"><![CDATA[<p>Lulus Biola Kelas 1 di Semut Academy.</p>]]></field>
+        <field name="level">bronze</field>
+        <field name="rule_auth">everyone</field>
+        <field name="image_1920" type="base64" file="semut_academy_bridge/static/img/badge_bronze.png"/>
+    </record>
+    <record id="badge_sm_arab1" model="gamification.badge">
+        <field name="name">Hijaian Pertama</field>
+        <field name="description"><![CDATA[<p>Lulus Bahasa Arab Kelas 1 di Semut Academy.</p>]]></field>
+        <field name="level">bronze</field>
+        <field name="rule_auth">everyone</field>
+        <field name="image_1920" type="base64" file="semut_academy_bridge/static/img/badge_bronze.png"/>
+    </record>
+
+    <!-- Silver -->
+    <record id="badge_sm_kalimba3" model="gamification.badge">
+        <field name="name">Penyanyi Tine</field>
+        <field name="description"><![CDATA[<p>Lulus Kalimba Kelas 3 — lagu-lagu populer.</p>]]></field>
+        <field name="level">silver</field>
+        <field name="rule_auth">everyone</field>
+        <field name="image_1920" type="base64" file="semut_academy_bridge/static/img/badge_silver.png"/>
+    </record>
+    <record id="badge_sm_songs5" model="gamification.badge">
+        <field name="name">Penyanyi Sarang</field>
+        <field name="description"><![CDATA[<p>Tamatkan 5 lagu terkenal di Semut Academy.</p>]]></field>
+        <field name="level">silver</field>
+        <field name="rule_auth">everyone</field>
+        <field name="image_1920" type="base64" file="semut_academy_bridge/static/img/badge_silver.png"/>
+    </record>
+
+    <!-- Gold -->
+    <record id="badge_sm_kalimba_all" model="gamification.badge">
+        <field name="name">Maestro Kalimba</field>
+        <field name="description"><![CDATA[<p>Tamatkan semua pelajaran Kalimba di Semut Academy.</p>]]></field>
+        <field name="level">gold</field>
+        <field name="rule_auth">everyone</field>
+        <field name="image_1920" type="base64" file="semut_academy_bridge/static/img/badge_gold.png"/>
+    </record>
+    <record id="badge_sm_biola_all" model="gamification.badge">
+        <field name="name">Violinis Sarang</field>
+        <field name="description"><![CDATA[<p>Tamatkan semua pelajaran Biola di Semut Academy.</p>]]></field>
+        <field name="level">gold</field>
+        <field name="rule_auth">everyone</field>
+        <field name="image_1920" type="base64" file="semut_academy_bridge/static/img/badge_gold.png"/>
+    </record>
+    <record id="badge_sm_arab_all" model="gamification.badge">
+        <field name="name">Ahli Kosakata</field>
+        <field name="description"><![CDATA[<p>Tamatkan semua pelajaran Bahasa Arab di Semut Academy.</p>]]></field>
+        <field name="level">gold</field>
+        <field name="rule_auth">everyone</field>
+        <field name="image_1920" type="base64" file="semut_academy_bridge/static/img/badge_gold.png"/>
+    </record>
+    <record id="badge_sm_songs10" model="gamification.badge">
+        <field name="name">Pendekar Lagu</field>
+        <field name="description"><![CDATA[<p>Tamatkan 10 lagu terkenal di Semut Academy.</p>]]></field>
+        <field name="level">gold</field>
+        <field name="rule_auth">everyone</field>
+        <field name="image_1920" type="base64" file="semut_academy_bridge/static/img/badge_gold.png"/>
+    </record>
+    <record id="badge_sm_akhlak_all" model="gamification.badge">
+        <field name="name">Cermin Akhlak</field>
+        <field name="description"><![CDATA[<p>Tamatkan semua pelajaran Akhlak Rasulullah ﷺ di Semut Academy.</p>]]></field>
+        <field name="level">gold</field>
+        <field name="rule_auth">everyone</field>
+        <field name="image_1920" type="base64" file="semut_academy_bridge/static/img/badge_gold.png"/>
+    </record>
+    <record id="badge_sm_tasawuf_all" model="gamification.badge">
+        <field name="name">Penerbang Lembah</field>
+        <field name="description"><![CDATA[<p>Tamatkan Mantiq al-Tayr &amp; Rumi di Semut Academy.</p>]]></field>
+        <field name="level">gold</field>
+        <field name="rule_auth">everyone</field>
+        <field name="image_1920" type="base64" file="semut_academy_bridge/static/img/badge_gold.png"/>
+    </record>
+    <record id="badge_sm_all" model="gamification.badge">
+        <field name="name">Semut Sempurna</field>
+        <field name="description"><![CDATA[<p>Tamatkan semua pelajaran dan lagu di Semut Academy.</p>]]></field>
+        <field name="level">gold</field>
+        <field name="rule_auth">everyone</field>
+        <field name="image_1920" type="base64" file="semut_academy_bridge/static/img/badge_gold.png"/>
+    </record>
+
+</odoo>

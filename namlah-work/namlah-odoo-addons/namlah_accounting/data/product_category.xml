@@ -1,0 +1,55 @@
+<odoo>
+    <!-- Kategori bawaan yang sudah dipakai transaksi Namlah ikut dipetakan -->
+    <record id="product.product_category_goods" model="product.category">
+        <field name="property_account_income_categ_id" ref="coa_4100"/>
+        <field name="property_account_expense_categ_id" ref="coa_5100"/>
+    </record>
+    <!-- Cari by name, bukan ref lintas-modul: modul pemilik bisa ikut di-upgrade
+         bersamaan dan xmlid-nya sementara berstate to upgrade. -->
+    <function model="product.category" name="write">
+        <value model="product.category" search="[('name', '=', 'Jasa Koloni')]"/>
+        <value eval="{'property_account_income_categ_id': ref('coa_4120'), 'property_account_expense_categ_id': ref('coa_5200')}"/>
+    </function>
+    <function model="product.category" name="write">
+        <value model="product.category" search="[('name', '=', 'Jastip — Toko Eksternal')]"/>
+        <value eval="{'property_account_income_categ_id': ref('coa_4140'), 'property_account_expense_categ_id': ref('coa_5200')}"/>
+    </function>
+
+    <!-- Kategori turunan Namlah untuk sumber pendapatan lain -->
+    <record id="category_barang_koloni" model="product.category">
+        <field name="name">Namlah — Barang Dagang Koloni</field>
+        <field name="parent_id" ref="product.product_category_goods"/>
+        <field name="property_account_income_categ_id" ref="coa_4100"/>
+        <field name="property_account_expense_categ_id" ref="coa_5100"/>
+    </record>
+    <record id="category_kasir" model="product.category">
+        <field name="name">Namlah — Penjualan Kasir / Agen</field>
+        <field name="parent_id" ref="product.product_category_goods"/>
+        <field name="property_account_income_categ_id" ref="coa_4110"/>
+        <field name="property_account_expense_categ_id" ref="coa_5100"/>
+    </record>
+    <record id="category_kurir" model="product.category">
+        <field name="name">Namlah — Jasa Kurir</field>
+        <field name="parent_id" ref="product.product_category_services"/>
+        <field name="property_account_income_categ_id" ref="coa_4120"/>
+        <field name="property_account_expense_categ_id" ref="coa_5200"/>
+    </record>
+    <record id="category_ojek" model="product.category">
+        <field name="name">Namlah — Jasa Ojek / Angkutan</field>
+        <field name="parent_id" ref="product.product_category_services"/>
+        <field name="property_account_income_categ_id" ref="coa_4130"/>
+        <field name="property_account_expense_categ_id" ref="coa_5210"/>
+    </record>
+    <record id="category_jastip" model="product.category">
+        <field name="name">Namlah — Jastip</field>
+        <field name="parent_id" ref="product.product_category_services"/>
+        <field name="property_account_income_categ_id" ref="coa_4140"/>
+        <field name="property_account_expense_categ_id" ref="coa_5200"/>
+    </record>
+    <record id="category_donasi" model="product.category">
+        <field name="name">Namlah — Donasi</field>
+        <field name="parent_id" ref="product.product_category_services"/>
+        <field name="property_account_income_categ_id" ref="coa_4150"/>
+        <field name="property_account_expense_categ_id" ref="coa_5600"/>
+    </record>
+</odoo>

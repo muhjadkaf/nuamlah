@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ACL: public read (untuk beranda customer), internal = penuh -->
+    <record id="access_lokalmart_promo_public" model="ir.access">
+        <field name="name">lokalmart.promo public read</field>
+        <field name="model_id" ref="lokalmart_web.model_lokalmart_promo"/>
+        <field name="group_id" ref="base.group_public"/>
+        <field name="operation">r</field>
+    </record>
+    <record id="access_lokalmart_promo_internal" model="ir.access">
+        <field name="name">lokalmart.promo internal</field>
+        <field name="model_id" ref="lokalmart_web.model_lokalmart_promo"/>
+        <field name="group_id" ref="base.group_user"/>
+        <field name="operation">crud</field>
+    </record>
+
+    <!-- Tree: daftar promo LokalMart -->
+    <record id="lokalmart_promo_tree" model="ir.ui.view">
+        <field name="name">Promo LokalMart (daftar)</field>
+        <field name="model">lokalmart.promo</field>
+        <field name="arch" type="xml">
+            <list string="Promo LokalMart">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="subtitle"/>
+                <field name="active"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="lokalmart_promo_form" model="ir.ui.view">
+        <field name="name">Promo LokalMart (form)</field>
+        <field name="model">lokalmart.promo</field>
+        <field name="arch" type="xml">
+            <form string="Promo">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Judul promo / program"/></h1>
+                    </div>
+                    <group>
+                        <group string="Konten">
+                            <field name="subtitle" placeholder="Deskripsi singkat (opsional)"/>
+                            <field name="image" widget="image" class="oe_avatar" options="{'size': [256, 256]}"/>
+                            <field name="cta_label"/>
+                            <field name="cta_url" placeholder="/lokalmart/katalog atau https://…"/>
+                        </group>
+                        <group string="Tayang">
+                            <field name="active"/>
+                            <field name="sequence"/>
+                            <field name="date_from" placeholder="Tayang mulai (kosong = terus)"/>
+                            <field name="date_to" placeholder="Tayang sampai (kosong = tanpa batas)"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="lokalmart_promo_action" model="ir.actions.act_window">
+        <field name="name">Promo LokalMart</field>
+        <field name="res_model">lokalmart.promo</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_lokalmart_promo" name="Promo LokalMart"
+              parent="website.menu_website_global_configuration"
+              action="lokalmart_promo_action"
+              sequence="90"/>
+
+</odoo>

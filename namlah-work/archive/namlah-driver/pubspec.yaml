@@ -1,0 +1,49 @@
+﻿name: namlah_driver
+description: Namlah Driver â€” aplikasi pengemudi koloni (Ojek Lokal & Kurir) untuk ekosistem Namlah.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  namlah_shared:
+    git:
+      url: https://github.com/muhjadkaf/namlah-shared.git
+      ref: v0.4.4
+  cupertino_icons: ^1.0.8
+  dio: ^5.7.0
+  dio_cookie_manager: ^3.1.2
+  cookie_jar: ^4.0.8
+  path_provider: ^2.1.4
+  provider: ^6.1.2
+  shared_preferences: ^2.3.2
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+  geolocator: ^13.0.2
+  url_launcher: ^6.3.1
+  intl: ^0.20.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon/icon.png
+  adaptive_icon_background: "#0c2f21"
+  adaptive_icon_foreground: assets/icon/icon_foreground.png
+  adaptive_icon_foreground_inset: 24
+
+

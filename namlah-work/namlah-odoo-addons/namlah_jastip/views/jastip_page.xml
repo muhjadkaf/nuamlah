@@ -1,0 +1,196 @@
+<odoo>
+
+    <template id="jastip_page" name="Jastip Namlah — Toko Eksternal">
+        <t t-call="website.layout" pageName.f="jastip">
+            <div id="wrap" class="oe_structure jastip-page">
+
+                <!-- ============================ HERO ============================ -->
+                <section class="nm-section nm-section-paper pt-5">
+                    <div class="container">
+                        <div class="nm-section-head">
+                            <div>
+                                <span class="nm-eyebrow">Jastip Namlah</span>
+                                <h2 class="mt-3">Belanjaan dari toko favorit, sampai ke rumah</h2>
+                                <p class="nm-section-note mt-2">
+                                    Mr DIY dan Indomaret kini bisa dipesan lewat Namlah. Kurir kami belikan
+                                    langsung di tokonya di kotamu, lalu diantar ke alamatmu — harga barang
+                                    mengikuti <b>struk toko</b>, bukan angka estimasi di aplikasi.
+                                </p>
+                                <div class="d-flex gap-2 flex-wrap mt-4">
+                                    <a href="https://mart.lokal.or.id/" class="btn btn-namlah-gold">Pesan di Aplikasi LokalMart</a>
+                                    <a href="#fee-jastip" class="btn btn-namlah-outline">Lihat Fee &amp; Batas Order</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="jastip-steps mt-5">
+                            <div class="jastip-step"><span class="jastip-step-no">1</span><div><b>Pilih toko &amp; produk</b><br/>Buka tab Jastip di LokalMart, pilih
+                                    toko di kotamu (Mr DIY / Indomaret) dan masukkan barang ke keranjang.</div></div>
+                            <div class="jastip-step"><span class="jastip-step-no">2</span><div><b>Kami konfirmasi toko</b><br/>Hanya toko yang izinnya tercatat
+                                    (lisan / tertulis / MOU) yang bisa dipakai — lihat daftar toko di bawah.</div></div>
+                            <div class="jastip-step"><span class="jastip-step-no">3</span><div><b>Checkout COD</b><br/>Bayar ke kurir: total struk toko
+                                    + Fee Jasa Titip + Fee Antar. Tidak perlu bayar di muka.</div></div>
+                            <div class="jastip-step"><span class="jastip-step-no">4</span><div><b>Kurir belikan</b><br/>Kurir ambil pesananmu di toko, foto struk
+                                    sebagai bukti — selisih &gt;10% atau barang kosong, kurir konfirmasi ke kamu dulu.</div></div>
+                            <div class="jastip-step"><span class="jastip-step-no">5</span><div><b>Antar ke alamatmu</b><br/>Sampai ke depan rumah. Simpan foto
+                                    struk; sengketa langsung lewat CS dengan nomor order.</div></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================ FEE ============================ -->
+                <section id="fee-jastip" class="nm-section pt-5">
+                    <div class="container">
+                        <div class="nm-section-head mb-4">
+                            <div>
+                                <span class="nm-eyebrow">Fee &amp; Aturan</span>
+                                <h2 class="mt-3">Apa yang kamu bayar</h2>
+                            </div>
+                        </div>
+                        <div class="row gy-4">
+                            <div class="col-md-4">
+                                <div class="nm-card h-100">
+                                    <div class="nm-card-icon"><i class="fa fa-shopping-basket"/></div>
+                                    <div class="nm-card-body">
+                                        <div class="nm-card-title">Barang = struk toko</div>
+                                        <p class="nm-card-text mb-0">Harga barang final mengikuti struk fisik di toko saat dibeli — estimasi di aplikasi bisa berbeda
+                                           beberapa rupiah. Bukan harga kontrak Namlah.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="nm-card nm-card-green h-100">
+                                    <div class="nm-card-icon"><i class="fa fa-tag"/></div>
+                                    <div class="nm-card-body">
+                                        <div class="nm-card-title">Fee Jasa Titip <span t-out="fee_jastip"/></div>
+                                        <p class="nm-card-text mb-0">Flat per pesanan<t t-if="cfg.fee_jastip_percent"> + <span t-out="cfg.fee_jastip_percent"/>% dari subtotal barang</t>.
+                                           Untuk jasa kurir membelikan &amp; membawa barang untukmu.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="nm-card nm-card-cream h-100">
+                                    <div class="nm-card-icon"><i class="fa fa-motorcycle"/></div>
+                                    <div class="nm-card-body">
+                                        <div class="nm-card-title">Fee Antar <span t-out="fee_antar"/></div>
+                                        <p class="nm-card-text mb-0">Untuk kurir membawa pesanan ke alamatmu. Batas nilai barang per order:
+                                           <b t-out="max_order"/>. Model transaksi: <b t-out="transaction_model"/>.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================ SYARAT ============================ -->
+                <section class="nm-section pt-5">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-lg-7">
+                                <span class="nm-eyebrow">Syarat &amp; Ketentuan</span>
+                                <h2 class="mt-3">Supaya tidak salah paham</h2>
+                                <div class="jastip-terms mt-4"><pre t-out="terms"/></div>
+                            </div>
+                            <div class="col-lg-5">
+                                <span class="nm-eyebrow">Bukti Izin Toko</span>
+                                <h3 class="mt-3 h4">Kenapa semua toko punya status izin?</h3>
+                                <p>Jastip Namlah bukan mengambil barang tanpa sepengetahuan toko. Setiap toko di bawah ini hanya diaktifkan
+                                   setelah diverifikasi ada persetujuan (minimal lisan yang dicatat; idealnya tertulis/MOU terlampir).
+                                   Toko tanpa izin tampil abu-abu dan <b>tidak bisa dipakai</b> untuk pesanan.</p>
+                                <ul class="jastip-badges">
+                                    <li><span class="jastip-badge ok">Izin tercatat (lisan/tertulis/MOU)</span> toko bisa dipakai</li>
+                                    <li><span class="jastip-badge no">Belum ada izin</span> toko belum bisa dipakai</li>
+                                </ul>
+                                <p class="small text-muted mb-0"><b>Catatan penting:</b> Mr DIY dan Indomaret bukan mitra resmi Namlah (belum ada MOU).
+                                   Layanan ini adalah jasa belanja perorangan; hak toko untuk menolak pembelian untuk keperluan komersial
+                                   tetap diakui. Bila toko tertentu menolak, order dibatalkan tanpa biaya.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================ TOKO ============================ -->
+                <section id="toko-jastip" class="nm-section nm-section-paper pt-5 pb-5">
+                    <div class="container">
+                        <div class="nm-section-head mb-4">
+                            <div>
+                                <span class="nm-eyebrow">Toko Jastip</span>
+                                <h2 class="mt-3">Daftar toko yang bisa dipakai di kotamu</h2>
+                                <p class="nm-section-note mt-2"><span t-out="active_count"/> toko terdaftar aktif · <span t-out="usable_count"/> siap dipakai. Seluruhnya di wilayah pilot: Kota Jember (Kaliwates).</p>
+                            </div>
+                        </div>
+
+                        <form class="nm-search" action="/jastip" method="get">
+                            <input type="text" name="q" t-att-value="q" placeholder="Cari nama toko / alamat / kode gerai…"/>
+                            <select name="chain">
+                                <option value="">Semua chain</option>
+                                <option value="mr_diy" t-att-selected="chain == 'mr_diy' and 'selected'">Mr DIY</option>
+                                <option value="indomaret" t-att-selected="chain == 'indomaret' and 'selected'">Indomaret</option>
+                                <option value="other" t-att-selected="chain == 'other' and 'selected'">Toko lainnya</option>
+                            </select>
+                            <button type="submit">Cari</button>
+                        </form>
+
+                        <div class="row gy-4 mt-1" t-if="stores">
+                            <div t-foreach="stores" t-as="store" class="col-12 col-md-6">
+                                <div t-att-class="'nm-card jastip-store h-100' + ('' if store['usable'] else ' jastip-store-off')">
+                                    <div class="jastip-store-head">
+                                        <div>
+                                            <span class="jastip-chain" t-out="'Mr DIY' if store['chain'] == 'mr_diy' else ('Indomaret' if store['chain'] == 'indomaret' else 'Toko')"/>
+                                            <div class="jastip-store-name" t-out="store['name']"/>
+                                        </div>
+                                        <span t-att-class="'jastip-permit ' + ('ok' if store['permitVerified'] else 'none')"
+                                              t-out="'Izin: ' + ({'none': 'belum ada', 'lisan': 'lisan', 'tertulis': 'tertulis', 'mou': 'MOU'}[store['permitStatus']])"/>
+                                    </div>
+                                    <div class="jastip-store-body">
+                                        <div class="jastip-store-meta"><i class="fa fa-map-marker-alt"/> <span t-out="store['street']"/><t t-if="store['city']">, <t t-out="store['city']"/></t></div>
+                                        <div class="jastip-store-meta" t-if="store['phone']"><i class="fa fa-phone"/> <span t-out="store['phone']"/></div>
+                                        <div class="jastip-store-meta" t-if="store['storeCode']"><i class="fa fa-barcode"/> Kode gerai: <span t-out="store['storeCode']"/></div>
+                                        <div class="jastip-store-foot">
+                                            <span t-if="not store['active']" class="jastip-store-flag off">Belum diaktifkan</span>
+                                            <span t-elif="not store['permitVerified']" class="jastip-store-flag off">Menunggu izin toko</span>
+                                            <span t-else="" class="jastip-store-flag on">Bisa dipakai</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nm-empty" t-if="not stores">
+                            <h3 class="h4">Belum ada toko yang cocok</h3>
+                            <p class="mb-0" style="color:rgba(16,32,23,.65)">Coba kata kunci lain, atau toko baru akan ditambahkan setelah izinnya tercatat.</p>
+                        </div>
+
+                        <div class="text-center mt-5">
+                            <a href="https://mart.lokal.or.id/" class="btn btn-namlah-gold btn-lg">Pesan Sekarang di LokalMart</a>
+                            <p class="small text-muted mt-3 mb-0">Pesan hanya lewat aplikasi LokalMart (Android / web mart.lokal.or.id). COD antar langsung ke depan rumah.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <style>
+                .jastip-steps { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+                .jastip-step { display: flex; gap: 12px; align-items: flex-start; background: #fffdf7; border: 1px solid rgba(16,32,23,.12); border-radius: 14px; padding: 14px; font-size: .86rem; }
+                .jastip-step-no { flex: 0 0 28px; height: 28px; border-radius: 50%; background: #0c2f21; color: #fffdf7; display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: 'Space Grotesk Namlah', sans-serif; }
+                .jastip-terms { background: #fffdf7; border: 1px solid rgba(16,32,23,.12); border-radius: 14px; padding: 18px; }
+                .jastip-terms pre { white-space: pre-wrap; font-family: 'Inter', sans-serif; font-size: .88rem; margin: 0; line-height: 1.55; }
+                .jastip-badges { list-style: none; padding: 0; }
+                .jastip-badges li { margin-bottom: 8px; }
+                .jastip-badge, .jastip-permit, .jastip-store-flag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .74rem; font-weight: 600; }
+                .jastip-badge.ok, .jastip-permit.ok, .jastip-store-flag.on { background: #e3f2e7; color: #14532d; border: 1px solid #14532d; }
+                .jastip-badge.no, .jastip-permit.none, .jastip-store-flag.off { background: #f6e8e4; color: #7f1d1d; border: 1px solid #7f1d1d; }
+                .jastip-store { padding: 16px; display: flex; flex-direction: column; }
+                .jastip-store-off { opacity: .55; }
+                .jastip-store-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+                .jastip-chain { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: rgba(16,32,23,.6); font-weight: 700; }
+                .jastip-store-name { font-family: 'Space Grotesk Namlah', sans-serif; font-weight: 700; font-size: 1.05rem; margin-top: 2px; }
+                .jastip-store-body { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: .86rem; }
+                .jastip-store-meta { color: rgba(16,32,23,.8); }
+                .jastip-store-meta i { width: 18px; }
+                .jastip-store-foot { margin-top: 8px; }
+            </style>
+        </t>
+    </template>
+
+</odoo>

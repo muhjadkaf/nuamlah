@@ -1,0 +1,88 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Override global email notification layout dengan branding Namlah.
+         Skema: cream #FFF3C9 / paper #FFFDF4 / surface #FFFEF0 / gold #F4BD42 /
+         ink #102017 / hijau #31A866 / muted #4E5A50.
+         Email = tabel + inline CSS (kompatibilitas klien email), tanpa aset eksternal. -->
+    <template id="mail_notification_layout" inherit_id="mail.mail_notification_layout">
+        <xpath expr="//body" position="replace">
+            <body style="margin:0;padding:0;background-color:#FFF3C9;font-family:Arial,Helvetica,sans-serif;color:#102017;">
+<t t-set="subtype_internal" t-value="subtype and subtype.internal"/>
+<t t-set="show_header" t-value="email_notification_force_header or (email_notification_allow_header and has_button_access)"/>
+<t t-set="show_footer" t-value="email_notification_force_footer or (email_notification_allow_footer and show_header and author_user and author_user._is_internal())"/>
+<t t-set="subtitles_highlight_index" t-value="subtitles_highlight_index or 0"/>
+<!-- PREVIEW (hidden) -->
+<t t-call="mail.notification_preview"/>
+<t t-if="show_header and has_button_access">
+    <div itemscope="itemscope" itemtype="http://schema.org/EmailMessage" style="display:none;max-height:0;overflow:hidden;">
+        <div itemprop="potentialAction" itemscope="itemscope" itemtype="http://schema.org/ViewAction">
+            <link itemprop="target" t-att-href="button_access['url']"/>
+            <link itemprop="url" t-att-href="button_access['url']"/>
+            <meta itemprop="name" t-att-content="button_access['title']"/>
+        </div>
+    </div>
+</t>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#FFF3C9;">
+    <tr>
+        <td align="center" style="padding:24px 12px;">
+            <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:560px;background-color:#FFFDF4;border:2px solid #102017;border-radius:16px;overflow:hidden;">
+                <!-- strip hijau -->
+                <tr><td style="height:6px;background-color:#31A866;line-height:6px;font-size:6px;">&#160;</td></tr>
+                <!-- HEADER -->
+                <tr t-if="show_header">
+                    <td style="background-color:#102017;padding:20px 24px;">
+                        <p style="margin:0;font-size:10px;letter-spacing:3px;color:#F4BD42;text-transform:uppercase;font-weight:700;">Namlah &#183; Sarang Semut</p>
+                        <p t-if="subtitles" style="margin:8px 0 0;font-size:15px;font-weight:700;color:#FFFDF4;line-height:1.4;">
+                            <t t-foreach="subtitles" t-as="subtitle">
+                                <span t-out="subtitle" t-attf-style="{{
+                                    'font-size:20px;color:#F4BD42;' if subtitles_highlight_index == subtitle_index and subtitle_index > 0
+                                    else 'color:#FFFDF4;' if subtitles_highlight_index == subtitle_index and subtitle_index == 0 else ''}}"/>
+                                <br t-if="not subtitle_last"/>
+                            </t>
+                        </p>
+                        <p t-else="" style="margin:8px 0 0;font-size:15px;font-weight:700;color:#FFFDF4;"><t t-out="record_name or (message.record_name and message.record_name.replace('/','-')) or ''"/></p>
+                        <div t-if="has_button_access" style="margin-top:14px;">
+                            <a t-att-href="button_access['url']" t-attf-style="display:inline-block;background-color:{{company.email_secondary_color or '#102017'}};border:2px solid #F4BD42;color:{{company.email_primary_color or '#F4BD42'}};font-size:12px;font-weight:700;letter-spacing:0.5px;text-decoration:none;padding:9px 16px;border-radius:10px;">
+                                <t t-out="button_access['title']"/>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                <!-- CONTENT -->
+                <tr>
+                    <td style="padding:24px;font-size:14px;line-height:1.6;color:#102017;">
+                        <div t-out="message.body"/>
+                        <t name="o_signature">
+                            <div t-if="email_add_signature and not is_html_empty(signature)" t-out="signature" class="o_signature" style="font-size:13px;color:#102017;"/>
+                        </t>
+                    </td>
+                </tr>
+                <!-- FOOTER perusahaan (opsional, ikut aturan Odoo) -->
+                <tr t-if="show_footer">
+                    <td style="background-color:#FFFEF0;border-top:2px dashed #102017;padding:14px 24px;">
+                        <b t-out="company.name" style="font-size:11px;color:#102017;"/><br/>
+                        <p style="color:#4E5A50;margin:4px 0 0;font-size:11px;">
+                            <t t-out="company.phone"/>
+                            <t t-if="company.email and company.phone"> |</t>
+                            <a t-if="company.email" t-att-href="'mailto:%s' % company.email" style="text-decoration:none;color:#4E5A50;" t-out="company.email"/>
+                            <t t-if="company.website and (company.phone or company.email)"> |</t>
+                            <a t-if="company.website" t-att-href="'%s' % company.website" style="text-decoration:none;color:#4E5A50;" t-out="company.website"/>
+                        </p>
+                    </td>
+                </tr>
+                <!-- FOOTER bawah Namlah -->
+                <tr>
+                    <td style="background-color:#102017;padding:12px 24px;">
+                        <p style="margin:0;font-size:10px;color:#FFFDF4;">&#169; Namlah &#183; Sarang Semut. Email ini dikirim otomatis, jangan dibalas.</p>
+                        <p style="margin:4px 0 0;font-size:10px;color:#4E5A50;"><a target="_blank" href="https://lokal.or.id" style="color:#F4BD42;text-decoration:none;">lokal.or.id</a><span t-if="show_unfollow" id="mail_unfollow"> | <a href="/mail/unfollow" style="text-decoration:none;color:#FFFDF4;">Unfollow</a></span></p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+            </body>
+        </xpath>
+    </template>
+</odoo>
+

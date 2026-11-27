@@ -1,0 +1,61 @@
+<odoo>
+    <!-- ═══════════ res.partner form: page Namlah ═══════════ -->
+    <record id="view_partner_form_namlah" model="ir.ui.view">
+        <field name="name">res.partner.form.namlah</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='internal_notes']" position="after">
+                <page name="namlah" string="Namlah">
+                    <group string="Identitas Semut-ID">
+                        <group>
+                            <field name="x_namlah_is_koloni" widget="boolean_toggle"/>
+                            <field name="x_namlah_partner_kind"/>
+                            <field name="x_namlah_semut_id"/>
+                            <field name="x_namlah_role_code"/>
+                        </group>
+                        <group>
+                            <field name="x_namlah_koloni_code"/>
+                            <field name="x_lokal_wilayah_code"/>
+                        </group>
+                    </group>
+                    <group string="Lokasi GPS">
+                        <group>
+                            <field name="x_namlah_latitude"/>
+                            <field name="x_namlah_longitude"/>
+                            <field name="x_namlah_lokasi_gps"/>
+                        </group>
+                        <group>
+                            <field name="x_namlah_location_source"/>
+                            <field name="x_namlah_location_updated_at"/>
+                        </group>
+                    </group>
+                    <group string="Toko UMKM &amp; Transport">
+                        <group>
+                            <field name="x_namlah_open_hours"/>
+                            <field name="x_namlah_nama_sapaan"/>
+                            <field name="x_namlah_store_description" widget="text" placeholder="Deskripsi profil toko…"/>
+                        </group>
+                        <group>
+                            <field name="x_namlah_transport_route"/>
+                            <field name="x_namlah_transport_active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <group string="Jam Toko &amp; Mode Offline (Ratu Pusat)">
+                        <group>
+                            <field name="x_namlah_store_mode"/>
+                            <field name="x_namlah_open_hour"/>
+                            <field name="x_namlah_close_hour"/>
+                        </group>
+                        <group>
+                            <field name="x_namlah_maintenance_start"/>
+                            <field name="x_namlah_maintenance_end"/>
+                            <field name="x_namlah_store_note" placeholder="Pesan untuk pelanggan saat tutup"/>
+                        </group>
+                        <div class="text-muted">Kosongkan jam untuk memakai default global (Company → Jam Toko Namlah): 0/0 pada koloni = belum di-set, pakai global. Jam desimal: 6.5 = 06:30.</div>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

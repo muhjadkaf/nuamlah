@@ -1,0 +1,722 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://akademi.lokal.or.id/schema/lesson-1.0.0.json",
+  "title": "Lesson Kanonik Namlah Akademi 1.0.0",
+  "description": "Skema konten lesson Namlah Akademi. Versi 1.0.0 beku. Desimal JSON memakai titik, tampilan UI memakai koma. Field baru wajib berprefiks x-.",
+  "type": "object",
+  "required": [
+    "id",
+    "course_id",
+    "chapter",
+    "lesson_type",
+    "objectives",
+    "prerequisites",
+    "blocks",
+    "questions",
+    "hints",
+    "feedback_map",
+    "explanation_steps",
+    "cfu",
+    "tags",
+    "estimated_seconds",
+    "difficulty",
+    "unit",
+    "answer_key",
+    "image",
+    "mastery_weight",
+    "template_version"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": true
+  },
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/slug",
+      "description": "Id lesson unik global, contoh l0-konversi-satuan."
+    },
+    "course_id": {
+      "$ref": "#/$defs/slug",
+      "description": "Slug course yang sudah terdaftar di Odoo 20 website_slides."
+    },
+    "chapter": {
+      "$ref": "#/$defs/text",
+      "description": "Format N. Judul Chapter, contoh 3. Induksi Elektromagnetik."
+    },
+    "lesson_type": {
+      "type": "string",
+      "enum": ["concept", "simulation", "worked_example", "prediction", "challenge", "review"],
+      "description": "Satu lesson hanya boleh memiliki satu tipe."
+    },
+    "objectives": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" },
+      "description": "1-3 tujuan pembelajaran terukur, diawali kode LO."
+    },
+    "prerequisites": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/slug" },
+      "description": "Id lesson atau besaran prasyarat. Boleh kosong untuk lesson dasar."
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/block" },
+      "description": "Urutan blok UI sesuai tipe lesson pada TEMPLATE-KANONIK.md bagian 3."
+    },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/question" },
+      "description": "Minimal satu soal. Challenge Set harus 5-8 soal dan Course Challenge 10-12 soal."
+    },
+    "hints": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Paralel dengan questions[]. Setiap entri wajib memuat tepat tiga level H1, H2, H3.",
+      "items": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": { "$ref": "#/$defs/hint" }
+      }
+    },
+    "feedback_map": {
+      "type": "object",
+      "minProperties": 1,
+      "required": ["correct"],
+      "propertyNames": {
+        "pattern": "^(?:x-[a-z0-9_-]+|[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)?)$"
+      },
+      "patternProperties": {
+        "^x-": true
+      },
+      "additionalProperties": { "$ref": "#/$defs/feedbackObject" },
+      "description": "Kunci taxonomy reason-first. Contoh kunci: correct, unit_error, q1.sign_direction."
+    },
+    "explanation_steps": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/explanationStep" },
+      "description": "3-5 langkah stepper. Langkah terakhir wajib berupa cek cepat."
+    },
+    "cfu": {
+      "$ref": "#/$defs/cfu"
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/slug" },
+      "description": "Minimal satu tag slug untuk filter dan forum."
+    },
+    "estimated_seconds": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 900,
+      "description": "Estimasi durasi lesson dalam detik (5-15 menit)."
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": ["easy", "medium", "hard"],
+      "description": "Tingkat kesulitan, kompatibel dengan field difficulty impor Odoo."
+    },
+    "unit": {
+      "anyOf": [
+        { "$ref": "#/$defs/unitString" },
+        { "type": "null" }
+      ],
+      "description": "Simbol SI kanonik lesson, atau null bila tidak ada besaran bersatuan."
+    },
+    "answer_key": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/answerEntry" },
+      "description": "Kunci dan alasan per soal. Hanya dapat dibaca group teacher atau admin Odoo."
+    },
+    "image": {
+      "$ref": "#/$defs/image"
+    },
+    "mastery_weight": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "description": "Bobot lesson terhadap Chapter dalam rumus mastery."
+    },
+    "template_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Konstanta versi template yang disetujui. Tidak boleh diubah oleh patch atau minor."
+    }
+  },
+  "examples": [
+    {
+      "id": "l0-konversi-satuan",
+      "course_id": "fisika-induksi-xi",
+      "chapter": "1. Prasyarat dan Konversi Satuan",
+      "lesson_type": "worked_example",
+      "objectives": [
+        "LO0: Mengubah 250 cm/s menjadi 2,5 m/s dengan menunjukkan faktor konversi 100 cm = 1 m."
+      ],
+      "prerequisites": [],
+      "blocks": [
+        {
+          "id": "b1-stimulus",
+          "type": "stimulus",
+          "title": "Angka sama, satuan beda",
+          "body": "Kecepatan kawat ditulis 250 cm/s. Satuan ini belum satuan SI, jadi kita ubah dulu sebelum menghitung apa pun.",
+          "ui_components": ["MathRenderer", "Chip"],
+          "microcopy": "Satuan dulu, baru hitung.",
+          "duration_seconds": 20
+        },
+        {
+          "id": "b2-langkah",
+          "type": "worked_step",
+          "title": "Tiga langkah konversi",
+          "body": "Tulis faktor konversi, kalikan, lalu cek satuan yang tersisa.",
+          "ui_components": ["ExplanationStepper", "MathRenderer"],
+          "params": {
+            "step_count": 3
+          }
+        },
+        {
+          "id": "b3-cek-dimensi",
+          "type": "unit_check",
+          "title": "Cek dimensi",
+          "body": "Satuan cm pada pembilang dan penyebut saling menghilang. Yang tersisa adalah m/s.",
+          "ui_components": ["UnitChip"],
+          "microcopy": "Cek dulu: satuan akhirnya sudah m/s belum?"
+        },
+        {
+          "id": "b4-giliran",
+          "type": "guided_question",
+          "title": "Sekarang giliranmu",
+          "body": "Tuliskan hasil konversi 250 cm/s ke m/s tanpa melihat langkah sebelumnya.",
+          "ui_components": ["NumericInput", "ConfidenceSlider"]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "numeric_unit",
+          "stem": "Ubah 250 cm/s ke satuan SI m/s.",
+          "answer": {
+            "value": 2.5,
+            "unit": "m/s"
+          },
+          "unit": "m/s",
+          "tolerance": 0.01,
+          "feedback_key": "correct",
+          "mastery_weight": 0.6,
+          "diagram_alt": "Tanpa diagram. Seluruh informasi ada pada teks soal."
+        }
+      ],
+      "hints": [
+        [
+          {
+            "level": 1,
+            "text": "Apa faktor konversi antara cm dan m?",
+            "karma_cost": -5,
+            "reveal_after_attempt": 1
+          },
+          {
+            "level": 2,
+            "text": "Gunakan 100 cm = 1 m, lalu kalikan 250 dengan faktor itu.",
+            "karma_cost": -5,
+            "reveal_after_attempt": 2
+          },
+          {
+            "level": 3,
+            "text": "Bagi 250 dengan 100, lalu tuliskan hasilnya dengan satuan m/s.",
+            "karma_cost": -5,
+            "reveal_after_attempt": 3
+          }
+        ]
+      ],
+      "feedback_map": {
+        "correct": {
+          "headline": "Benar!",
+          "reason": "Kamu memakai faktor konversi 100 cm = 1 m dengan tepat.",
+          "evidence": "250 cm/s × (1 m / 100 cm) = 2,5 m/s.",
+          "next_step": "Lanjut ke soal berikutnya.",
+          "karma_delta": 20
+        },
+        "unit_error": {
+          "headline": "Belum tepat — hampir!",
+          "reason": "Angkanya mendekat, tetapi satuan centimeter belum diubah ke meter.",
+          "evidence": "Faktor konversinya 100 cm = 1 m, jadi angkanya dibagi 100.",
+          "next_step": "Coba lagi setelah mengecek langkah konversi.",
+          "karma_delta": 5
+        },
+        "concept_confusion": {
+          "headline": "Menarik, kita telusuri pelan-pelan.",
+          "reason": "Mengubah satuan tidak mengubah besaran fisikanya, hanya cara menuliskannya.",
+          "evidence": "250 cm dan 2,5 m adalah panjang yang sama.",
+          "next_step": "Ulang blok satuan sebelum menjawab lagi.",
+          "karma_delta": 5
+        }
+      },
+      "explanation_steps": [
+        {
+          "step": 1,
+          "title": "Tulis faktor konversi",
+          "body": "Seratus centimeter sama dengan satu meter.",
+          "equation": "100 cm = 1 m"
+        },
+        {
+          "step": 2,
+          "title": "Kalikan",
+          "body": "Kalikan nilai awal dengan faktor yang membuat satuan cm hilang.",
+          "equation": "250 cm/s × (1 m / 100 cm)"
+        },
+        {
+          "step": 3,
+          "title": "Cek cepat",
+          "body": "Hasilnya 2,5 m/s. Satuan cm saling menghilang, sehingga tersisa m/s seperti yang diminta.",
+          "unit_check": "m/s"
+        }
+      ],
+      "cfu": {
+        "question_id": "q1",
+        "prompt": "Nyatakan 250 cm/s dalam satuan m/s.",
+        "expected_answer": {
+          "value": 2.5,
+          "unit": "m/s"
+        },
+        "passing_score": 0.55,
+        "max_attempts": 3,
+        "on_fail": "ulang_blok"
+      },
+      "tags": ["prasyarat", "konversi-satuan", "cm-ke-m"],
+      "estimated_seconds": 360,
+      "difficulty": "easy",
+      "unit": "m/s",
+      "answer_key": {
+        "q1": {
+          "value": {
+            "value": 2.5,
+            "unit": "m/s"
+          },
+          "unit": "m/s",
+          "tolerance": 0.01,
+          "rationale": "250 cm/s × (1 m / 100 cm) = 2,5 m/s; satuan cm saling menghilang."
+        }
+      },
+      "image": {
+        "src": null,
+        "alt_text": "Tanpa diagram. Seluruh informasi ada pada teks soal: kecepatan 250 cm/s dikonversi ke m/s."
+      },
+      "mastery_weight": 0.5,
+      "template_version": "1.0.0"
+    }
+  ],
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "unitString": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16
+    },
+    "option": {
+      "type": "object",
+      "required": ["key", "text"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "text": { "$ref": "#/$defs/text" }
+      }
+    },
+    "numericAnswer": {
+      "type": "object",
+      "required": ["value", "unit"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "value": { "type": "number" },
+        "unit": { "$ref": "#/$defs/unitString" }
+      }
+    },
+    "answerValue": {
+      "oneOf": [
+        { "type": "number" },
+        { "$ref": "#/$defs/text" },
+        {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        { "$ref": "#/$defs/numericAnswer" }
+      ]
+    },
+    "feedbackObject": {
+      "type": "object",
+      "required": ["headline", "reason", "next_step"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "headline": { "$ref": "#/$defs/text" },
+        "reason": { "$ref": "#/$defs/text" },
+        "evidence": { "$ref": "#/$defs/text" },
+        "next_step": { "$ref": "#/$defs/text" },
+        "karma_delta": {
+          "type": "integer",
+          "minimum": -5,
+          "maximum": 20
+        }
+      }
+    },
+    "hint": {
+      "type": "object",
+      "required": ["level", "text", "karma_cost", "reveal_after_attempt"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "level": {
+          "type": "integer",
+          "enum": [1, 2, 3]
+        },
+        "text": { "$ref": "#/$defs/text" },
+        "karma_cost": {
+          "const": -5,
+          "description": "Biaya tetap lima karma per level, dengan batas bawah nol."
+        },
+        "reveal_after_attempt": {
+          "type": "integer",
+          "enum": [1, 2, 3]
+        }
+      }
+    },
+    "explanationStep": {
+      "type": "object",
+      "required": ["step", "title", "body"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "step": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": { "$ref": "#/$defs/text" },
+        "body": { "$ref": "#/$defs/text" },
+        "equation": { "$ref": "#/$defs/text" },
+        "unit_check": { "$ref": "#/$defs/text" }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": ["id", "type", "body", "ui_components"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "stimulus",
+            "idea",
+            "contrast",
+            "simulation",
+            "guided_question",
+            "worked_step",
+            "unit_check",
+            "prediction",
+            "answer_reveal",
+            "question",
+            "feedback",
+            "explanation",
+            "summary",
+            "mixed_review",
+            "cfu"
+          ]
+        },
+        "title": { "$ref": "#/$defs/text" },
+        "body": { "$ref": "#/$defs/text" },
+        "ui_components": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "microcopy": { "$ref": "#/$defs/text" },
+        "duration_seconds": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 120
+        },
+        "params": {
+          "type": "object",
+          "description": "Parameter bebas untuk simulasi, misalnya min, max, dan step slider."
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": ["id", "type", "stem", "answer", "feedback_key", "mastery_weight"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "mcq",
+            "numeric_unit",
+            "direction",
+            "order",
+            "select_two",
+            "find_error",
+            "short_reasoning",
+            "sim_param"
+          ]
+        },
+        "stem": { "$ref": "#/$defs/text" },
+        "answer": { "$ref": "#/$defs/answerValue" },
+        "feedback_key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_-]+)?$",
+          "description": "Kunci feedback reason-first untuk jawaban benar. Feedback salah dipilih dari taxonomy."
+        },
+        "mastery_weight": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "unit": { "$ref": "#/$defs/unitString" },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Toleransi numerik untuk numeric_unit dan sim_param."
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/option" }
+        },
+        "items": {
+          "type": "array",
+          "minItems": 3,
+          "items": { "$ref": "#/$defs/option" }
+        },
+        "rubric_keywords": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "source_lines": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 5,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "param_bounds": {
+          "type": "object",
+          "required": ["min", "max", "step"],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^x-": true
+          },
+          "properties": {
+            "min": { "type": "number" },
+            "max": { "type": "number" },
+            "step": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "diagram_alt": {
+          "$ref": "#/$defs/text",
+          "description": "Teks alternatif bila soal memiliki diagram inline."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "type": { "enum": ["mcq", "direction"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["options"],
+            "properties": { "answer": { "type": "string" } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "const": "select_two" } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["options"],
+            "properties": {
+              "answer": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "uniqueItems": true,
+                "items": { "$ref": "#/$defs/text" }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "const": "order" } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["items"],
+            "properties": {
+              "answer": {
+                "type": "array",
+                "minItems": 3,
+                "uniqueItems": true,
+                "items": { "$ref": "#/$defs/text" }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "enum": ["numeric_unit", "sim_param"] } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["unit", "tolerance"],
+            "properties": { "answer": { "$ref": "#/$defs/numericAnswer" } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "const": "sim_param" } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["param_bounds"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "const": "find_error" } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["source_lines"],
+            "properties": { "answer": { "type": "string" } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "type": { "const": "short_reasoning" } },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["rubric_keywords"],
+            "properties": { "answer": { "type": "string" } }
+          }
+        }
+      ]
+    },
+    "cfu": {
+      "type": "object",
+      "required": ["question_id", "prompt", "expected_answer", "passing_score", "max_attempts", "on_fail"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "question_id": { "$ref": "#/$defs/slug" },
+        "prompt": { "$ref": "#/$defs/text" },
+        "expected_answer": { "$ref": "#/$defs/answerValue" },
+        "passing_score": {
+          "const": 0.55,
+          "description": "Ambang lanjut lesson sesuai TEMPLATE-KANONIK.md bagian 8.3."
+        },
+        "max_attempts": {
+          "const": 3
+        },
+        "on_fail": {
+          "type": "string",
+          "enum": ["ulang_blok", "review_lesson", "rujuk_guru"]
+        }
+      }
+    },
+    "answerEntry": {
+      "type": "object",
+      "required": ["value", "rationale"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "value": { "$ref": "#/$defs/answerValue" },
+        "unit": { "$ref": "#/$defs/unitString" },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rationale": { "$ref": "#/$defs/text" }
+      }
+    },
+    "image": {
+      "type": "object",
+      "required": ["src", "alt_text"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "src": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            { "type": "null" }
+          ],
+          "description": "Path relatif atau null bila lesson tanpa diagram."
+        },
+        "alt_text": {
+          "$ref": "#/$defs/text",
+          "description": "Wajib. Bila src null, awali dengan Tanpa diagram."
+        },
+        "caption": { "$ref": "#/$defs/text" }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+<odoo>
+    <record id="activity_type_approval_pic" model="mail.activity.type">
+        <field name="name">Jurnal Perlu Approval PIC — Namlah</field>
+        <field name="category">default</field>
+    </record>
+</odoo>

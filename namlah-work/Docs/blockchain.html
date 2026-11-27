@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Blockchain Itu Apa? — Penjelasan Interaktif</title>
+<meta name="description" content="Penjelasan lengkap tentang blockchain dalam Bahasa Indonesia: cara kerja, analogi, karakteristik, jenis, kelebihan & kekurangan, dan contoh penerapan." />
+<style>
+  :root {
+    --bg: #0b1220;
+    --surface: #121a2e;
+    --surface-2: #1a2440;
+    --line: #263155;
+    --text: #e8ecf8;
+    --muted: #9aa7cc;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --green: #34d399;
+    --red: #f87171;
+    --amber: #fbbf24;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: radial-gradient(1200px 600px at 80% -10%, #1b2550 0%, transparent 60%),
+                radial-gradient(900px 500px at -10% 30%, #132a3f 0%, transparent 55%),
+                var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  /* ── Hero ───────────────────────────── */
+  header.hero {
+    min-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 20px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--accent);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: rgba(56,189,248,.08);
+    margin-bottom: 22px;
+  }
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    line-height: 1.15;
+    background: linear-gradient(120deg, #e8ecf8 20%, #38bdf8 55%, #818cf8 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 18px;
+  }
+  .hero p.lead { max-width: 640px; color: var(--muted); font-size: 1.15rem; margin-bottom: 34px; }
+  .hero-chain { display: flex; gap: 10px; align-items: center; margin-bottom: 40px; flex-wrap: wrap; justify-content: center; }
+  .mini-block {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-align: left;
+    min-width: 108px;
+    animation: bob 3.2s ease-in-out infinite;
+  }
+  .mini-block b { color: var(--accent); display: block; font-size: 0.72rem; margin-bottom: 4px; }
+  .mini-block:nth-child(3) { animation-delay: .35s; }
+  .mini-block:nth-child(5) { animation-delay: .7s; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  .chain-link { color: var(--accent-2); font-size: 1.4rem; }
+  .scroll-cue { color: var(--muted); font-size: .85rem; animation: bob 2s infinite; text-decoration: none; }
+
+  /* ── Sections ───────────────────────── */
+  section { padding: 72px 0; border-top: 1px solid rgba(38,49,85,.5); }
+  .section-kicker { color: var(--accent); font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; margin-bottom: 8px; }
+  h2 { font-size: clamp(1.5rem, 3.4vw, 2.3rem); margin-bottom: 18px; }
+  h3 { font-size: 1.15rem; margin-bottom: 8px; color: #fff; }
+  p { color: #cdd5ef; margin-bottom: 14px; }
+  .muted { color: var(--muted); }
+
+  .grid { display: grid; gap: 18px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+
+  .card {
+    background: linear-gradient(160deg, var(--surface) 0%, var(--surface-2) 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 12px 40px rgba(56,189,248,.12); }
+  .card .icon { font-size: 1.8rem; margin-bottom: 10px; }
+
+  /* analogi ledger */
+  .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 22px 0; }
+  .ledger .card h3 { display: flex; align-items: center; gap: 10px; }
+  .ledger small { color: var(--muted); }
+
+  /* ── Demo interaktif: rantai blok ───── */
+  .demo {
+    background: #070d1d;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-top: 26px;
+  }
+  .demo-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .btn {
+    cursor: pointer; border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+    padding: 10px 18px; border-radius: 10px; font-size: .9rem; transition: all .2s; font-family: inherit;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: linear-gradient(120deg, #0ea5e9, #6366f1); border: none; color: #fff; font-weight: 600; }
+  .btn-primary:hover { filter: brightness(1.15); color: #fff; }
+  .btn-danger { border-color: rgba(248,113,113,.5); color: var(--red); }
+  .btn-danger:hover { border-color: var(--red); background: rgba(248,113,113,.08); }
+
+  .chain-row { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 10px; }
+  .block {
+    min-width: 230px; background: var(--surface); border: 2px solid var(--green);
+    border-radius: 12px; padding: 14px; font-size: .78rem; position: relative; transition: border-color .3s;
+  }
+  .block.tampered { border-color: var(--red); box-shadow: 0 0 22px rgba(248,113,113,.25); }
+  .block .block-title { font-weight: 700; color: var(--green); display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .block.tampered .block-title { color: var(--red); }
+  .block label { display: block; font-size: .65rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 8px 0 3px; }
+  .block input, .block textarea {
+    width: 100%; background: #0b1220; border: 1px solid var(--line); color: #7dd3fc;
+    border-radius: 8px; padding: 6px 8px; font-family: "Cascadia Code", Consolas, monospace; font-size: .72rem; resize: vertical;
+  }
+  .block input:focus, .block textarea:focus { outline: 1px solid var(--accent); }
+  .hash-field { word-break: break-all; color: #a5b4fc; font-family: "Cascadia Code", Consolas, monospace; font-size: .68rem; background: #0b1220; border-radius: 8px; padding: 6px 8px; border: 1px solid var(--line); }
+  .status { margin-top: 12px; font-size: .85rem; font-weight: 600; }
+  .status.ok { color: var(--green); }
+  .status.bad { color: var(--red); }
+
+  /* ── Tabel jenis blockchain ─────────── */
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: .9rem; overflow: hidden; border-radius: var(--radius); }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { background: var(--surface-2); color: var(--accent); font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+
+  /* pros/cons */
+  .pros li, .cons li { list-style: none; padding-left: 28px; position: relative; margin-bottom: 10px; color: #cdd5ef; }
+  .pros li::before { content: "✓"; position: absolute; left: 0; top: -2px; color: var(--green); background: rgba(52,211,153,.12); width: 20px; height: 20px; border-radius: 50%; text-align: center; font-size: .75rem; line-height: 20px; }
+  .cons li::before { content: "✕"; position: absolute; left: 0; top: -2px; color: var(--red); background: rgba(248,113,113,.12); width: 20px; height: 20px; border-radius: 50%; text-align: center; font-size: .75rem; line-height: 20px; }
+
+  /* steps */
+  ol.steps { counter-reset: step; list-style: none; margin: 20px 0 0; }
+  ol.steps li {
+    counter-increment: step; position: relative; padding: 4px 0 26px 56px; color: #cdd5ef;
+    border-left: 2px dashed var(--line); margin-left: 18px;
+  }
+  ol.steps li:last-child { border-left-color: transparent; padding-bottom: 4px; }
+  ol.steps li::before {
+    content: counter(step); position: absolute; left: -17px; top: 0;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff;
+    font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: .85rem;
+  }
+  ol.steps b { color: #fff; }
+
+  /* FAQ */
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; }
+  summary { cursor: pointer; font-weight: 600; color: #fff; }
+  details p { margin: 10px 0 4px; color: var(--muted); }
+
+  /* glossary chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .chip { border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: 999px; font-size: .85rem; color: #cdd5ef; }
+  .chip b { color: var(--accent); }
+
+  footer { text-align: center; padding: 40px 20px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HERO ══════════ -->
+<header class="hero">
+  <span class="badge">Teknologi Ledger Terdistribusi</span>
+  <h1>Blockchain<br/>Itu Apa?</h1>
+  <p class="lead">Buku besar digital yang dibagikan ke ribuan komputer, di mana setiap transaksi dicatat dalam “blok” yang dirantai secara kriptografis — transparan, aman, dan hampir mustahil dipalsukan.</p>
+
+  <div class="hero-chain" aria-hidden="true">
+    <div class="mini-block"><b>#0 · Genesis</b>Hash: 0000a3f…</div>
+    <span class="chain-link">⛓</span>
+    <div class="mini-block"><b>#1</b>10 BTC → Rani<br/>Hash: 0000b91…</div>
+    <span class="chain-link">⛓</span>
+    <div class="mini-block"><b>#2</b>3 BTC → Dedi<br/>Hash: 0000c47…</div>
+  </div>
+
+  <a class="scroll-cue" href="#apa-itu">↓ Mulai belajar</a>
+</header>
+
+<!-- ══════════ APA ITU ══════════ -->
+<section id="apa-itu">
+  <div class="wrap">
+    <p class="section-kicker">01 · Definisi</p>
+    <h2>Apa itu Blockchain?</h2>
+    <p><strong>Blockchain</strong> adalah <em>distributed ledger</em> (buku besar terdistribusi): database yang isinya disalin dan dibagikan ke banyak komputer (“node”), bukan disimpan di satu server pusat. Data dikelompokkan ke dalam <strong>blok</strong>, dan setiap blok menyimpan <strong>hash</strong> (sidik jari digital) dari blok sebelumnya — inilah yang membentuk “rantai” (<em>chain</em>).</p>
+    <p>Karena setiap blok mengunci blok sebelumnya lewat hash, mengubah data lama akan merusak seluruh rantai setelahnya — dan seluruh jaringan akan langsung tahu. Itulah kenapa blockchain disebut <strong>immutable</strong> (tidak bisa diubah sembarangan) dan <strong>trustless</strong> (tidak perlu percaya pada satu pihak pusat).</p>
+
+    <div class="ledger">
+      <div class="card">
+        <div class="icon">📒</div>
+        <h3>Buku Besar Biasa</h3>
+        <small>Disimpan satu pihak (bank/perusahaan). Jika datanya diubah atau server diretas, tidak ada yang bisa memverifikasi versi aslinya.</small>
+      </div>
+      <div class="card">
+        <div class="icon">🌐</div>
+        <h3>Blockchain</h3>
+        <small>Disalin ke ribuan node. Setiap transaksi disetujui mayoritas jaringan (konsensus) dan dicatat permanen. Tidak ada satu titik kegagalan.</small>
+      </div>
+    </div>
+
+    <h3>Analogi Sederhana</h3>
+    <p class="muted">Bayangkan sebuah grup WhatsApp di mana setiap anggota menyimpan catatan transaksi yang sama. Setiap ada transaksi baru, semua anggota mencatatnya di buku masing-masing. Kalau satu orang berbohong dan menulis angka berbeda, catatannya langsung tidak cocok dengan ribuan catatan lain — dan otomatis ditolak. Nah, blockchain bekerja persis seperti itu, tapi otomatis dan dengan kriptografi.</p>
+  </div>
+</section>
+
+<!-- ══════════ DEMO INTERAKTIF ══════════ -->
+<section id="demo">
+  <div class="wrap">
+    <p class="section-kicker">02 · Coba Sendiri</p>
+    <h2>Demo: Kenapa Blockchain Sulit Dipalsukan?</h2>
+    <p>Di bawah ini simulasi rantai 3 blok. Setiap blok menyimpan hash dari blok sebelumnya. <strong>Ubah isi transaksi di Blok #1</strong> dan lihat apa yang terjadi pada hash-nya dan blok sesudahnya.</p>
+
+    <div class="demo">
+      <div class="demo-head">
+        <strong>⛓️ Simulasi Rantai Blok</strong>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" id="addBlockBtn">+ Tambah Blok</button>
+          <button class="btn btn-danger" id="tamperBtn">😈 Palsukan Blok #1</button>
+          <button class="btn btn-primary" id="resetBtn">↺ Reset</button>
+        </div>
+      </div>
+      <div class="chain-row" id="chainRow"></div>
+      <p class="status ok" id="chainStatus">✓ Rantai valid — semua hash cocok.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CARA KERJA ══════════ -->
+<section id="cara-kerja">
+  <div class="wrap">
+    <p class="section-kicker">03 · Mekanisme</p>
+    <h2>Bagaimana Cara Kerjanya?</h2>
+    <ol class="steps">
+      <li><b>Transaksi dibuat</b> — mis. “Rani mengirim 2 BTC ke Dedi”, ditandatangani dengan kunci pribadi (private key) Rani.</li>
+      <li><b>Transaksi disebarkan</b> ke jaringan peer-to-peer; setiap node memeriksa tanda tangan &amp; saldo pengirim.</li>
+      <li><b>Transaksi dikumpulkan</b> ke dalam satu blok kandidat oleh validator / miner.</li>
+      <li><b>Konsensus dicapai</b> — jaringan menyetujui blok lewat mekanisme seperti <em>Proof of Work</em> (Bitcoin) atau <em>Proof of Stake</em> (Ethereum).</li>
+      <li><b>Blok dirantai</b> — hash blok sebelumnya dimasukkan ke blok baru, lalu blok ditambahkan ke rantai secara permanen.</li>
+      <li><b>Semua node memperbarui</b> salinan ledger mereka; transaksi dianggap selesai dan tidak bisa dibatalkan.</li>
+    </ol>
+
+    <h3 style="margin-top:28px;">Anatomi Sebuah Blok</h3>
+    <div class="chips">
+      <span class="chip"><b>Index</b> — nomor urut blok</span>
+      <span class="chip"><b>Timestamp</b> — waktu pembuatan</span>
+      <span class="chip"><b>Data</b> — daftar transaksi</span>
+      <span class="chip"><b>Previous Hash</b> — sidik jari blok sebelumnya</span>
+      <span class="chip"><b>Nonce</b> — angka acak untuk penambangan</span>
+      <span class="chip"><b>Hash</b> — sidik jari blok ini</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ KARAKTERISTIK ══════════ -->
+<section id="karakteristik">
+  <div class="wrap">
+    <p class="section-kicker">04 · Sifat Utama</p>
+    <h2>Ciri Khas Blockchain</h2>
+    <div class="grid grid-4">
+      <div class="card"><div class="icon">🔓</div><h3>Terdesentralisasi</h3>Tidak ada otoritas pusat; kekuasaan dibagi ke banyak node.</div>
+      <div class="card"><div class="icon">🔍</div><h3>Transparan</h3>Siapa pun (di jaringan publik) bisa melihat seluruh riwayat transaksi.</div>
+      <div class="card"><div class="icon">🔒</div><h3>Immutable</h3>Data yang sudah masuk blok praktis tidak bisa diubah atau dihapus.</div>
+      <div class="card"><div class="icon">🤝</div><h3>Trustless</h3>Tidak perlu percaya pada perantara; kebenaran dijamin matematika &amp; konsensus.</div>
+      <div class="card"><div class="icon">🧾</div><h3>Terenkripsi</h3>Menggunakan kriptografi kunci publik/privat &amp; fungsi hash (SHA-256, dll).</div>
+      <div class="card"><div class="icon">🌐</div><h3>Terdistribusi</h3>Ribuan salinan identik tersebar; mati satu node, jaringan tetap hidup.</div>
+      <div class="card"><div class="icon">⏱️</div><h3>Auditable</h3>Seluruh jejak transaksi bisa diaudit kapan saja, dari awal sampai sekarang.</div>
+      <div class="card"><div class="icon">📜</div><h3>Smart Contract</h3>Kontrak yang berjalan otomatis sesuai aturan yang ditulis di kode (mis. Ethereum).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ JENIS ══════════ -->
+<section id="jenis">
+  <div class="wrap">
+    <p class="section-kicker">05 · Macam-Macam</p>
+    <h2>Jenis-Jenis Blockchain</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>Jenis</th><th>Siapa yang bisa baca/tulis</th><th>Contoh</th><th>Cocok untuk</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Public</b></td><td>Siapa pun, tanpa izin</td><td>Bitcoin, Ethereum, Solana</td><td>Mata uang kripto, aplikasi terbuka</td></tr>
+          <tr><td><b>Private</b></td><td>Satu organisasi saja</td><td>Hyperledger Fabric, Corda</td><td>Internal perusahaan, efisiensi</td></tr>
+          <tr><td><b>Consortium / Hybrid</b></td><td>Sekelompok organisasi terpilih</td><td>Quorum, XinFin</td><td>Perbankan, rantai pasok lintas perusahaan</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ KELEBIHAN & KEKURANGAN ══════════ -->
+<section id="pro-kontra">
+  <div class="wrap">
+    <p class="section-kicker">06 · Pertimbangan</p>
+    <h2>Kelebihan &amp; Kekurangan</h2>
+    <div class="grid grid-2">
+      <div class="card pros">
+        <h3 style="color:var(--green)">Kelebihan</h3>
+        <ul>
+          <li>Keamanan tinggi — data terenkripsi &amp; tersebar, tanpa titik kegagalan tunggal.</li>
+          <li>Transparansi penuh — semua transaksi bisa ditelusuri publik (di jaringan publik).</li>
+          <li>Tanpa perantara — biaya &amp; waktu transaksi lintas negara bisa lebih rendah.</li>
+          <li>Kepemilikan aset digital nyata — lewat kriptografi kunci privat.</li>
+          <li>Smart contract mengotomatiskan proses (escrow, royalti, voting).</li>
+        </ul>
+      </div>
+      <div class="card cons">
+        <h3 style="color:var(--red)">Kekurangan</h3>
+        <ul>
+          <li>Skalabilitas terbatas — transaksi per detik masih jauh di bawah Visa/Mastercard.</li>
+          <li>Konsumsi energi (Proof of Work) — Bitcoin setara konsumsi listrik satu negara kecil.</li>
+          <li>Kesalahan input bersifat permanen — salah kirim tidak bisa ditarik kembali.</li>
+          <li>Regulasi belum seragam di banyak negara.</li>
+          <li>Kompleksitas teknis &amp; risiko kehilangan private key (aset hilang selamanya).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ PENERAPAN ══════════ -->
+<section id="penerapan">
+  <div class="wrap">
+    <p class="section-kicker">07 · Dunia Nyata</p>
+    <h2>Contoh Penerapan</h2>
+    <div class="grid grid-3">
+      <div class="card"><div class="icon">₿</div><h3>Mata Uang Kripto</h3>Bitcoin &amp; Ethereum — uang digital tanpa bank sentral.</div>
+      <div class="card"><div class="icon">🚚</div><h3>Rantai Pasok</h3>Melacak asal produk (mis. daging/kopi) dari kebun sampai rak toko.</div>
+      <div class="card"><div class="icon">🗳️</div><h3>Voting Digital</h3>Suara tercatat permanen &amp; bisa diverifikasi publik.</div>
+      <div class="card"><div class="icon">🏥</div><h3>Rekam Medis</h3>Data pasien aman, terenkripsi, &amp; hanya bisa diakses pihak berwenang.</div>
+      <div class="card"><div class="icon">🎨</div><h3>NFT &amp; Kepemilikan Digital</h3>Sertifikat keaslian karya seni, tiket, aset dalam game.</div>
+      <div class="card"><div class="icon">💸</div><h3>DeFi</h3>Pinjam-meminjam &amp; trading tanpa bank, lewat smart contract.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FAQ ══════════ -->
+<section id="faq">
+  <div class="wrap">
+    <p class="section-kicker">08 · Tanya Jawab</p>
+    <h2>Pertanyaan Umum</h2>
+
+    <details><summary>Apakah blockchain = Bitcoin?</summary><p>Bukan. Bitcoin hanyalah <em>aplikasi pertama</em> dari teknologi blockchain. Blockchain bisa dipakai untuk hal lain: kontrak, sertifikat, logistik, voting, dan banyak lagi.</p></details>
+    <details><summary>Apakah data di blockchain benar-benar tidak bisa diubah?</summary><p>Secara praktis iya. Mengubah satu blok lama berarti menghitung ulang hash blok itu dan <em>semua blok sesudahnya</em>, lalu meyakinkan mayoritas node jaringan untuk menerima rantai palsu — sangat mahal &amp; hampir mustahil di jaringan besar.</p></details>
+    <details><summary>Siapa pengelola blockchain?</summary><p>Tidak ada satu pihak. Aturan jaringan disepakati lewat konsensus (Proof of Work / Proof of Stake) dan dikodekan dalam protokolnya. Komunitaslah yang memelihara dan mengembangkan.</p></details>
+    <details><summary>Apakah blockchain anonim?</summary><p>Lebih tepat <em>pseudonim</em>: transaksi terlihat publik, tapi identitas pemilik alamat tidak otomatis diketahui — meski analisis blockchain bisa mengaitkannya ke orang nyata.</p></details>
+    <details><summary>Apakah saya perlu blockchain untuk bisnis saya?</summary><p>Belum tentu. Blockchain cocok bila banyak pihak saling tidak percaya tapi butuh satu sumber data bersama. Jika hanya satu organisasi yang mengelola data, database biasa lebih sederhana &amp; murah.</p></details>
+  </div>
+</section>
+
+<footer>
+  Disusun sebagai materi belajar · Blockchain — Teknologi Ledger Terdistribusi · <span id="yr"></span>
+</footer>
+
+<script>
+/* ─────────────────────────────────────────────
+   Simulasi rantai blok (hash disederhanakan,
+   bukan SHA-256 sungguhan — hanya untuk edukasi)
+   ───────────────────────────────────────────── */
+const chainRow = document.getElementById('chainRow');
+const chainStatus = document.getElementById('chainStatus');
+const genesisPrev = '0000000000000000000000000000000000000000000000000000000000000000';
+
+// hash demo sederhana (bukan kriptografis): string -> hex
+function toyHash(str) {
+  let h1 = 0x6a09e667, h2 = 0xbb67ae85;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761); h1 = (h1 << 13) | (h1 >>> 19);
+    h2 = Math.imul(h2 + c, 2246822519); h2 = (h2 << 16) | (h2 >>> 16);
+  }
+  const hex = n => (n >>> 0).toString(16).padStart(8, '0');
+  return (hex(h1) + hex(h2) + hex(h1 ^ h2) + hex(h2 ^ 0x9e3779b9)).repeat(2).slice(0, 32);
+}
+
+let blocks = [];
+const defaultData = ['Blok Genesis — rantai dimulai', 'Rani mengirim 2 BTC ke Dedi', 'Dedi mengirim 1 BTC ke Sinta'];
+
+function buildDefaultBlocks() {
+  blocks = defaultData.map((data, i) => ({ index: i, timestamp: new Date(2026, 10, 10, 9, i * 7).toISOString(), data, prevHash: genesisPrev, nonce: 42 + i }));
+  linkChain();
+}
+function linkChain() {
+  blocks.forEach((b, i) => { b.prevHash = i === 0 ? genesisPrev : blocks[i - 1].hash; b.hash = toyHash(b.index + b.timestamp + b.data + b.prevHash + b.nonce); });
+}
+function validate() {
+  for (let i = 0; i < blocks.length; i++) {
+    const expectedPrev = i === 0 ? genesisPrev : blocks[i - 1].hash;
+    const expectedHash = toyHash(blocks[i].index + blocks[i].timestamp + blocks[i].data + blocks[i].prevHash + blocks[i].nonce);
+    if (blocks[i].prevHash !== expectedPrev || blocks[i].hash !== expectedHash) return i;
+  }
+  return -1;
+}
+function render() {
+  chainRow.innerHTML = '';
+  const badAt = validate();
+  blocks.forEach((b, i) => {
+    const broken = badAt !== -1 && i >= badAt;
+    const div = document.createElement('div');
+    div.className = 'block' + (broken ? ' tampered' : '');
+    div.innerHTML = `
+      <div class="block-title"><span>#${b.index}${i === 0 ? ' · Genesis' : ''}</span><span>${broken ? '⚠ RUSAK' : '✓ VALID'}</span></div>
+      <label for="data-${i}">Data / Transaksi</label>
+      <textarea id="data-${i}" rows="2">${escapeHtml(b.data)}</textarea>
+      <label>Hash Blok Sebelumnya</label>
+      <div class="hash-field">${b.prevHash}</div>
+      <label>Hash Blok Ini</label>
+      <div class="hash-field">${b.hash}</div>`;
+    div.querySelector('textarea').addEventListener('input', e => { b.data = e.target.value; linkChain(); render(); });
+    chainRow.appendChild(div);
+  });
+  if (badAt === -1) { chainStatus.textContent = '✓ Rantai valid — semua hash cocok.'; chainStatus.className = 'status ok'; }
+  else { chainStatus.textContent = `⚠ Rantai rusak mulai dari Blok #${badAt}! Hash tidak cocok — jaringan akan menolak rantai ini.`; chainStatus.className = 'status bad'; }
+}
+function escapeHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+document.getElementById('tamperBtn').addEventListener('click', () => {
+  if (blocks.length > 1) { blocks[1].data = 'Rani mengirim 200 BTC ke H4ck3r 😈'; linkChain(); render(); }
+});
+document.getElementById('addBlockBtn').addEventListener('click', () => {
+  const i = blocks.length;
+  blocks.push({ index: i, timestamp: new Date().toISOString(), data: `Transaksi baru #${i}`, prevHash: genesisPrev, nonce: Math.floor(Math.random() * 1000) });
+  linkChain(); render();
+});
+document.getElementById('resetBtn').addEventListener('click', () => { buildDefaultBlocks(); render(); });
+
+buildDefaultBlocks();
+render();
+document.getElementById('yr').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

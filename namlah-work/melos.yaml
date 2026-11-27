@@ -1,0 +1,24 @@
+name: lokalmart
+
+# Monorepo Namlah / LokalMart — satu app + satu paket shared.
+# Install melos: dart pub global activate melos
+# Bootstrap:    melos bootstrap
+# Analyze/test: melos run analyze | melos run test
+
+packages:
+  - apps/*
+  - packages/*
+
+scripts:
+  analyze:
+    run: flutter analyze --no-fatal-infos
+    exec:
+      concurrency: 2
+    packageFilters:
+      dirExists: lib
+  test:
+    run: flutter test
+    exec:
+      concurrency: 2
+    packageFilters:
+      dirExists: test

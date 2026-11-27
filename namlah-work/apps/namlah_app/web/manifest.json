@@ -1,0 +1,35 @@
+{
+    "name": "Namlah",
+    "short_name": "Namlah",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#0c2f21",
+    "theme_color": "#0c2f21",
+    "description": "Namlah — superapp koperasi koloni & marketplace LokalMart (PT Lokal Karya Bakti).",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

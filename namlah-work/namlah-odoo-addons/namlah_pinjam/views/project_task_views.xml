@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_task_form_namlah_pinjam" model="ir.ui.view">
+        <field name="name">project.task.form.namlah.pinjam</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_pinjam_confirm" type="object" string="Serahkan Barang"
+                        invisible="not x_namlah_pinjam_id or x_namlah_pinjam_id.x_state != 'draft'"/>
+                <button name="action_pinjam_return" type="object" string="Terima Kembali"
+                        invisible="not x_namlah_pinjam_id or x_namlah_pinjam_id.x_state != 'dipinjam'"/>
+                <button name="action_pinjam_cancel" type="object" string="Batalkan"
+                        invisible="not x_namlah_pinjam_id or x_namlah_pinjam_id.x_state != 'draft'"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Pinjam Namlah" invisible="not x_namlah_pinjam_id">
+                    <field name="x_namlah_pinjam_id" readonly="1"/>
+                    <field name="x_namlah_pinjam_mode"/>
+                    <field name="x_namlah_pinjam_serial"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

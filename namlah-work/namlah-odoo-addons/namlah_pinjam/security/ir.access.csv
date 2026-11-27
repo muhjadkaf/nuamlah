@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+namlah_pinjam_user,x_namlah.pinjam user,x_namlah.pinjam,base.group_user,cru,
+namlah_pinjam_ratu,x_namlah.pinjam ratu,x_namlah.pinjam,namlah_security.group_namlah_ratu,crud,
+namlah_pinjam_admin,x_namlah.pinjam admin,x_namlah.pinjam,namlah_security.group_namlah_admin,crud,
+namlah_pinjam_system,x_namlah.pinjam system,x_namlah.pinjam,base.group_system,crud,

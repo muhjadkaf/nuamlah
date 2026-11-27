@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Website ketiga: Namlah IoT (iot.lokal.or.id).
+         Catatan: homepage_url mengalihkan '/' ke /iot (beranda IoT). -->
+    <record id="website_iot" model="website">
+        <field name="name">Namlah IoT</field>
+        <field name="domain">iot.lokal.or.id</field>
+        <field name="sequence">30</field>
+        <field name="homepage_url">/iot</field>
+    </record>
+</odoo>
