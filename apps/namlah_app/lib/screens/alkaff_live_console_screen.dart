@@ -31,6 +31,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   final _channelController = TextEditingController(text: 'live');
   final _username = TextEditingController(text: 'viewer_demo');
   final _comment = TextEditingController(text: 'kopi dingin');
+  final _speakText = TextEditingController();
 
   final List<_ChatLine> _chat = [];
   String _channel = 'live';
@@ -40,6 +41,9 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   String _cta = '—';
   int _products = 0;
   bool _split = false;
+  String _presenterMode = 'autopilot';
+  String _robotAction = 'idle';
+  bool _speaking = false;
   String? _error;
 
   @override
@@ -63,6 +67,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     _channelController.dispose();
     _username.dispose();
     _comment.dispose();
+    _speakText.dispose();
     _dio.close();
     super.dispose();
   }
@@ -85,6 +90,10 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
         _cta = '${state['cta'] ?? '—'}';
         _products = state['products'] is int ? state['products'] as int : 0;
         _split = state['split'] is bool ? state['split'] as bool : false;
+        final mode = '${state['presenterMode'] ?? 'autopilot'}';
+        if (['host', 'robot', 'autopilot'].contains(mode)) _presenterMode = mode;
+        _robotAction = '${state['robotAction'] ?? 'idle'}';
+        _speaking = state['speaking'] is bool ? state['speaking'] as bool : false;
       });
     } catch (_) {
       // Bus belum aktif — panel tetap menampilkan status terakhir.
@@ -189,6 +198,90 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                 _sectionTitle('STATUS THEATER'),
                 const SizedBox(height: 8),
                 _statusCard(),
+                const SizedBox(height: 16),
+                _sectionTitle('MODE PRESENTER'),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    for (final mode in const [
+                      {'key': 'host', 'label': 'Host 100%'},
+                      {'key': 'robot', 'label': 'Robot manual'},
+                      {'key': 'autopilot', 'label': 'Autopilot'},
+                    ])
+                      ChoiceChip(
+                        label: Text(mode['label']!, style: const TextStyle(fontSize: 11)),
+                        selected: _presenterMode == mode['key'],
+                        onSelected: (_) =>
+                            _send('presenter', {'mode': mode['key']!}),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (_presenterMode == 'host')
+                  _infoCard(
+                    'Host mengambil alih audio dari mic OBS. CG pabrik tetap '
+                    'jadi latar; robot dan narasi theater dimatikan.',
+                  ),
+                if (_presenterMode == 'autopilot')
+                  _infoCard(
+                    'Robot mengikuti script lima adegan otomatis. Tombol '
+                    'Auto/Reset dan keyword tetap berfungsi.',
+                  ),
+                if (_presenterMode == 'robot') ...[
+                  _infoCard(
+                    'Operator mengendalikan robot. Teks kosong memakai narasi '
+                    'scene; teks diucapkan lewat Web Speech id-ID.',
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _speakText,
+                    decoration: const InputDecoration(
+                      labelText: 'Teks untuk robot dibacakan',
+                      hintText: 'Kosongkan untuk narasi scene',
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => _send('speak', {'text': _speakText.text.trim()}),
+                          icon: const Icon(Icons.record_voice_over_outlined, size: 18),
+                          label: Text(_speaking ? 'Bicara…' : 'Bicara'),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          key: ValueKey(_robotAction),
+                          initialValue: [
+                            'idle', 'scan', 'mix', 'qc', 'pour', 'point',
+                          ].contains(_robotAction)
+                              ? _robotAction
+                              : 'idle',
+                          isDense: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Gerak robot',
+                            isDense: true,
+                          ),
+                          items: const [
+                            DropdownMenuItem(value: 'idle', child: Text('Idle')),
+                            DropdownMenuItem(value: 'scan', child: Text('Scan')),
+                            DropdownMenuItem(value: 'mix', child: Text('Mix')),
+                            DropdownMenuItem(value: 'qc', child: Text('QC')),
+                            DropdownMenuItem(value: 'pour', child: Text('Pour')),
+                            DropdownMenuItem(value: 'point', child: Text('Point')),
+                          ],
+                          onChanged: (value) {
+                            if (value != null) _send('robot', {'action': value});
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 16),
                 _sectionTitle('KOMEN LIVE (SIMULASI)'),
                 const SizedBox(height: 8),
@@ -354,6 +447,18 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _infoCard(String text) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: kSurface3,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(text, style: const TextStyle(color: kMuted, fontSize: 11)),
     );
   }
 
