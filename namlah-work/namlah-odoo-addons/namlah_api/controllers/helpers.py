@@ -550,6 +550,125 @@ def get_actor():
     }
 
 
+# ------------------------------------------------ template / SOP work guard
+# Setiap mutasi API menuntut template aktif untuk menu sumber route.
+# Template umum `x_menu_code='*'` dipakai bila menu belum punya template khusus.
+MENU_ROUTE_MAP = {
+    '/api/account': 'akun-saya',
+    '/api/activity': 'aktivitas',
+    '/api/activity/templates': 'aktivitas',
+    '/api/admin': 'akun-saya',
+    '/api/akademi': 'pustaka',
+    '/api/buyers': 'kasir',
+    '/api/cashier': 'kasir',
+    '/api/checkout': 'katalog-koloni',
+    '/api/colonies': 'koloni',
+    '/api/discuss': 'komunitas',
+    '/api/driver': 'paket',
+    '/api/forum': 'komunitas',
+    '/api/iot': 'cctv-kios',
+    '/api/jastip': 'katalog-jastip',
+    '/api/koloni': 'koloni',
+    '/api/kurasi': 'kurasi-katalog',
+    '/api/livekit': 'komunitas',
+    '/api/messages': 'komunitas',
+    '/api/missions': 'misi-namlah',
+    '/api/partners': 'akun-saya',
+    '/api/pinjam': 'pustaka',
+    '/api/products': 'toko',
+    '/api/projects': 'aktivitas',
+    '/api/pustaka': 'pustaka',
+    '/api/qr': 'qr-namlah',
+    '/api/ratu': 'validasi-produk',
+    '/api/roles': 'akun-saya',
+    '/api/semut': 'akun-saya',
+    '/api/social': 'komunitas',
+    '/api/store': 'toko',
+    '/api/survey': 'survey',
+    '/api/tasks': 'aktivitas',
+    '/api/trace': 'tracing-namlah',
+    '/api/transport': 'transportasi',
+    '/api/umkm': 'toko',
+    '/api/wallet': 'e-wallet',
+    '/api/whatsapp': 'log-whatsapp',
+}
+# Route onboarding/login tidak boleh terkena gate template (tidak bisa login
+# kalau belum punya template). Semua route lain mengikuti aturan template.
+MUTATION_ALLOWLIST = ('/api/auth', '/api/odoo')
+# Pelaksanaan lapangan: actor wajib memiliki tugas aktif yang dicetak template.
+FIELD_EXECUTION_PREFIXES = (
+    '/api/driver/', '/api/survey/', '/api/products/submissions',
+    '/api/cashier/', '/api/transport/', '/api/iot/',
+)
+_GUARD_MUTATING = frozenset({'POST', 'PUT', 'PATCH', 'DELETE'})
+
+
+def _menu_code_for_rule(rule):
+    """Petakan rule Odoo ke slug menu superapp; jatuh ke '*' bila tak dikenal."""
+    for prefix in sorted(MENU_ROUTE_MAP, key=len, reverse=True):
+        if rule.startswith(prefix):
+            return MENU_ROUTE_MAP[prefix]
+    return '*'
+
+
+def menu_template_guard(rule, methods):
+    """Return respons 403 bila mutasi belum memiliki template/SOP aktif.
+
+    Level 1 (semua mutasi): template aktif harus ada untuk menu tersebut.
+    Level 2 (pelaksanaan lapangan): actor harus punya tugas aktif hasil
+    template bila template menandai `x_require_active_task`.
+    """
+    if not _GUARD_MUTATING.intersection({str(m).upper() for m in (methods or ())}):
+        return None
+    if any(str(rule).startswith(prefix) for prefix in MUTATION_ALLOWLIST):
+        return None
+    actor = get_actor()
+    if not actor:
+        return None  # otorisasi sesi ditangani handler masing-masing
+    try:
+        env = service_env()
+        menu_code = _menu_code_for_rule(rule)
+        rows = env['x_namlah.work.template'].sudo().search([
+            ('x_active', '=', True),
+            ('x_menu_code', 'in', [menu_code, '*']),
+        ], order='x_sequence, id')
+        template = next((row for row in rows if row.x_menu_code == menu_code), None)
+        template = template or (rows[:1] and rows[0])
+        if not template:
+            return json_error(403, (
+                f'Menu {menu_code} belum memiliki template/SOP aktif. '
+                'Minta Ratu/platform menyiapkan template terlebih dahulu.'
+            ))
+        if not template.x_require_active_task:
+            return None
+        if not any(str(rule).startswith(p) for p in FIELD_EXECUTION_PREFIXES):
+            return None
+        if is_ratu_or_admin(actor):
+            return None
+        role = (actor.get('roleCode') or '').lower()
+        roles = [part.strip().lower() for part in (template.x_role_code or '').split(',') if part.strip()]
+        domain = [('x_namlah_template_code', '=', template.x_code)]
+        if roles:
+            domain.append(('x_namlah_role_code', 'in', roles))
+        if actor.get('koloniCode'):
+            domain.append(('x_namlah_koloni_code', '=', actor['koloniCode']))
+        tasks = env['project.task'].sudo().search(domain, limit=50)
+        active = [
+            task for task in tasks
+            if not (task.stage_id and task.stage_id.fold)
+            and (task.x_namlah_proof_status or 'none') not in ('required', 'pending')
+        ]
+        if not active:
+            return json_error(403, (
+                f'Anda belum memiliki tugas aktif dari template {template.x_code}. '
+                'Ambil tugas di Aktivitas/Misi Namlah sebelum bekerja di lapangan.'
+            ))
+    except Exception:
+        _logger.exception('Gagal memeriksa template/SOP untuk %s; menolak (fail closed).', rule)
+        return json_error(503, 'Pemeriksaan template/SOP sedang tidak tersedia.')
+    return None
+
+
 def is_ratu_or_admin(actor):
     role = (actor or {}).get('roleCode', '')
     if role in ('ratu', 'admin'):

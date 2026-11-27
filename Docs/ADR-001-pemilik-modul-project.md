@@ -91,9 +91,11 @@ domain, filter, izin, dan bukti pengujian:
 
 Alias `Misi Namlah` → `AktivitasScreen` (`beranda_screen.dart:580-582`)
 dinyatakan **harus dihapus**, bukan dipertahankan sebagai transisi permanen.
-Menu template project/aktivitas belum diputuskan; bila dibuat, hasilnya mencetak
-`Aktivitas` dan tidak otomatis menjadi Misi (calon Fase D4 opsional).
-Rencana lengkap, tahapan D0–D4, dan kriteria penerimaan ada di
+Katalog template program kerja dimiliki platform pusat (Sarang Semut) dan
+diakses Ratu lewat tab di menu `Aktivitas`, bukan menu tersendiri; koperasi
+bersifat read-only. Jenis template menentukan hasil: template aktivitas mencetak
+`Aktivitas`, template misi mencetak `Misi` per role. Rencana lengkap, tahapan
+D0–D3, dan kriteria penerimaan ada di
 [`RENCANA-PEMISAHAN-AKTIVITAS-MISI.md`](RENCANA-PEMISAHAN-AKTIVITAS-MISI.md).
 Amandemen ini hanya mengubah perencanaan; implementasi kode menyusul pada fase
 D1–D3 dan tidak termasuk perubahan dokumen ini.

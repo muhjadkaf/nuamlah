@@ -37,6 +37,7 @@ import 'models/auth.dart';
 import 'models/promo.dart';
 import 'models/jastip_compare.dart';
 import 'models/pustaka_iot.dart';
+import 'models/misi.dart';
 import 'offline_sync.dart';
 import 'package:archive/archive.dart';
 import 'snapshot/catalog_snapshot.dart';
@@ -57,8 +58,9 @@ part 'namlah_api_parts/discuss_keranjang_transport.dart';
 part 'namlah_api_parts/transport_catalog_api.dart';
 part 'namlah_api_parts/chatter_auth_qr_trace.dart';
 part 'namlah_api_parts/pustaka_iot.dart';
+part 'namlah_api_parts/misi.dart';
 
-class NamlahApi extends NamlahApiClientBase with NamlahApiContract, NamlahApiDriverUmkm, NamlahApiCatalogKasir, NamlahApiKoloniOffline, NamlahApiAuthPin, NamlahApiKatalogLanjutan, NamlahApiCheckoutWallet, NamlahApiFase1Parity, NamlahApiFase2Validasi, NamlahApiKatalogBelanja, NamlahApiDiscussTransport, NamlahApiTransportCatalog, NamlahApiChatterTrace, NamlahApiPustakaIot {
+class NamlahApi extends NamlahApiClientBase with NamlahApiContract, NamlahApiDriverUmkm, NamlahApiCatalogKasir, NamlahApiKoloniOffline, NamlahApiAuthPin, NamlahApiKatalogLanjutan, NamlahApiCheckoutWallet, NamlahApiFase1Parity, NamlahApiFase2Validasi, NamlahApiKatalogBelanja, NamlahApiDiscussTransport, NamlahApiTransportCatalog, NamlahApiChatterTrace, NamlahApiPustakaIot, NamlahApiMisi {
   NamlahApi({
     required String baseUrl,
     Duration connectTimeout = const Duration(seconds: 15),
@@ -67,6 +69,7 @@ class NamlahApi extends NamlahApiClientBase with NamlahApiContract, NamlahApiDri
 
   static const _cityKey = 'lokalmart_city_v1';
   static const _citiesCacheKey = 'koloni_cities_cache_v2';
+  static const _misiCacheKey = 'namlah_misi_cache_v1';
 
   static Future<CatalogPage> _catalogOfflineFallback({
     required String kind,

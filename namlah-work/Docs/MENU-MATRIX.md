@@ -41,10 +41,10 @@ Pemeriksaan konsistensi doc: `python3 scripts/check_menu_docs.py --enforce` → 
 | 2 | Katalog Koloni | Niaga | semua | [`katalog-koloni.md`](menus/katalog-koloni.md) | Bergantung data/role | `fetchCatalogPage`, `fetchCategoryTree`; butuh seed produk |
 | 3 | Katalog Jastip | Niaga | semua | [`katalog-jastip.md`](menus/katalog-jastip.md) | Bergantung data/role | Config toko eksternal + `jastip_compare_screen.dart` |
 | 4 | Komunitas | Komunitas | semua | [`komunitas.md`](menus/komunitas.md) | Gap teridentifikasi | Shell native Discuss (gap jalur embed RESOLVED 2026-11-27) |
-| 5 | Aktivitas | Koloni | semua (buat/ubah: `ratu`, `admin`) | [`aktivitas.md`](menus/aktivitas.md) | teruji sebagian | Penugasan Ratu/admin tanpa filter `roleCode`/`plan_code`; 8 API task/kanban/e-learning; smoke 2026-11-27 read-only pada `activity/koloni` & `tasks/stages` |
+| 5 | Aktivitas | Koloni | semua (buat/ubah: `ratu`, `admin`) | [`aktivitas.md`](menus/aktivitas.md) | teruji sebagian | Penugasan Ratu/admin tanpa filter `roleCode`/`plan_code`; tab katalog template pusat; review real-time (Kanban 3 status/KPI/audit/notifikasi); 8 API task/kanban/e-learning; smoke 2026-11-27 read-only pada `activity/koloni` & `tasks/stages` |
 | 6 | Peta Koloni | Koloni | semua | [`peta-koloni.md`](menus/peta-koloni.md) | Bergantung data/role | `fetchPins`; bergantung data pin |
 | 7 | Validasi Produk | Kurasi | ratu, admin | [`validasi-produk.md`](menus/validasi-produk.md) | Bergantung data/role | Antrean submission via `RatuScreen` |
-| 8 | Misi Namlah | Koloni | sesuai `x_namlah_role_code` | [`misi-namlah.md`](menus/misi-namlah.md) | Gap teridentifikasi | Alias akan dihapus; Misi = penugasan berbasis role, `planCode` hanya metadata (belum diimplementasikan) |
+| 8 | Misi Namlah | Koloni | sesuai `x_namlah_role_code` | [`misi-namlah.md`](menus/misi-namlah.md) | Gap teridentifikasi | Alias akan dihapus; Misi = penugasan berbasis role, dapat berasal dari template jenis misi; `planCode` hanya metadata (belum diimplementasikan) |
 | 9 | Kurasi Katalog | Kurasi | ratu, admin | [`kurasi-katalog.md`](menus/kurasi-katalog.md) | Bergantung data/role | `moveProducts` lintas katalog |
 | 10 | Kasir | Niaga | kasir, agen | [`kasir.md`](menus/kasir.md) | teruji sebagian | Route kontak & detail order ditambahkan 2026-11-27; smoke parsial 2026-11-27 (read-only `cashier/orders`, `cashier/contacts` OK), write kontak belum diuji |
 | 11 | Paket | Niaga | kurir & driver | [`paket.md`](menus/paket.md) | Bergantung data/role | `acceptJob`, `completeJob` |
@@ -131,3 +131,40 @@ Rujuk bukti uji live di [`MENU-SMOKE-2026-11-27.md`](MENU-SMOKE-2026-11-27.md) d
 - [`TRANSPORTASI-TIKET-OODO-DESIGN.md`](TRANSPORTASI-TIKET-OODO-DESIGN.md) — desain pemindahan Transportasi & Tiket Kereta ke Odoo; Fase 1 read + seed, booking ditunda.
 - [`QRIS-COST-RESEARCH-2026-11-27.md`](QRIS-COST-RESEARCH-2026-11-27.md) — riset biaya & jalur integrasi QRIS; keputusan Fase 1/Fase 2 tercatat di [`menus/kasir.md`](menus/kasir.md).
 - [`LAYAR-INDEX.md`](LAYAR-INDEX.md) — indeks layar (dibuat terpisah).
+
+## Alur kerja template/SOP (berlaku 2026-11-27)
+
+- Katalog pusat Sarang Semut `x_namlah.work.template` berisi **39 template aktif**
+  (4 template awal + 31 template menu + 4 template alur keanggotaan). Setiap doc
+  di [`menus/`](menus/) punya satu template dengan `menuCode` yang sama; koperasi
+  hanya membaca dan memilih.
+- **Level 1 — semua mutasi API** wajib memiliki template/SOP aktif untuk menu
+  pengirim route. Guard di `namlah_api/controllers/_decorators.py` menolak `POST`,
+  `PUT`, `PATCH`, dan `DELETE` dengan `403` bila template belum ada. Route
+  `/api/auth*` dan `/api/odoo*` dikecualikan agar login/health tetap berfungsi.
+- **Level 2 — pelaksanaan lapangan** (`/api/driver*`, `/api/cashier*`,
+  `/api/survey*`, `/api/transport*`, `/api/iot*`, `/api/products/submissions`)
+  tambahan mewajibkan actor memiliki tugas aktif hasil template bila
+  `requireActiveTask=true`. Ratu/admin dibebaskan dari pemeriksaan tugas.
+- Template menentukan hasil: `kind=aktivitas` mencetak satu `Aktivitas`;
+  `kind=misi` mencetak satu misi per `roleCode`. Ratu/admin memilih template dan
+  penerima (kurir/kasir/anggota) dari tab **Template program kerja** di menu
+  `Aktivitas`; penulisan `project.task` tetap lewat Service API
+  `namlah_project.namlah_create_mission` (ADR-001).
+- Metadata template (`sopVersion`, `menuCode`, `kind`, `roleCodes`, `actionCode`,
+  `targetRoleCode`, `dataFlow`) dikirim lewat `GET /api/activity/templates` dan
+  ditampilkan di klien bersama SOP, `requireActiveTask`, dan status bukti.
+- **Alur keanggotaan lewat template:** `AKT-SEMUT-BARU-01` dan
+  `MIS-SEMUT-BARU-01` menjalankan undangan Semut ID baru; `MIS-KASIR-ID-01` dan
+  `MIS-AGEN-ID-01` memberi/memblokir peran ID. Tombol **Jalankan SOP** di
+  Aktivitas dan tombol **Aksi SOP misi** di Misi memanggil
+  `POST /api/activity/templates/<id>/membership`. Setiap aksi membuat/menautkan
+  misi, lalu menutupnya lewat Service API `namlah_project`.
+- Jejak perubahan ditulis ke `x_namlah.event` dengan
+  `x_type='membership.*'` dan `x_asal='template:<kode>'`; bisa dibaca lewat
+  `GET /api/activity/templates/<id>/audit`. Peran `agen` kini tersedia di
+  selection membership, daftar peran, dan pilihan Ratu.
+- Bukti: smoke route Aktivitas/Misi dan aksi template `200/ok=true` (39 template
+  terbaca; negatif `400`/`404`), guard selftest 6/6 (termasuk pemetaan
+  `/api/missions` → `misi-namlah`), `check_deny_by_default.py --enforce
+  --check-inventory` 282 route tanpa violasi.

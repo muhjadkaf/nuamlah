@@ -20,6 +20,7 @@ class XNamlahMembership(models.Model):
             ('driver', 'Driver/Ojek Lokal'),
             ('kurir', 'Kurir'),
             ('kasir', 'Kasir'),
+            ('agen', 'Agen'),
             ('umkm', 'UMKM'),
             ('koperasi', 'Koperasi'),
             ('admin', 'Admin'),
@@ -42,6 +43,7 @@ class XNamlahMembership(models.Model):
         [
             ('pending', 'Pending'),
             ('active', 'Active'),
+            ('inactive', 'Inactive'),
             ('rejected', 'Rejected'),
             ('blocked', 'Blocked'),
         ],

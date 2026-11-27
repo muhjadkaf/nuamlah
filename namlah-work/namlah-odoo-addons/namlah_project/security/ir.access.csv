@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+namlah_work_template_portal,Template program kerja (baca portal),x_namlah.work.template,base.group_portal,r,
+namlah_work_template_user,Template program kerja (baca anggota),x_namlah.work.template,base.group_user,r,
+namlah_work_template_ratu,Template program kerja (baca Ratu),x_namlah.work.template,namlah_security.group_namlah_ratu,r,
+namlah_work_template_admin,Template program kerja (kelola platform),x_namlah.work.template,base.group_system,crud,

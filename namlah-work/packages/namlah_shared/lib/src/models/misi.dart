@@ -1,0 +1,159 @@
+/// Model untuk menu `Misi Namlah` dan katalog template program kerja.
+///
+/// Misi ditentukan oleh `roleCode`, bukan oleh `planCode`; template hanya
+/// cetakan yang dipilih Ratu dari menu Aktivitas.
+
+class MissionTask {
+  final int id;
+  final String name;
+  final String roleCode;
+  final String templateCode;
+  final String planCode;
+  final String stepCode;
+  final String stageName;
+  final String proofStatus;
+  final String mobileStatus;
+  final String koloniCode;
+  final List<int> assigneeIds;
+
+  const MissionTask({
+    required this.id,
+    required this.name,
+    required this.roleCode,
+    required this.templateCode,
+    required this.planCode,
+    required this.stepCode,
+    required this.stageName,
+    required this.proofStatus,
+    required this.mobileStatus,
+    required this.koloniCode,
+    required this.assigneeIds,
+  });
+
+  factory MissionTask.fromJson(Map<String, dynamic> json) {
+    return MissionTask(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      name: (json['name'] ?? '').toString(),
+      roleCode: (json['roleCode'] ?? '').toString(),
+      templateCode: (json['templateCode'] ?? '').toString(),
+      planCode: (json['planCode'] ?? '').toString(),
+      stepCode: (json['stepCode'] ?? '').toString(),
+      stageName: (json['stageName'] ?? '').toString(),
+      proofStatus: (json['proofStatus'] ?? 'none').toString(),
+      mobileStatus: (json['mobileStatus'] ?? '').toString(),
+      koloniCode: (json['koloniCode'] ?? '').toString(),
+      assigneeIds: (json['assigneeIds'] as List?)
+              ?.map((e) => (e as num?)?.toInt() ?? 0)
+              .where((id) => id > 0)
+              .toList() ??
+          const [],
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'roleCode': roleCode,
+        'templateCode': templateCode,
+        'planCode': planCode,
+        'stepCode': stepCode,
+        'stageName': stageName,
+        'proofStatus': proofStatus,
+        'mobileStatus': mobileStatus,
+        'koloniCode': koloniCode,
+        'assigneeIds': assigneeIds,
+      };
+}
+
+class WorkTemplate {
+  final int id;
+  final String templateCode;
+  final String name;
+  final String kind;
+  /// Slug menu superapp yang memakai template ini; `*` berarti template umum.
+  final String menuCode;
+  /// Metadata SOP (versi, KPI, SLA, referensi dokumen) dari platform.
+  final Map<String, dynamic> metadata;
+  /// Bila true, pelaksana lapangan wajib memiliki tugas aktif hasil template.
+  final bool requireActiveTask;
+  /// Aksi khusus yang dijalankan lewat tombol di Aktivitas/Misi
+  /// (mis. `invite_member`, `set_role`). Kosong untuk template biasa.
+  final String actionCode;
+  /// Peran ID yang menjadi sasaran aksi (mis. `kasir`, `agen`).
+  final String targetRoleCode;
+  /// Tahap alur data yang dipantau (undang → verifikasi → aktifkan → audit).
+  final List<String> dataFlow;
+  final List<String> roleCodes;
+  final List<String> stepCodes;
+  final String requiredProof;
+  final String sop;
+  final bool platformOwned;
+
+  const WorkTemplate({
+    required this.id,
+    required this.templateCode,
+    required this.name,
+    required this.kind,
+    required this.menuCode,
+    required this.metadata,
+    required this.requireActiveTask,
+    required this.actionCode,
+    required this.targetRoleCode,
+    required this.dataFlow,
+    required this.roleCodes,
+    required this.stepCodes,
+    required this.requiredProof,
+    required this.sop,
+    required this.platformOwned,
+  });
+
+  bool get isMisi => kind == 'misi';
+  bool get hasAction => actionCode.isNotEmpty;
+  String? get sopVersion => metadata['sopVersion']?.toString();
+
+  factory WorkTemplate.fromJson(Map<String, dynamic> json) {
+    List<String> strings(String key) => (json[key] as List?)
+            ?.map((e) => e.toString())
+            .where((value) => value.isNotEmpty)
+            .toList() ??
+        const <String>[];
+    final rawMetadata = json['metadata'];
+    return WorkTemplate(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      templateCode: (json['templateCode'] ?? '').toString(),
+      name: (json['name'] ?? '').toString(),
+      kind: (json['kind'] ?? 'aktivitas').toString(),
+      menuCode: (json['menuCode'] ?? '*').toString(),
+      metadata: rawMetadata is Map
+          ? Map<String, dynamic>.from(rawMetadata)
+          : const <String, dynamic>{},
+      requireActiveTask: json['requireActiveTask'] as bool? ?? false,
+      actionCode: (json['actionCode'] ?? '').toString(),
+      targetRoleCode: (json['targetRoleCode'] ?? '').toString(),
+      dataFlow: strings('dataFlow'),
+      roleCodes: strings('roleCodes'),
+      stepCodes: strings('stepCodes'),
+      requiredProof: (json['requiredProof'] ?? 'none').toString(),
+      sop: (json['sop'] ?? '').toString(),
+      platformOwned: json['platformOwned'] as bool? ?? true,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'templateCode': templateCode,
+        'name': name,
+        'kind': kind,
+        'menuCode': menuCode,
+        'metadata': metadata,
+        'requireActiveTask': requireActiveTask,
+        'actionCode': actionCode,
+        'targetRoleCode': targetRoleCode,
+        'dataFlow': dataFlow,
+        'roleCodes': roleCodes,
+        'stepCodes': stepCodes,
+        'requiredProof': requiredProof,
+        'sop': sop,
+        'platformOwned': platformOwned,
+      };
+}

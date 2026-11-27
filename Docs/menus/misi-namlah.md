@@ -1,6 +1,6 @@
 # `Misi Namlah` — Arsitektur & Review
 
-> Status: Gap teridentifikasi (rencana pemisahan, belum diimplementasikan)
+> Status: API lengkap, teruji live (pemisahan Aktivitas/Misi sudah diterapkan)
 > Review terakhir: 2026-11-27 (hasil wawancara owner)
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
@@ -24,16 +24,19 @@
 | Kategori | `Koloni` |
 | Role yang melihat | actor dengan `x_namlah_role_code` yang sesuai (kurir, surveyor, driver, kasir, dll.) |
 | `instituteOnly` | tidak |
-| Alias | tidak ada — alias lama ke `AktivitasScreen` wajib dihapus |
-| File UI utama | `apps/namlah_app/lib/screens/misi_screen.dart` (rencana, belum dibuat) |
-| UI saat ini | `aktivitas_screen.dart` lewat `beranda_screen.dart:580-582` (alias yang akan dihapus) |
+| Alias | tidak ada — alias lama ke `AktivitasScreen` sudah dihapus |
+| File UI utama | `apps/namlah_app/lib/screens/misi_screen.dart` (aktif) |
+| UI saat ini | `beranda_screen.dart` → `MisiScreen()` (layar sendiri) |
 | Pemilik domain | `namlah_project` (ADR-001), action `action_namlah_missions` |
 | Penentu Misi | `x_namlah_role_code` terisi; `x_namlah_plan_code` hanya metadata opsional |
+| Asal penugasan | Ratu/admin, manual atau dari template jenis misi yang dipilih di tab `Aktivitas` |
 
 ## 2. Perilaku semestinya
 
-- **Happy path (target):** Ratu/admin menetapkan task kepada sebuah role → actor
-  dengan role itu membuka `Misi Namlah` → `MisiScreen()` menampilkan task yang
+- **Happy path:** Ratu/admin memilih template jenis misi dari tab
+  "Template program kerja" di `Aktivitas` (atau membuat task manual) → menetapkan
+  `roleCode` dan penerima → actor dengan role itu membuka `Misi Namlah` →
+  `MisiScreen()` menampilkan task yang
   `x_namlah_role_code`-nya cocok dalam scope koloni → actor melihat detail,
   `stepCode`, proof, dan `planCode` bila ada → mutasi lewat Service API
   `namlah_project` dan event `misi.*` tercatat.
@@ -47,16 +50,21 @@
   `namlah_create_mission`, `namlah_assign`, `namlah_set_stage`,
   `namlah_submit_proof`, `namlah_decide_proof`.
 
-## 3. Arsitektur (alur data target)
+## 3. Arsitektur (alur data aktual)
 
 ```text
-Ratu/admin (Aktivitas)
+Ratu/admin (tab Template di Aktivitas)
+  → pilih template jenis misi dari katalog pusat
+  → project.task ber-roleCode milik namlah_project
+  → event misi.* tercatat
+
+Ratu/admin (Aktivitas, manual)
   → buat task + tetapkan x_namlah_role_code
   → project.task milik namlah_project
 
 Launcher BerandaScreen('Misi Namlah')
-  → Navigator.push(const MisiScreen())      (rencana, belum dibuat)
-  → klien endpoint misi khusus              (rencana, belum dibuat)
+  → Navigator.push(const MisiScreen())      (aktif)
+  → klien endpoint misi khusus              (aktif: /api/missions*)
   → filter roleCode + koloni di server
   → project.task dengan x_namlah_role_code terisi
   → Service API namlah_project + event misi.*
@@ -68,11 +76,11 @@ AktivitasScreen                            (tidak dipakai untuk menu ini)
 
 | Komponen | Lokasi | Status |
 | --- | --- | --- |
-| UI | `apps/namlah_app/lib/screens/misi_screen.dart` | Rencana, belum dibuat |
-| Launcher | `beranda_screen.dart:580-582` | Masih alias; wajib diubah di D2 |
-| Klien | method misi khusus di `namlah_shared` | Rencana, belum dibuat; cache terpisah |
-| Route backend | endpoint misi khusus | Rencana, belum dibuat; inventaris menyusul di D1 |
-| Action/menu Odoo | `namlah_project/views/menu_views.xml` (`action_namlah_missions`) | Ada, tetapi domain lama berbasis `plan_code` harus direvisi ke `roleCode` |
+| UI | `apps/namlah_app/lib/screens/misi_screen.dart` | Aktif: Kanban tiga status, KPI, chatter, notifikasi, aksi SOP |
+| Launcher | `beranda_screen.dart` | `MisiScreen()` langsung (alias dihapus) |
+| Klien | `namlah_shared/lib/src/namlah_api_parts/misi.dart` | Aktif; cache terpisah dari Aktivitas |
+| Route backend | `/api/missions`, `/api/missions/<id>`, `/api/activity/templates/<id>/membership`, `/api/activity/templates/<id>/audit` | Aktif; 282 route terinventarisasi |
+| Action/menu Odoo | `namlah_project/views/menu_views.xml` (`action_namlah_missions`) | Domain `x_namlah_role_code != False` |
 | Model | `project.task` (`x_namlah_role_code`, `x_namlah_plan_code`), `x_namlah.event` | Milik `namlah_project` (ADR-001) |
 | Eksternal | tidak ada | — |
 
@@ -85,9 +93,8 @@ AktivitasScreen                            (tidak dipakai untuk menu ini)
 | Mutasi misi | `stepCode`, `proof`, `assignee` lewat Service API | `ok: true` + event `misi.*` tercatat | `403` role/scope, `409` proof belum penuh |
 | Cached data | SharedPreferences khusus misi | penanda \"data tersimpan — bukan data terbaru\" bila stale | — |
 
-Endpoint di atas masih rencana, belum dibuat; jangan memakai route Kanban
-`Aktivitas` sebagai pengganti. Penamaan path final dan pendaftaran inventaris
-route dilakukan pada Fase D1 sesuai
+Endpoint di atas sudah aktif dan terdaftar di inventaris route. Route Kanban
+`Aktivitas` tidak dipakai sebagai pengganti. Rincian keputusan ada di
 [`../RENCANA-PEMISAHAN-AKTIVITAS-MISI.md`](../RENCANA-PEMISAHAN-AKTIVITAS-MISI.md).
 
 ## 5. Prasyarat & konfigurasi
@@ -104,26 +111,31 @@ route dilakukan pada Fase D1 sesuai
 
 | Item | Bukti |
 | --- | --- |
-| Alias saat ini | `beranda_screen.dart:580-582` mengarahkan `Misi Namlah` ke `AktivitasScreen` |
+| Alias saat ini | tidak ada; launcher langsung membuka `MisiScreen()` |
 | Definisi role | field `x_namlah_role_code` ada di `project.task` dan `res.partner` |
-| Domain action lama | `menu_views.xml` masih memakai `x_namlah_plan_code != False` |
-| UI misi terpisah | belum ada (`MisiScreen` rencana) |
-| Endpoint misi khusus | belum ada; inventaris route belum memuatnya |
+| Domain action | `menu_views.xml` memakai `x_namlah_role_code != False` |
+| UI misi terpisah | `misi_screen.dart` aktif |
+| Endpoint misi khusus | `/api/missions*` aktif; guard memetakan ke `misi-namlah` |
 | Service API & event | `namlah_project/models/mission_service.py` (pemilik, ADR-001) |
-| Commit terakhir terkait | `4b7a144` (grup berkas Aktivitas yang masih dipakai alias) |
-| Smoke test | belum ada; bukti `Aktivitas` tidak boleh dipakai untuk menu ini |
+| Template jenis misi | 39 template aktif, termasuk misi undang Semut ID dan peran kasir/agen |
+| Aksi keanggotaan | tombol aksi SOP memanggil `/api/activity/templates/<id>/membership` |
+| Audit | `x_namlah.event` dengan `x_type='membership.*'`, dibaca lewat `/audit` |
+| Smoke test | 2026-11-27: login OK, katalog/misi/audit `200/ok=true`, negatif `400`/`404` |
 
 ## 7. Gap, risiko & keputusan owner
 
-- Gap: launcher masih alias; domain action backend masih berbasis `plan_code`,
-  padahal owner menetapkan Misi = penugasan berbasis role.
-- Risiko: perubahan pada `AktivitasScreen` masih ikut mengubah perilaku
-  `Misi Namlah` sampai alias dihapus.
+- Selesai: launcher tidak lagi alias; domain action dan daftar misi berbasis
+  `x_namlah_role_code`, bukan `plan_code`.
+- Risiko yang tersisa: event `misi.*` lama masih dipublish untuk task berkode
+  koloni; pemisahan event khusus role belum diubah karena menyentuh alur lama.
 - Keputusan owner 2026-11-27: alias **dihapus**, Misi = penugasan per role,
   `namlah_project` tetap pemilik tunggal. Lihat
   [`../RENCANA-PEMISAHAN-AKTIVITAS-MISI.md`](../RENCANA-PEMISAHAN-AKTIVITAS-MISI.md).
-- Belum diputuskan: menu template project/aktivitas; bila dibuat hasilnya
-  mencetak Aktivitas, bukan Misi otomatis.
+- Keputusan lanjutan: template diakses lewat tab di `Aktivitas` (bukan menu
+  tersendiri), dikelola pusat, dan jenis template menentukan apakah hasilnya
+  Aktivitas atau Misi. Misi dari template tetap berbasis `roleCode`.
+- Belum diimplementasikan: katalog template, tab di `Aktivitas`, dan cetakan
+  template jenis misi (D1–D2).
 
 ## 8. Checklist smoke test (target)
 
@@ -133,6 +145,8 @@ route dilakukan pada Fase D1 sesuai
 - [ ] Mutasi lewat Service API menghasilkan event `misi.*` yang terverifikasi.
 - [ ] `401`/`403`/`404`/`409` sesuai kontrak; actor tanpa koloni ditolak.
 - [ ] Cache misi terpisah dari cache `Aktivitas`.
+- [ ] Template jenis misi dari tab `Aktivitas` menghasilkan task ber-`roleCode` dan event `misi.*`.
+- [ ] Kanban tiga status, KPI, riwayat/audit, dan notifikasi tampil sesuai role/koloni.
 
 ## 9. Referensi
 

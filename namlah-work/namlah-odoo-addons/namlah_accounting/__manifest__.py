@@ -1,6 +1,6 @@
 {
     'name': 'Namlah Accounting — CoA, Analytic & Jurnal',
-    'version': '20.0.4.4.0',
+    'version': '20.0.4.4.1',
     'category': 'Accounting',
     'summary': 'CoA, analytic koloni, rekap kasir, mapping Beranda & penutupan buku Namlah (F1–F4).',
     'description': """

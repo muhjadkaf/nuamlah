@@ -22,7 +22,7 @@ const _ok = Color(0xFF39DC86);
 const _err = Color(0xFFFF6473);
 
 /// roleCode yang diterima endpoint undang/ubah role koloni (colonies.py).
-const _koloniRoleCodes = ['member', 'surveyor', 'driver', 'kurir', 'kasir', 'umkm', 'koperasi', 'ratu', 'admin'];
+const _koloniRoleCodes = ['member', 'surveyor', 'driver', 'kurir', 'kasir', 'agen', 'umkm', 'koperasi', 'ratu', 'admin'];
 
 
 InputDecoration _studioInput(String label, {String? hint, Widget? suffix}) {

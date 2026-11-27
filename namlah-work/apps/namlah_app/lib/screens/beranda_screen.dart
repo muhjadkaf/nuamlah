@@ -10,6 +10,7 @@ import '../widgets/hero_banner.dart';
 import 'beranda_notifications_dialog.dart';
 import 'akun_screen.dart';
 import 'aktivitas_screen.dart';
+import 'misi_screen.dart';
 import 'alkaff_live_console_screen.dart';
 import 'authenticator_screen.dart';
 import 'barang_bekas_screen.dart';
@@ -578,8 +579,10 @@ class _BerandaScreenState extends State<BerandaScreen> {
         Navigator.of(context).push(_push(const KomunitasScreen()));
         break;
       case 'Aktivitas':
-      case 'Misi Namlah':
         Navigator.of(context).push(_push(const AktivitasScreen()));
+        break;
+      case 'Misi Namlah':
+        Navigator.of(context).push(_push(const MisiScreen()));
         break;
       case 'Peta Koloni':
         Navigator.of(context).push(_push(const MapScreen()));

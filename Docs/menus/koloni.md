@@ -31,6 +31,11 @@
 ## 2. Perilaku semestinya
 
 - **Happy path:** Admin membuka menu → tiga tab tampil: Daftar Koloni, Permintaan, Buat Koloni → daftar koloni dimuat dengan pencarian dan batas 200 (`koloni_admin_screen.dart:94-116`) → antrean role dan join request dimuat (`koloni_admin_screen.dart:120-144`) → admin membuka detail koloni, mengundang anggota via email, mengubah role, atau mengeluarkan anggota → detail dimuat ulang setelah aksi.
+- **Jalur template/SOP:** Selain tombol di detail koloni, Ratu/admin bisa menjalankan
+  undangan Semut ID baru serta pemberian/pemblokiran peran `kasir`/`agen` lewat
+  tombol aksi di `Aktivitas` dan `Misi`. Endpoint
+  `POST /api/activity/templates/<id>/membership` memakai helper yang sama dengan
+  endpoint koloni, menautkan misi, dan menulis `x_namlah.event` (`membership.*`).
 - **Empty state:** Tidak ada koloni → daftar kosong dan total `0`; tidak ada task role/join → panel Permintaan kosong; detail koloni tanpa anggota → daftar anggota kosong.
 - **Error state:** Kegagalan fetch ditampilkan sebagai pesan generik "Gagal memuat. Periksa koneksi/peran Anda." (`koloni_admin_screen.dart:118`); kegagalan aksi → SnackBar dari `result.error`. Backend menolak `403` bila bukan Ratu/admin, `404` bila koloni/membership tidak ada, `400` bila email/role tidak valid, dan `429` bila pembuatan koloni terlalu sering (`semut.py:373-394`).
 - **Batas kewenangan:** Launcher hanya untuk `admin`, tetapi aksi anggota di detail koloni juga diuji `_isManager` untuk `admin`/`ratu` (`koloni_admin_screen.dart:532-535,596,667,708`). Backend memberi `canOverride` hanya untuk admin (`colonies.py:509`): Ratu tidak boleh langsung menetapkan role Ratu/Admin tanpa task approval (`colonies.py:518-534`). Endpoint create menerima `peran=['ratu','admin']` (`semut.py:370-371`).

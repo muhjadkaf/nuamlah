@@ -217,8 +217,9 @@ penugasan berbasis `x_namlah_role_code` (kurir/surveyor/driver/kasir), dengan
 `x_namlah_plan_code` sebagai metadata opsional. Action `action_namlah_missions`
 yang lama berbasis `plan_code` perlu direvisi ke `roleCode` pada D1. Keduanya tetap
 dimiliki `namlah_project`. Alias klien `Misi Namlah` → `AktivitasScreen` wajib
-dihapus; menu template masih belum diputuskan (bila dibuat mencetak `Aktivitas`).
-Detail rencana dan tahapan ada di
+dihapus. Katalog template program kerja dimiliki platform pusat dan diakses Ratu
+lewat tab di `Aktivitas`; jenis template menentukan hasil (aktivitas atau misi
+per role). Detail rencana dan tahapan ada di
 [`RENCANA-PEMISAHAN-AKTIVITAS-MISI.md`](RENCANA-PEMISAHAN-AKTIVITAS-MISI.md).
 
 ### 4.3 Kontrak Service API (✅ diimplementasikan Fase 1)

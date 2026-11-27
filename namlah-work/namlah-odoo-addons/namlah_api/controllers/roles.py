@@ -13,8 +13,8 @@ from .helpers import (
 
 _logger = logging.getLogger(__name__)
 
-ROLE_IDS = {'member', 'surveyor', 'kurir', 'kasir', 'umkm', 'admin', 'koperasi', 'angkutan', 'ojek', 'becak', 'taxi', 'angkot', 'buskota', 'kereta', 'shuttle', 'antarkota'}
-# "agen" adalah alias operasional kasir (bukan role code formal di ROLE_IDS).
+ROLE_IDS = {'member', 'surveyor', 'kurir', 'kasir', 'agen', 'umkm', 'admin', 'koperasi', 'angkutan', 'ojek', 'becak', 'taxi', 'angkot', 'buskota', 'kereta', 'shuttle', 'antarkota'}
+# "agen" adalah alias operasional kasir yang kini juga tersedia sebagai role ID.
 CASHIER_ROLES = {'kasir', 'agen'}
 _ROLE_TEMPLATE = 'role-request'
 

@@ -3,6 +3,7 @@ import logging
 import re
 import secrets
 from datetime import datetime, timezone
+from uuid import uuid4
 
 from odoo import http
 from odoo.addons.namlah_api.controllers._decorators import namlah_route
@@ -31,7 +32,7 @@ _JOIN_TEMPLATE = 'koloni-join-request'
 _INVITE_ROLES = {
     'member', 'surveyor', 'driver', 'kurir', 'kasir', 'umkm', 'koperasi',
     'admin', 'ratu', 'ojek', 'becak', 'taxi', 'angkot', 'buskota', 'kereta',
-    'shuttle', 'antarkota',
+    'shuttle', 'antarkota', 'agen',
 }
 # Admin berdiri di atas Ratu (lihat namlah_security/groups.xml): hanya Admin
 # yang boleh menetapkan/mengubah role Ratu atau Admin tanpa persetujuan Ratu.
@@ -177,6 +178,315 @@ def _apply_colony_role(env, partner, koloni, koloni_code, role_code):
         _promote_user_to_internal(env, user, role_code)
         user.sudo().write({'x_namlah_active_koloni_code': koloni_code})
     return membership
+
+
+class MembershipActionError(Exception):
+    """Kesalahan validasi aksi keanggotaan (status HTTP + pesan pengguna)."""
+
+    def __init__(self, status, message):
+        super().__init__(message)
+        self.status = status
+        self.message = message
+
+
+def _audit_membership(env, actor, koloni_code, event_type, payload,
+                      template_code=None, task=None):
+    """Tulis jejak perubahan keanggotaan ke `x_namlah.event` (append-only).
+
+    Event memakai `x_asal='template:<kode>'` bila perubahan berasal dari
+    tombol template di Aktivitas/Misi, sehingga alur penambahan, perubahan,
+    dan pengurangan data bisa dipantau dari satu tempat.
+    """
+    key = uuid4().hex
+    try:
+        company = task.company_id if task and task.company_id else env.company
+        return env['x_namlah.event'].sudo().create({
+            'x_event_id': f'mbm_{key}',
+            'x_type': event_type,
+            'x_asal': f'template:{template_code}' if template_code else 'koloni',
+            'x_aktor': (actor or {}).get('semutId') or f'uid={(actor or {}).get("partnerId", "-")}',
+            'x_koloni': koloni_code or '',
+            'x_kunci_idempoten': f'membership.{key}',
+            'x_payload': payload,
+            'company_id': company.id,
+            'x_task_id': task.id if task else False,
+        })
+    except Exception:
+        _logger.exception('Gagal menulis audit keanggotaan %s', event_type)
+        return None
+
+
+def _block_colony_role(env, partner, koloni, koloni_code, role_code):
+    """Putuskan hak akses peran ID tanpa menghapus data keanggotaan."""
+    membership = env['x_namlah.membership'].sudo().search([
+        ('x_partner_id', '=', partner.id),
+        ('x_koloni_partner_id', '=', koloni.id),
+        ('x_role_code', '=', role_code),
+    ], limit=1, order='id desc')
+    if not membership:
+        membership = env['x_namlah.membership'].sudo().search([
+            ('x_partner_id', '=', partner.id),
+            ('x_koloni_partner_id', '=', koloni.id),
+        ], limit=1, order='id desc')
+    if membership:
+        membership.sudo().write({'x_status': 'blocked', 'x_active': False})
+    if partner.x_namlah_role_code == role_code:
+        partner.sudo().write({'x_namlah_role_code': 'member'})
+    user = partner.user_ids.sudo()[:1] or None
+    if user:
+        _promote_user_to_internal(env, user, 'member')
+    return membership
+
+
+def _resolve_koloni(env, koloni_code):
+    return env['res.partner'].search([
+        ('x_namlah_is_koloni', '=', True),
+        ('x_namlah_koloni_code', '=', koloni_code),
+    ], limit=1)
+
+
+def invite_member(env, actor, body, template_code=None, task=None):
+    """Undang anggota baru. Dipakai endpoint koloni MAUPUN tombol template."""
+    koloni_code = str(body.get('koloniCode') or '').strip()
+    email = str(body.get('email') or '').strip().lower()
+    name = str(body.get('name') or '').strip()
+    role_code = str(body.get('roleCode') or 'member').strip().lower()
+    if not _EMAIL_RE.match(email):
+        raise MembershipActionError(400, 'Alamat email tidak valid.')
+    if role_code not in _INVITE_ROLES:
+        raise MembershipActionError(400, 'roleCode tidak valid.')
+    scope_error = _invite_scope_error(actor, koloni_code, role_code)
+    if scope_error:
+        raise MembershipActionError(*scope_error)
+
+    koloni = _resolve_koloni(env, koloni_code)
+    if not koloni:
+        raise MembershipActionError(404, 'Koloni tidak ditemukan.')
+
+    existing_user = env['res.users'].sudo().search([('login', '=ilike', email)], limit=1)
+    partner = existing_user.partner_id if existing_user else None
+    if partner is None or not partner.exists():
+        partner = env['res.partner'].sudo().search([
+            ('email', '=ilike', email), ('x_namlah_is_koloni', '=', False),
+        ], limit=1)
+    if partner and partner.x_namlah_is_koloni:
+        raise MembershipActionError(400, 'Email ini terdaftar sebagai partner koloni.')
+
+    if partner:
+        duplicate = env['x_namlah.membership'].sudo().search([
+            ('x_partner_id', '=', partner.id),
+            ('x_koloni_partner_id', '=', koloni.id),
+            ('x_status', '=', 'active'),
+        ], limit=1)
+        if duplicate:
+            raise MembershipActionError(400, 'Email ini sudah menjadi anggota aktif koloni ini.')
+        update_vals = {'email': email, 'active': True}
+        if not partner.x_namlah_semut_id:
+            update_vals['x_namlah_semut_id'] = _unique_invite_semut_id(env, role_code)
+        partner.sudo().write(update_vals)
+    else:
+        semut_id = _unique_invite_semut_id(env, role_code)
+        partner = env['res.partner'].sudo().create({
+            'name': name or email.split('@')[0],
+            'email': email,
+            'ref': semut_id,
+            'customer_rank': 1,
+            'x_namlah_semut_id': semut_id,
+            'x_namlah_role_code': role_code,
+            'x_namlah_koloni_code': koloni_code,
+            'x_namlah_partner_kind': 'member',
+            'x_namlah_is_koloni': False,
+        })
+        ensure_external_id(
+            'namlah_invite', f'partner_{semut_id}'.lower(), 'res.partner', partner.id,
+        )
+
+    user = partner.user_ids.sudo()[:1] or None
+    created_user = False
+    if not user:
+        try:
+            user = _make_internal_user(env, name or partner.name, email, partner.id, koloni_code, role_code)
+            created_user = True
+            key = re.sub(r'[^a-z0-9]+', '_', f'{partner.x_namlah_semut_id or email}'.lower()).strip('_')
+            ensure_external_id('namlah_invite', f'user_{key}', 'res.users', user.id)
+        except Exception:
+            _logger.exception('Gagal membuat internal user untuk undangan koloni %s', koloni_code)
+            raise MembershipActionError(500, 'Gagal membuat user internal. Hubungi administrator.')
+
+    membership = _apply_colony_role(env, partner, koloni, koloni_code, role_code)
+
+    email_sent = False
+    email_error = None
+    template = env.ref('namlah_api.mail_template_koloni_invite', raise_if_not_found=False)
+    if not template:
+        email_error = 'Template undangan belum terpasang.'
+    else:
+        try:
+            template.send_mail(user.id, force_send=True, raise_exception=True)
+            email_sent = True
+        except Exception as err:
+            email_error = 'Email undangan gagal dikirim. Periksa konfigurasi SMTP.'
+            _logger.warning('Undangan koloni %s gagal dikirim ke user %s: %s', koloni_code, user.id, err)
+
+    _audit_membership(env, actor, koloni_code, 'membership.invited', {
+        'email': email,
+        'name': name or partner.name,
+        'semutId': partner.x_namlah_semut_id or '',
+        'partnerId': partner.id,
+        'membershipId': membership.id,
+        'roleCode': role_code,
+        'createdUser': created_user,
+    }, template_code=template_code, task=task)
+
+    return {
+        'ok': True,
+        'member': _member_payload(partner, role_code),
+        'semutId': partner.x_namlah_semut_id or '',
+        'userId': user.id,
+        'membershipId': membership.id,
+        'createdUser': created_user,
+        'emailSent': email_sent,
+        'emailError': email_error,
+        'override': is_admin(actor),
+    }
+
+
+def set_member_role(env, actor, member_ref, body, template_code=None, task=None,
+                    member_ref_is_partner=False):
+    """Beri atau blokir peran ID. Dipakai endpoint koloni MAUPUN tombol template."""
+    koloni_code = str(body.get('koloniCode') or '').strip()
+    role_code = str(body.get('roleCode') or '').strip().lower()
+    mode = str(body.get('mode') or body.get('action') or 'grant').strip().lower()
+    revoke = mode in ('revoke', 'block', 'revoke_role')
+    if role_code not in _INVITE_ROLES:
+        raise MembershipActionError(400, 'roleCode tidak valid.')
+
+    # UI template mengirim partnerId dari dropdown; endpoint lama mengirim
+    # membershipId. Keduanya harus dibedakan agar tidak tertukar.
+    membership = env['x_namlah.membership']
+    if not member_ref_is_partner:
+        membership = env['x_namlah.membership'].sudo().browse(member_ref).exists()
+    partner = None
+    previous_role = ''
+    if membership.exists() and not member_ref_is_partner:
+        partner = membership.x_partner_id
+        previous_role = membership.x_role_code or ''
+        member_koloni = (membership.x_koloni_code or '').strip()
+        if membership.x_koloni_partner_id:
+            member_koloni = (
+                membership.x_koloni_partner_id.x_namlah_koloni_code or ''
+            ).strip() or member_koloni
+        if koloni_code and member_koloni and koloni_code != member_koloni:
+            raise MembershipActionError(400, 'koloniCode tidak cocok dengan membership ini.')
+        koloni_code = koloni_code or member_koloni
+    else:
+        partner = env['res.partner'].sudo().browse(member_ref).exists()
+
+    scope_error = _invite_scope_error(actor, koloni_code, role_code)
+    if scope_error:
+        raise MembershipActionError(*scope_error)
+
+    koloni = _resolve_koloni(env, koloni_code)
+    if not koloni:
+        raise MembershipActionError(404, 'Koloni tidak ditemukan.')
+    if not partner or partner.x_namlah_is_koloni:
+        raise MembershipActionError(404, 'Anggota tidak ditemukan.')
+
+    if membership:
+        if (
+            membership.x_partner_id != partner
+            or membership.x_status != 'active'
+            or not membership.x_active
+        ):
+            raise MembershipActionError(400, 'Anggota ini tidak aktif di koloni tersebut.')
+    else:
+        membership = env['x_namlah.membership'].sudo().search([
+            ('x_partner_id', '=', partner.id),
+            ('x_koloni_partner_id', '=', koloni.id),
+            ('x_status', '=', 'active'),
+        ], limit=1)
+        if not membership:
+            raise MembershipActionError(400, 'Anggota ini tidak aktif di koloni tersebut.')
+        previous_role = membership.x_role_code or ''
+
+    if not is_admin(actor) and (
+        role_code in _PRIVILEGED_ROLES or previous_role in _PRIVILEGED_ROLES
+    ):
+        raise MembershipActionError(
+            403, 'Hanya Admin yang bisa mengubah role Ratu / Admin tanpa izin Ratu.'
+        )
+
+    if revoke:
+        membership = _block_colony_role(env, partner, koloni, koloni_code, role_code)
+        effective_role = 'member'
+        event_type = 'membership.role_revoked'
+    else:
+        if not partner.x_namlah_semut_id:
+            partner.sudo().write({'x_namlah_semut_id': _unique_invite_semut_id(env, role_code)})
+        membership = _apply_colony_role(env, partner, koloni, koloni_code, role_code)
+        effective_role = role_code
+        event_type = 'membership.role_granted'
+
+    _audit_membership(env, actor, koloni_code, event_type, {
+        'mode': 'revoke' if revoke else 'grant',
+        'semutId': partner.x_namlah_semut_id or '',
+        'partnerId': partner.id,
+        'membershipId': membership.id if membership else None,
+        'targetRoleCode': role_code,
+        'previousRoleCode': previous_role,
+        'effectiveRoleCode': effective_role,
+        'reason': str(body.get('reason') or '').strip(),
+    }, template_code=template_code, task=task)
+
+    return {
+        'ok': True,
+        'member': _member_payload(partner, effective_role),
+        'membershipId': membership.id if membership else member_ref,
+        'role': effective_role,
+        'override': is_admin(actor),
+        'mode': 'revoke' if revoke else 'grant',
+    }
+
+
+def remove_member(env, actor, membership_id, body, template_code=None, task=None):
+    """Arsipkan keanggotaan tanpa hard-delete, lengkap dengan audit."""
+    if not actor or not is_ratu_or_admin(actor):
+        raise MembershipActionError(403, 'Hanya Ratu / Admin yang boleh mengelola anggota koloni.')
+    membership = env['x_namlah.membership'].sudo().browse(membership_id).exists()
+    if not membership:
+        raise MembershipActionError(404, 'Membership anggota tidak ditemukan.')
+    koloni_code = (membership.x_koloni_code or '').strip()
+    if not koloni_code and membership.x_koloni_partner_id:
+        koloni_code = (membership.x_koloni_partner_id.x_namlah_koloni_code or '').strip()
+    if not koloni_code:
+        raise MembershipActionError(400, 'Koloni membership tidak ditemukan.')
+    requested_code = str(body.get('koloniCode') or '').strip()
+    if requested_code and requested_code != koloni_code:
+        raise MembershipActionError(400, 'koloniCode tidak cocok dengan membership ini.')
+    if not is_admin(actor) and koloni_code != (actor.get('koloniCode') or '').strip():
+        raise MembershipActionError(403, 'Ratu hanya bisa mengelola anggota koloninya sendiri.')
+
+    vals = {
+        'x_active': False,
+        'x_left_at': datetime.now(timezone.utc).date().isoformat(),
+    }
+    try:
+        membership.sudo().write(dict(vals, x_status='inactive'))
+    except Exception as err:
+        _logger.info('Status inactive tidak tersedia, pakai blocked: %s', err)
+        membership.sudo().write(dict(vals, x_status='blocked'))
+
+    partner = membership.x_partner_id
+    if partner and partner.x_namlah_role_code == membership.x_role_code:
+        partner.sudo().write({'x_namlah_role_code': 'member'})
+    _audit_membership(env, actor, koloni_code, 'membership.removed', {
+        'semutId': membership.x_semut_id or (partner.x_namlah_semut_id if partner else ''),
+        'partnerId': partner.id if partner else None,
+        'membershipId': membership.id,
+        'roleCode': membership.x_role_code or '',
+        'reason': str(body.get('reason') or '').strip(),
+    }, template_code=template_code, task=task)
+    return {'ok': True}
 
 
 def _member_payload(partner, role_code):
@@ -521,106 +831,11 @@ class NamlahColonies(http.Controller):
         actor = get_actor()
         if not actor:
             return json_error(403, 'Sesi tidak terhubung.')
-        body = read_json_body()
-        koloni_code = str(body.get('koloniCode') or '').strip()
-        email = str(body.get('email') or '').strip().lower()
-        name = str(body.get('name') or '').strip()
-        role_code = str(body.get('roleCode') or 'member').strip().lower()
-
-        if not _EMAIL_RE.match(email):
-            return json_error(400, 'Alamat email tidak valid.')
-        if role_code not in _INVITE_ROLES:
-            return json_error(400, 'roleCode tidak valid.')
-        scope_error = _invite_scope_error(actor, koloni_code, role_code)
-        if scope_error:
-            return json_error(*scope_error)
-
-        env = service_env()
-        koloni = env['res.partner'].search([
-            ('x_namlah_is_koloni', '=', True),
-            ('x_namlah_koloni_code', '=', koloni_code),
-        ], limit=1)
-        if not koloni:
-            return json_error(404, 'Koloni tidak ditemukan.')
-
-        existing_user = env['res.users'].sudo().search([('login', '=ilike', email)], limit=1)
-        partner = None
-        if existing_user:
-            partner = existing_user.partner_id
-        if partner is None or not partner.exists():
-            partner = env['res.partner'].sudo().search([
-                ('email', '=ilike', email), ('x_namlah_is_koloni', '=', False),
-            ], limit=1)
-        if partner and partner.x_namlah_is_koloni:
-            return json_error(400, 'Email ini terdaftar sebagai partner koloni.')
-
-        if partner:
-            duplicate = env['x_namlah.membership'].sudo().search([
-                ('x_partner_id', '=', partner.id),
-                ('x_koloni_partner_id', '=', koloni.id),
-                ('x_status', '=', 'active'),
-            ], limit=1)
-            if duplicate:
-                return json_error(400, 'Email ini sudah menjadi anggota aktif koloni ini.')
-            update_vals = {'email': email, 'active': True}
-            if not partner.x_namlah_semut_id:
-                update_vals['x_namlah_semut_id'] = _unique_invite_semut_id(env, role_code)
-            partner.sudo().write(update_vals)
-        else:
-            semut_id = _unique_invite_semut_id(env, role_code)
-            partner = env['res.partner'].sudo().create({
-                'name': name or email.split('@')[0],
-                'email': email,
-                'ref': semut_id,
-                'customer_rank': 1,
-                'x_namlah_semut_id': semut_id,
-                'x_namlah_role_code': role_code,
-                'x_namlah_koloni_code': koloni_code,
-                'x_namlah_partner_kind': 'member',
-                'x_namlah_is_koloni': False,
-            })
-            ensure_external_id(
-                'namlah_invite', f'partner_{semut_id}'.lower(), 'res.partner', partner.id,
-            )
-
-        user = partner.user_ids.sudo()[:1] or None
-        created_user = False
-        if not user:
-            try:
-                user = _make_internal_user(env, name or partner.name, email, partner.id, koloni_code, role_code)
-                created_user = True
-                key = re.sub(r'[^a-z0-9]+', '_', f'{partner.x_namlah_semut_id or email}'.lower()).strip('_')
-                ensure_external_id('namlah_invite', f'user_{key}', 'res.users', user.id)
-            except Exception:
-                _logger.exception('Gagal membuat internal user untuk undangan koloni %s', koloni_code)
-                return json_error(500, 'Gagal membuat user internal. Hubungi administrator.')
-
-        membership = _apply_colony_role(env, partner, koloni, koloni_code, role_code)
-
-        email_sent = False
-        email_error = None
-        template = env.ref('namlah_api.mail_template_koloni_invite', raise_if_not_found=False)
-        if not template:
-            email_error = 'Template undangan belum terpasang.'
-        else:
-            try:
-                template.send_mail(user.id, force_send=True, raise_exception=True)
-                email_sent = True
-            except Exception as err:
-                email_error = 'Email undangan gagal dikirim. Periksa konfigurasi SMTP.'
-                _logger.warning('Undangan koloni %s gagal dikirim ke user %s: %s', koloni_code, user.id, err)
-
-        return json_ok({
-            'ok': True,
-            'member': _member_payload(partner, role_code),
-            'semutId': partner.x_namlah_semut_id or '',
-            'userId': user.id,
-            'membershipId': membership.id,
-            'createdUser': created_user,
-            'emailSent': email_sent,
-            'emailError': email_error,
-            'override': is_admin(actor),
-        })
+        try:
+            payload = invite_member(service_env(), actor, read_json_body())
+        except MembershipActionError as err:
+            return json_error(err.status, err.message)
+        return json_ok(payload)
 
     # -------------------------------------------- set role langsung (Admin/Ratu)
     @namlah_route('/api/koloni/members/<int:member_ref>/role', type='http', auth='none', methods=['POST'], csrf=False, peran=['member'], scope=['koloni'])
@@ -635,72 +850,11 @@ class NamlahColonies(http.Controller):
         actor = get_actor()
         if not actor:
             return json_error(403, 'Sesi tidak terhubung.')
-        body = read_json_body()
-        koloni_code = str(body.get('koloniCode') or '').strip()
-        role_code = str(body.get('roleCode') or '').strip().lower()
-        if role_code not in _INVITE_ROLES:
-            return json_error(400, 'roleCode tidak valid.')
-
-        env = service_env()
-        # UI mengirim membershipId; fallback partnerId untuk klien lama.
-        membership = env['x_namlah.membership'].sudo().browse(member_ref).exists()
-        partner = None
-        if membership:
-            partner = membership.x_partner_id
-            member_koloni = (membership.x_koloni_code or '').strip()
-            if membership.x_koloni_partner_id:
-                member_koloni = (
-                    membership.x_koloni_partner_id.x_namlah_koloni_code or ''
-                ).strip() or member_koloni
-            if koloni_code and member_koloni and koloni_code != member_koloni:
-                return json_error(400, 'koloniCode tidak cocok dengan membership ini.')
-            koloni_code = koloni_code or member_koloni
-        else:
-            partner = env['res.partner'].sudo().browse(member_ref).exists()
-
-        scope_error = _invite_scope_error(actor, koloni_code, role_code)
-        if scope_error:
-            return json_error(*scope_error)
-
-        koloni = env['res.partner'].search([
-            ('x_namlah_is_koloni', '=', True),
-            ('x_namlah_koloni_code', '=', koloni_code),
-        ], limit=1)
-        if not koloni:
-            return json_error(404, 'Koloni tidak ditemukan.')
-        if not partner or partner.x_namlah_is_koloni:
-            return json_error(404, 'Anggota tidak ditemukan.')
-
-        if membership:
-            if (
-                membership.x_partner_id != partner
-                or membership.x_status != 'active'
-                or not membership.x_active
-            ):
-                return json_error(400, 'Anggota ini tidak aktif di koloni tersebut.')
-        else:
-            membership = env['x_namlah.membership'].sudo().search([
-                ('x_partner_id', '=', partner.id),
-                ('x_koloni_partner_id', '=', koloni.id),
-                ('x_status', '=', 'active'),
-            ], limit=1)
-            if not membership:
-                return json_error(400, 'Anggota ini tidak aktif di koloni tersebut.')
-        if not is_admin(actor) and (
-            role_code in _PRIVILEGED_ROLES or membership.x_role_code in _PRIVILEGED_ROLES
-        ):
-            return json_error(403, 'Hanya Admin yang bisa mengubah role Ratu / Admin tanpa izin Ratu.')
-
-        if not partner.x_namlah_semut_id:
-            partner.sudo().write({'x_namlah_semut_id': _unique_invite_semut_id(env, role_code)})
-        _apply_colony_role(env, partner, koloni, koloni_code, role_code)
-        return json_ok({
-            'ok': True,
-            'member': _member_payload(partner, role_code),
-            'membershipId': membership.id,
-            'role': role_code,
-            'override': is_admin(actor),
-        })
+        try:
+            payload = set_member_role(service_env(), actor, member_ref, read_json_body())
+        except MembershipActionError as err:
+            return json_error(err.status, err.message)
+        return json_ok(payload)
 
     # -------------------------------------------- remove member (arsipkan membership)
     @namlah_route('/api/koloni/members/<int:membership_id>/remove', type='http', auth='none', methods=['POST'], csrf=False, peran=['member'], scope=['koloni'])
@@ -712,36 +866,11 @@ class NamlahColonies(http.Controller):
         menghapus anggota koloninya sendiri; Admin lintas koloni.
         """
         actor = get_actor()
-        if not actor or not is_ratu_or_admin(actor):
-            return json_error(403, 'Hanya Ratu / Admin yang boleh mengelola anggota koloni.')
-        env = service_env()
-        membership = env['x_namlah.membership'].sudo().browse(membership_id).exists()
-        if not membership:
-            return json_error(404, 'Membership anggota tidak ditemukan.')
-        koloni_code = (membership.x_koloni_code or '').strip()
-        if not koloni_code and membership.x_koloni_partner_id:
-            koloni_code = (membership.x_koloni_partner_id.x_namlah_koloni_code or '').strip()
-        if not koloni_code:
-            return json_error(400, 'Koloni membership tidak ditemukan.')
-        body = read_json_body()
-        requested_code = str(body.get('koloniCode') or '').strip()
-        if requested_code and requested_code != koloni_code:
-            return json_error(400, 'koloniCode tidak cocok dengan membership ini.')
-        if not is_admin(actor) and koloni_code != (actor.get('koloniCode') or '').strip():
-            return json_error(403, 'Ratu hanya bisa mengelola anggota koloninya sendiri.')
-
-        # `x_status='inactive'` dipakai bila tersedia; model lama hanya mengenal
-        # pending/active/rejected/blocked -> pakai 'blocked' + x_active=False.
-        vals = {
-            'x_active': False,
-            'x_left_at': datetime.now(timezone.utc).date().isoformat(),
-        }
         try:
-            membership.sudo().write(dict(vals, x_status='inactive'))
-        except Exception as err:
-            _logger.info('Status inactive tidak tersedia, pakai blocked: %s', err)
-            membership.sudo().write(dict(vals, x_status='blocked'))
-        return json_ok({'ok': True})
+            payload = remove_member(service_env(), actor, membership_id, read_json_body())
+        except MembershipActionError as err:
+            return json_error(err.status, err.message)
+        return json_ok(payload)
 
     # -------------------------------------------- list
     @namlah_route('/api/colonies', type='http', auth='none', methods=['GET'], csrf=False, peran=['member'], scope=['koloni'])

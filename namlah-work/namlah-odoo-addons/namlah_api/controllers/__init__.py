@@ -12,6 +12,7 @@ from . import catalog
 from . import checkout
 from . import colonies
 from . import dashboard
+from . import activity_templates
 from . import driver
 from . import health
 from . import inbound_email
