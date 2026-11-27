@@ -82,7 +82,7 @@ Tambah dua public hostnames (subdomain dari zona `lokal.or.id`):
 | Hostname | Service | Catatan |
 |---|---|---|
 | `iot.lokal.or.id` | `http://127.0.0.1:8069` | Tidak perlu path; Host header diteruskan apa adanya (default) |
-| `pustaka.lokal.or.id` | `http://127.0.0.1:8069` | idem |
+| `pustaka.lokal.or.id` | `http://127.0.0.1:8071` | DB `nml`; website "Namlah Pustaka" terikat domain ini |
 
 DNS (CNAME ke tunnel) otomatis dibuat Cloudflare saat public hostname ditambahkan.
 
