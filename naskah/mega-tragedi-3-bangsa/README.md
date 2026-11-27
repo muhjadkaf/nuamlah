@@ -2,7 +2,7 @@
 
 Trilogi **Buku Cahaya · Buku Api · Buku Tanah**, dirancang sejak awal sebagai **tiga jilid cetak dalam satu set** (bukan serial episodik). Pembaca yang disapa adalah remaja pemikir yang belum pernah belajar metafisik atau filsafat Islam; tokoh utamanya adalah **Adam dan keturunannya**.
 
-**Status saat ini:** tahap **world building selesai**. Prosa Buku I Bab 1 (`Kun Fayakūn`) dan Bab 2 (`Air, Angin, Asap`) sudah ditulis di `buku-1-cahaya/`; Bab 3–10 dan Buku II–III masih menunggu giliran. Seluruh hukum, tokoh, kronologi, artefak, epigraf, dan kerangka bab tetap dikunci lebih dulu agar tiga volume konsisten.
+**Status saat ini:** **28 bab + 3 "Surat untuk pembaca" sudah selesai ditulis** di `buku-1-cahaya/`, `buku-2-api/`, dan `buku-3-tanah/`. World building tetap menjadi pagar: hukum, tokoh, kronologi, artefak, epigraf, dan kerangka bab tidak diubah saat prosa ditulis. Verifikasi terakhir: 28 bab lolos cek format, 298 grup sitasi / 331 penanda rentang-angka dengan 0 ujung gagal.
 
 ---
 
