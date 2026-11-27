@@ -1,6 +1,6 @@
 # Promo Kit — Mega Tragedi 3 Bangsa
 
-> Bahan promosi untuk Shorts / Reels / TikTok. Semua teks di bawah **ditambahkan di editor atau caption**, tidak dihasilkan AI di dalam gambar.
+> Bahan promosi untuk Shorts / Reels / TikTok. Teks di bawah dibuat otomatis sebagai file SRT oleh AI (`subtitles/teaser-*.srt`), lalu di-overlay di editor; caption dipakai sebagai teks unggahan. AI tidak menulis teks di dalam gambar.
 > Sumber visual: shot list di `episodes/` dan 3 teaser di `00-prompt-pack-ai-video.md` §7.
 
 ---

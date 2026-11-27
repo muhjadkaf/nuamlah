@@ -11,7 +11,7 @@
 1. Setiap *shot* dirancang **6–10 detik**. 7–9 shot = 60–90 detik.
 2. Susun prompt: **STYLE LOCK → SHOT → NEGATIVE LOCK → negatif khusus shot**.
 3. Pakai **seed tetap** per karakter/artefak agar konsisten antar-shot. Catat seed di production sheet.
-4. **Jangan meminta AI menulis teks di gambar.** Judul, subtitle, dan caption ditambahkan di editor.
+4. **Jangan meminta AI menulis teks di gambar.** Subtitle dibuat otomatis sebagai file `.srt` dari voice-over (lihat `subtitles/`), lalu di-overlay di editor; judul dan caption juga ditambahkan di editor.
 5. Dialog/voice-over direkam terpisah; AI hanya menghasilkan gambar gerak.
 6. Bila tool video-mu tidak menerima negative prompt, taruh kalimat negatif di akhir prompt dengan awalan *"must not contain:"*.
 
@@ -245,7 +245,7 @@ slow pull-back revealing one point contains the whole, final golden pulse + NEGA
 ## 8. Catatan produksi
 
 - **Seed lock:** simpan seed untuk Adam, Iblis, Qalam, Lauh, ‘Arsy di satu sheet. Jangan generate ulang dari nol tiap episode.
-- **Subtitle:** tambahkan di editor, bukan di prompt. Font sans-serif tipis, putih, posisi bawah aman untuk 9:16.
+- **Subtitle:** dibuat otomatis dari VO menjadi `subtitles/ep-XX.srt` (AI), lalu di-import ke editor. Jangan minta Flow/Veo menulis teks di gambar. Font sans-serif tipis, putih, posisi bawah aman untuk 9:16.
 - **Voice-over:** satu narator untuk seluruh serial; tempo lambat, jeda sebelum pertanyaan reflektif.
 - **Musik:** drone rendah + lonceng 360 pulse + satu nada api hijau-hitam yang tidak pernah selesai (tidak ada resolusi final).
 - **Kanon tambahan:** bila ada dialog baru, tandai di naskah sebagai *dialog adaptasi*, bukan frasa sumber.

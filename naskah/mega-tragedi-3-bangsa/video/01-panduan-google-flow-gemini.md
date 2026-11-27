@@ -13,7 +13,8 @@
 3. **Flow / Veo:** buat clip per shot 6–10 detik. Tempel prompt dari kolom *Prompt Google Flow / Veo*. Upload keyframe sebagai reference frame bila tersedia.
 4. **Ulangi per shot** dengan seed/reference yang sama. Jangan generate ulang dari nol.
 5. **Gemini:** minta variasi prompt, perpendek prompt bila ditolak, dan cek apakah ada klaim kanon yang terlanggar.
-6. **Editor:** susun clip sesuai urutan shot, rekam voice-over, tambahkan **judul/subtitle di editor** (AI tidak boleh menulis teks di gambar).
+6. **Subtitle otomatis:** AI membuat file `.srt` dari VO di `subtitles/ep-XX.srt` (bisa di-regenerate dengan `tools/generate-subtitles.py`).
+7. **Editor:** susun clip sesuai urutan shot, rekam voice-over, **import SRT**, lalu tambahkan judul/caption. AI tidak pernah menulis teks di dalam gambar.
 
 ---
 
@@ -27,7 +28,7 @@
 | Frame rate | 24fps bisa dipilih; kalau tidak, biarkan default |
 | Reference frame | keyframe still shot yang bersangkutan |
 | Seed | simpan per karakter/artefak (Adam, Iblis, Qalam, Lauh, ‘Arsy) |
-| Teks di gambar | **tidak pernah** — subtitle ditambahkan di editor |
+| Teks di gambar | **tidak pernah** — subtitle ada di file `.srt` hasil AI, di-overlay di editor |
 
 **Kalau Flow/Veo menolak prompt panjang:** minta Gemini merangkum menjadi 2–3 kalimat natural: subjek → cahaya → gerak kamera → suasana → "vertical 9:16, no text".
 
@@ -112,4 +113,5 @@ Detail lengkap ada di `00-prompt-pack-ai-video.md` §3.
 - Episode 1 memakai 8 shot / 75 detik; E2–E12 memakai 7–9 shot / 75–90 detik.
 - Teaser 15/30/60 detik bisa dipotong dari shot yang sudah ada; jangan membuat adegan baru.
 - Voice-over direkam terpisah dari video; tempo lambat, jeda sebelum pertanyaan reflektif.
+- Subtitle otomatis: format, aturan potong, dan cara regenerate ada di `subtitles/README.md`. Untuk teaser, pakai `subtitles/teaser-15.srt`, `teaser-30.srt`, `teaser-60.srt`.
 - Motif suara: drone rendah + lonceng halus setiap denyut cahaya + satu nada api yang tidak pernah selesai.
