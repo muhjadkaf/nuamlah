@@ -151,14 +151,14 @@ cd webapp/alkaff_scent_lab
 ```
 
 `build_web.sh` memakai nomor build UNIX timestamp. Nomor itu ditulis ke
-`version.json` dan dipakai theater sebagai query string `?v=<build>` pada plate
-JPG dan narasi MP3. Service `alkaff-web.service` juga dijalankan dengan
-`NAMLAH_WEB_CACHE_BUST=1`, sehingga `index.html` memuat
-`flutter_bootstrap.js?v=<build>` dan bootstrap memuat `main.dart.js?v=<build>`,
-serta semua file statis dikirim dengan `Cache-Control: no-store`.
+`version.json`, dipakai sebagai query string `?v=<build>` pada plate JPG/narasi
+MP3, dan disisipkan ke `flutter_bootstrap.js?v=<build>` di `index.html` serta
+`main.dart.js?v=<build>` di bootstrap. Script build juga meng-write
+`version.json` otomatis.
 
-Hasilnya: tablet Opera maupun PC tidak perlu `Ctrl+Shift+R`. Setiap build baru
-otomatis memakai URL aset yang berbeda, jadi cache lama tidak dipakai. Setelah
+Theater mem-polling `version.json` setiap 20 detik. Bila nomor build berubah,
+browser melakukan `location.reload()` sendiri. Karena URL shell Flutter ikut
+berubah, HP/tablet tanpa tombol hard refresh tetap mengambil JS terbaru. Setelah
 deploy, cache Cloudflare tetap perlu di-purge sekali agar edge tidak menyimpan
 `main.dart.js` lama.
 

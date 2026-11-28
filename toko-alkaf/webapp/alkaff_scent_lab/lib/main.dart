@@ -116,6 +116,7 @@ class _LabScreenState extends State<LabScreen> with SingleTickerProviderStateMix
   String? _error;
   final List<Timer> _timers = [];
   Timer? _controlTimer;
+  Timer? _versionTimer;
   int _controlCursor = -1;
   late final html.EventListener _consoleListener;
   String _consoleOrigin = _consoleOrigins.first;
@@ -152,6 +153,10 @@ class _LabScreenState extends State<LabScreen> with SingleTickerProviderStateMix
       const Duration(milliseconds: 1200),
       (_) => _pollControl(),
     );
+    _versionTimer = Timer.periodic(
+      const Duration(seconds: 20),
+      (_) => _loadVersion(allowReload: true),
+    );
     _boot();
   }
 
@@ -159,6 +164,7 @@ class _LabScreenState extends State<LabScreen> with SingleTickerProviderStateMix
   void dispose() {
     html.window.removeEventListener('message', _consoleListener);
     _controlTimer?.cancel();
+    _versionTimer?.cancel();
     _mouthTimer?.cancel();
     for (final timer in _timers) {
       timer.cancel();
@@ -400,15 +406,25 @@ class _LabScreenState extends State<LabScreen> with SingleTickerProviderStateMix
 
   /// Ambil nomor build dari `version.json`. Nomor ini dipakai sebagai query
   /// string pada semua asset, sehingga build baru otomatis mengganti cache lama.
-  Future<void> _loadVersion() async {
+  Future<void> _loadVersion({bool allowReload = false}) async {
     try {
-      // File ini di root build/web, bukan di bawah prefix /alkaff/api.
-      final response = await html.HttpRequest.request('/version.json', method: 'GET');
+      // Query unik menghindari cache browser/CDN pada file versi.
+      final tick = DateTime.now().millisecondsSinceEpoch;
+      final response = await html.HttpRequest.request(
+        '/version.json?t=$tick',
+        method: 'GET',
+      );
       if (response.status != 200 || !mounted) return;
       final decoded = jsonDecode(response.responseText ?? '{}');
       if (decoded is! Map) return;
+      final next = '${decoded['build_number'] ?? '1'}';
+      if (allowReload && _assetVersion != '1' && next != _assetVersion) {
+        // Build baru: HP tanpa hard refresh tetap mengambil shell terbaru.
+        html.window.location.reload();
+        return;
+      }
       setState(() {
-        _assetVersion = '${decoded['build_number'] ?? '1'}';
+        _assetVersion = next;
         _currentNarration = null;
       });
     } catch (_) {
@@ -574,8 +590,10 @@ class _LabScreenState extends State<LabScreen> with SingleTickerProviderStateMix
     await _loadVersion();
     try {
       final health = await _getJson('/health');
-      if (health['database'] != 'nml') {
-        throw StateError('Endpoint bukan database nml');
+      // Modul boleh berjalan di DB apa pun yang memasang alkaff_catalog
+      // (produksi lokal sekarang memakai DB `namlah`, bukan `nml`).
+      if (health['ok'] != true || health['module'] != 'alkaff_catalog') {
+        throw StateError('Endpoint alkaff_catalog belum siap');
       }
       await _loadRecommendations();
       if (!mounted) return;

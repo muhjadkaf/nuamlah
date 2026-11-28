@@ -11,4 +11,13 @@ STAMP="$(date +%s)"
 FLUTTER="${FLUTTER:-/home/mintbag/flutter-sdk/bin/flutter}"
 
 "$FLUTTER" build web --release --no-wasm-dry-run --build-number="$STAMP"
+
+# Theater mem-polling version.json untuk reload otomatis setelah build baru.
+printf '{"build_number":"%s"}\n' "$STAMP" > build/web/version.json
+
+# Cache-buster shell Flutter: HP tanpa hard refresh tetap mengambil main.dart.js
+# dan flutter_bootstrap.js yang baru setelah build.
+sed -i "s|src=\"flutter_bootstrap.js\"|src=\"flutter_bootstrap.js?v=$STAMP\"|" build/web/index.html
+sed -i "s|\"main.dart.js\"|\"main.dart.js?v=$STAMP\"|g" build/web/flutter_bootstrap.js
+
 echo "BUILD_NUMBER=$STAMP"

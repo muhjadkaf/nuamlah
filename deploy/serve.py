@@ -136,7 +136,8 @@ class ControlError(Exception):
 
 def safe_path(raw_path):
     decoded = urllib.parse.unquote(raw_path)
-    normalized = os.path.normpath(decoded).lstrip("/")
+    # normpath memakai "\\" di Windows; lstrip keduanya supaya path tetap relatif.
+    normalized = os.path.normpath(decoded).lstrip("/\\")
     if normalized.startswith("..") or os.path.isabs(normalized):
         return None
     return os.path.join(WWW, normalized)
@@ -389,6 +390,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             headers["Cache-Control"] = CACHE_CONTROL[ext]
         if ext == ".html":
             headers["Cache-Control"] = "no-cache"
+        if os.path.basename(filepath) == "version.json":
+            # polling auto-reload harus selalu membaca nomor build terbaru
+            headers["Cache-Control"] = "no-store"
         self._send_bytes(data, content_type=ctype, extra=headers)
 
     def _proxy(self, path):
