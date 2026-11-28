@@ -15,6 +15,23 @@ import { QUALITY_PRESETS } from './quality.js';
 const ASSETS = '/assets/polyhaven';
 const FONT = '"Plus Jakarta Sans", Arial, sans-serif';
 
+const DEFAULT_VISUAL = Object.freeze({
+  wordmark: 'LOKAL',
+  subtitle: 'SCENT THEATER',
+  quoteLabel: 'QUOTATION · LOKAL',
+  coinBoardTitle: 'PAKET KOIN LOKAL',
+});
+
+function visualFromBrand(brand) {
+  if (!brand) return DEFAULT_VISUAL;
+  return {
+    wordmark: brand.wordmark ?? DEFAULT_VISUAL.wordmark,
+    subtitle: brand.subtitle ?? DEFAULT_VISUAL.subtitle,
+    quoteLabel: brand.quoteLabel ?? DEFAULT_VISUAL.quoteLabel,
+    coinBoardTitle: brand.coinBoardTitle ?? DEFAULT_VISUAL.coinBoardTitle,
+  };
+}
+
 const CAMERA_GOALS = {
   boot:    { position: [0, 2.05, 7.6], target: [0, 1.35, 0], fov: 38 },
   scan:    { position: [0, 1.62, 6.1], target: [0, 1.25, 0], fov: 38 },
@@ -70,7 +87,7 @@ function drawAvatar(ctx, entry, x, y, radius, label = '?') {
   ctx.stroke();
 }
 
-function drawLabel(ctx, w, h, product, variant) {
+function drawLabel(ctx, w, h, product, variant, visual = DEFAULT_VISUAL) {
   ctx.clearRect(0, 0, w, h);
   const gradient = ctx.createLinearGradient(0, 0, w, h);
   gradient.addColorStop(0, '#f4efe3');
@@ -84,10 +101,10 @@ function drawLabel(ctx, w, h, product, variant) {
   ctx.font = `700 26px ${FONT}`;
   ctx.letterSpacing = '5px';
   ctx.textAlign = 'center';
-  ctx.fillText('LOKAL', w / 2, 64);
+  ctx.fillText(visual.wordmark, w / 2, 64);
   ctx.font = `600 15px ${FONT}`;
   ctx.letterSpacing = '3px';
-  ctx.fillText('SCENT THEATER', w / 2, 92);
+  ctx.fillText(visual.subtitle, w / 2, 92);
   ctx.strokeStyle = '#a4844d';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -105,7 +122,7 @@ function drawLabel(ctx, w, h, product, variant) {
   ctx.fillText(variant ?? product.variants?.[0] ?? 'EDP', w / 2, h - 28);
 }
 
-function drawPlaque(ctx, w, h, subtitle) {
+function drawPlaque(ctx, w, h, subtitle, visual = DEFAULT_VISUAL) {
   const gradient = ctx.createLinearGradient(0, 0, 0, h);
   gradient.addColorStop(0, '#1a2328');
   gradient.addColorStop(1, '#0a1014');
@@ -118,17 +135,17 @@ function drawPlaque(ctx, w, h, subtitle) {
   ctx.fillStyle = '#e8c98a';
   ctx.font = `800 74px ${FONT}`;
   ctx.letterSpacing = '14px';
-  ctx.fillText('LOKAL', w / 2, 92);
+  ctx.fillText(visual.wordmark, w / 2, 92);
   ctx.font = `600 27px ${FONT}`;
   ctx.letterSpacing = '8px';
-  ctx.fillText('SCENT THEATER', w / 2, 138);
+  ctx.fillText(visual.subtitle, w / 2, 138);
   ctx.fillStyle = '#9fb6bd';
   ctx.font = `500 23px ${FONT}`;
   ctx.letterSpacing = '2px';
   ctx.fillText(subtitle, w / 2, 194);
 }
 
-function drawCoinBoard(ctx, w, h) {
+function drawCoinBoard(ctx, w, h, visual = DEFAULT_VISUAL) {
   const gradient = ctx.createLinearGradient(0, 0, 0, h);
   gradient.addColorStop(0, '#1b2a30');
   gradient.addColorStop(1, '#080f13');
@@ -141,7 +158,7 @@ function drawCoinBoard(ctx, w, h) {
   ctx.fillStyle = '#e8c98a';
   ctx.font = `800 46px ${FONT}`;
   ctx.letterSpacing = '6px';
-  ctx.fillText('PAKET KOIN LOKAL', 48, 74);
+  ctx.fillText(visual.coinBoardTitle, 48, 74);
   ctx.fillStyle = '#8fb0b7';
   ctx.font = `500 20px ${FONT}`;
   ctx.letterSpacing = '2px';
@@ -256,7 +273,7 @@ function drawMonitor(ctx, w, h, lines, avatarFor = () => null) {
   }
 }
 
-function drawQuote(ctx, w, h, quote) {
+function drawQuote(ctx, w, h, quote, visual = DEFAULT_VISUAL) {
   const gradient = ctx.createLinearGradient(0, 0, w, h);
   gradient.addColorStop(0, '#111c22');
   gradient.addColorStop(1, '#070d11');
@@ -268,7 +285,7 @@ function drawQuote(ctx, w, h, quote) {
   ctx.fillStyle = '#e8c98a';
   ctx.font = `700 22px ${FONT}`;
   ctx.letterSpacing = '4px';
-  ctx.fillText('QUOTATION · LOKAL', 44, 62);
+  ctx.fillText(visual.quoteLabel, 44, 62);
   ctx.fillStyle = '#f2f5f4';
   ctx.font = `800 40px ${FONT}`;
   ctx.letterSpacing = '0px';
@@ -291,7 +308,8 @@ function drawQuote(ctx, w, h, quote) {
   ctx.fillText('Harga contoh · wajib diverifikasi sebelum transaksi', 44, h - 32);
 }
 
-export function createWorld(canvas, { transparent = false, quality = 'medium', apiBase = '/api', onGiftServe = null } = {}) {
+export function createWorld(canvas, { transparent = false, quality = 'medium', brand = null, apiBase = '/api', onGiftServe = null } = {}) {
+  const visual = visualFromBrand(brand);
   const qualityName = QUALITY_PRESETS[quality] ? quality : 'medium';
   const preset = QUALITY_PRESETS[qualityName];
   let pixelRatio = Math.min(window.devicePixelRatio || 1, preset.pixelRatio);
@@ -400,7 +418,7 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', a
   scene.add(ring);
 
   // Plakat identitas (teks menempel pada benda).
-  const plaqueArt = makeTexture(1024, 256, (ctx, w, h) => drawPlaque(ctx, w, h, 'ATELIER AROMA · LOKAL'));
+  const plaqueArt = makeTexture(1024, 256, (ctx, w, h) => drawPlaque(ctx, w, h, `ATELIER AROMA · ${visual.wordmark}`, visual));
   const plaque = new THREE.Mesh(
     new THREE.PlaneGeometry(3.5, 0.875),
     new THREE.MeshStandardMaterial({ map: plaqueArt.texture, roughness: 0.65, metalness: 0.25 }),
@@ -409,7 +427,7 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', a
   scene.add(plaque);
 
   // Papan paket koin untuk penonton baru — teks menempel pada papan fisik.
-  const coinArt = makeTexture(1024, 768, (ctx, w, h) => drawCoinBoard(ctx, w, h));
+  const coinArt = makeTexture(1024, 768, (ctx, w, h) => drawCoinBoard(ctx, w, h, visual));
   const coinBoard = new THREE.Group();
   coinBoard.position.set(-3.15, 1.95, 0.6);
   coinBoard.rotation.y = 0.42;
@@ -598,7 +616,7 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', a
   monitor.add(monitorScreen);
   scene.add(monitor);
 
-  const quoteArt = makeTexture(768, 512, (ctx, w, h) => drawQuote(ctx, w, h, {}));
+  const quoteArt = makeTexture(768, 512, (ctx, w, h) => drawQuote(ctx, w, h, {}, visual));
   const quotePanel = new THREE.Group();
   quotePanel.position.set(2.65, 1.72, -0.15);
   quotePanel.rotation.y = -0.42;
@@ -746,7 +764,7 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', a
   function redrawLabel() {
     if (!currentProduct) return;
     labelArt.ctx.clearRect(0, 0, labelArt.canvas.width, labelArt.canvas.height);
-    drawLabel(labelArt.ctx, labelArt.canvas.width, labelArt.canvas.height, currentProduct, currentProduct.variant);
+    drawLabel(labelArt.ctx, labelArt.canvas.width, labelArt.canvas.height, currentProduct, currentProduct.variant, visual);
     labelArt.texture.needsUpdate = true;
   }
 
@@ -783,10 +801,10 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', a
     if (sceneName === 'mix' || sceneName === 'premium') targetFill = 1;
     if (payload.product && !currentProduct) setProduct(payload.product, payload.variant);
     if (payload.theme) {
-      const subtitle = payload.theme.theme ?? payload.theme.family ?? 'ATELIER AROMA · LOKAL';
+      const subtitle = payload.theme.theme ?? payload.theme.family ?? `ATELIER AROMA · ${visual.wordmark}`;
       const plaqueSubtitle = subtitle.toUpperCase().slice(0, 34);
       plaqueArt.ctx.clearRect(0, 0, plaqueArt.canvas.width, plaqueArt.canvas.height);
-      drawPlaque(plaqueArt.ctx, plaqueArt.canvas.width, plaqueArt.canvas.height, plaqueSubtitle);
+      drawPlaque(plaqueArt.ctx, plaqueArt.canvas.width, plaqueArt.canvas.height, plaqueSubtitle, visual);
       plaqueArt.texture.needsUpdate = true;
     }
   }
@@ -805,7 +823,7 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', a
   function setQuote(quote) {
     lastQuote = { ...lastQuote, ...quote };
     quoteArt.ctx.clearRect(0, 0, quoteArt.canvas.width, quoteArt.canvas.height);
-    drawQuote(quoteArt.ctx, quoteArt.canvas.width, quoteArt.canvas.height, lastQuote);
+    drawQuote(quoteArt.ctx, quoteArt.canvas.width, quoteArt.canvas.height, lastQuote, visual);
     quoteArt.texture.needsUpdate = true;
   }
 

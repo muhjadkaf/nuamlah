@@ -4,6 +4,7 @@
  *
  * Usage:
  *   npm run smoke
+ *   BRAND=alkaff npm run smoke
  *   BASE_URL=http://localhost:8089 npm run smoke
  *   CHROME_PATH=/path/to/chrome npm run smoke
  */
@@ -12,6 +13,8 @@ import { existsSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
 
 const base = process.env.BASE_URL ?? 'http://localhost:8089';
+const brand = (process.env.BRAND ?? 'lokal').toLowerCase() === 'alkaff' ? 'alkaff' : 'lokal';
+const keyword = process.env.KEYWORD ?? (brand === 'alkaff' ? 'kopi' : 'kopi dingin');
 const candidates = [
   process.env.CHROME_PATH,
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -39,6 +42,20 @@ const browser = await puppeteer.launch({
   ],
 });
 
+function pageUrl(pathname, params = {}) {
+  const url = new URL(pathname, base);
+  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+  if (brand !== 'lokal') url.searchParams.set('brand', brand);
+  return url.toString();
+}
+
+async function readBrand(page) {
+  const wordmark = await page.$eval('[data-brand-wordmark]', (el) => el.textContent.trim())
+    .catch(() => null);
+  if (wordmark) return /alkaff/i.test(wordmark) ? 'alkaff' : 'lokal';
+  return /alkaff/i.test(await page.title()) ? 'alkaff' : 'lokal';
+}
+
 const failures = [];
 async function check(name, url, verify) {
   const page = await browser.newPage();
@@ -52,14 +69,19 @@ async function check(name, url, verify) {
   const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30_000 });
   await new Promise((resolve) => setTimeout(resolve, 3500));
   const result = await verify(page);
-  console.log(`${name}: HTTP ${response.status()} · ${JSON.stringify(result)}`);
+  console.log(`${name} [${brand}]: HTTP ${response.status()} · ${JSON.stringify(result)}`);
   if (response.status() !== 200) failures.push(`${name}: HTTP ${response.status()}`);
+  if (result.brand !== brand) failures.push(`${name}: brand ${result.brand} ≠ ${brand}`);
+  if (result.theaterUrl && !result.theaterUrl.includes(`brand=${brand}`)) {
+    failures.push(`${name}: theater URL tidak memakai brand=${brand}`);
+  }
   if (errors.length) failures.push(`${name}: ${errors.join(' | ')}`);
   await page.close();
 }
 
 try {
-  await check('theater', `${base}/?controls=1&quality=high&keyword=kopi%20dingin`, async (page) => ({
+  await check('theater', pageUrl('/', { controls: '1', quality: 'high', keyword }), async (page) => ({
+    brand: await readBrand(page),
     canvas: await page.$eval('#stage', (el) => ({ width: el.width, height: el.height })),
     status: await page.$eval('[data-status]', (el) => el.textContent),
     theme: await page.$eval('[data-theme]', (el) => el.textContent),
@@ -68,22 +90,31 @@ try {
   }));
 
   const queueChannel = `smoke-${Date.now()}`;
-  await check('console', `${base}/console.html?channel=${queueChannel}`, async (page) => {
-    await page.evaluate(async (channel) => {
-      await fetch('/api/gift-queue', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ channel, username: 'smoke_viewer', nickname: 'Smoke', tier: 5 }),
-      });
-    }, queueChannel);
-    await new Promise((resolve) => setTimeout(resolve, 1800));
+  const apiBase = brand === 'alkaff' ? '/alkaff/api' : '/api';
+  const liveQueue = brand === 'lokal'; // Alkaff sengaja tanpa connector/antrian gift TikTok.
+  await check('console', pageUrl('/console.html', { channel: queueChannel }), async (page) => {
+    if (liveQueue) {
+      await page.evaluate(async ({ channel, api }) => {
+        await fetch(`${api}/gift-queue`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ channel, username: 'smoke_viewer', nickname: 'Smoke', tier: 5 }),
+        });
+      }, { channel: queueChannel, api: apiBase });
+      await new Promise((resolve) => setTimeout(resolve, 1800));
+    }
 
-    const before = await page.evaluate(async (channel) => {
-      const response = await fetch(`/api/gift-queue?channel=${channel}`);
-      const data = await response.json();
-      return { status: response.status, waiting: data.queue.length };
-    }, queueChannel);
+    const before = liveQueue
+      ? await page.evaluate(async ({ channel, api }) => {
+        const response = await fetch(`${api}/gift-queue?channel=${encodeURIComponent(channel)}`);
+        if (!response.ok) return { status: response.status, waiting: 0, skipped: true };
+        const data = await response.json();
+        return { status: response.status, waiting: data.queue.length };
+      }, { channel: queueChannel, api: apiBase })
+      : { status: 0, waiting: 0, skipped: true };
+
     const result = {
+      brand: await readBrand(page),
       title: await page.title(),
       buttons: await page.$$eval('button', (nodes) => nodes.length),
       coinButtons: await page.$$eval('#coin-tiers button', (nodes) => nodes.length),
@@ -94,19 +125,20 @@ try {
       serveButtons: await page.$$eval('#gift-queue-list button', (nodes) => nodes.length),
       queueApi: before,
     };
-    if (result.serveButtons) {
+    if (liveQueue && before.status === 200 && result.serveButtons) {
       await page.click('#gift-queue-list button');
       await new Promise((resolve) => setTimeout(resolve, 1800));
-      result.servedApi = await page.evaluate(async (channel) => {
-        const response = await fetch(`/api/gift-queue?channel=${channel}`);
+      result.servedApi = await page.evaluate(async ({ channel, api }) => {
+        const response = await fetch(`${api}/gift-queue?channel=${encodeURIComponent(channel)}`);
         const data = await response.json();
         return { status: response.status, waiting: data.queue.length, served: data.served.length };
-      }, queueChannel);
+      }, { channel: queueChannel, api: apiBase });
     }
     return result;
   });
 
-  await check('quote', `${base}/quote.html`, async (page) => ({
+  await check('quote', pageUrl('/quote.html'), async (page) => ({
+    brand: await readBrand(page),
     title: await page.title(),
     heading: await page.$eval('#quote-name', (el) => el.textContent),
   }));
@@ -118,4 +150,4 @@ if (failures.length) {
   console.error('\nSMOKE GAGAL:\n' + failures.join('\n'));
   process.exit(1);
 }
-console.log('\nSMOKE OK — theater, konsol, dan quotation siap dipakai.');
+console.log(`\nSMOKE OK — theater, konsol, dan quotation brand ${brand} siap dipakai.`);

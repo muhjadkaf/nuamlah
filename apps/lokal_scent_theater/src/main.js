@@ -1,7 +1,10 @@
 import './styles.css';
 
-import products from '../data/products.json';
-import themes from '../data/themes.json';
+import localProducts from '../data/products.json';
+import localThemes from '../data/themes.json';
+import alkaffProducts from '../data/alkaff/products.json';
+import alkaffThemes from '../data/alkaff/themes.json';
+import { getBrand, resolveBrandId } from './brand.js';
 import { createBus } from './bus.js';
 import { findCoinTier } from './coin-tiers.js';
 import { matchProducts } from './matcher.js';
@@ -11,20 +14,27 @@ import { detectWebGL } from './webgl.js';
 import { createWorld } from './world.js';
 
 const params = new URLSearchParams(location.search);
+const brand = getBrand(resolveBrandId({ search: location.search, hostname: location.hostname }));
+const catalogs = {
+  lokal: { products: localProducts, themes: localThemes },
+  alkaff: { products: alkaffProducts, themes: alkaffThemes },
+};
+const { products, themes } = catalogs[brand.id];
 const channel = params.get('channel') || 'live';
-const apiBase = params.get('api') || '/api';
-let keyword = params.get('keyword') || 'kopi dingin';
+const apiBase = params.get('api') || brand.api;
+let keyword = params.get('keyword') || brand.defaultKeyword;
 const showControls = params.get('controls') === '1';
 const transparent = params.get('transparent') === '1';
 const mode = params.get('mode') === 'split' ? 'split' : 'full';
 
 document.body.classList.toggle('split', mode === 'split');
+document.title = `${brand.wordmark} Scent Theater — TikTok LIVE`;
 
 const canvas = document.querySelector('#stage');
 const quality = resolveQuality(params.get('quality') || 'auto', navigator);
 const webglOk = detectWebGL();
 const world = webglOk
-  ? createWorld(canvas, { transparent, quality, apiBase, onGiftServe: serveGift })
+  ? createWorld(canvas, { transparent, quality, brand, apiBase, onGiftServe: serveGift })
   : {
     // Fallback: alur teks tetap jalan walau browser tidak mendukung WebGL.
     scene: 'boot',
@@ -39,8 +49,11 @@ if (!webglOk) {
 }
 const bus = createBus({
   channel,
-  api: params.get('api') || '/api',
-  control: params.get('control') || '/control',
+  api: params.get('api') || brand.api,
+  control: params.get('control') || brand.control,
+  stateMode: brand.stateMode,
+  cursorStart: brand.cursorStart,
+  source: brand.theaterSource,
 });
 const store = createStore();
 
@@ -52,6 +65,25 @@ let currentProducts = [];
 let lastQuote = null;
 let mixTimer = null;
 let polling = false;
+
+/** Fallback saat API quotation tidak tersedia: quote disimpan di perangkat ini. */
+function saveLocalQuote(detail) {
+  const id = `${brand.quotePrefix}-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  const quote = {
+    ...detail,
+    id,
+    priceNote: detail.price
+      ? 'Harga eceran referensi katalog — wajib diverifikasi sebelum transaksi.'
+      : 'Harga belum tersedia di katalog; silakan DM kak untuk harga resmi.',
+    url: `/quote/${id}?brand=${brand.id}&local=1`,
+  };
+  try {
+    localStorage.setItem(`scent-quote:${brand.id}:${id}`, JSON.stringify(quote));
+  } catch {
+    // localStorage bisa diblokir; quotation tetap tampil di panel 3D.
+  }
+  return quote;
+}
 
 const status = {
   scene: 'boot',
@@ -65,12 +97,14 @@ const status = {
   channel,
   quality,
   webgl: webglOk,
+  brand: brand.id,
 };
 
 function publish() {
   status.scene = world.scene;
   status.auto = auto;
   status.channel = channel;
+  status.brand = brand.id;
   void bus.publishState(status);
   renderControls();
 }
@@ -124,12 +158,27 @@ function startMix({ product, variant, userId, cta }) {
     try {
       quote = await bus.createQuote({
         productId: done.product.id,
+        name: done.product.name,
         variant: done.variant,
-        userId,
+        family: done.product.family,
+        notes: done.product.notes,
+        price: done.product.price ?? null,
         cta: done.cta,
+        userId,
+        brand: brand.id,
       });
     } catch {
-      quote = null;
+      quote = saveLocalQuote({
+        productId: done.product.id,
+        name: done.product.name,
+        variant: done.variant,
+        family: done.product.family,
+        notes: done.product.notes,
+        price: done.product.price ?? null,
+        cta: done.cta,
+        userId,
+        brand: brand.id,
+      });
     }
     lastQuote = quote;
     world.setQuote({
@@ -226,12 +275,12 @@ async function handleCommand(command) {
       const tierInfo = findCoinTier(tier);
       world.setGift(tier);
       status.status = tierInfo ? `koin-${tierInfo.coins}` : `gift-${tier}`;
-      void refreshGiftQueue();
+      if (brand.liveQueue) void refreshGiftQueue();
       publish();
       break;
     }
     case 'serveGift':
-      void refreshGiftQueue();
+      if (brand.liveQueue) void refreshGiftQueue();
       break;
     case 'variant': {
       const updated = setVariant(store, payload.userId || 'viewer_demo', payload.variant);
@@ -303,18 +352,18 @@ function setupControls() {
   panel.querySelector('#control-keyword-form').addEventListener('submit', (event) => {
     event.preventDefault();
     const next = event.currentTarget.querySelector('input').value.trim();
-    void bus.sendCommand('keyword', { keyword: next }, 'lokal-theater-controls');
+    void bus.sendCommand('keyword', { keyword: next }, brand.theaterSource);
   });
   panel.querySelectorAll('[data-scene]').forEach((button) => {
     button.addEventListener('click', () => {
-      void bus.sendCommand('scene', { scene: button.dataset.scene }, 'lokal-theater-controls');
+      void bus.sendCommand('scene', { scene: button.dataset.scene }, brand.theaterSource);
     });
   });
   panel.querySelector('[data-auto]').addEventListener('click', () => {
-    void bus.sendCommand('play', { keyword }, 'lokal-theater-controls');
+    void bus.sendCommand('play', { keyword }, brand.theaterSource);
   });
   panel.querySelector('[data-reset]').addEventListener('click', () => {
-    void bus.sendCommand('reset', {}, 'lokal-theater-controls');
+    void bus.sendCommand('reset', {}, brand.theaterSource);
   });
 }
 
@@ -325,13 +374,15 @@ document.addEventListener('visibilitychange', () => {
 
 setupControls();
 applyKeyword(keyword, { goToScene: 'boot' });
-void refreshGiftQueue();
+if (brand.liveQueue) void refreshGiftQueue();
 setInterval(() => {
   void poll();
 }, 350);
-setInterval(() => {
-  void refreshGiftQueue();
-}, 1500);
+if (brand.liveQueue) {
+  setInterval(() => {
+    void refreshGiftQueue();
+  }, 1500);
+}
 setInterval(() => {
   if (!auto) return;
   const scene = SEQUENCE[autoIndex % SEQUENCE.length];

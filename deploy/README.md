@@ -11,7 +11,7 @@ password DB, atau token admin di repo.
 | `nml.lokal.or.id` | Odoo DB `nml` (web + API) | `127.0.0.1:8071` |
 | `namlah.lokal.or.id` | Webapp superapp Namlah di `/app` (modul `namlah_web`, host-gated) + console Alkaff di root path | `127.0.0.1:8071` |
 | `app.lokal.or.id` | Flutter web superapp Namlah (statis + proxy `/api/`) | `127.0.0.1:8085` → `8071` |
-| `alkaff.lokal.or.id`, `alkaf.lokal.or.id` | Theater Alkaff + proxy `/alkaff/api/` + bus kontrol | `127.0.0.1:8088` → `8071` |
+| `alkaff.lokal.or.id`, `alkaf.lokal.or.id` | Theater Alkaff 3D (build bersama `apps/lokal_scent_theater/dist`), quote, proxy `/alkaff/api/` + bus kontrol | `127.0.0.1:8088` → `8071` |
 
 `nml`/`app`/`namlah`/`alkaff` sebaiknya memakai satu tunnel Cloudflare yang
 sama di server target. Unit contoh ada di `deploy/cloudflared-nml.service`;
@@ -45,14 +45,22 @@ Script memakai `--base-href /` dan API base `https://app.lokal.or.id`.
 Output default `deploy/www/` (diabaikan git) dan bisa diubah lewat
 `NAMLAH_WEB_WWW`.
 
-### Theater Alkaff
+### Theater Alkaff (engine Three.js bersama)
 
 ```bash
-bash toko-alkaf/webapp/alkaff_scent_lab/build_web.sh
+cd apps/lokal_scent_theater
+npm ci
+npm run build
+npm run smoke                       # brand LOKAL
+BRAND=alkaff npm run smoke          # brand ALKAFF (PowerShell: $env:BRAND='alkaff')
 ```
 
-Script menulis ke `toko-alkaf/webapp/alkaff_scent_lab/build/web` dan
-`version.json`. Set `FLUTTER` bila SDK tidak berada di path bawaan.
+Build ditulis ke `apps/lokal_scent_theater/dist` dan dipakai oleh dua host:
+`scent.lokal.or.id` (layer Node, port `8089`) dan `alkaf.lokal.or.id`
+(`deploy/alkaff-web.service`, port `8088`). Brand dipilih dari hostname `alkaf.*`
+atau `?brand=alkaff`; katalog Alkaff ada di `data/alkaff/` (generated).
+
+Path quotation `/quote/<id>` dilayani oleh `quote.html` pada build yang sama.
 
 ## Service
 
@@ -65,7 +73,7 @@ systemctl --user enable --now namlah-web.service alkaff-web.service
 | --- | --- | --- |
 | `odoo-nml.service` | 8071 | Odoo DB `nml` |
 | `namlah-web.service` | 8085 | Build Namlah untuk `app.lokal.or.id` |
-| `alkaff-web.service` | 8088 | Build Alkaff + `/alkaff/api/` proxy + bus kontrol |
+| `alkaff-web.service` | 8088 | Build Three.js bersama + `/quote/<id>` + quote API + `/alkaff/api/` proxy + bus kontrol |
 
 `deploy/serve.py` dipakai ulang oleh dua unit web. `namlah-web.service` mematikan
 bus (`ALKAFF_CONTROL_ENABLED=0`); `alkaff-web.service` mengaktifkannya.
@@ -118,8 +126,12 @@ langsung. State disimpan bersama di `ALKAFF_CONTROL_STATE` (default
 bootstrap tanpa replay.
 
 Perintah yang diterima bus: `keyword`, `scene`, `play`, `reset`, `split`,
-`chat`, `clearChat`, `presenter`, `speak`, `robot`, `reward`,
+`chat`, `clearChat`, `gift`, `variant`, `presenter`, `speak`, `robot`, `reward`,
 `rewardReplay`, `rewardClear`, `rewardRevoke`, `customDraft`.
+
+Catatan: `gift` dan `variant` dipakai alur baru (paket koin + varian quotation).
+Perintah `presenter`/`speak`/`robot`/`reward*` masih diterima dan disimpan di
+state untuk panel legacy, tetapi belum menggerakkan engine 3D bersama.
 
 > Bus belum punya HMAC/sesi wajib. Jangan dipakai untuk kanal `live` publik
 > sebelum pagar akses ditambahkan.
@@ -142,6 +154,7 @@ curl -fsS -H 'Host: namlah.lokal.or.id' -o /dev/null -w '%{http_code}\n' \
   http://127.0.0.1:8071/app/
 curl -fsS http://127.0.0.1:8088/alkaff/api/health
 curl -fsS 'http://127.0.0.1:8088/alkaff/control/state?channel=live'
+curl -fsS -o /dev/null -w '%{http_code}\n' 'http://127.0.0.1:8088/quote/ALK-TEST?brand=alkaff'
 ```
 
 Setelah tunnel dipindah, ulangi lewat HTTPS untuk keempat host dan uji:

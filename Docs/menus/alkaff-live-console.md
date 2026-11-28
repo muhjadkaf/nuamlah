@@ -1,9 +1,10 @@
 # `Alkaff Live Console` — Arsitektur & Review
 
-> Status: simulasi manual
-> Review terakhir: 2026-11-27
+> Status: simulasi manual, dengan **engine teater 3D bersama** (satu build untuk LOKAL dan ALKAFF)
+> Review terakhir: 2026-11-28
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
+> README engine: [`../../apps/lokal_scent_theater/README.md`](../../apps/lokal_scent_theater/README.md)
 
 ## 1. Identitas & akses
 
@@ -14,46 +15,76 @@
 | Role yang melihat | semua |
 | `instituteOnly` | tidak |
 | File UI aktif | `apps/namlah_app/lib/screens/alkaff_live_console_screen.dart` |
-| Salinan lama (**riwayat; sudah dihapus 28 Nov 2026**) | `namlah-work/apps/namlah_app/lib/screens/alkaff_live_console_screen.dart` (dulu tidak dipakai build utama; sumber sekarang `apps/namlah_app/lib/screens/alkaff_live_console_screen.dart`) |
-| Theater | `https://alkaf.lokal.or.id/?controls=0&channel=<channel>` |
+| Konsol web alternatif | `https://alkaf.lokal.or.id/console.html?brand=alkaff&channel=<channel>` |
+| Theater | `https://alkaf.lokal.or.id/?brand=alkaff&controls=0&channel=<channel>` |
+| Engine | `apps/lokal_scent_theater/dist` (Three.js), disajikan `deploy/serve.py` |
+| Bus / API | `/alkaff/control`, `/alkaff/control/state`, `/alkaff/api/quote*` (bukan route Odoo; tidak ada di inventory) |
+| Brand id | `alkaff` (`?brand=alkaff` **atau** hostname `alkaf.*`) |
+
+Salinan lama di `namlah-work/` sudah dihapus 28 Nov 2026; sumber aktif ada di root.
 
 ## 2. Perilaku
 
-Konsol **tidak memuat iframe/pratinjau**. Ia memakai `Dio` same-origin ke bus
-kontrol bersama, lalu theater di perangkat lain yang melakukan polling.
+Konsol **tidak memuat iframe/pratinjau**. Ia memakai `Dio` same-origin ke bus kontrol
+lewat proxy `namlah_web`, lalu theater 3D di perangkat lain yang melakukan polling.
 
-- **Happy path:** operator memilih channel → menekan tombol mode/perintah →
-  `POST /alkaff/control` → theater menerima lewat `GET /alkaff/control?since=...`
-  → theater mempublikasikan state ke `/alkaff/control/state` → panel membacanya
-  setiap 1,5 detik.
+- **Happy path:** operator memilih channel → mengirim keyword/komentar → theater mencocokkan
+  3 kandidat dari katalog Alkaff → operator menekan **Pilih 1/2/3** → adegan `mixing` →
+  quotation dibuat → `quoteUrl` muncul di panel → operator menyalin keyword DM.
+- **Auto/manual:** tombol **Auto sequence** menjalankan `boot → scan → mix → analyze → result`.
+  Perintah manual (termasuk `chat`, `scene`, `gift`) menghentikan auto; **Reset** kembali ke
+  `boot` dan menghapus state sesi.
 - **Empty state:** sebelum state ada, panel memakai `boot` / `MENYIAPKAN` / `—`.
-- **Error state:** kegagalan jaringan menampilkan `_error` merah; polling tetap
-  berjalan. `since=-1` mencegah replay perintah lama ke theater yang baru dibuka.
-- **Batas kewenangan:** simulasi manual. Tidak ada API TikTok, tidak ada auto-DM,
-  tidak ada harga/supplier, CTA tetap dimulai dari penonton.
+- **Error state:** kegagalan jaringan menampilkan `_error` merah; polling 1,5 detik tetap berjalan.
+  `since=-1` mencegah replay perintah lama ke theater yang baru dibuka.
+- **Batas kewenangan:** simulasi manual. Tidak ada API TikTok, tidak ada auto-DM, tidak ada
+  klaim harga/supplier. Viewer yang memulai DM dengan keyword dari quotation.
 
-## 3. Arsitektur (alur data)
+## 3. Paritas fitur Lokal Scent di menu Alkaff
+
+| Fitur di Lokal Scent | Implementasi di `Alkaff Live Console` | Kontrak |
+| --- | --- | --- |
+| Chat/keyword viewer | Input komentar + chip keyword Alkaff (`kopi`, `vanilla`, `marbella`, `office`, `attar`, `floral`, `gift`, `oud`) | `chat` / `keyword` |
+| Rekomendasi 3 produk | Katalog Alkaff generated: 164 produk + 40 tema; matcher tema → alias → nama → fuzzy | sisi theater |
+| Pilih `1/2/3` | Tombol **Pilih 1/2/3** saat status `waiting-choice` | `chat` dengan comment `1`, `2`, atau `3` |
+| Mixing + quotation | `waiting-choice → mixing → quote-ready`; link `/quote/<id>?brand=alkaff` | state `quoteUrl` |
+| Paket koin | Tombol `1/2/5/10/20 koin` | `gift` dengan payload `tier` |
+| Variant quotation | Dropdown `EDT / EDP / EXTRAIT` | `variant` dengan `userId`, `variant` |
+| Sutradara adegan | `boot`, `scan`, `mix`, `analyze`, `result`, Auto, Reset, Split, Hapus chat | `scene`, `play`, `reset`, `split`, `clearChat` |
+| CTA DM | **Salin keyword DM**; teater menampilkan `DM <CTA>` | `DMCaptured` setelah viewer memulai DM |
+| Tautan theater | Field URL dengan `?brand=alkaff&channel=...` | dibuka di perangkat/host lain |
+| Quotation fallback | Jika API tidak tersedia, quote disimpan di `localStorage` dan dibaca via `?local=1` | `scent-quote:alkaff:<id>` |
+
+## 4. Arsitektur (alur data)
 
 ```text
-Konsol (apps/namlah_app/.../alkaff_live_console_screen.dart di /app)
+Konsol Sarang Semut (Flutter, /app → Alkaff Live Console)
   → Dio POST /alkaff/control (host namlah.lokal.or.id)
-  → namlah_web → http://127.0.0.1:8088/alkaff/control
-  → deploy/serve.py pada alkaff-web.service (file state bersama, lock)
-  → theater Flutter web polling GET /alkaff/control (host alkaff/alkaf)
-  → theater POST /alkaff/control/state
-  → konsol polling GET /alkaff/control/state
+  → namlah_web → http://127.0.0.1:8088/alkaff/control (host-gated)
+  → deploy/serve.py (deploy/alkaff-web.service; file state bersama + lock)
+  → theater Three.js polling GET /alkaff/control?since=... (host alkaf.lokal.or.id)
+  → theater POST /alkaff/control/state (state "flat")
+  → konsol polling GET /alkaff/control/state setiap 1,5 detik
+  → quotation: POST /alkaff/api/quote → GET /alkaff/api/quote/<id> (bukan route Odoo; tidak ada di inventory)
+```
+
+Atau memakai konsol web yang disajikan engine yang sama:
+
+```text
+https://alkaf.lokal.or.id/console.html?brand=alkaff&channel=live
+  → /alkaff/control + /alkaff/control/state (brand dari query/hostname)
 ```
 
 | Komponen | Lokasi | Catatan |
 | --- | --- | --- |
-| UI konsol | `apps/namlah_app/lib/screens/alkaff_live_console_screen.dart` | `Dio`; bukan `dart:html`/iframe |
-| Proxy konsol | `namlah-odoo-addons/namlah_web/controllers/main.py` | host-gated; hanya `namlah.lokal.or.id` |
-| Bus kontrol | `deploy/serve.py` via `deploy/alkaff-web.service` | port `8088`; satu file state untuk console + theater |
+| UI konsol | `apps/namlah_app/lib/screens/alkaff_live_console_screen.dart` | `Dio`, bukan `dart:html`/iframe |
+| Proxy konsol | `namlah-odoo-addons/namlah_web/controllers/main.py` | host-gated; `namlah.lokal.or.id` saja |
+| Bus + static host | `deploy/serve.py` via `deploy/alkaff-web.service` | port `8088`; melayani `apps/lokal_scent_theater/dist` |
 | File state | `ALKAFF_CONTROL_STATE` | default `deploy/runtime/alkaff-control.json`; di service contoh `/path/to/odoo-data/alkaff-control.json` |
-| Theater | `toko-alkaf/webapp/alkaff_scent_lab/lib/main.dart` | `_pollControl`, `_applyCommand`, `_postState` |
-| Robot | `toko-alkaf/webapp/alkaff_scent_lab/lib/robot_presenter.dart` | presenter mesin, bukan manusia |
+| Engine theater | `apps/lokal_scent_theater/` | `src/brand.js`, `src/world.js`, `src/bus.js`, `src/main.js` |
+| Katalog Alkaff | `apps/lokal_scent_theater/data/alkaff/*.json` | generated oleh `tools/build_alkaff_catalog.py` |
 
-## 4. Kontrak perintah
+## 5. Kontrak perintah
 
 Body `POST /alkaff/control`:
 
@@ -61,117 +92,123 @@ Body `POST /alkaff/control`:
 {
   "source": "namlah-alkaff-console",
   "channel": "live",
-  "command": "scene",
-  "payload": {"scene": "analyze"}
+  "command": "chat",
+  "payload": {"username": "viewer_demo", "comment": "2"}
 }
 ```
 
-Perintah: `keyword`, `scene`, `play`, `reset`, `split`, `chat`, `clearChat`,
-`presenter`, `speak`, `robot`, `reward`, `rewardReplay`, `rewardClear`,
-`rewardRevoke`, `customDraft`.
+Perintah yang dipakai alur 3D baru:
 
-State yang dipublikasikan theater: `scene`, `status`, `theme`, `cta`, `products`,
-`split`, `chat`, `presenterMode`, `robotAction`, `speaking`, `rewardId`,
-`rewardTier`, `rewardDelivery`, `rewardPoints`, `rewardName`, `rewardRecipe`,
-`rewardStatus`, `rewardDecision`, `draftRef`, `draftNoticeVisible`, `qrVisible`,
-`qrWindowMs`, `qrCodeMasked`, `qrStartedAt`, `qrEndedAt`, `bottleType`,
-`bottlePhoto`, `bottleName`.
+| Command | Payload | Efek |
+| --- | --- | --- |
+| `chat` | `{username, comment}` | keyword → rekomendasi; `1/2/3` → mixing; keyword DM → `dm-captured` |
+| `keyword` | `{keyword}` | ganti keyword awal dan aktifkan auto |
+| `scene` | `{scene}` | pindah ke `boot/scan/mix/analyze/result`, mode manual |
+| `play` | `{keyword?}` | jalankan urutan otomatis dari `boot` |
+| `reset` | `{}` | kembali ke `boot`, hapus sesi/quote |
+| `split` | `{enabled}` | sisihkan 40% atas untuk kamera host |
+| `clearChat` | `{}` | hapus chat di panel teater |
+| `gift` | `{tier}` | efek koin `1/2/5/10/20` (atau `sparkle`, `mix`, `premium`) |
+| `variant` | `{userId, variant}` | ubah varian sebelum quotation |
 
-### Mode presenter
+Perintah lama yang masih diterima bus dan disimpan di state: `presenter`, `speak`, `robot`,
+`reward`, `rewardReplay`, `rewardClear`, `rewardRevoke`, `customDraft`. Perintah ini berasal
+dari panel legacy di UI Flutter/decision engine; **engine 3D bersama belum mengonsumsinya**
+sebagai aksi adegan. Jangan mengira panel robot/reward menggerakkan teater 3D tanpa implementasi
+lanjutan.
 
-| Mode | Perilaku |
+State flat yang dipublikasikan theater: `scene`, `status`, `theme`, `cta`, `products`,
+`quoteUrl`, `brand`, `split`, `updatedAt`. Status yang dipakai konsol: `idle`, `scan`,
+`waiting-choice`, `mixing`, `quote-ready`, `dm-captured`, dan `koin-<n>`. Field legacy
+`presenterMode`, `robotAction`, `speaking`, `reward*` tetap ada di default state untuk
+kompatibilitas panel lama.
+
+### Mode presenter (legacy)
+
+| Mode | Perilaku di panel lama |
 | --- | --- |
-| `host` | CG pabrik tetap jadi latar; narasi dan robot dimatikan. Audio host dari mic/OBS. |
+| `host` | Narasi/robot dimatikan; audio host dari mic/OBS. |
 | `robot` | Operator mengirim `speak` dan `robot` untuk bicara/gerak. |
-| `autopilot` | Robot mengikuti script lima adegan otomatis (default). |
+| `autopilot` | Robot mengikuti script lima adegan (default). |
 
-Contoh mode robot:
+Aksi robot lama: `idle`, `scan`, `mix`, `qc`, `pour`, `point`. Teks `speak` memakai Web Speech
+`id-ID` bila tersedia. Tidak ada subtitle di layar. Detail alur reward/decision/QR dan pagar
+klaim tetap dirujuk di
+[`../alkaff-reward-qr-custom-draft.md`](../alkaff-reward-qr-custom-draft.md); backend tersebut
+masih di luar repo ini dan **belum ter-porting ke engine 3D**.
 
-```json
-{"command":"presenter","payload":{"mode":"robot"}}
-{"command":"speak","payload":{"text":"Selamat datang di Alkaff Scent Lab"}}
-{"command":"robot","payload":{"action":"qc"}}
-```
+## 6. Katalog, quotation, dan pagar konten
 
-Aksi robot: `idle`, `scan`, `mix`, `qc`, `pour`, `point`. Teks `speak` memakai
-Web Speech `id-ID` bila tersedia; rahang tetap digerakkan dari perkiraan suku kata
-sebagai fallback. Tidak ada subtitle di layar.
+- Katalog dibuat dari `toko-alkaf/data/katalog-alkaff-odoo/katalog_parfum_alkaff_odoo.csv`
+  dan `toko-alkaf/data/pengetahuan-parfum/05_tema_layanan.csv` lewat
+  `apps/lokal_scent_theater/tools/build_alkaff_catalog.py`. Hasil: 164 produk, 40 tema.
+- Tidak ada data supplier, harga beli, atau kontak yang disalin. Harga quote bersifat referensi
+  demo dan wajib diverifikasi sebelum transaksi.
+- Quote ID Alkaff memakai prefix `ALK-`; root path `/quote/<id>?brand=alkaff`.
+- Jika `/alkaff/api/quote` tidak tersedia, theater menyimpan quote ke `localStorage` dan
+  halaman quotation membacanya dengan `?brand=alkaff&local=1`.
+- Notes hanya gambaran keluarga wewangian. Tidak ada klaim tahan 24 jam, bebas alergi,
+  afrodisiak, menghangatkan tubuh, halal, atau kesehatan tanpa bukti.
+- Harga tidak disembunyikan di balik gift. DM selalu dimulai viewer; **tidak ada auto-DM**.
 
-### Panel reward → produk / draft custom
+## 7. Prasyarat & konfigurasi
 
-Panel ini memakai `POST /alkaff/reward/decide` (bukan API TikTok). Operator
-mengisi alias, keyword/tema, poin 1 atau 5, format (`rollon`/`spray`/`usap`),
-intent (`auto`/`existing`/`custom`), notes aman, dan checkbox opt-in nama.
-Tombol **Analisis** memanggil decision engine; **Terapkan** mengirim perintah
-`reward` (`existing_product`) atau `customDraft` (`custom_draft`) ke bus.
-
-- `existing_product`: produk harus ada di allowlist dengan URL terverifikasi;
-  QR `/a/<token>` muncul ≈3 detik, token opaque TTL 24 jam, replay maks 2.
-- `custom_draft`: kartu “permintaan dicatat” tanpa QR/harga/janji produk jadi.
-  Nama penonton dipakai sebagai label hanya dengan opt-in + approval admin.
-- Klaim terlarang ditolak 422; lihat
-  [`../alkaff-reward-qr-custom-draft.md`](../alkaff-reward-qr-custom-draft.md).
-- Tombol **Ulangi QR**, **Hapus**, **Cabut** memakai `rewardId` dari state.
-- Sinkron Odoo opsional via JSON-RPC `auth="user"`; gagal bila belum ada sesi
-  login. Draft lokal tetap tersimpan.
-- Review admin memakai token dari `NAMLAH_WEB_ADMIN_TOKEN` (environment, bukan
-  repo). Tanpa token → 503; token salah → 403. Kontrak lengkap ada di dokumen
-  reward di atas.
-
-## 5. Prasyarat & konfigurasi
-
-- `alkaff-web.service` aktif di port `8088`; `namlah_web` terpasang di DB `nml`.
-- Modul `alkaff_catalog` terpasang agar `/alkaff/api/*` tersedia di theater.
+- `alkaff-web.service` aktif di port `8088` dengan
+  `ALKAFF_WEB_WWW=.../apps/lokal_scent_theater/dist`.
+- Modul `namlah_web` terpasang di DB `nml` dan meng-proxy `/alkaff/control*` hanya untuk host
+  `namlah.lokal.or.id`.
 - Channel konsol dan theater harus identik.
 - Browser theater perlu satu kali interaksi jika autoplay audio diblokir.
-- Mode `host` mengandaikan mic host diambil dari OBS/TikTok Live Studio.
+- `ALKAFF_CONTROL_STATE` harus berada di path yang bisa ditulis service dan di luar git.
+- Token review admin (`NAMLAH_WEB_ADMIN_TOKEN`) dibaca dari environment, bukan repo.
 
-## 6. Status implementasi & bukti
+## 8. Status implementasi & bukti (2026-11-28)
 
 | Item | Bukti |
 | --- | --- |
-| UI konsol | `apps/namlah_app/lib/screens/alkaff_live_console_screen.dart` |
-| Klien | `Dio` ke `/alkaff/control` dan `/alkaff/control/state` |
-| Route backend | `namlah_web` mem-proxy `/alkaff/control*` ke `alkaff-web.service` |
-| Robot & lip-sync | `lib/robot_presenter.dart` + `_startSpeaking()` di `main.dart` |
-| Smoke test | manual lewat channel uji (`uitest`) |
-| Panel reward/decision | `alkaff_live_console_screen.dart` → `/alkaff/reward/decide` (**belum ter-porting**) |
-| Draft Odoo | addon `alkaff_custom_request` **belum ada di repo** (dulu hanya di host lama) |
-| QA reward CDP | 3002/3016/3010 ms, replay, revoke, tanpa error console |
-| QA custom draft | opt-in, pagar klaim 422, approve/reject, kartu tanpa QR |
+| UI konsol + paritas fitur | `apps/namlah_app/lib/screens/alkaff_live_console_screen.dart` |
+| Engine satu build dua brand | `apps/lokal_scent_theater/src/brand.js`, `src/world.js`, `src/main.js` |
+| Kontrak bus Alkaff | `deploy/serve.py`; `scripts/tests/test_alkaff_control_bus.py` → 6 test lulus |
+| Katalog generated | `tools/build_alkaff_catalog.py`; `tests/alkaff-catalog.test.js` → 5 test lulus |
+| Unit test JS | `npm test` → 30 test, 30 lulus, 0 gagal |
+| Analisis Flutter | `flutter analyze` → No issues found |
+| Test Flutter | `flutter test` → 14 test lulus |
+| Build produksi | `npm run build` (Vite 8.4) → berhasil; chunk Three.js >500 kB (warning, bukan error) |
+| Smoke browser | `npm run smoke` LOKAL (host Node) dan `BRAND=alkaff npm run smoke` pada host Node **serta** `deploy/serve.py` → WebGL aktif, konsol & quote HTTP 200 |
+| Panel reward/decision | masih legacy; endpoint backend di luar repo, belum ter-porting ke 3D |
 
-## 7. Risiko & keputusan owner
+## 9. Risiko & keputusan owner
 
-- Jangan mengira ini integrasi TikTok; teks simulasi sudah ada di UI.
+- Ini simulasi; jangan mengira ada integrasi TikTok atau auto-DM.
+- Bus kontrol sengaja terbuka untuk simulasi. Sebelum produksi dengan data nyata, tambahkan
+  autentikasi/otorisasi serta proteksi CSRF/CORS dan batasi akses.
 - `postMessage` di theater hanya fallback lokal; jalur utama adalah bus kontrol.
-- Perubahan build superapp `nuamlah` masih bisa terhambat oleh perubahan pihak lain
-  di luar konsol ini; edit sumber konsol tidak otomatis berarti build sukses.
+- Panel robot/reward masih tampil di menu Flutter, tetapi belum menggerakkan engine 3D bersama.
+- Build superapp `nuamlah` bisa terhambat perubahan pihak lain; edit sumber konsol tidak otomatis
+  berarti build sukses.
+- Perubahan `pubspec.lock` akibat resolver SDK lokal dibatalkan agar tidak menyentuh dependency
+  di luar lingkup fitur ini.
 
-## 8. Checklist smoke test
+## 10. Checklist smoke test
 
 - [ ] Buka menu → panel status tampil tanpa iframe.
 - [ ] Ganti channel → status mengikuti channel theater yang sama.
-- [ ] Mode `autopilot`: scene berganti dan robot bergerak sesuai script.
-- [ ] Mode `robot`: tombol Bicara + dropdown gerak mengubah theater.
-- [ ] Mode `host`: robot hilang, narasi berhenti, CG tetap jadi latar.
-- [ ] Tidak ada teks yang menyiratkan DM otomatis atau harga/supplier.
-- [ ] Panel reward: Analisis → keputusan `existing_product` atau `custom_draft`.
-- [ ] Terapkan `existing_product`: botol tampil, QR hilang setelah ~3 detik.
-- [ ] Terapkan `custom_draft`: kartu draft tampil tanpa QR/harga.
-- [ ] Klaim `tahan 24 jam` ditolak 422.
-- [ ] Token admin benar → draft bisa dimuat/disetujui; salah → 403.
+- [ ] Theater terbuka dengan `?brand=alkaff` dan judul/wordmark `ALKAFF`.
+- [ ] Keyword/chip menghasilkan 3 kandidat dari katalog Alkaff.
+- [ ] Tombol **Pilih 1/2/3** mengubah status menjadi `mixing`, lalu `quote-ready`.
+- [ ] `quoteUrl` tampil dan halaman `/quote/<id>?brand=alkaff` terbaca (atau fallback `local=1`).
+- [ ] **Salin keyword DM** menghasilkan `DM <CTA>`; tidak ada pengiriman otomatis.
+- [ ] Tombol koin `1/2/5/10/20` dan variant `EDT/EDP/EXTRAIT` mengubah state.
+- [ ] Auto/manual scene, Reset, Split, dan Hapus chat bekerja.
+- [ ] Tidak ada teks yang menyiratkan DM otomatis, harga tersembunyi, atau supplier.
 - [ ] Tidak ada error baru di console browser.
 
-## 9. Catatan Operasional
+## 11. Catatan operasional
 
-- Bus kontrol sekarang berada di repo (`deploy/serve.py`, unit
-  `deploy/alkaff-web.service`). File state tetap di luar git lewat
-  `ALKAFF_CONTROL_STATE`.
-- Backend reward/decision/QR dan addon `alkaff_custom_request` masih di luar
-  repo; panel reward baru penuh setelah keduanya dipindah atau ditulis ulang.
-- Token admin review dibaca dari environment `NAMLAH_WEB_ADMIN_TOKEN`, bukan
-  dari kode atau dokumentasi; rotasi token = tindakan operator.
-- Menu ini sengaja berstatus simulasi manual: tidak ada route Odoo dan tidak ada
-  integrasi TikTok/DM otomatis. Rujuk
-  [`../alkaff-reward-qr-custom-draft.md`](../alkaff-reward-qr-custom-draft.md)
-  untuk pagar klaim dan alur draft custom.
+- Bus kontrol berada di repo (`deploy/serve.py`, unit `deploy/alkaff-web.service`). File state
+  tetap di luar git lewat `ALKAFF_CONTROL_STATE`.
+- Backend reward/decision/QR dan addon `alkaff_custom_request` masih di luar repo; panel reward
+  baru penuh setelah keduanya dipindah atau ditulis ulang dan perintahnya dikonsumsi engine 3D.
+- Token admin review dibaca dari environment `NAMLAH_WEB_ADMIN_TOKEN`; rotasi token = tindakan operator.
+- Menu ini sengaja berstatus simulasi manual: tidak ada route Odoo baru dan tidak ada integrasi
+  TikTok/DM otomatis.

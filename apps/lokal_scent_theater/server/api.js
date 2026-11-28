@@ -2,21 +2,46 @@
  * API lokal untuk bus kontrol konsol ↔ theater dan quotation statis.
  * Node stdlib saja. Data disimpan in-memory; ini adalah fondasi demo/simulasi,
  * BUKAN integrasi TikTok dan BUKAN pengganti endpoint /internal/* yang diamankan.
+ *
+ * Satu engine melayani dua brand: jalur /api → katalog Lokal, jalur
+ * /alkaff/api → katalog Alkaff (dari CSV katalog Odoo toko-alkaf).
  */
 
 import { readFileSync } from 'node:fs';
 
+import { getBrand, resolveBrandId } from '../src/brand.js';
 import { matchProducts } from '../src/matcher.js';
 import { createGiftQueueStore, DIAMONDS_FOR_COIN } from './gift-queue.js';
 import { getLiveStatus } from './tiktok-live.js';
 
-const products = JSON.parse(readFileSync(new URL('../data/products.json', import.meta.url), 'utf8'));
-const themes = JSON.parse(readFileSync(new URL('../data/themes.json', import.meta.url), 'utf8'));
+const CATALOGS = Object.freeze({
+  lokal: {
+    products: new URL('../data/products.json', import.meta.url),
+    themes: new URL('../data/themes.json', import.meta.url),
+  },
+  alkaff: {
+    products: new URL('../data/alkaff/products.json', import.meta.url),
+    themes: new URL('../data/alkaff/themes.json', import.meta.url),
+  },
+});
+const catalogCache = new Map();
 const startedAt = Date.now();
 const channels = new Map();
 const quotes = new Map();
 const giftQueues = createGiftQueueStore();
 const AVATAR_HOSTS = ['.tiktokcdn.com', '.tiktokcdn-us.com', '.byteimg.com', '.bytedance.com', '.tiktok.com'];
+
+function loadCatalog(brandId) {
+  const id = CATALOGS[brandId] ? brandId : 'lokal';
+  if (!catalogCache.has(id)) {
+    const paths = CATALOGS[id];
+    catalogCache.set(id, {
+      products: JSON.parse(readFileSync(paths.products, 'utf8')),
+      themes: JSON.parse(readFileSync(paths.themes, 'utf8')),
+    });
+  }
+  return catalogCache.get(id);
+}
 
 function getChannel(name = 'live') {
   if (!channels.has(name)) channels.set(name, { commands: [], state: {}, nextId: 1 });
@@ -89,49 +114,66 @@ function readBody(req) {
   });
 }
 
-function makeQuote({ productId, variant, userId, cta }) {
-  const product = products.find((item) => item.id === productId) ?? products[0];
-  const effectiveVariant = variant ?? product.variants?.[0] ?? 'EDT';
-  const id = `LOK-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+function makeQuote(body, brand, products) {
+  const product = products.find((item) => item.id === body.productId) ?? products[0];
+  const effectiveVariant = body.variant ?? product.variants?.[0] ?? 'EDT';
+  const price = Object.hasOwn(body, 'price') ? body.price : (product.price ?? null);
+  const id = `${brand.quotePrefix}-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
   const quote = {
     id,
     productId: product.id,
-    product: product.fullName,
-    name: product.name,
+    product: body.name ?? product.fullName ?? product.name,
+    name: body.name ?? product.name,
     variant: effectiveVariant,
-    family: product.family,
-    notes: product.notes,
-    price: product.price,
-    priceNote: product.price === null
-      ? 'Harga belum tersedia di katalog demo; silakan DM kak untuk harga resmi.'
+    family: body.family ?? product.family,
+    notes: body.notes ?? product.notes,
+    price,
+    priceNote: price === null
+      ? 'Harga belum tersedia di katalog; silakan DM kak untuk harga resmi.'
       : 'Harga eceran referensi katalog — wajib diverifikasi sebelum transaksi.',
-    cta: cta ?? 'QUOTE',
-    userId: userId ?? 'guest',
+    cta: body.cta ?? 'QUOTE',
+    userId: body.userId ?? 'guest',
+    brand: brand.id,
     createdAt: new Date().toISOString(),
-    url: `/quote/${id}`,
+    url: `/quote/${id}?brand=${brand.id}`,
   };
   quotes.set(id, quote);
   if (quotes.size > 200) quotes.delete(quotes.keys().next().value);
   return quote;
 }
 
+/** Alias /alkaff/* memungkinkan satu server dipakai kedua brand saat dev. */
+function normalizePath(path) {
+  if (path.startsWith('/alkaff/api')) return path.slice('/alkaff'.length);
+  if (path.startsWith('/alkaff/control')) return path.slice('/alkaff'.length);
+  return path;
+}
+
 /**
  * @returns {Promise<boolean>} true bila request sudah ditangani.
  */
 export async function handleApi(req, res, url) {
-  const path = url.pathname;
-  const isControl = path.startsWith('/control');
-  const isApi = path.startsWith('/api/');
+  const rawPath = url.pathname;
+  const isControl = rawPath.startsWith('/control') || rawPath.startsWith('/alkaff/control');
+  const isApi = rawPath.startsWith('/api/') || rawPath.startsWith('/alkaff/api/');
   if (!isControl && !isApi) return false;
+
+  const brandId = rawPath.startsWith('/alkaff/')
+    ? 'alkaff'
+    : resolveBrandId({ search: url.search, hostname: String(req.headers.host ?? '').split(':')[0] });
+  const brand = getBrand(brandId);
+  const { products, themes } = loadCatalog(brand.id);
+  const path = normalizePath(rawPath);
 
   if (path === '/api/health' && req.method === 'GET') {
     send(res, 200, {
       ok: true,
-      service: 'lokal-scent-theater',
+      service: `${brand.id}-scent-theater`,
+      brand: brand.id,
       products: products.length,
       themes: themes.length,
       uptimeMs: Date.now() - startedAt,
-      live: getLiveStatus(),
+      live: brand.id === 'lokal' ? getLiveStatus() : { enabled: false, connected: false },
     });
     return true;
   }
@@ -141,6 +183,7 @@ export async function handleApi(req, res, url) {
     const result = matchProducts(keyword, products, themes);
     send(res, 200, {
       keyword,
+      brand: brand.id,
       theme: result.theme
         ? { name: result.theme.theme, cta: result.theme.cta, notes: result.theme.notes, caveat: result.theme.caveat }
         : null,
@@ -160,8 +203,7 @@ export async function handleApi(req, res, url) {
 
   if (path === '/api/quote' && req.method === 'POST') {
     try {
-      const body = await readBody(req);
-      send(res, 200, makeQuote(body));
+      send(res, 200, makeQuote(await readBody(req), brand, products));
     } catch {
       send(res, 400, { error: 'Body JSON tidak valid' });
     }
@@ -183,7 +225,7 @@ export async function handleApi(req, res, url) {
         body.channel ?? 'live',
         body.command ?? 'chat',
         body.payload ?? {},
-        body.source ?? 'lokal-console',
+        body.source ?? brand.source,
       );
       send(res, 200, { ok: true, command });
     } catch {
@@ -204,7 +246,9 @@ export async function handleApi(req, res, url) {
     try {
       const body = await readBody(req);
       const channel = getChannel(body.channel ?? 'live');
-      channel.state = { ...body.state, updatedAt: Date.now() };
+      const incoming = body.state ?? body;
+      const { channel: _ignored, state: _envelope, ...fields } = incoming;
+      channel.state = { ...fields, updatedAt: Date.now() };
       send(res, 200, { ok: true });
     } catch {
       send(res, 400, { error: 'Body JSON tidak valid' });
@@ -244,7 +288,7 @@ export async function handleApi(req, res, url) {
         giftName: item.giftName,
         diamonds: item.diamonds,
         queueId: item.id,
-      }, 'lokal-console');
+      }, brand.source);
       send(res, 200, { ok: true, item });
     } catch {
       send(res, 400, { error: 'Body JSON tidak valid' });
@@ -258,7 +302,7 @@ export async function handleApi(req, res, url) {
       const served = giftQueues.serve(body.channel ?? 'live', body.id);
       if (!served) send(res, 404, { error: 'Antrian tidak ditemukan' });
       else {
-        pushCommand(body.channel ?? 'live', 'serveGift', { id: served.id, tier: served.tier, username: served.username }, 'lokal-console');
+        pushCommand(body.channel ?? 'live', 'serveGift', { id: served.id, tier: served.tier, username: served.username }, brand.source);
         send(res, 200, { ok: true, served });
       }
     } catch {

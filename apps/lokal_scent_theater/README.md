@@ -1,23 +1,30 @@
-# LOKAL Scent Theater — teater parfum 3D untuk TikTok LIVE
+# Scent Theater — teater parfum 3D untuk TikTok LIVE (LOKAL + ALKAFF)
 
-Web app LIVE untuk **Lokal** (bukan Alkaff) yang memakai **Three.js** — kit 3D open-source
-berlisensi MIT — sebagai pengganti plate 2D pada Alkaff Scent Lab. Alur interaksinya sengaja
-mirip: komentar viewer → rekomendasi → pilih `1/2/3` → animasi mixing → quotation → CTA DM.
-Teater ini ditujukan untuk **OBS / TikTok Live Studio** dan akan dipublish di:
+**Satu engine Three.js untuk dua brand.** Kode yang sama melayani:
 
-**https://scent.lokal.or.id/**
+| Brand | Host | Brand dipilih dari |
+| --- | --- | --- |
+| LOKAL | **https://scent.lokal.or.id/** | default (tanpa `?brand`) |
+| ALKAFF | **https://alkaf.lokal.or.id/** | hostname `alkaf.*` atau `?brand=alkaff` |
 
-Tidak ada **API TikTok resmi** dan **tidak ada auto-DM**. Secara opsional, aplikasi bisa
+Alur interaksinya sama persis untuk kedua brand: komentar viewer → rekomendasi →
+pilih `1/2/3` → animasi mixing → quotation → CTA DM. Teater ini ditujukan untuk
+**OBS / TikTok Live Studio**. Konsol sutradaranya tersedia di `/console.html` pada host
+masing-masing **dan** di menu Sarang Semut **Beranda → Alkaff Live Console**
+(`https://namlah.lokal.or.id/app/`).
+
+Tidak ada **API TikTok resmi** dan **tidak ada auto-DM**. Secara opsional, brand LOKAL bisa
 membaca event LIVE lewat paket pihak ketiga `tiktok-live-connector` (tidak resmi,
-reverse-engineering, lisensi AGPL-3.0-only). Viewer yang memulai DM dengan kata kunci; ini
-mengikuti pagar platform seperti yang tercatat di
+reverse-engineering, lisensi AGPL-3.0-only). Brand ALKAFF tetap memakai konsol simulasi
+dan tidak mengaktifkan connector. Viewer yang memulai DM dengan kata kunci; ini mengikuti
+pagar platform seperti yang tercatat di
 [`DOKUMENTASI-LIVE-TIKTOK-ALKAFF.md`](../../toko-alkaf/docs/DOKUMENTASI-LIVE-TIKTOK-ALKAFF.md).
 
 ## Alur
 
 ```text
 Viewer: "kopi dingin"
-  → matcher (tema → alias → nama → fuzzy) → 3 kandidat parfum lokal
+  → matcher (tema → alias → nama → fuzzy) → 3 kandidat dari katalog brand aktif
   → teater: babak scan (tiga botol di podium)
 Viewer: "2"
   → state machine: WaitingChoice → Mixing
@@ -87,21 +94,30 @@ Pagar penting:
 | Path | Fungsi |
 |---|---|
 | `/` | Theater 3D untuk OBS / Live Studio |
-| `/console.html` | Konsol sutradara: chat, gift, antrian saweran, pindah adegan, status |
+| `/console.html` | Konsol sutradara: chat, `1/2/3`, paket koin, variant, antrian saweran, pindah adegan, status |
 | `/quote/<id>` | Halaman quotation publik (link dikirim manual oleh viewer/host) |
-| `/api/health` | Health check layanan |
-| `/api/recommendations?keyword=...` | Rekomendasi dari katalog lokal (bisa diganti Odoo) |
-| `/api/quote` (POST) | Membuat quotation statis |
-| `/api/gift-queue` (GET/POST) | Membaca antrian / menambah gift simulasi dari konsol |
-| `/api/gift-queue/serve` (POST) | Menandai satu antrean sebagai `Layani` |
-| `/api/avatar?url=...` | Proxy avatar dengan allowlist host TikTok/ByteDance |
-| `/control`, `/control/state` | Bus kontrol bersama theater ↔ konsol |
+| `/api/health` | Health check layanan (LOKAL; termasuk status connector) |
+| `/api/recommendations?keyword=...` | Rekomendasi dari katalog LOKAL |
+| `/api/quote` (POST) | Membuat quotation LOKAL (`LOK-...`) |
+| `/api/gift-queue` (GET/POST) | Membaca antrian / menambah gift simulasi dari konsol (LOKAL) |
+| `/api/gift-queue/serve` (POST) | Menandai satu antrean sebagai `Layani` (LOKAL) |
+| `/api/avatar?url=...` | Proxy avatar dengan allowlist host TikTok/ByteDance (LOKAL) |
+| `/control`, `/control/state` | Bus kontrol LOKAL: theater ↔ konsol |
+| `/alkaff/api/quote` (POST) | Membuat quotation ALKAFF (`ALK-...`) di host `alkaf.*` |
+| `/alkaff/api/quote/<id>` | Membaca quotation ALKAFF |
+| `/alkaff/control`, `/alkaff/control/state` | Bus kontrol ALKAFF; dipakai menu Sarang Semut dan theater |
+
+Semua path di atas melayani halaman yang sama; `?brand=alkaff` mengubah katalog,
+label, prefix quote, dan kontrak bus. Endpoint gift queue/avatar hanya tersedia di
+lapisan Node untuk LOKAL; host ALKAFF memakai `deploy/serve.py` dan konsol simulasi.
+Halaman quotation tanpa API juga punya fallback `localStorage` lewat `?local=1`.
 
 ## Query string theater
 
 | Parameter | Default | Fungsi |
 |---|---|---|
-| `keyword` | `kopi dingin` | Keyword awal saat halaman dibuka |
+| `brand` | `lokal` | `alkaff` memakai katalog/host bus Alkaff; hostname `alkaf.*` juga otomatis |
+| `keyword` | `kopi dingin` (LOKAL) / `kopi` (ALKAFF) | Keyword awal saat halaman dibuka |
 | `controls` | `0` | `1` menampilkan panel kontrol host saat persiapan |
 | `mode` | `full` | `split` menyediakan 40% atas untuk kamera host |
 | `channel` | `live` | Channel bus; harus sama dengan konsol |
@@ -117,6 +133,8 @@ https://scent.lokal.or.id/?controls=1&keyword=kopi%20dingin
 https://scent.lokal.or.id/?channel=live&keyword=marbella
 https://scent.lokal.or.id/?mode=split&channel=live
 https://scent.lokal.or.id/console.html?channel=live
+https://alkaf.lokal.or.id/?brand=alkaff&channel=live&keyword=kopi
+https://alkaf.lokal.or.id/console.html?brand=alkaff&channel=live
 ```
 
 ### Kualitas & kompatibilitas browser
@@ -140,28 +158,35 @@ Port Godot 4 (viewer native, web + APK) ada di `godot/`. Lihat
 
 ```bash
 cd apps/lokal_scent_theater
-npm install
+npm ci
 npm run dev        # http://localhost:5173 (API + bus ikut aktif via plugin Vite)
-npm test           # unit test matcher, state machine, kualitas, dan antrian gift
+npm test           # unit test brand, katalog, kualitas, matcher, state machine & antrian gift
 npm run build
 npm start          # http://localhost:8089 (dist + API)
-npm run smoke      # uji browser: WebGL, konsol, quotation (butuh Chrome)
+npm run smoke      # uji browser brand LOKAL (butuh Chrome)
+BRAND=alkaff npm run smoke   # uji browser brand ALKAFF (hostname/query & bus)
 ```
+
+Di PowerShell, set env sebelum perintah: `$env:BRAND='alkaff'; npm run smoke`.
 
 Aset sudah disimpan di repo dan **tidak perlu internet saat LIVE**. Untuk mengunduh ulang
 aset CC0 dari sumber aslinya: `npm run assets` (butuh Python 3).
 
 ## Pakai di OBS / TikTok Live Studio
 
-1. Buka `https://scent.lokal.or.id/?channel=live&keyword=kopi%20dingin` di Chrome/Edge,
+1. Buka theater brand yang dipakai di Chrome/Edge —
+   `https://scent.lokal.or.id/?channel=live&keyword=kopi%20dingin` atau
+   `https://alkaf.lokal.or.id/?brand=alkaff&channel=live&keyword=kopi` —
    tekan `F11` untuk full-screen, lalu klik sekali halaman bila browser meminta gesture audio.
 2. Di OBS tambahkan **Window Capture** pada jendela browser tersebut. Alternatif:
    **Browser Source** dengan URL yang sama dan `transparent background` bila memakai
    `?transparent=1`.
 3. Untuk mode `split`, isi 40% atas dengan kamera host lewat overlay OBS.
-4. Buka `https://scent.lokal.or.id/console.html?channel=live` di perangkat/host lain.
-   Kirim komentar simulasi, tekan tombol koin, atau tekan tombol adegan; theater akan
-   mengikuti bus yang sama. Antrian saweran tampil di papan kanan teater dan di konsol.
+4. Buka konsol di perangkat/host lain: `/console.html?channel=live` pada host brand yang
+   sama, atau menu **Beranda → Alkaff Live Console** di Sarang Semut untuk Alkaff.
+   Kirim komentar simulasi, `1/2/3`, paket koin, variant, atau tekan tombol adegan;
+   theater akan mengikuti bus yang sama. Untuk LOKAL dengan connector aktif, antrian
+   saweran tampil di papan kanan teater dan di konsol.
 5. Saat quotation muncul, salin link `/quote/<id>` dan bagikan manual/DM sesuai jalur resmi.
 
 Perintah manual menghentikan auto-sequence, seperti perilaku Alkaff. Tekan **Auto** atau
@@ -170,22 +195,27 @@ ubah keyword untuk kembali ke urutan otomatis.
 ## Arsitektur singkat
 
 ```text
+src/brand.js      konfigurasi dua brand: katalog, bus, prefix quote, label, keyword
 src/world.js      Three.js: podium, botol kaca, cairan, mixer, partikel,
                   rak botol + mikroskop + pipa dari model CC0, panel teks diegetik,
                   papan koin + papan antrian gift (avatar,username,tier) interaktif
 src/matcher.js    normalisasi → theme alias → product alias → fuzzy ringan
 src/session.js    state machine per viewer + TTL + variant
-src/bus.js        polling /control dan /control/state, /api/*
-server/api.js     bus in-memory, rekomendasi, quotation, antrian gift (Node stdlib)
-server/tiktok-live.js  jembatan opsional ke event CHAT/GIFT (pihak ketiga)
-server/gift-queue.js   mapping diamonds→koin + normalisasi user + store antrian
-data/*.json       katalog parfum lokal + tema layanan (turunan aman dari CSV Alkaff)
+src/bus.js        polling /control atau /alkaff/control; nested vs flat state
+server/api.js     bus in-memory, rekomendasi, quotation, antrian gift + alias /alkaff/*
+server/tiktok-live.js  jembatan opsional ke event CHAT/GIFT (LOKAL, pihak ketiga)
+server/gift-queue.js   mapping diamonds→koin + normalisasi user + store antrian (LOKAL)
+deploy/serve.py   host statis `dist`, bus Alkaff, dan quotation Alkaff di port 8088
+tools/build_alkaff_catalog.py  generator katalog Alkaff dari CSV Odoo yang sudah ada
+data/*.json       katalog LOKAL; data/alkaff/*.json katalog ALKAFF (generated)
 ```
 
-Data katalog diambil dari `toko-alkaf/data/katalog-alkaff-odoo/katalog_parfum_alkaff_odoo.csv`
-hanya untuk nama, keluarga aroma, notes, dan varian. **Data supplier, harga beli, dan kontak
-tidak ikut disalin.** Harga pada Quotations adalah angka referensi demo dan wajib diverifikasi
-sebelum dipakai transaksi.
+Katalog LOKAL berasal dari `toko-alkaf/data/katalog-alkaff-odoo/katalog_parfum_alkaff_odoo.csv`
+hanya untuk nama, keluarga aroma, notes, dan varian. Katalog ALKAFF (164 produk, 40 tema) dibuat
+dari CSV yang sama plus `toko-alkaf/data/pengetahuan-parfum/05_tema_layanan.csv` memakai
+`python tools/build_alkaff_catalog.py`; hasilnya disimpan di `data/alkaff/` dan diuji oleh
+`tests/alkaff-catalog.test.js`. **Data supplier, harga beli, dan kontak tidak ikut disalin.**
+Harga pada quotation adalah angka referensi demo dan wajib diverifikasi sebelum transaksi.
 
 ## Deploy ke scent.lokal.or.id
 
@@ -215,6 +245,31 @@ sebelum dipakai transaksi.
 4. Pastikan `PORT`, token tunnel, dan kredensial lain disimpan di secret manager, bukan repo.
 5. Setelah deploy, uji `https://scent.lokal.or.id/api/health` lalu buka theater dan konsol
    dengan `channel` yang sama.
+
+## Deploy ke alkaf.lokal.or.id (ALKAFF)
+
+Build yang sama dipakai di sini; tidak ada engine Flutter/web terpisah untuk theater.
+
+1. Salin hasil `npm run build` (`apps/lokal_scent_theater/dist/`) ke host Alkaff, lalu aktifkan
+   `deploy/alkaff-web.service`. Contoh unit sudah mengarahkan
+   `ALKAFF_WEB_WWW=/path/to/nuamlah/apps/lokal_scent_theater/dist` dan port `8088`.
+2. `deploy/serve.py` menyajikan file statis, bus `/alkaff/control*`, dan quotation
+   `/alkaff/api/quote*`. State bus disimpan di `ALKAFF_CONTROL_STATE` di luar repo.
+3. Cloudflare Tunnel:
+
+   ```yaml
+   ingress:
+     - hostname: alkaf.lokal.or.id
+       service: http://127.0.0.1:8088
+   ```
+
+4. Menu Sarang Semut **Alkaff Live Console** memanggil `/alkaff/control` same-origin;
+   modul `namlah_web` mem-proxy path tersebut ke port `8088` hanya untuk host `namlah.lokal.or.id`.
+   Buka `https://namlah.lokal.or.id/app/` → Beranda → **Alkaff Live Console**, lalu samakan
+   `channel` dengan theater.
+5. Uji cepat: `npm run smoke` dengan `BASE_URL=https://alkaf.lokal.or.id` dan `BRAND=alkaff`,
+   lalu pastikan panel konsol menampilkan `quoteUrl` dan tombol **Pilih 1/2/3**, **koin**,
+   serta **variant**.
 
 Endpoint `/control` sengaja terbuka untuk simulasi lokal. Sebelum produksi dengan data nyata,
 terapkan autentikasi/otorisasi dan proteksi CSRF/CORS seperti yang diwajibkan dokumen LIVE

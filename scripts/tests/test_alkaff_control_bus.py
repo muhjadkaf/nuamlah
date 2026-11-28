@@ -26,7 +26,7 @@ class AlkaffControlBusTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_bootstrap_then_poll_with_cursor(self):
-        for command in ("scene", "chat"):
+        for command in ("scene", "chat", "gift", "variant"):
             serve.control_append("live", {
                 "source": "namlah-alkaff-console",
                 "channel": "live",
@@ -35,20 +35,24 @@ class AlkaffControlBusTest(unittest.TestCase):
             })
 
         boot = serve.control_poll("live", "-1", "40")
-        self.assertEqual(boot["cursor"], 2)
+        self.assertEqual(boot["cursor"], 4)
         self.assertEqual(boot["commands"], [])
 
         first = serve.control_poll("live", "0", "1")
         self.assertEqual([item["seq"] for item in first["commands"]], [1])
         self.assertEqual(first["cursor"], 1)
 
-        second = serve.control_poll("live", "1", "40")
-        self.assertEqual([item["seq"] for item in second["commands"]], [2])
-        self.assertEqual(second["cursor"], 2)
+        second = serve.control_poll("live", "1", "2")
+        self.assertEqual([item["seq"] for item in second["commands"]], [2, 3])
+        self.assertEqual(second["cursor"], 3)
 
-        idle = serve.control_poll("live", "2", "40")
+        third = serve.control_poll("live", "3", "40")
+        self.assertEqual([item["seq"] for item in third["commands"]], [4])
+        self.assertEqual(third["cursor"], 4)
+
+        idle = serve.control_poll("live", "4", "40")
         self.assertEqual(idle["commands"], [])
-        self.assertEqual(idle["cursor"], 2)
+        self.assertEqual(idle["cursor"], 4)
 
     def test_state_defaults_and_publish(self):
         initial = serve.control_read("live")["state"]
@@ -61,12 +65,16 @@ class AlkaffControlBusTest(unittest.TestCase):
             "scene": "mix",
             "status": "MENCOCOKKAN",
             "products": 7,
+            "quoteUrl": "/quote/ALK-TEST?brand=alkaff",
+            "brand": "alkaff",
             "rewardId": "R-1",
         })
         state = serve.control_read("live")["state"]
         self.assertEqual(state["scene"], "mix")
         self.assertEqual(state["status"], "MENCOCOKKAN")
         self.assertEqual(state["products"], 7)
+        self.assertEqual(state["quoteUrl"], "/quote/ALK-TEST?brand=alkaff")
+        self.assertEqual(state["brand"], "alkaff")
         self.assertEqual(state["rewardId"], "R-1")
         self.assertEqual(state["theme"], "—")  # default tetap lolos ke konsol
 
@@ -90,6 +98,9 @@ class AlkaffControlHttpTest(unittest.TestCase):
         self.www = Path(self.tmp.name) / "www"
         self.www.mkdir()
         (self.www / "index.html").write_text("ok", encoding="utf-8")
+        (self.www / "quote.html").write_text(
+            '<h1 id="quote-name"> quotation </h1>', encoding="utf-8"
+        )
         serve.WWW = str(self.www)
         serve.ALKAFF_CONTROL_STATE = str(Path(self.tmp.name) / "alkaff-control.json")
         serve.ALKAFF_CONTROL_ENABLED = True
@@ -133,6 +144,37 @@ class AlkaffControlHttpTest(unittest.TestCase):
         self.assertEqual(len(polled["commands"]), 1)
         self.assertEqual(polled["commands"][0]["payload"]["scene"], "mix")
         self.assertEqual(polled["cursor"], 1)
+
+    def test_quote_roundtrip_over_http(self):
+        status, created = self._request("POST", "/alkaff/api/quote", {
+            "productId": "ALK-P-012",
+            "name": "Alkaff Zam Zam",
+            "variant": "EDP",
+            "family": "Parfum",
+            "notes": {"top": ["bergamot"]},
+            "price": None,
+            "cta": "ZAMZAM",
+            "userId": "viewer_demo",
+        })
+        self.assertEqual(status, 200)
+        self.assertTrue(created["id"].startswith("ALK-"))
+        self.assertIn("?brand=alkaff", created["url"])
+
+        quote_id = created["id"]
+        status, fetched = self._request("GET", f"/alkaff/api/quote/{quote_id}")
+        self.assertEqual(status, 200)
+        self.assertEqual(fetched["name"], "Alkaff Zam Zam")
+        self.assertEqual(fetched["priceNote"], "Harga belum tersedia di katalog; silakan DM kak untuk harga resmi.")
+
+    def test_quote_page_served_for_quote_path(self):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        conn.request("GET", "/quote/ALK-TEST?brand=alkaff")
+        response = conn.getresponse()
+        body = response.read().decode("utf-8")
+        status = response.status
+        conn.close()
+        self.assertEqual(status, 200)
+        self.assertIn('id="quote-name"', body)
 
 
 if __name__ == "__main__":

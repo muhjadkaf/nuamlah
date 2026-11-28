@@ -1,21 +1,43 @@
 import './styles.css';
 
+import { getBrand, resolveBrandId } from './brand.js';
 import { createBus } from './bus.js';
 import { COIN_TIERS } from './coin-tiers.js';
 
 const params = new URLSearchParams(location.search);
+const brand = getBrand(resolveBrandId({ search: location.search, hostname: location.hostname }));
 const channel = params.get('channel') || 'live';
-const bus = createBus({ channel });
+const apiBase = params.get('api') || brand.api;
+const bus = createBus({
+  channel,
+  api: params.get('api') || brand.api,
+  control: params.get('control') || brand.control,
+  stateMode: brand.stateMode,
+  cursorStart: brand.cursorStart,
+  source: brand.source,
+});
 
-const KEYWORDS = ['kopi dingin', 'marbella', 'office', 'hadiah', 'attar', 'urban', 'fruity'];
 const SCENES = ['boot', 'scan', 'mix', 'analyze', 'result'];
 
 function theaterUrl() {
-  const base = `${location.origin}/?channel=${encodeURIComponent(channel)}`;
-  return base;
+  const query = new URLSearchParams({ brand: brand.id, channel });
+  return `${location.origin}/?${query.toString()}`;
+}
+
+function applyBrandLabels() {
+  document.title = brand.consoleTitle;
+  document.querySelectorAll('[data-brand-wordmark]').forEach((node) => {
+    node.textContent = brand.wordmark;
+  });
+  document.querySelectorAll('[data-brand-subtitle]').forEach((node) => {
+    node.textContent = `${brand.subtitle} · LIVE CONSOLE`;
+  });
+  const placeholder = document.querySelector('#chat-comment');
+  if (placeholder) placeholder.placeholder = brand.quickKeywords.join(', ');
 }
 
 function setup() {
+  applyBrandLabels();
   document.querySelector('#status-channel').textContent = channel;
   document.querySelector('#theater-url').value = theaterUrl();
 
@@ -30,7 +52,7 @@ function setup() {
   });
 
   const quick = document.querySelector('#quick-keywords');
-  KEYWORDS.forEach((keyword) => {
+  brand.quickKeywords.forEach((keyword) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = keyword;
@@ -47,7 +69,7 @@ function setup() {
     button.type = 'button';
     button.textContent = scene;
     button.addEventListener('click', () => {
-      void bus.sendCommand('scene', { scene }, 'lokal-live-console');
+      void bus.sendCommand('scene', { scene }, brand.source);
     });
     sceneGrid.append(button);
   });
@@ -57,7 +79,7 @@ function setup() {
     const username = document.querySelector('#chat-user').value.trim() || 'viewer_demo';
     const comment = document.querySelector('#chat-comment').value.trim();
     if (!comment) return;
-    void bus.sendCommand('chat', { username, comment }, 'lokal-live-console');
+    void bus.sendCommand('chat', { username, comment }, brand.source);
     document.querySelector('#chat-comment').value = '';
   });
 
@@ -66,10 +88,10 @@ function setup() {
       const username = document.querySelector('#chat-user').value.trim() || 'viewer_demo';
       const tier = button.dataset.gift;
       // Dua jalur: efek teater lewat bus + antrean simulasi di papan gift.
-      void bus.sendCommand('gift', { tier, username }, 'lokal-live-console');
-      if (!/^\d+$/.test(tier)) return; // efek lama bukan paket koin berantai
+      void bus.sendCommand('gift', { tier, username }, brand.source);
+      if (!brand.liveQueue || !/^\d+$/.test(tier)) return; // Alkaff: efek bus saja, tanpa antrian TikTok
       try {
-        await fetch('/api/gift-queue', {
+        await fetch(`${apiBase}/gift-queue`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ channel, username, tier }),
@@ -83,22 +105,26 @@ function setup() {
 
   document.querySelectorAll('[data-action]').forEach((button) => {
     button.addEventListener('click', () => {
-      void bus.sendCommand(button.dataset.action, {}, 'lokal-live-console');
+      void bus.sendCommand(button.dataset.action, {}, brand.source);
     });
   });
 
   document.querySelector('#variant-send').addEventListener('click', () => {
     const username = document.querySelector('#chat-user').value.trim() || 'viewer_demo';
-    void bus.sendCommand('variant', { userId: username, variant: document.querySelector('#variant-select').value }, 'lokal-live-console');
+    void bus.sendCommand('variant', {
+      userId: username,
+      variant: document.querySelector('#variant-select').value,
+    }, brand.source);
   });
 
   document.querySelector('#channel-apply').addEventListener('click', () => {
     const next = document.querySelector('#channel-input').value.trim() || 'live';
-    location.search = `?channel=${encodeURIComponent(next)}`;
+    const query = new URLSearchParams({ brand: brand.id, channel: next });
+    location.search = query.toString();
   });
 
   document.querySelector('#open-theater').addEventListener('click', () => {
-    window.open(theaterUrl(), 'lokal-theater', 'popup');
+    window.open(theaterUrl(), `${brand.id}-theater`, 'popup');
   });
 }
 
@@ -117,7 +143,7 @@ function renderState(state) {
 
 async function refreshGiftQueue() {
   try {
-    const response = await fetch(`/api/gift-queue?channel=${encodeURIComponent(channel)}`);
+    const response = await fetch(`${apiBase}/gift-queue?channel=${encodeURIComponent(channel)}`);
     if (!response.ok) return;
     const data = await response.json();
     const host = document.querySelector('#gift-queue-list');
@@ -150,7 +176,7 @@ async function refreshGiftQueue() {
       serve.type = 'button';
       serve.textContent = 'Layani';
       serve.addEventListener('click', async () => {
-        await fetch('/api/gift-queue/serve', {
+        await fetch(`${apiBase}/gift-queue/serve`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ channel, id: item.id }),
@@ -167,8 +193,12 @@ async function refreshGiftQueue() {
 
 async function refreshLiveSource() {
   const host = document.querySelector('#live-source');
+  if (!brand.liveQueue) {
+    host.textContent = 'Sumber: konsol simulasi. Brand ini tidak memakai connector TikTok LIVE.';
+    return;
+  }
   try {
-    const response = await fetch('/api/health');
+    const response = await fetch(`${apiBase}/health`);
     const live = (await response.json()).live ?? {};
     if (live.connected) host.textContent = `Sumber: TikTok LIVE @${live.username ?? '?'} · event dibaca otomatis`;
     else if (live.enabled) host.textContent = `Sumber: connector @${live.username ?? '?'} · menunggu LIVE (${live.reason ?? 'connecting'})`;
@@ -182,12 +212,14 @@ setup();
 setInterval(() => {
   void bus.readState().then(renderState);
 }, 1000);
-setInterval(() => {
-  void refreshGiftQueue();
-}, 1500);
+if (brand.liveQueue) {
+  setInterval(() => {
+    void refreshGiftQueue();
+  }, 1500);
+}
 setInterval(() => {
   void refreshLiveSource();
 }, 5000);
 void bus.readState().then(renderState);
-void refreshGiftQueue();
+if (brand.liveQueue) void refreshGiftQueue();
 void refreshLiveSource();

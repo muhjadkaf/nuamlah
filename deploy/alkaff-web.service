@@ -1,11 +1,12 @@
 [Unit]
-Description=Alkaff Scent Lab web + control bus (alkaff/alkaf.lokal.or.id)
+Description=Alkaff Scent Theater 3D (shared engine) + control bus (alkaff/alkaf.lokal.or.id)
 After=network.target odoo-nml.service
 
 [Service]
 Type=simple
 WorkingDirectory=/path/to/nuamlah
-Environment=ALKAFF_WEB_WWW=/path/to/nuamlah/toko-alkaf/webapp/alkaff_scent_lab/build/web
+# Satu build Three.js dipakai dua brand; hostname alkaf.* memilih brand Alkaff.
+Environment=ALKAFF_WEB_WWW=/path/to/nuamlah/apps/lokal_scent_theater/dist
 Environment=ALKAFF_WEB_PORT=8088
 Environment=ALKAFF_WEB_UPSTREAM=http://127.0.0.1:8071
 Environment=ALKAFF_CONTROL_STATE=/path/to/odoo-data/alkaff-control.json

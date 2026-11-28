@@ -1,7 +1,14 @@
 /** Bus kontrol dan API quotation. Semua jalur same-origin; tanpa kredensial TikTok. */
 
-export function createBus({ channel = 'live', api = '/api', control = '/control' } = {}) {
-  let cursor = 0;
+export function createBus({
+  channel = 'live',
+  api = '/api',
+  control = '/control',
+  stateMode = 'nested', // 'nested' = {channel,state}, 'flat' = field state di top-level
+  cursorStart = 0,      // -1 dipakai bus Alkaff agar tidak replay perintah lama
+  source = 'lokal-console',
+} = {}) {
+  let cursor = cursorStart;
   let offline = false;
 
   async function request(path, options = {}) {
@@ -28,18 +35,19 @@ export function createBus({ channel = 'live', api = '/api', control = '/control'
       }
     },
 
-    async sendCommand(command, payload = {}, source = 'lokal-console') {
+    async sendCommand(command, payload = {}, commandSource = source) {
       return request(control, {
         method: 'POST',
-        body: JSON.stringify({ source, channel, command, payload }),
+        body: JSON.stringify({ source: commandSource, channel, command, payload }),
       });
     },
 
     async publishState(state) {
+      const body = stateMode === 'flat' ? { channel, ...state } : { channel, state };
       try {
         await request(`${control}/state`, {
           method: 'POST',
-          body: JSON.stringify({ channel, state }),
+          body: JSON.stringify(body),
         });
         offline = false;
       } catch {
@@ -49,7 +57,8 @@ export function createBus({ channel = 'live', api = '/api', control = '/control'
 
     async readState() {
       try {
-        return await request(`${control}/state?channel=${encodeURIComponent(channel)}`);
+        const data = await request(`${control}/state?channel=${encodeURIComponent(channel)}`);
+        return stateMode === 'flat' ? (data.state ?? {}) : data;
       } catch {
         return {};
       }
@@ -59,6 +68,7 @@ export function createBus({ channel = 'live', api = '/api', control = '/control'
       return request(`${api}/recommendations?keyword=${encodeURIComponent(keyword)}`);
     },
 
+    /** Kirim detail quotation penuh supaya server host apa pun bisa menyimpannya. */
     async createQuote(body) {
       return request(`${api}/quote`, { method: 'POST', body: JSON.stringify(body) });
     },

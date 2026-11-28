@@ -88,7 +88,7 @@ lapangan). SOP inti ringkas dari `x_sop` di katalog pusat.
 | 26 | Membership / `membership` | `MENU-MEMBERSHIP-01` | Lihat status keanggotaan sebelum memperbarui profil. | `none` | tidak | Alias → `Akun Saya` |
 | 27 | Pustaka / `pustaka` | `MENU-PUSTAKA-01` | Pinjam dan kembalikan buku sesuai entitlement. | `none` | tidak | `/api/pustaka/books/<id>/file?format=pdf\|epub` |
 | 28 | CCTV Kios / `cctv-kios` | `MENU-CCTV-KIOS-01` | Pantau snapshot CCTV dan tindak lanjuti temuan. | `none` | tidak | Prefix `/api/iot/` |
-| 29 | Alkaff Live Console / `alkaff-live-console` | `MENU-ALKAFF-LIVE-CONSOLE-01` | Gunakan konsol untuk monitoring simulasi live. | `none` | tidak | iframe simulasi, 0 API |
+| 29 | Alkaff Live Console / `alkaff-live-console` | `MENU-ALKAFF-LIVE-CONSOLE-01` | Gunakan konsol untuk simulasi live: keyword → `1/2/3` → mixing → quotation → DM oleh viewer. | `none` | tidak | Engine 3D bersama; bus `/alkaff/control`, quote `/alkaff/api/quote`; tanpa API TikTok/auto-DM |
 | 30 | Akun Saya / `akun-saya` | `MENU-AKUN-SAYA-01` | Perbarui profil dan keamanan akun sesuai SOP. | `none` | tidak | Submenu termasuk **Kurasi Mega** bersyarat |
 | 31 | Kurasi Mega / `kurasi-mega` | `MENU-KURASI-MEGA-01` | Review kandidat koloni MEGA sebelum memilih. | `required` | tidak | Koloni `mega_lokalkaryabakti` + Ratu/admin |
 

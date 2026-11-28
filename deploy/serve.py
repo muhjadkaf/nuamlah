@@ -5,9 +5,9 @@ Dipakai oleh dua peran:
 
 - `namlah-web.service` (app.lokal.or.id): menyajikan build Namlah, meneruskan
   path Odoo (`/api/`, `/discuss`, `/web/`, `/q/`, `/trace/`, ...) ke Odoo.
-- `alkaff-web.service` (alkaff/alkaf.lokal.or.id): menyajikan build Alkaff,
-  meneruskan `/alkaff/api/` ke Odoo, dan menyediakan bus kontrol bersama
-  `/alkaff/control` + `/alkaff/control/state`.
+- `alkaff-web.service` (alkaff/alkaf.lokal.or.id): menyajikan build Three.js bersama
+  di `apps/lokal_scent_theater/dist`, meneruskan `/alkaff/api/` ke Odoo bila perlu,
+  dan menyediakan bus kontrol `/alkaff/control` + `/alkaff/control/state`.
 
 Bus memakai satu file JSON (`ALKAFF_CONTROL_STATE`) dengan lock lintas-proses.
 Konsol di `/app` (Odoo `namlah_web`) mem-proxy endpoint yang sama ke sini,
@@ -30,12 +30,13 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 
 _REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 WWW = os.path.abspath(
     os.environ.get("ALKAFF_WEB_WWW")
     or os.environ.get("NAMLAH_WEB_WWW")
-    or os.path.join(_REPO_ROOT, "toko-alkaf", "webapp", "alkaff_scent_lab", "build", "web")
+    or os.path.join(_REPO_ROOT, "apps", "lokal_scent_theater", "dist")
 )
 UPSTREAM = (
     os.environ.get("ALKAFF_WEB_UPSTREAM")
@@ -82,7 +83,7 @@ _CHANNEL_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 _CONTROL_COMMANDS = frozenset({
     "keyword", "scene", "play", "reset", "split", "chat", "clearChat",
     "presenter", "speak", "robot", "reward", "rewardReplay", "rewardClear",
-    "rewardRevoke", "customDraft",
+    "rewardRevoke", "customDraft", "gift", "variant",
 })
 _DEFAULT_STATE = {
     "scene": "boot",
@@ -90,6 +91,8 @@ _DEFAULT_STATE = {
     "theme": "—",
     "cta": "—",
     "products": 0,
+    "quoteUrl": "",
+    "brand": "alkaff",
     "split": False,
     "presenterMode": "autopilot",
     "robotAction": "idle",
@@ -125,6 +128,11 @@ except ImportError:  # pragma: no cover - Windows hanya untuk develop/test
     fcntl = None
 
 _CONTROL_LOCK = threading.RLock()
+
+# Quotation teater 3D disimpan singkat di memori (simulasi, bukan transaksi).
+_QUOTES = {}
+_QUOTE_LOCK = threading.RLock()
+_QUOTE_ID_RE = re.compile(r"^/alkaff/api/quote/([A-Za-z0-9-]+)$")
 
 
 class ControlError(Exception):
@@ -236,6 +244,44 @@ def _body_object(raw):
     if not isinstance(data, dict):
         raise ControlError(400, "body harus objek JSON")
     return data
+
+
+def quote_create(body):
+    """Simpan quotation yang dikirim theater; harga selalu perlu diverifikasi."""
+    suffix = uuid.uuid4().hex[:6].upper()
+    quote_id = f"ALK-{format(int(time.time()), 'X')}-{suffix}"
+    price = body.get("price")
+    quote = {
+        "id": quote_id,
+        "productId": str(body.get("productId") or ""),
+        "product": str(body.get("name") or body.get("productId") or "Parfum"),
+        "name": str(body.get("name") or "Parfum"),
+        "variant": str(body.get("variant") or "EDT"),
+        "family": str(body.get("family") or "Parfum"),
+        "notes": body.get("notes") if isinstance(body.get("notes"), dict) else {},
+        "price": price if isinstance(price, (int, float)) else None,
+        "priceNote": (
+            "Harga eceran referensi katalog — wajib diverifikasi sebelum transaksi."
+            if isinstance(price, (int, float))
+            else "Harga belum tersedia di katalog; silakan DM kak untuk harga resmi."
+        ),
+        "cta": str(body.get("cta") or "QUOTE"),
+        "userId": str(body.get("userId") or "guest"),
+        "brand": "alkaff",
+        "createdAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "url": f"/quote/{quote_id}?brand=alkaff",
+    }
+    with _QUOTE_LOCK:
+        _QUOTES[quote_id] = quote
+        if len(_QUOTES) > 200:
+            _QUOTES.pop(next(iter(_QUOTES)))
+    return quote
+
+
+def quote_read(quote_id):
+    with _QUOTE_LOCK:
+        found = _QUOTES.get(quote_id)
+        return dict(found) if found else None
 
 
 def control_append(channel, body):
@@ -432,6 +478,26 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                          content_type=response_headers.get("Content-Type", "application/octet-stream"),
                          extra=sent)
 
+    def _handle_quote(self, path):
+        """Quote endpoint untuk teater 3D; menggantikan rute yang tidak ada di Odoo."""
+        try:
+            if path == "/alkaff/api/quote" and self.command == "POST":
+                self._send_json(quote_create(_body_object(self._read_body())))
+                return
+            match = _QUOTE_ID_RE.match(path)
+            if match and self.command == "GET":
+                found = quote_read(match.group(1))
+                if found is None:
+                    self._send_json({"error": "Quotation tidak ditemukan"}, status=404)
+                else:
+                    self._send_json(found)
+                return
+        except ControlError as exc:
+            self.close_connection = True
+            self._send_json({"error": exc.error}, status=exc.status)
+            return
+        self._send_json({"error": "method tidak diizinkan"}, status=405)
+
     def _handle_control(self, path, parsed):
         if not ALKAFF_CONTROL_ENABLED:
             self._send_json({"error": "bus kontrol dinonaktifkan"}, status=404)
@@ -476,6 +542,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if ALKAFF_CONTROL_ENABLED and path in ("/alkaff/control", "/alkaff/control/state"):
             self._handle_control(path, parsed)
             return
+        if path == "/alkaff/api/quote" or _QUOTE_ID_RE.match(path):
+            self._handle_quote(path)
+            return
         filepath = safe_path(parsed.path)
         if filepath and os.path.isfile(filepath):
             self._serve_file(filepath)
@@ -487,6 +556,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             index = os.path.join(filepath, "index.html")
             if os.path.isfile(index):
                 self._serve_file(index)
+                return
+        # Quotation memakai path /quote/<id>; engine yang sama menyajikan quote.html.
+        if re.fullmatch(r"/quote/[A-Za-z0-9_-]+", path):
+            quote_page = os.path.join(WWW, "quote.html")
+            if os.path.isfile(quote_page):
+                self._serve_file(quote_page)
                 return
         self._serve_file(os.path.join(WWW, "index.html"))
 

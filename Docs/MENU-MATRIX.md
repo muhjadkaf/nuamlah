@@ -82,7 +82,7 @@ Audit statis 2026-11-27: 53 file di `lib/screens`, 51 di antaranya memanggil `Ap
 | 26 | Membership | Koloni | semua | [`membership.md`](menus/membership.md) | Alias menu lain | Membuka `AkunScreen` |
 | 27 | Pustaka | Komunitas | semua | [`pustaka.md`](menus/pustaka.md) | Bergantung data/role | 12 API; buku perlu entitlement/akses |
 | 28 | CCTV Kios | Koloni | ratu, admin | [`cctv-kios.md`](menus/cctv-kios.md) | Bergantung data/role | 10 API IoT; snapshot via `/api/iot/*` |
-| 29 | Alkaff Live Console | Kurasi | semua | [`alkaff-live-console.md`](menus/alkaff-live-console.md) | Statis/simulasi | iframe simulasi, 0 API, 0 doc sebelumnya |
+| 29 | Alkaff Live Console | Kurasi | semua | [`alkaff-live-console.md`](menus/alkaff-live-console.md) | Statis/simulasi | Engine 3D bersama LOKAL+ALKAFF; bus `/alkaff/control`, quote `/alkaff/api/quote`, paritas `1/2/3`, koin, variant; tanpa API TikTok/auto-DM |
 | 30 | Akun Saya | Akun | semua | [`akun-saya.md`](menus/akun-saya.md) | teruji sebagian | ~13 submenu termasuk `Kurasi Mega` bersyarat; smoke 2026-11-27 read-only pada `auth/session`, `auth/identity`, `roles` OK |
 | 31 | Kurasi Mega | (submenu Akun) | semua, koloni `mega_lokalkaryabakti` | [`kurasi-mega.md`](menus/kurasi-mega.md) | Bergantung data/role | `fetchMegaCandidates`, `toggleMegaPick` |
 
@@ -132,7 +132,8 @@ dokumen menu induknya masing-masing.
    beberapa fitur ❌ padahal kode saat ini memiliki API-nya — sudah diberi addendum status
    terbaru tanpa mengubah narasi historis.
 8. `Peta Trip` dan `Alkaff Live Console` sebelumnya tidak memiliki dokumentasi sama sekali;
-   kini keduanya punya doc per menu.
+   kini keduanya punya doc per menu. `Alkaff Live Console` juga sudah memakai engine Three.js
+   yang sama dengan Lokal Scent (satu build, brand dari `?brand=alkaff`/hostname), bukan iframe.
 9. **`GET /api/identity/card` — RESOLVED 2026-11-27.** `GET /api/identity/card` sempat 500
    karena field `mobile` tidak ada di Odoo 20 — sudah diperbaiki 2026-11-27 dan diverifikasi
    smoke 200 (guard `_fields` di `identity_shared.py`, `misc.py`, `jastip_config.py`).
