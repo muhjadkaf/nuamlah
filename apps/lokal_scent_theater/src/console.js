@@ -62,8 +62,22 @@ function setup() {
   });
 
   document.querySelectorAll('[data-gift]').forEach((button) => {
-    button.addEventListener('click', () => {
-      void bus.sendCommand('gift', { tier: button.dataset.gift }, 'lokal-live-console');
+    button.addEventListener('click', async () => {
+      const username = document.querySelector('#chat-user').value.trim() || 'viewer_demo';
+      const tier = button.dataset.gift;
+      // Dua jalur: efek teater lewat bus + antrean simulasi di papan gift.
+      void bus.sendCommand('gift', { tier, username }, 'lokal-live-console');
+      if (!/^\d+$/.test(tier)) return; // efek lama bukan paket koin berantai
+      try {
+        await fetch('/api/gift-queue', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ channel, username, tier }),
+        });
+        await refreshGiftQueue();
+      } catch {
+        /* konsol tetap bisa memicu efek walau bus offline */
+      }
     });
   });
 
@@ -101,8 +115,79 @@ function renderState(state) {
   set('updated', state.updatedAt ? new Date(state.updatedAt).toLocaleTimeString('id-ID') : '—');
 }
 
+async function refreshGiftQueue() {
+  try {
+    const response = await fetch(`/api/gift-queue?channel=${encodeURIComponent(channel)}`);
+    if (!response.ok) return;
+    const data = await response.json();
+    const host = document.querySelector('#gift-queue-list');
+    const queue = data.queue ?? [];
+    host.replaceChildren();
+    if (!queue.length) {
+      const empty = document.createElement('li');
+      empty.className = 'muted';
+      empty.textContent = 'Belum ada gift masuk.';
+      host.append(empty);
+      return;
+    }
+    for (const item of queue) {
+      const row = document.createElement('li');
+      row.className = 'gift-row';
+      const avatar = document.createElement('img');
+      avatar.className = 'gift-avatar';
+      avatar.alt = '';
+      avatar.src = item.avatar
+        ? `/api/avatar?url=${encodeURIComponent(item.avatar)}`
+        : `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="#14232a"/></svg>')}`;
+      const info = document.createElement('span');
+      info.className = 'gift-info';
+      const name = document.createElement('strong');
+      name.textContent = `@${item.username}`;
+      const detail = document.createElement('small');
+      detail.textContent = `${item.tier} koin · ${item.giftName} · ${item.diamonds} diamonds`;
+      info.append(name, detail);
+      const serve = document.createElement('button');
+      serve.type = 'button';
+      serve.textContent = 'Layani';
+      serve.addEventListener('click', async () => {
+        await fetch('/api/gift-queue/serve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ channel, id: item.id }),
+        });
+        await refreshGiftQueue();
+      });
+      row.append(avatar, info, serve);
+      host.append(row);
+    }
+  } catch {
+    /* konsol tetap bisa dipakai saat bus offline */
+  }
+}
+
+async function refreshLiveSource() {
+  const host = document.querySelector('#live-source');
+  try {
+    const response = await fetch('/api/health');
+    const live = (await response.json()).live ?? {};
+    if (live.connected) host.textContent = `Sumber: TikTok LIVE @${live.username ?? '?'} · event dibaca otomatis`;
+    else if (live.enabled) host.textContent = `Sumber: connector @${live.username ?? '?'} · menunggu LIVE (${live.reason ?? 'connecting'})`;
+    else host.textContent = 'Sumber: konsol simulasi. Aktifkan connector untuk data TikTok asli.';
+  } catch {
+    host.textContent = 'Sumber: konsol simulasi (health check tidak tersedia).';
+  }
+}
+
 setup();
 setInterval(() => {
   void bus.readState().then(renderState);
 }, 1000);
+setInterval(() => {
+  void refreshGiftQueue();
+}, 1500);
+setInterval(() => {
+  void refreshLiveSource();
+}, 5000);
 void bus.readState().then(renderState);
+void refreshGiftQueue();
+void refreshLiveSource();

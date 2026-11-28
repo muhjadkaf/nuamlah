@@ -7,8 +7,10 @@ Teater ini ditujukan untuk **OBS / TikTok Live Studio** dan akan dipublish di:
 
 **https://scent.lokal.or.id/**
 
-Tidak ada koneksi API TikTok dan **tidak ada auto-DM**. Viewer yang memulai DM dengan kata
-kunci; ini mengikuti pagar platform seperti yang tercatat di
+Tidak ada **API TikTok resmi** dan **tidak ada auto-DM**. Secara opsional, aplikasi bisa
+membaca event LIVE lewat paket pihak ketiga `tiktok-live-connector` (tidak resmi,
+reverse-engineering, lisensi AGPL-3.0-only). Viewer yang memulai DM dengan kata kunci; ini
+mengikuti pagar platform seperti yang tercatat di
 [`DOKUMENTASI-LIVE-TIKTOK-ALKAFF.md`](../../toko-alkaf/docs/DOKUMENTASI-LIVE-TIKTOK-ALKAFF.md).
 
 ## Alur
@@ -40,20 +42,59 @@ Papan fisik di sisi kiri teater tampil pada adegan `boot`/`scan`. Isinya:
 | 10 | 100 tipe botol kostum · logo + nama custom | `premium reveal` |
 | 20 | Konsultasi & aroma khusus dari katalog + pengetahuan robot | adegan `analyze` |
 
-Ini adalah **simulasi bus kontrol**, bukan pembayaran dan bukan integrasi gift TikTok.
-Koin tidak pernah menjadi syarat melihat harga; harga dan transaksi tetap dikonfirmasi
-lewat DM yang dimulai viewer.
+Ini adalah **simulasi bus kontrol**, bukan pembayaran. Saat connector LIVE diaktifkan,
+gift asli muncul di papan antrian dengan username, foto profil, nama gift, dan jumlah
+diamonds; pemetaan diamonds → label koin di `server/gift-queue.js` adalah **simulasi,
+bukan konversi resmi TikTok**. Koin tidak pernah menjadi syarat melihat harga; harga dan
+transaksi tetap dikonfirmasi lewat DM yang dimulai viewer.
+
+### Membaca komentar & saweran LIVE (opsional)
+
+Paket `tiktok-live-connector` sudah terpasang. Untuk menghubungkan ke LIVE asli, set
+environment variable sebelum `npm start`:
+
+| Variable | Wajib | Fungsi |
+|---|---|---|
+| `TIKTOK_LIVE_ENABLED` | Ya | Harus `1`; tanpa ini connector tidak berjalan |
+| `TIKTOK_USERNAME` | Ya | Username akun yang sedang LIVE, tanpa `@` juga boleh |
+| `TIKTOK_SIGN_API_KEY` | Tidak | API key Euler Stream untuk signing; kosong memakai default paket |
+| `TIKTOK_CHANNEL` | Tidak | Channel bus/antrian, default `live` |
+
+Contoh:
+
+```bash
+TIKTOK_LIVE_ENABLED=1 TIKTOK_USERNAME=lokal_official TIKTOK_SIGN_API_KEY=xxx npm start
+```
+
+Connector membaca event `CHAT` dan `GIFT`. Comment masuk ke monitor chat 3D bersama
+`@username` dan foto profil. Gift masuk ke papan antrian di sisi kanan teater **dan**
+konsol (`#gift-queue-list`); baris 3D bisa diklik, tombol **Layani** di konsol melakukan
+hal yang sama. Event streak `giftType: 1` hanya dihitung saat `repeatEnd` agar tidak
+double count.
+
+Pagar penting:
+
+- Ini **bukan API TikTok resmi** dan bukan dukungan TikTok. Protokol bisa berubah kapan saja.
+- `tiktok-live-connector` berlisensi **AGPL-3.0-only**; tinjau kewajiban lisensinya sebelum
+  dipakai untuk layanan tertutup/komersial.
+- Connector **hanya membaca** event. Tidak ada pembayaran, tidak ada auto-DM, tidak ada
+  pengiriman pesan ke viewer. Harga dan transaksi tetap dikonfirmasi lewat DM yang
+  dimulai viewer.
+- Tanpa env di atas, aplikasi memakai konsol simulasi dan tetap tampil normal.
 
 ## Halaman
 
 | Path | Fungsi |
 |---|---|
 | `/` | Theater 3D untuk OBS / Live Studio |
-| `/console.html` | Konsol sutradara: chat simulasi, gift, pindah adegan, status |
+| `/console.html` | Konsol sutradara: chat, gift, antrian saweran, pindah adegan, status |
 | `/quote/<id>` | Halaman quotation publik (link dikirim manual oleh viewer/host) |
 | `/api/health` | Health check layanan |
 | `/api/recommendations?keyword=...` | Rekomendasi dari katalog lokal (bisa diganti Odoo) |
 | `/api/quote` (POST) | Membuat quotation statis |
+| `/api/gift-queue` (GET/POST) | Membaca antrian / menambah gift simulasi dari konsol |
+| `/api/gift-queue/serve` (POST) | Menandai satu antrean sebagai `Layani` |
+| `/api/avatar?url=...` | Proxy avatar dengan allowlist host TikTok/ByteDance |
 | `/control`, `/control/state` | Bus kontrol bersama theater ↔ konsol |
 
 ## Query string theater
@@ -101,7 +142,7 @@ Port Godot 4 (viewer native, web + APK) ada di `godot/`. Lihat
 cd apps/lokal_scent_theater
 npm install
 npm run dev        # http://localhost:5173 (API + bus ikut aktif via plugin Vite)
-npm test           # 12 unit test matcher & state machine
+npm test           # unit test matcher, state machine, kualitas, dan antrian gift
 npm run build
 npm start          # http://localhost:8089 (dist + API)
 npm run smoke      # uji browser: WebGL, konsol, quotation (butuh Chrome)
@@ -119,7 +160,8 @@ aset CC0 dari sumber aslinya: `npm run assets` (butuh Python 3).
    `?transparent=1`.
 3. Untuk mode `split`, isi 40% atas dengan kamera host lewat overlay OBS.
 4. Buka `https://scent.lokal.or.id/console.html?channel=live` di perangkat/host lain.
-   Kirim komentar simulasi atau tekan tombol adegan; theater akan mengikuti bus yang sama.
+   Kirim komentar simulasi, tekan tombol koin, atau tekan tombol adegan; theater akan
+   mengikuti bus yang sama. Antrian saweran tampil di papan kanan teater dan di konsol.
 5. Saat quotation muncul, salin link `/quote/<id>` dan bagikan manual/DM sesuai jalur resmi.
 
 Perintah manual menghentikan auto-sequence, seperti perilaku Alkaff. Tekan **Auto** atau
@@ -129,11 +171,14 @@ ubah keyword untuk kembali ke urutan otomatis.
 
 ```text
 src/world.js      Three.js: podium, botol kaca, cairan, mixer, partikel,
-                  rak botol + mikroskop + pipa dari model CC0, panel teks diegetik
+                  rak botol + mikroskop + pipa dari model CC0, panel teks diegetik,
+                  papan koin + papan antrian gift (avatar,username,tier) interaktif
 src/matcher.js    normalisasi → theme alias → product alias → fuzzy ringan
 src/session.js    state machine per viewer + TTL + variant
 src/bus.js        polling /control dan /control/state, /api/*
-server/api.js     bus in-memory, rekomendasi, quotation (Node stdlib)
+server/api.js     bus in-memory, rekomendasi, quotation, antrian gift (Node stdlib)
+server/tiktok-live.js  jembatan opsional ke event CHAT/GIFT (pihak ketiga)
+server/gift-queue.js   mapping diamonds→koin + normalisasi user + store antrian
 data/*.json       katalog parfum lokal + tema layanan (turunan aman dari CSV Alkaff)
 ```
 
@@ -152,6 +197,9 @@ sebelum dipakai transaksi.
    WorkingDirectory=/srv/lokal-scent-theater
    ExecStart=/usr/bin/node server/index.js
    Environment=PORT=8089
+   Environment=TIKTOK_LIVE_ENABLED=1
+   Environment=TIKTOK_USERNAME=lokal_official
+   Environment=TIKTOK_SIGN_API_KEY=xxxx
    Restart=always
    ```
 

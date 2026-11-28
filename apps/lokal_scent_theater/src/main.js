@@ -12,6 +12,7 @@ import { createWorld } from './world.js';
 
 const params = new URLSearchParams(location.search);
 const channel = params.get('channel') || 'live';
+const apiBase = params.get('api') || '/api';
 let keyword = params.get('keyword') || 'kopi dingin';
 const showControls = params.get('controls') === '1';
 const transparent = params.get('transparent') === '1';
@@ -23,12 +24,12 @@ const canvas = document.querySelector('#stage');
 const quality = resolveQuality(params.get('quality') || 'auto', navigator);
 const webglOk = detectWebGL();
 const world = webglOk
-  ? createWorld(canvas, { transparent, quality })
+  ? createWorld(canvas, { transparent, quality, apiBase, onGiftServe: serveGift })
   : {
     // Fallback: alur teks tetap jalan walau browser tidak mendukung WebGL.
     scene: 'boot',
     setProduct() {}, setScene(name) { this.scene = name; }, showChat() {},
-    clearChat() {}, setQuote() {}, setGift() {}, resize() {},
+    clearChat() {}, setQuote() {}, setGift() {}, setGiftQueue() {}, resize() {},
     getStats() { return { quality, webgl: false }; },
   };
 if (!webglOk) {
@@ -59,6 +60,7 @@ const status = {
   cta: null,
   products: 0,
   quoteUrl: null,
+  giftQueue: 0,
   auto,
   channel,
   quality,
@@ -152,7 +154,7 @@ async function handleCommand(command) {
     case 'chat': {
       const username = payload.username || 'viewer_demo';
       const comment = payload.comment || '';
-      world.showChat({ username, comment });
+      world.showChat({ username, comment, avatar: payload.avatar ?? '' });
       const result = submitChat(store, { userId: username, comment, products, themes });
       if (result.kind === 'match') {
         auto = false;
@@ -224,9 +226,13 @@ async function handleCommand(command) {
       const tierInfo = findCoinTier(tier);
       world.setGift(tier);
       status.status = tierInfo ? `koin-${tierInfo.coins}` : `gift-${tier}`;
+      void refreshGiftQueue();
       publish();
       break;
     }
+    case 'serveGift':
+      void refreshGiftQueue();
+      break;
     case 'variant': {
       const updated = setVariant(store, payload.userId || 'viewer_demo', payload.variant);
       if (updated.ok && currentProducts[0]) {
@@ -237,6 +243,32 @@ async function handleCommand(command) {
     }
     default:
       break;
+  }
+}
+
+async function refreshGiftQueue() {
+  try {
+    const response = await fetch(`${apiBase}/gift-queue?channel=${encodeURIComponent(channel)}`);
+    if (!response.ok) return;
+    const data = await response.json();
+    const queue = data.queue ?? [];
+    status.giftQueue = queue.length;
+    world.setGiftQueue?.(queue);
+  } catch {
+    /* bus offline — papan tetap menampilkan antrean terakhir */
+  }
+}
+
+async function serveGift(id) {
+  try {
+    const response = await fetch(`${apiBase}/gift-queue/serve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channel, id }),
+    });
+    if (response.ok) await refreshGiftQueue();
+  } catch {
+    /* bus offline — antrian berikutnya tetap bisa dilayani dari konsol */
   }
 }
 
@@ -293,9 +325,13 @@ document.addEventListener('visibilitychange', () => {
 
 setupControls();
 applyKeyword(keyword, { goToScene: 'boot' });
+void refreshGiftQueue();
 setInterval(() => {
   void poll();
 }, 350);
+setInterval(() => {
+  void refreshGiftQueue();
+}, 1500);
 setInterval(() => {
   if (!auto) return;
   const scene = SEQUENCE[autoIndex % SEQUENCE.length];

@@ -7,16 +7,62 @@
 import { readFileSync } from 'node:fs';
 
 import { matchProducts } from '../src/matcher.js';
+import { createGiftQueueStore, DIAMONDS_FOR_COIN } from './gift-queue.js';
+import { getLiveStatus } from './tiktok-live.js';
 
 const products = JSON.parse(readFileSync(new URL('../data/products.json', import.meta.url), 'utf8'));
 const themes = JSON.parse(readFileSync(new URL('../data/themes.json', import.meta.url), 'utf8'));
 const startedAt = Date.now();
 const channels = new Map();
 const quotes = new Map();
+const giftQueues = createGiftQueueStore();
+const AVATAR_HOSTS = ['.tiktokcdn.com', '.tiktokcdn-us.com', '.byteimg.com', '.bytedance.com', '.tiktok.com'];
 
 function getChannel(name = 'live') {
   if (!channels.has(name)) channels.set(name, { commands: [], state: {}, nextId: 1 });
   return channels.get(name);
+}
+
+function pushCommand(channelName, command, payload = {}, source = 'lokal-console') {
+  const channel = getChannel(channelName);
+  const item = {
+    id: channel.nextId++,
+    source,
+    command,
+    payload,
+    ts: Date.now(),
+  };
+  channel.commands.push(item);
+  if (channel.commands.length > 200) channel.commands.shift();
+  return item;
+}
+
+/** Dipanggil oleh server/index.js saat connector TikTok LIVE menerima event. */
+export function ingestLiveEvent(event = {}) {
+  const channel = event.channel ?? 'live';
+  if (event.type === 'chat') {
+    pushCommand(channel, 'chat', {
+      username: event.username ?? 'viewer',
+      nickname: event.nickname ?? '',
+      avatar: event.avatar ?? '',
+      comment: event.comment ?? '',
+    }, 'tiktok-live');
+    return null;
+  }
+  if (event.type === 'gift') {
+    const item = giftQueues.enqueue(channel, event);
+    pushCommand(channel, 'gift', {
+      tier: item.tier,
+      username: item.username,
+      nickname: item.nickname,
+      avatar: item.avatar,
+      giftName: item.giftName,
+      diamonds: item.diamonds,
+      queueId: item.id,
+    }, 'tiktok-live');
+    return item;
+  }
+  return null;
 }
 
 function send(res, status, payload) {
@@ -79,7 +125,14 @@ export async function handleApi(req, res, url) {
   if (!isControl && !isApi) return false;
 
   if (path === '/api/health' && req.method === 'GET') {
-    send(res, 200, { ok: true, service: 'lokal-scent-theater', products: products.length, themes: themes.length, uptimeMs: Date.now() - startedAt });
+    send(res, 200, {
+      ok: true,
+      service: 'lokal-scent-theater',
+      products: products.length,
+      themes: themes.length,
+      uptimeMs: Date.now() - startedAt,
+      live: getLiveStatus(),
+    });
     return true;
   }
 
@@ -126,16 +179,12 @@ export async function handleApi(req, res, url) {
   if (path === '/control' && req.method === 'POST') {
     try {
       const body = await readBody(req);
-      const channel = getChannel(body.channel ?? 'live');
-      const command = {
-        id: channel.nextId++,
-        source: body.source ?? 'lokal-console',
-        command: body.command ?? 'chat',
-        payload: body.payload ?? {},
-        ts: Date.now(),
-      };
-      channel.commands.push(command);
-      if (channel.commands.length > 200) channel.commands.shift();
+      const command = pushCommand(
+        body.channel ?? 'live',
+        body.command ?? 'chat',
+        body.payload ?? {},
+        body.source ?? 'lokal-console',
+      );
       send(res, 200, { ok: true, command });
     } catch {
       send(res, 400, { error: 'Body JSON tidak valid' });
@@ -166,6 +215,92 @@ export async function handleApi(req, res, url) {
   if (path === '/control/state' && req.method === 'GET') {
     const channel = getChannel(url.searchParams.get('channel') ?? 'live');
     send(res, 200, channel.state);
+    return true;
+  }
+
+  if (path === '/api/gift-queue' && req.method === 'GET') {
+    send(res, 200, giftQueues.list(url.searchParams.get('channel') ?? 'live'));
+    return true;
+  }
+
+  // Simulasi dari tombol koin konsol. Bukan pembayaran dan bukan event TikTok asli.
+  if (path === '/api/gift-queue' && req.method === 'POST') {
+    try {
+      const body = await readBody(req);
+      const channelName = body.channel ?? 'live';
+      const coins = Number(body.tier ?? body.coins ?? 1);
+      const item = giftQueues.enqueue(channelName, {
+        username: body.username ?? 'viewer_demo',
+        nickname: body.nickname ?? '',
+        avatar: body.avatar ?? '',
+        giftName: body.giftName ?? `Simulasi ${coins} koin`,
+        diamonds: DIAMONDS_FOR_COIN[coins] ?? Math.max(0, coins),
+      });
+      pushCommand(channelName, 'gift', {
+        tier: item.tier,
+        username: item.username,
+        nickname: item.nickname,
+        avatar: item.avatar,
+        giftName: item.giftName,
+        diamonds: item.diamonds,
+        queueId: item.id,
+      }, 'lokal-console');
+      send(res, 200, { ok: true, item });
+    } catch {
+      send(res, 400, { error: 'Body JSON tidak valid' });
+    }
+    return true;
+  }
+
+  if (path === '/api/gift-queue/serve' && req.method === 'POST') {
+    try {
+      const body = await readBody(req);
+      const served = giftQueues.serve(body.channel ?? 'live', body.id);
+      if (!served) send(res, 404, { error: 'Antrian tidak ditemukan' });
+      else {
+        pushCommand(body.channel ?? 'live', 'serveGift', { id: served.id, tier: served.tier, username: served.username }, 'lokal-console');
+        send(res, 200, { ok: true, served });
+      }
+    } catch {
+      send(res, 400, { error: 'Body JSON tidak valid' });
+    }
+    return true;
+  }
+
+  if (path === '/api/avatar' && req.method === 'GET') {
+    const raw = url.searchParams.get('url') ?? '';
+    let allowed = false;
+    try {
+      const target = new URL(raw);
+      allowed = target.protocol === 'https:' && AVATAR_HOSTS.some(
+        (host) => target.hostname === host.slice(1) || target.hostname.endsWith(host),
+      );
+    } catch {
+      allowed = false;
+    }
+    if (!allowed) {
+      send(res, 400, { error: 'URL avatar tidak diizinkan' });
+      return true;
+    }
+    try {
+      const upstream = await fetch(raw, { signal: AbortSignal.timeout(8000) });
+      const type = upstream.headers.get('content-type') ?? '';
+      if (!upstream.ok || !type.startsWith('image/')) {
+        send(res, 502, { error: 'Gagal mengambil avatar' });
+        return true;
+      }
+      const bytes = Buffer.from(await upstream.arrayBuffer());
+      if (bytes.length > 2_000_000) {
+        send(res, 413, { error: 'Avatar terlalu besar' });
+        return true;
+      }
+      res.statusCode = 200;
+      res.setHeader('Content-Type', type);
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.end(bytes);
+    } catch {
+      send(res, 502, { error: 'Gagal mengambil avatar' });
+    }
     return true;
   }
 

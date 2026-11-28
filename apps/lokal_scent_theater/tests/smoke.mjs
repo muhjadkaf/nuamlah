@@ -67,12 +67,44 @@ try {
     quality: await page.$eval('[data-quality]', (el) => el.textContent),
   }));
 
-  await check('console', `${base}/console.html`, async (page) => ({
-    title: await page.title(),
-    buttons: await page.$$eval('button', (nodes) => nodes.length),
-    coinButtons: await page.$$eval('#coin-tiers button', (nodes) => nodes.length),
-    theaterUrl: await page.$eval('#theater-url', (el) => el.value),
-  }));
+  const queueChannel = `smoke-${Date.now()}`;
+  await check('console', `${base}/console.html?channel=${queueChannel}`, async (page) => {
+    await page.evaluate(async (channel) => {
+      await fetch('/api/gift-queue', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ channel, username: 'smoke_viewer', nickname: 'Smoke', tier: 5 }),
+      });
+    }, queueChannel);
+    await new Promise((resolve) => setTimeout(resolve, 1800));
+
+    const before = await page.evaluate(async (channel) => {
+      const response = await fetch(`/api/gift-queue?channel=${channel}`);
+      const data = await response.json();
+      return { status: response.status, waiting: data.queue.length };
+    }, queueChannel);
+    const result = {
+      title: await page.title(),
+      buttons: await page.$$eval('button', (nodes) => nodes.length),
+      coinButtons: await page.$$eval('#coin-tiers button', (nodes) => nodes.length),
+      theaterUrl: await page.$eval('#theater-url', (el) => el.value),
+      giftQueueCard: await page.$eval('#gift-queue-list', (el) => el.children.length > 0),
+      queueRows: await page.$$eval('#gift-queue-list .gift-row', (nodes) => nodes.length),
+      queueUser: await page.$eval('#gift-queue-list .gift-info strong', (el) => el.textContent).catch(() => null),
+      serveButtons: await page.$$eval('#gift-queue-list button', (nodes) => nodes.length),
+      queueApi: before,
+    };
+    if (result.serveButtons) {
+      await page.click('#gift-queue-list button');
+      await new Promise((resolve) => setTimeout(resolve, 1800));
+      result.servedApi = await page.evaluate(async (channel) => {
+        const response = await fetch(`/api/gift-queue?channel=${channel}`);
+        const data = await response.json();
+        return { status: response.status, waiting: data.queue.length, served: data.served.length };
+      }, queueChannel);
+    }
+    return result;
+  });
 
   await check('quote', `${base}/quote.html`, async (page) => ({
     title: await page.title(),

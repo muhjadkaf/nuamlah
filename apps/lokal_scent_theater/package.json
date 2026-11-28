@@ -14,7 +14,8 @@
     "assets": "python tools/fetch_assets.py"
   },
   "dependencies": {
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "tiktok-live-connector": "^2.5.0"
   },
   "devDependencies": {
     "puppeteer-core": "^25.19.0",

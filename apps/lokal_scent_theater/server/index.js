@@ -8,7 +8,8 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { handleApi } from './api.js';
+import { handleApi, ingestLiveEvent } from './api.js';
+import { startTikTokLive } from './tiktok-live.js';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const port = Number(process.env.PORT ?? 8089);
@@ -67,4 +68,13 @@ const server = createServer(async (req, res) => {
 server.listen(port, '0.0.0.0', () => {
   console.log(`LOKAL Scent Theater siap di http://localhost:${port}`);
   console.log('Theater: /  |  Konsol: /console.html  |  Quote: /quote/<id>');
+
+  const live = startTikTokLive({
+    channel: process.env.TIKTOK_CHANNEL ?? 'live',
+    onEvent: ingestLiveEvent,
+  });
+  void live.then((result) => {
+    if (result.enabled) console.log(`[tiktok-live] aktif untuk @${result.username}`);
+    else console.log(`[tiktok-live] nonaktif (${result.reason}) — pakai konsol simulasi`);
+  });
 });

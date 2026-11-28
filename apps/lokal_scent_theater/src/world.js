@@ -46,6 +46,30 @@ function roundRect(ctx, x, y, width, height, radius) {
   ctx.closePath();
 }
 
+function drawAvatar(ctx, entry, x, y, radius, label = '?') {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = '#1a2d34';
+  ctx.fill();
+  ctx.clip();
+  if (entry?.ready && entry.image.complete) {
+    ctx.drawImage(entry.image, x - radius, y - radius, radius * 2, radius * 2);
+  } else {
+    ctx.fillStyle = '#78d6c5';
+    ctx.font = `700 ${Math.round(radius)}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(label).replace(/^@/, '').slice(0, 1).toUpperCase(), x, y + 1);
+  }
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.strokeStyle = '#b89054';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
 function drawLabel(ctx, w, h, product, variant) {
   ctx.clearRect(0, 0, w, h);
   const gradient = ctx.createLinearGradient(0, 0, w, h);
@@ -145,7 +169,67 @@ function drawCoinBoard(ctx, w, h) {
   ctx.fillText('Simulasi LIVE · bukan alat pembayaran · harga & transaksi via DM', 48, h - 36);
 }
 
-function drawMonitor(ctx, w, h, lines) {
+function drawGiftQueue(ctx, w, h, queue, avatarFor = () => null) {
+  const gradient = ctx.createLinearGradient(0, 0, 0, h);
+  gradient.addColorStop(0, '#16252b');
+  gradient.addColorStop(1, '#080f13');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#b89054';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(12, 12, w - 24, h - 24);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#e8c98a';
+  ctx.font = `800 42px ${FONT}`;
+  ctx.letterSpacing = '4px';
+  ctx.fillText('ANTRIAN GIFT LIVE', 34, 66);
+  ctx.letterSpacing = '0px';
+  ctx.fillStyle = '#8fb0b7';
+  ctx.font = `500 18px ${FONT}`;
+  ctx.fillText('Klik baris untuk layani · username & foto dari event LIVE', 34, 94);
+
+  const top = 112;
+  const rowHeight = 90;
+  const rows = queue.slice(0, 4);
+  if (!rows.length) {
+    ctx.fillStyle = '#5c737a';
+    ctx.font = `600 28px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('Belum ada gift masuk.', w / 2, 250);
+  }
+  rows.forEach((item, index) => {
+    const y = top + index * rowHeight;
+    ctx.fillStyle = index % 2 ? '#101c21' : '#14232a';
+    roundRect(ctx, 32, y, w - 64, rowHeight - 10, 10);
+    ctx.fill();
+    drawAvatar(ctx, avatarFor(item.avatar), 78, y + 38, 27, item.username);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#f2f5f4';
+    ctx.font = `700 25px ${FONT}`;
+    ctx.fillText(`@${item.username}`, 118, y + 34, w - 260);
+    ctx.fillStyle = '#a9c1c6';
+    ctx.font = `500 18px ${FONT}`;
+    ctx.fillText(`${item.giftName} · ${item.diamonds} diamonds`, 118, y + 63, w - 260);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#d8ae6a';
+    ctx.font = `800 28px ${FONT}`;
+    ctx.fillText(`${item.tier} KOIN`, w - 48, y + 38);
+    ctx.fillStyle = '#78d6c5';
+    ctx.font = `600 16px ${FONT}`;
+    ctx.fillText('LAYANI', w - 48, y + 65);
+  });
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#8fb0b7';
+  ctx.font = `500 16px ${FONT}`;
+  if (queue.length > rows.length) ctx.fillText(`+${queue.length - rows.length} antrean lagi`, w - 34, 104);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#c39a5d';
+  ctx.font = `600 15px ${FONT}`;
+  ctx.fillText('Simulasi · bukan pembayaran · harga & transaksi via DM', 34, h - 26);
+}
+
+function drawMonitor(ctx, w, h, lines, avatarFor = () => null) {
   ctx.fillStyle = '#081217';
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = '#12252d';
@@ -153,17 +237,21 @@ function drawMonitor(ctx, w, h, lines) {
   ctx.fillStyle = '#e8c98a';
   ctx.font = `700 24px ${FONT}`;
   ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
   ctx.fillText('LIVE CHAT · SIMULASI', 24, 37);
-  ctx.font = `500 21px ${FONT}`;
   lines.slice(-5).forEach((line, index) => {
-    const y = 96 + index * 48;
+    const y = 92 + index * 52;
+    drawAvatar(ctx, avatarFor(line.avatar), 48, y - 8, 16, line.user);
     ctx.fillStyle = '#74d4c4';
-    ctx.fillText(`${line.user}:`, 24, y);
+    ctx.font = `600 19px ${FONT}`;
+    ctx.fillText(`${line.user}:`, 76, y - 2, w - 100);
     ctx.fillStyle = '#dfeaec';
-    ctx.fillText(line.text, 190, y);
+    ctx.font = `500 19px ${FONT}`;
+    ctx.fillText(line.text, 76, y + 22, w - 100);
   });
   if (!lines.length) {
     ctx.fillStyle = '#5c737a';
+    ctx.font = `500 21px ${FONT}`;
     ctx.fillText('Menunggu komentar...', 24, 100);
   }
 }
@@ -203,7 +291,7 @@ function drawQuote(ctx, w, h, quote) {
   ctx.fillText('Harga contoh · wajib diverifikasi sebelum transaksi', 44, h - 32);
 }
 
-export function createWorld(canvas, { transparent = false, quality = 'medium' } = {}) {
+export function createWorld(canvas, { transparent = false, quality = 'medium', apiBase = '/api', onGiftServe = null } = {}) {
   const qualityName = QUALITY_PRESETS[quality] ? quality : 'medium';
   const preset = QUALITY_PRESETS[qualityName];
   let pixelRatio = Math.min(window.devicePixelRatio || 1, preset.pixelRatio);
@@ -334,6 +422,21 @@ export function createWorld(canvas, { transparent = false, quality = 'medium' } 
   coinFace.position.z = 0.041;
   coinBoard.add(coinFace);
   scene.add(coinBoard);
+
+  // Papan antrian gift: daftar viewer yang sudah saweran, bisa diklik untuk "Layani".
+  const queueArt = makeTexture(768, 512, (ctx, w, h) => drawGiftQueue(ctx, w, h, []));
+  const queueBoard = new THREE.Group();
+  queueBoard.position.set(3.25, 1.9, 1.15);
+  queueBoard.rotation.y = -0.42;
+  const queueFrame = new THREE.Mesh(new THREE.BoxGeometry(2.45, 1.7, 0.07), brass);
+  queueBoard.add(queueFrame);
+  const queueFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.33, 1.58),
+    new THREE.MeshBasicMaterial({ map: queueArt.texture }),
+  );
+  queueFace.position.z = 0.041;
+  queueBoard.add(queueFace);
+  scene.add(queueBoard);
 
   // Botol hero berbahan kaca dengan cairan di dalamnya.
   const hero = new THREE.Group();
@@ -593,9 +696,52 @@ export function createWorld(canvas, { transparent = false, quality = 'medium' } 
   let mixProgress = 0.35;
   let targetFill = 0.35;
   let currentProduct = null;
-  let chatLines = [];
   let premiumPulse = 0;
   let lastQuote = {};
+  let chatLines = [];
+  let giftQueueRows = [];
+  const avatarCache = new Map();
+
+  function getAvatar(url) {
+    const raw = String(url ?? '');
+    if (!raw) return null;
+    const src = raw.startsWith('/') || raw.startsWith('data:')
+      ? raw
+      : `${apiBase}/avatar?url=${encodeURIComponent(raw)}`;
+    if (!avatarCache.has(src)) {
+      const entry = { image: new Image(), ready: false, failed: false };
+      entry.image.onload = () => {
+        entry.ready = true;
+        redrawMonitor();
+        redrawGiftQueue();
+      };
+      entry.image.onerror = () => {
+        entry.failed = true;
+        redrawMonitor();
+        redrawGiftQueue();
+      };
+      avatarCache.set(src, entry);
+      entry.image.src = src;
+    }
+    return avatarCache.get(src);
+  }
+
+  function redrawMonitor() {
+    monitorArt.ctx.clearRect(0, 0, monitorArt.canvas.width, monitorArt.canvas.height);
+    drawMonitor(monitorArt.ctx, monitorArt.canvas.width, monitorArt.canvas.height, chatLines, getAvatar);
+    monitorArt.texture.needsUpdate = true;
+  }
+
+  function redrawGiftQueue() {
+    queueArt.ctx.clearRect(0, 0, queueArt.canvas.width, queueArt.canvas.height);
+    drawGiftQueue(queueArt.ctx, queueArt.canvas.width, queueArt.canvas.height, giftQueueRows, getAvatar);
+    queueArt.texture.needsUpdate = true;
+  }
+
+  function setGiftQueue(queue = []) {
+    giftQueueRows = queue.slice(0, 4);
+    redrawGiftQueue();
+  }
 
   function redrawLabel() {
     if (!currentProduct) return;
@@ -632,6 +778,7 @@ export function createWorld(canvas, { transparent = false, quality = 'medium' } 
     mixer.visible = sceneName === 'mix' || sceneName === 'premium';
     quotePanel.visible = sceneName === 'result' || sceneName === 'premium';
     coinBoard.visible = sceneName === 'boot' || sceneName === 'scan';
+    queueBoard.visible = !['result', 'premium'].includes(sceneName);
     monitor.visible = ['scan', 'analyze', 'result', 'premium'].includes(sceneName);
     if (sceneName === 'mix' || sceneName === 'premium') targetFill = 1;
     if (payload.product && !currentProduct) setProduct(payload.product, payload.variant);
@@ -644,19 +791,15 @@ export function createWorld(canvas, { transparent = false, quality = 'medium' } 
     }
   }
 
-  function showChat({ username = 'viewer', comment = '' } = {}) {
-    chatLines.push({ user: username, text: comment });
+  function showChat({ username = 'viewer', comment = '', avatar = '' } = {}) {
+    chatLines.push({ user: username, text: comment, avatar });
     if (chatLines.length > 8) chatLines.shift();
-    monitorArt.ctx.clearRect(0, 0, monitorArt.canvas.width, monitorArt.canvas.height);
-    drawMonitor(monitorArt.ctx, monitorArt.canvas.width, monitorArt.canvas.height, chatLines);
-    monitorArt.texture.needsUpdate = true;
+    redrawMonitor();
   }
 
   function clearChat() {
     chatLines = [];
-    monitorArt.ctx.clearRect(0, 0, monitorArt.canvas.width, monitorArt.canvas.height);
-    drawMonitor(monitorArt.ctx, monitorArt.canvas.width, monitorArt.canvas.height, []);
-    monitorArt.texture.needsUpdate = true;
+    redrawMonitor();
   }
 
   function setQuote(quote) {
@@ -759,6 +902,26 @@ export function createWorld(canvas, { transparent = false, quality = 'medium' } 
       }
     }
   }
+  // Klik pada baris papan antrian 3D menandai gift sebagai "Layani".
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  function handleQueueClick(event) {
+    if (typeof onGiftServe !== 'function' || !queueBoard.visible || !giftQueueRows.length) return;
+    const rect = canvas.getBoundingClientRect();
+    pointer.set(
+      ((event.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1,
+      -((event.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1,
+    );
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObject(queueFace, false)[0];
+    if (!hit?.uv) return;
+    const y = (1 - hit.uv.y) * queueArt.canvas.height;
+    const index = Math.floor((y - 112) / 90);
+    const item = giftQueueRows[index];
+    if (item) void onGiftServe(item.id);
+  }
+  canvas.addEventListener('click', handleQueueClick);
+
   renderer.setAnimationLoop(render);
   resize();
 
@@ -772,6 +935,7 @@ export function createWorld(canvas, { transparent = false, quality = 'medium' } 
     clearChat,
     setQuote,
     setGift,
+    setGiftQueue,
     resize,
     getStats() {
       return {
@@ -784,6 +948,7 @@ export function createWorld(canvas, { transparent = false, quality = 'medium' } 
     },
     get scene() { return sceneName; },
     dispose() {
+      canvas.removeEventListener('click', handleQueueClick);
       renderer.setAnimationLoop(null);
       renderer.dispose();
     },

@@ -64,6 +64,13 @@ p.muted { color: var(--muted); font-size: 11px; line-height: 1.5; }
 details { margin-top: 12px; font-size: 11px; color: var(--muted); }
 details summary { cursor: pointer; }
 
+.gift-queue { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.gift-row { display: grid; grid-template-columns: 38px 1fr auto; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: rgba(232, 201, 138, 0.04); }
+.gift-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: var(--panel-2); border: 1px solid var(--line); }
+.gift-info { display: grid; min-width: 0; }
+.gift-info strong { color: var(--gold); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.gift-info small { color: var(--muted); font-size: 10px; }
+
 input, select {
   width: 100%;
   border: 1px solid rgba(255, 255, 255, 0.12);
