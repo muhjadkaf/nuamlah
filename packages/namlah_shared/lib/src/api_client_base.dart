@@ -23,13 +23,13 @@ abstract class NamlahApiClientBase extends ChangeNotifier {
     Duration connectTimeout = const Duration(seconds: 15),
     Duration receiveTimeout = const Duration(seconds: 90),
   }) : dio = Dio(
-          BaseOptions(
-            baseUrl: baseUrl,
-            headers: const {'Accept': 'application/json'},
-            connectTimeout: connectTimeout,
-            receiveTimeout: receiveTimeout,
-          ),
-        );
+         BaseOptions(
+           baseUrl: baseUrl,
+           headers: const {'Accept': 'application/json'},
+           connectTimeout: connectTimeout,
+           receiveTimeout: receiveTimeout,
+         ),
+       );
 
   final String baseUrl;
   late final Dio dio;
@@ -39,23 +39,27 @@ abstract class NamlahApiClientBase extends ChangeNotifier {
   String? lastError;
 
   Future<void> init() async {
-    CookieJar jar;
-    if (kIsWeb) {
-      jar = CookieJar();
-    } else {
-      try {
-        final support = await getApplicationSupportDirectory();
-        final dir = Directory('${support.path}${Platform.pathSeparator}cookies');
-        await dir.create(recursive: true);
-        final persistent = PersistCookieJar(storage: FileStorage(dir.path), ignoreExpires: false);
-        _jar = persistent;
-        jar = persistent;
-      } catch (e) {
-        debugPrint('ApiClient: cookie store gagal, sesi tidak tersimpan persistent: $e');
-        jar = CookieJar();
-      }
+    // Browser mengelola cookie same-origin sendiri. CookieManager menulis header
+    // `Cookie` dari JS dan ditolak Chrome ("Refused to set unsafe header");
+    // pasang hanya di native, tempat cookie perlu disimpan ke storage aplikasi.
+    if (kIsWeb) return;
+
+    try {
+      final support = await getApplicationSupportDirectory();
+      final dir = Directory('${support.path}${Platform.pathSeparator}cookies');
+      await dir.create(recursive: true);
+      final persistent = PersistCookieJar(
+        storage: FileStorage(dir.path),
+        ignoreExpires: false,
+      );
+      _jar = persistent;
+      dio.interceptors.add(CookieManager(persistent));
+    } catch (e) {
+      debugPrint(
+        'ApiClient: cookie store gagal, sesi tidak tersimpan persistent: $e',
+      );
+      dio.interceptors.add(CookieManager(CookieJar()));
     }
-    dio.interceptors.add(CookieManager(jar));
   }
 
   /// Daftar cookie sesi yang tersimpan untuk [url] — dipakai untuk menyuntik
@@ -96,25 +100,33 @@ abstract class NamlahApiClientBase extends ChangeNotifier {
         final decoded = json.decode(data);
         if (decoded is Map) return Map<String, dynamic>.from(decoded);
       } catch (e) {
-        debugPrint('ApiClient: body bukan JSON valid (${data.length} char): ${data.substring(0, data.length > 120 ? 120 : data.length)}');
+        debugPrint(
+          'ApiClient: body bukan JSON valid (${data.length} char): ${data.substring(0, data.length > 120 ? 120 : data.length)}',
+        );
       }
     }
     return <String, dynamic>{};
   }
 
-  String errorMessage(Object error, [String fallback = 'Terjadi gangguan jaringan.']) {
+  String errorMessage(
+    Object error, [
+    String fallback = 'Terjadi gangguan jaringan.',
+  ]) {
     if (error is DioException) {
       final data = error.response?.data;
-      if (data is Map && data['error'] is String) return data['error'] as String;
+      if (data is Map && data['error'] is String)
+        return data['error'] as String;
       if (data is List<int>) {
         try {
           final decoded = json.decode(utf8.decode(data));
-          if (decoded is Map && decoded['error'] is String) return decoded['error'] as String;
+          if (decoded is Map && decoded['error'] is String)
+            return decoded['error'] as String;
         } catch (e) {
           debugPrint('ApiClient: body error tidak bisa didekode: $e');
         }
       }
-      if (error.type == DioExceptionType.connectionTimeout || error.type == DioExceptionType.receiveTimeout) {
+      if (error.type == DioExceptionType.connectionTimeout ||
+          error.type == DioExceptionType.receiveTimeout) {
         return 'Koneksi lambat/timeout — coba lagi saat sinyal membaik.';
       }
     }
@@ -179,7 +191,10 @@ abstract class NamlahApiClientBase extends ChangeNotifier {
 
   Future<String?> login(String loginValue, String password) async {
     try {
-      final res = await dio.post<dynamic>('/api/auth/login', data: {'login': loginValue, 'password': password});
+      final res = await dio.post<dynamic>(
+        '/api/auth/login',
+        data: {'login': loginValue, 'password': password},
+      );
       final data = jsonMap(res);
       if (data['ok'] != true) return '${data['error'] ?? 'Login gagal.'}';
       await checkSession();
@@ -195,7 +210,10 @@ abstract class NamlahApiClientBase extends ChangeNotifier {
     final isSixDigit = RegExp(r'^\d{6}$').hasMatch(secret);
     if (isSixDigit) {
       try {
-        final res = await dio.post<dynamic>('/api/auth/login', data: {'login': identifier, 'pin': secret});
+        final res = await dio.post<dynamic>(
+          '/api/auth/login',
+          data: {'login': identifier, 'pin': secret},
+        );
         final data = jsonMap(res);
         if (data['ok'] == true) {
           await checkSession();
@@ -216,7 +234,9 @@ abstract class NamlahApiClientBase extends ChangeNotifier {
       await dio.post<dynamic>('/api/auth/logout');
     } catch (e) {
       serverOk = false;
-      debugPrint('ApiClient: logout server gagal - sesi server mungkin masih aktif: $e');
+      debugPrint(
+        'ApiClient: logout server gagal - sesi server mungkin masih aktif: $e',
+      );
     }
     await clearLocalSessionData();
     return serverOk;

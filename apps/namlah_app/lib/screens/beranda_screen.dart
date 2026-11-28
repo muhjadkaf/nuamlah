@@ -10,7 +10,7 @@ import '../widgets/hero_banner.dart';
 import 'beranda_notifications_dialog.dart';
 import 'akun_screen.dart';
 import 'aktivitas_screen.dart';
-import 'alkaff_live_console_screen.dart';
+import 'live_console_screen.dart';
 import 'authenticator_screen.dart';
 import 'barang_bekas_screen.dart';
 import 'catalog_screen.dart';
@@ -430,9 +430,9 @@ class _BerandaScreenState extends State<BerandaScreen> {
         roles: {'ratu', 'admin'},
       ),
       const _AppAction(
-        'Alkaff Live Console',
+        'Live Console',
         Icons.movie_filter_rounded,
-        'Kontrol theater & chat simulasi',
+        'Kontrol theater ALKAFF & SCENT',
         'Kurasi',
       ),
       const _AppAction(
@@ -648,8 +648,8 @@ class _BerandaScreenState extends State<BerandaScreen> {
       case 'CCTV Kios':
         Navigator.of(context).push(_push(const IotScreen()));
         break;
-      case 'Alkaff Live Console':
-        Navigator.of(context).push(_push(const AlkaffLiveConsoleScreen()));
+      case 'Live Console':
+        Navigator.of(context).push(_push(const LiveConsoleScreen()));
         break;
     }
   }

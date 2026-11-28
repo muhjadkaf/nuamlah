@@ -4,7 +4,7 @@
 > Review terakhir: 2026-11-27
 > Implementasi: `/home/mintbag/namlah-web/serve.py` (bus + ledger),
 > `toko-alkaf/webapp/alkaff_scent_lab/` (theater),
-> `apps/namlah_app/lib/screens/alkaff_live_console_screen.dart` (konsol),
+> `apps/namlah_app/lib/screens/live_console_screen.dart` (konsol, tema ALKAFF/SCENT),
 > `toko-alkaf/odoo/addons/alkaff_custom_request/` (draft Odoo).
 
 Dokumen ini menjelaskan jalur **reward poin → QR → produk nyata** dan jalur

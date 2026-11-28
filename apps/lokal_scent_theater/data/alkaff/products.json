@@ -1,0 +1,6275 @@
+[
+  {
+    "id": "MCB0001",
+    "name": "1000 Bunga",
+    "fullName": "1000 Bunga",
+    "brand": "Alkaff",
+    "aliases": [
+      "1000 bunga",
+      "mcb0001",
+      "1000",
+      "bunga"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "spices"
+      ],
+      "heart": [
+        "mixed flowers"
+      ],
+      "base": [
+        "amber",
+        "musk",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "LZ0037",
+    "name": "212 VIP Men Carolina Herrera",
+    "fullName": "212 VIP Men Carolina Herrera",
+    "brand": "Alkaff",
+    "aliases": [
+      "212 vip men carolina herrera",
+      "lz0037",
+      "carolina",
+      "herrera"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "lime",
+        "ginger"
+      ],
+      "heart": [
+        "black pepper",
+        "musk"
+      ],
+      "base": [
+        "tonka",
+        "leather",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "MCB0067",
+    "name": "212 VIP Rose Carolina Herrera",
+    "fullName": "212 VIP Rose Carolina Herrera",
+    "brand": "Alkaff",
+    "aliases": [
+      "212 vip rose carolina herrera",
+      "mcb0067",
+      "rose",
+      "carolina",
+      "herrera"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "peach",
+        "raspberry"
+      ],
+      "heart": [
+        "rose",
+        "jasmine"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0079",
+    "name": "3 L'Imperatrice D&G",
+    "fullName": "3 L'Imperatrice D&G",
+    "brand": "Alkaff",
+    "aliases": [
+      "3 l'imperatrice d&g",
+      "ibc0079",
+      "imperatrice"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "kiwi",
+        "strawberry",
+        "watermelon"
+      ],
+      "heart": [
+        "cyclamen",
+        "jasmine"
+      ],
+      "base": [
+        "musk",
+        "citrus",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-005",
+    "name": "Acqua di Gio Armani",
+    "fullName": "Acqua di Gio Armani",
+    "brand": "Alkaff",
+    "aliases": [
+      "acqua di gio armani",
+      "alk-p-005",
+      "acqua",
+      "armani"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "neroli",
+        "lemon"
+      ],
+      "heart": [
+        "jasmine",
+        "rosemary",
+        "sea notes"
+      ],
+      "base": [
+        "cedar",
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 2500,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-006",
+    "name": "African Vanilla",
+    "fullName": "African Vanilla",
+    "brand": "Alkaff",
+    "aliases": [
+      "african vanilla",
+      "alk-p-006",
+      "african",
+      "vanilla"
+    ],
+    "family": "Parfum / Gourmand",
+    "notes": {
+      "top": [
+        "vanilla orchid"
+      ],
+      "heart": [
+        "tonka",
+        "jasmine"
+      ],
+      "base": [
+        "vanilla",
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#c99352",
+    "liquid": "#6b4423",
+    "accent": "#f2d29b",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "KV0002",
+    "name": "Aigner Black",
+    "fullName": "Aigner Black",
+    "brand": "Alkaff",
+    "aliases": [
+      "aigner black",
+      "kv0002",
+      "aigner",
+      "black"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "cardamom"
+      ],
+      "heart": [
+        "iris",
+        "cedar"
+      ],
+      "base": [
+        "leather",
+        "tonka",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 4000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "LZ0019",
+    "name": "Aigner Blue Best Emotion",
+    "fullName": "Aigner Blue Best Emotion",
+    "brand": "Alkaff",
+    "aliases": [
+      "aigner blue best emotion",
+      "lz0019",
+      "aigner",
+      "blue",
+      "best",
+      "emotion"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "lemon"
+      ],
+      "heart": [
+        "lavender",
+        "marine notes"
+      ],
+      "base": [
+        "cedar",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 4000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-009",
+    "name": "Akasia",
+    "fullName": "Akasia",
+    "brand": "Alkaff",
+    "aliases": [
+      "akasia",
+      "alk-p-009"
+    ],
+    "family": "Parfum / Laundry",
+    "notes": {
+      "top": [
+        "green notes",
+        "bergamot"
+      ],
+      "heart": [
+        "acacia",
+        "jasmine"
+      ],
+      "base": [
+        "musk",
+        "cedar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 500,
+    "color": "#9fc7d8",
+    "liquid": "#416577",
+    "accent": "#d6eaf3",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "EXPS0018",
+    "name": "Al Khanjar Kiswah Gissah",
+    "fullName": "Al Khanjar Kiswah Gissah",
+    "brand": "Alkaff",
+    "aliases": [
+      "al khanjar kiswah gissah",
+      "exps0018",
+      "khanjar",
+      "kiswah",
+      "gissah"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "saffron",
+        "bergamot"
+      ],
+      "heart": [
+        "rose",
+        "jasmine"
+      ],
+      "base": [
+        "amber",
+        "oud",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-011",
+    "name": "Alf Zahra Surrati",
+    "fullName": "Alf Zahra Surrati",
+    "brand": "Alkaff",
+    "aliases": [
+      "alf zahra surrati",
+      "alk-p-011",
+      "zahra",
+      "surrati"
+    ],
+    "family": "Parfum / Attar & Oud",
+    "notes": {
+      "top": [
+        "saffron",
+        "rose"
+      ],
+      "heart": [
+        "spices",
+        "jasmine"
+      ],
+      "base": [
+        "amber",
+        "musk",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#8a6a4f",
+    "liquid": "#3f2d20",
+    "accent": "#d6b394",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-012",
+    "name": "Alkaff Zam Zam",
+    "fullName": "Alkaff Zam Zam",
+    "brand": "Alkaff",
+    "aliases": [
+      "alkaff zam zam",
+      "alk-p-012"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot"
+      ],
+      "heart": [
+        "rose",
+        "jasmine"
+      ],
+      "base": [
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0006",
+    "name": "Allison Taylor Swift",
+    "fullName": "Allison Taylor Swift",
+    "brand": "Alkaff",
+    "aliases": [
+      "allison taylor swift",
+      "ibc0006",
+      "allison",
+      "taylor",
+      "swift"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "pear",
+        "apple"
+      ],
+      "heart": [
+        "jasmine",
+        "peony"
+      ],
+      "base": [
+        "vanilla",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ORI00150",
+    "name": "Alpha HMNS",
+    "fullName": "Alpha HMNS",
+    "brand": "Alkaff",
+    "aliases": [
+      "alpha hmns",
+      "ori00150",
+      "alpha",
+      "hmns"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "PG004",
+    "name": "Ambar 44",
+    "fullName": "Ambar 44",
+    "brand": "Alkaff",
+    "aliases": [
+      "ambar 44",
+      "pg004",
+      "ambar"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "SRT009",
+    "name": "Ameer Al Oud",
+    "fullName": "Ameer Al Oud",
+    "brand": "Alkaff",
+    "aliases": [
+      "ameer al oud",
+      "srt009",
+      "ameer"
+    ],
+    "family": "Parfum / Attar & Oud",
+    "notes": {
+      "top": [
+        "saffron",
+        "bergamot"
+      ],
+      "heart": [
+        "oud",
+        "rose"
+      ],
+      "base": [
+        "amber",
+        "musk",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 3000,
+    "color": "#8a6a4f",
+    "liquid": "#3f2d20",
+    "accent": "#d6b394",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "MANE0031",
+    "name": "Angel Heart",
+    "fullName": "Angel Heart",
+    "brand": "Alkaff",
+    "aliases": [
+      "angel heart",
+      "mane0031",
+      "angel",
+      "heart"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "pear"
+      ],
+      "heart": [
+        "jasmine",
+        "rose",
+        "caramel"
+      ],
+      "base": [
+        "patchouli",
+        "vanilla",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-018",
+    "name": "Angels Share Kilian",
+    "fullName": "Angels Share Kilian",
+    "brand": "Alkaff",
+    "aliases": [
+      "angels share kilian",
+      "alk-p-018",
+      "angels",
+      "share",
+      "kilian"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "cognac",
+        "cinnamon"
+      ],
+      "heart": [
+        "tonka",
+        "oak",
+        "prairie oud"
+      ],
+      "base": [
+        "vanilla",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ESEN0002",
+    "name": "Aqua Bvlgari",
+    "fullName": "Aqua Bvlgari",
+    "brand": "Alkaff",
+    "aliases": [
+      "aqua bvlgari",
+      "esen0002",
+      "aqua",
+      "bvlgari"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "mandarin"
+      ],
+      "heart": [
+        "sea notes",
+        "rosemary"
+      ],
+      "base": [
+        "cedar",
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 2500,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "BELL0029",
+    "name": "Aqua Kiss Victoria Secret",
+    "fullName": "Aqua Kiss Victoria Secret",
+    "brand": "Alkaff",
+    "aliases": [
+      "aqua kiss victoria secret",
+      "bell0029",
+      "aqua",
+      "kiss",
+      "victoria",
+      "secret"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "apple",
+        "pear",
+        "lemon"
+      ],
+      "heart": [
+        "freesia",
+        "jasmine",
+        "water lily"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "cedar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 2500,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-022",
+    "name": "Aqva for Men Bvlgari",
+    "fullName": "Aqva for Men Bvlgari",
+    "brand": "Alkaff",
+    "aliases": [
+      "aqva for men bvlgari",
+      "alk-p-022",
+      "aqva",
+      "bvlgari"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "GCF0012",
+    "name": "Aventus Creed",
+    "fullName": "Aventus Creed",
+    "brand": "Alkaff",
+    "aliases": [
+      "aventus creed",
+      "gcf0012",
+      "aventus",
+      "creed"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "blackcurrant"
+      ],
+      "heart": [
+        "pineapple",
+        "rose"
+      ],
+      "base": [
+        "birch",
+        "oakmoss",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "MCB0006",
+    "name": "Avril Forbidden Rose",
+    "fullName": "Avril Forbidden Rose",
+    "brand": "Alkaff",
+    "aliases": [
+      "avril forbidden rose",
+      "mcb0006",
+      "avril",
+      "forbidden",
+      "rose"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "apple",
+        "peach"
+      ],
+      "heart": [
+        "rose",
+        "jasmine"
+      ],
+      "base": [
+        "vanilla",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ESEN0009",
+    "name": "Baccarat Rouge 540",
+    "fullName": "Baccarat Rouge 540",
+    "brand": "Alkaff",
+    "aliases": [
+      "baccarat rouge 540",
+      "esen0009",
+      "baccarat",
+      "rouge"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "safron",
+        "bergamot"
+      ],
+      "heart": [
+        "melati",
+        "amberwood"
+      ],
+      "base": [
+        "fir resin",
+        "cedar",
+        "gula"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 3000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ESEN0054",
+    "name": "Black Opium YSL",
+    "fullName": "Black Opium YSL",
+    "brand": "Alkaff",
+    "aliases": [
+      "black opium ysl",
+      "esen0054",
+      "black",
+      "opium"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "pear",
+        "pink pepper",
+        "orange blossom"
+      ],
+      "heart": [
+        "kopi",
+        "melati",
+        "almond pahit"
+      ],
+      "base": [
+        "vanilla",
+        "patchouli",
+        "cedar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "GCF002",
+    "name": "Bloom Fleur",
+    "fullName": "Bloom Fleur",
+    "brand": "Alkaff",
+    "aliases": [
+      "bloom fleur",
+      "gcf002",
+      "bloom",
+      "fleur"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "LZ0120",
+    "name": "Bombshell Victoria Secret",
+    "fullName": "Bombshell Victoria Secret",
+    "brand": "Alkaff",
+    "aliases": [
+      "bombshell victoria secret",
+      "lz0120",
+      "bombshell",
+      "victoria",
+      "secret"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "pineapple",
+        "raspberry",
+        "lemon"
+      ],
+      "heart": [
+        "peony",
+        "jasmine",
+        "lily"
+      ],
+      "base": [
+        "vanilla",
+        "musk",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0027",
+    "name": "Bubble Gum",
+    "fullName": "Bubble Gum",
+    "brand": "Alkaff",
+    "aliases": [
+      "bubble gum",
+      "ibc0027",
+      "bubble"
+    ],
+    "family": "Parfum / Gourmand",
+    "notes": {
+      "top": [
+        "strawberry",
+        "pear"
+      ],
+      "heart": [
+        "sugar",
+        "jasmine"
+      ],
+      "base": [
+        "musk",
+        "vanilla"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#c99352",
+    "liquid": "#6b4423",
+    "accent": "#f2d29b",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0028",
+    "name": "Burbeke",
+    "fullName": "Burbeke",
+    "brand": "Alkaff",
+    "aliases": [
+      "burbeke",
+      "ibc0028"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-032",
+    "name": "Burberry Her",
+    "fullName": "Burberry Her",
+    "brand": "Alkaff",
+    "aliases": [
+      "burberry her",
+      "alk-p-032",
+      "burberry"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-033",
+    "name": "Bvlgari CEO",
+    "fullName": "Bvlgari CEO",
+    "brand": "Alkaff",
+    "aliases": [
+      "bvlgari ceo",
+      "alk-p-033",
+      "bvlgari"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "lemon"
+      ],
+      "heart": [
+        "cardamom",
+        "violet leaf"
+      ],
+      "base": [
+        "cedar",
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "MANE0015",
+    "name": "Bvlgari Extreme",
+    "fullName": "Bvlgari Extreme",
+    "brand": "Alkaff",
+    "aliases": [
+      "bvlgari extreme",
+      "mane0015",
+      "bvlgari",
+      "extreme"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "cardamom"
+      ],
+      "heart": [
+        "iris",
+        "cedar"
+      ],
+      "base": [
+        "sandalwood",
+        "leather",
+        "tonka"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-035",
+    "name": "Cempaka",
+    "fullName": "Cempaka",
+    "brand": "Alkaff",
+    "aliases": [
+      "cempaka",
+      "alk-p-035"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "green notes"
+      ],
+      "heart": [
+        "cempaka",
+        "jasmine"
+      ],
+      "base": [
+        "sandalwood",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 7000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "PG008",
+    "name": "Cendana Keraton",
+    "fullName": "Cendana Keraton",
+    "brand": "Alkaff",
+    "aliases": [
+      "cendana keraton",
+      "pg008",
+      "cendana",
+      "keraton"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "PRFX0013",
+    "name": "Charlie White 50136",
+    "fullName": "Charlie White 50136",
+    "brand": "Alkaff",
+    "aliases": [
+      "charlie white 50136",
+      "prfx0013",
+      "charlie",
+      "white",
+      "50136"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0031",
+    "name": "Cherry In The Sky Escada",
+    "fullName": "Cherry In The Sky Escada",
+    "brand": "Alkaff",
+    "aliases": [
+      "cherry in the sky escada",
+      "ibc0031",
+      "cherry",
+      "escada"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "cherry",
+        "raspberry"
+      ],
+      "heart": [
+        "jasmine",
+        "freesia"
+      ],
+      "base": [
+        "musk",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0032",
+    "name": "Chocolate",
+    "fullName": "Chocolate",
+    "brand": "Alkaff",
+    "aliases": [
+      "chocolate",
+      "ibc0032"
+    ],
+    "family": "Parfum / Gourmand",
+    "notes": {
+      "top": [
+        "cocoa",
+        "bergamot"
+      ],
+      "heart": [
+        "jasmine"
+      ],
+      "base": [
+        "vanilla",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#c99352",
+    "liquid": "#6b4423",
+    "accent": "#f2d29b",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "LZ0130",
+    "name": "Coffee",
+    "fullName": "Coffee",
+    "brand": "Alkaff",
+    "aliases": [
+      "coffee",
+      "lz0130"
+    ],
+    "family": "Parfum / Gourmand",
+    "notes": {
+      "top": [
+        "coffee",
+        "bergamot"
+      ],
+      "heart": [
+        "coffee",
+        "jasmine"
+      ],
+      "base": [
+        "vanilla",
+        "tonka",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#c99352",
+    "liquid": "#6b4423",
+    "accent": "#f2d29b",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0034",
+    "name": "Colate Sport",
+    "fullName": "Colate Sport",
+    "brand": "Alkaff",
+    "aliases": [
+      "colate sport",
+      "ibc0034",
+      "colate",
+      "sport"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0035",
+    "name": "Cuddle Powder",
+    "fullName": "Cuddle Powder",
+    "brand": "Alkaff",
+    "aliases": [
+      "cuddle powder",
+      "ibc0035",
+      "cuddle",
+      "powder"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ORI0088",
+    "name": "Cussons Baby",
+    "fullName": "Cussons Baby",
+    "brand": "Alkaff",
+    "aliases": [
+      "cussons baby",
+      "ori0088",
+      "cussons",
+      "baby"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot"
+      ],
+      "heart": [
+        "jasmine"
+      ],
+      "base": [
+        "musk",
+        "vanilla"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "GIV0045",
+    "name": "Desire Blue Dunhill",
+    "fullName": "Desire Blue Dunhill",
+    "brand": "Alkaff",
+    "aliases": [
+      "desire blue dunhill",
+      "giv0045",
+      "desire",
+      "blue",
+      "dunhill"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "lemon",
+        "mawar"
+      ],
+      "heart": [
+        "melati",
+        "lily",
+        "notes laut"
+      ],
+      "base": [
+        "sandalwood",
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0037",
+    "name": "Direct",
+    "fullName": "Direct",
+    "brand": "Alkaff",
+    "aliases": [
+      "direct",
+      "ibc0037"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ESEN00102",
+    "name": "Elvis 67418 Eros Man",
+    "fullName": "Elvis 67418 Eros Man",
+    "brand": "Alkaff",
+    "aliases": [
+      "elvis 67418 eros man",
+      "esen00102",
+      "elvis",
+      "67418",
+      "eros"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-047",
+    "name": "Erba Pura Xerjox",
+    "fullName": "Erba Pura Xerjox",
+    "brand": "Alkaff",
+    "aliases": [
+      "erba pura xerjox",
+      "alk-p-047",
+      "erba",
+      "pura",
+      "xerjox"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-048",
+    "name": "Eternity Calvin Klein",
+    "fullName": "Eternity Calvin Klein",
+    "brand": "Alkaff",
+    "aliases": [
+      "eternity calvin klein",
+      "alk-p-048",
+      "eternity",
+      "calvin",
+      "klein"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "lemon"
+      ],
+      "heart": [
+        "lily",
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "sandalwood",
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 4000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "LBRFB",
+    "name": "Fancy Bouquet Kasturi",
+    "fullName": "Fancy Bouquet Kasturi",
+    "brand": "Alkaff",
+    "aliases": [
+      "fancy bouquet kasturi",
+      "lbrfb",
+      "fancy",
+      "bouquet",
+      "kasturi"
+    ],
+    "family": "Parfum / Attar & Oud",
+    "notes": {
+      "top": [
+        "bergamot",
+        "rose"
+      ],
+      "heart": [
+        "jasmine",
+        "spices"
+      ],
+      "base": [
+        "kasturi",
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#8a6a4f",
+    "liquid": "#3f2d20",
+    "accent": "#d6b394",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-050",
+    "name": "Fantasi Seroja",
+    "fullName": "Fantasi Seroja",
+    "brand": "Alkaff",
+    "aliases": [
+      "fantasi seroja",
+      "alk-p-050",
+      "fantasi",
+      "seroja"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0041",
+    "name": "Fantasy Britney Spears",
+    "fullName": "Fantasy Britney Spears",
+    "brand": "Alkaff",
+    "aliases": [
+      "fantasy britney spears",
+      "ibc0041",
+      "fantasy",
+      "britney",
+      "spears"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "kiwi",
+        "pear",
+        "raspberry"
+      ],
+      "heart": [
+        "jasmine",
+        "lily",
+        "chocolate"
+      ],
+      "base": [
+        "vanilla",
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "GCF051",
+    "name": "Flora by Gucci",
+    "fullName": "Flora by Gucci",
+    "brand": "Alkaff",
+    "aliases": [
+      "flora by gucci",
+      "gcf051",
+      "flora",
+      "gucci"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "peach",
+        "pear"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-053",
+    "name": "Fresh Vanilla",
+    "fullName": "Fresh Vanilla",
+    "brand": "Alkaff",
+    "aliases": [
+      "fresh vanilla",
+      "alk-p-053",
+      "fresh",
+      "vanilla"
+    ],
+    "family": "Parfum / Gourmand",
+    "notes": {
+      "top": [
+        "bergamot",
+        "vanilla"
+      ],
+      "heart": [
+        "jasmine",
+        "vanilla"
+      ],
+      "base": [
+        "white musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#c99352",
+    "liquid": "#6b4423",
+    "accent": "#f2d29b",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0046",
+    "name": "Grape",
+    "fullName": "Grape",
+    "brand": "Alkaff",
+    "aliases": [
+      "grape",
+      "ibc0046"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "grape",
+        "bergamot"
+      ],
+      "heart": [
+        "jasmine"
+      ],
+      "base": [
+        "musk",
+        "sugar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-056",
+    "name": "Green Tea Elizabeth Arden",
+    "fullName": "Green Tea Elizabeth Arden",
+    "brand": "Alkaff",
+    "aliases": [
+      "green tea elizabeth arden",
+      "alk-p-056",
+      "green",
+      "elizabeth",
+      "arden"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "green tea",
+        "lemon"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "cedar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-057",
+    "name": "Guess Summer Girl",
+    "fullName": "Guess Summer Girl",
+    "brand": "Alkaff",
+    "aliases": [
+      "guess summer girl",
+      "alk-p-057",
+      "guess",
+      "summer",
+      "girl"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-060",
+    "name": "Invictus Paco Rabanne",
+    "fullName": "Invictus Paco Rabanne",
+    "brand": "Alkaff",
+    "aliases": [
+      "invictus paco rabanne",
+      "alk-p-060",
+      "invictus",
+      "paco",
+      "rabanne"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "grapefruit",
+        "mandarin"
+      ],
+      "heart": [
+        "bay leaf",
+        "jasmine"
+      ],
+      "base": [
+        "ambergris",
+        "oakmoss",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-061",
+    "name": "Issey Miyake Women",
+    "fullName": "Issey Miyake Women",
+    "brand": "Alkaff",
+    "aliases": [
+      "issey miyake women",
+      "alk-p-061",
+      "issey",
+      "miyake",
+      "women"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "lotus",
+        "bergamot"
+      ],
+      "heart": [
+        "jasmine",
+        "lily"
+      ],
+      "base": [
+        "musk",
+        "cedar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0089",
+    "name": "Jaguar Vision",
+    "fullName": "Jaguar Vision",
+    "brand": "Alkaff",
+    "aliases": [
+      "jaguar vision",
+      "ibc0089",
+      "jaguar",
+      "vision"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "mandarin"
+      ],
+      "heart": [
+        "cardamom",
+        "jasmine"
+      ],
+      "base": [
+        "cedar",
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-063",
+    "name": "Jeruk Nipis / Lemongrass",
+    "fullName": "Jeruk Nipis / Lemongrass",
+    "brand": "Alkaff",
+    "aliases": [
+      "jeruk nipis / lemongrass",
+      "alk-p-063",
+      "jeruk",
+      "nipis",
+      "lemongrass"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "lime",
+        "lemongrass"
+      ],
+      "heart": [
+        "citronella"
+      ],
+      "base": [
+        "musk",
+        "cedar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-064",
+    "name": "Kasturi Kijang Al Rehab",
+    "fullName": "Kasturi Kijang Al Rehab",
+    "brand": "Alkaff",
+    "aliases": [
+      "kasturi kijang al rehab",
+      "alk-p-064",
+      "kasturi",
+      "kijang",
+      "rehab"
+    ],
+    "family": "Parfum / Attar & Oud",
+    "notes": {
+      "top": [
+        "bergamot"
+      ],
+      "heart": [
+        "rose",
+        "spices"
+      ],
+      "base": [
+        "kasturi",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#8a6a4f",
+    "liquid": "#3f2d20",
+    "accent": "#d6b394",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-065",
+    "name": "Kenzo Bambu",
+    "fullName": "Kenzo Bambu",
+    "brand": "Alkaff",
+    "aliases": [
+      "kenzo bambu",
+      "alk-p-065",
+      "kenzo",
+      "bambu"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "lily",
+        "lotus"
+      ],
+      "heart": [
+        "bamboo",
+        "jasmine"
+      ],
+      "base": [
+        "musk",
+        "cedar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "GA0018",
+    "name": "Legend Mont Blanc",
+    "fullName": "Legend Mont Blanc",
+    "brand": "Alkaff",
+    "aliases": [
+      "legend mont blanc",
+      "ga0018",
+      "legend",
+      "mont",
+      "blanc"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "lemon"
+      ],
+      "heart": [
+        "lavender",
+        "geranium"
+      ],
+      "base": [
+        "cedar",
+        "sandalwood",
+        "tonka"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-068",
+    "name": "Libre YSL",
+    "fullName": "Libre YSL",
+    "brand": "Alkaff",
+    "aliases": [
+      "libre ysl",
+      "alk-p-068",
+      "libre"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "mandarin",
+        "lavender"
+      ],
+      "heart": [
+        "orange blossom",
+        "jasmine"
+      ],
+      "base": [
+        "vanilla",
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "MCB0050",
+    "name": "Lovely Sarah Jessica Parker",
+    "fullName": "Lovely Sarah Jessica Parker",
+    "brand": "Alkaff",
+    "aliases": [
+      "lovely sarah jessica parker",
+      "mcb0050",
+      "lovely",
+      "sarah",
+      "jessica",
+      "parker"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "mandarin"
+      ],
+      "heart": [
+        "rose",
+        "jasmine",
+        "violet"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-070",
+    "name": "Madam Roshan",
+    "fullName": "Madam Roshan",
+    "brand": "Alkaff",
+    "aliases": [
+      "madam roshan",
+      "alk-p-070",
+      "madam",
+      "roshan"
+    ],
+    "family": "Parfum / Attar & Oud",
+    "notes": {
+      "top": [
+        "rose",
+        "saffron"
+      ],
+      "heart": [
+        "jasmine",
+        "spices"
+      ],
+      "base": [
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#8a6a4f",
+    "liquid": "#3f2d20",
+    "accent": "#d6b394",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "CRB0030",
+    "name": "Malaikat Subuh",
+    "fullName": "Malaikat Subuh",
+    "brand": "Alkaff",
+    "aliases": [
+      "malaikat subuh",
+      "crb0030",
+      "malaikat",
+      "subuh"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-072",
+    "name": "Marbit Man Surrati",
+    "fullName": "Marbit Man Surrati",
+    "brand": "Alkaff",
+    "aliases": [
+      "marbit man surrati",
+      "alk-p-072",
+      "marbit",
+      "surrati"
+    ],
+    "family": "Parfum / Attar & Oud",
+    "notes": {
+      "top": [
+        "bergamot",
+        "cardamom"
+      ],
+      "heart": [
+        "rose",
+        "spices"
+      ],
+      "base": [
+        "oud",
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#8a6a4f",
+    "liquid": "#3f2d20",
+    "accent": "#d6b394",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "CRB0031",
+    "name": "Mata Untung",
+    "fullName": "Mata Untung",
+    "brand": "Alkaff",
+    "aliases": [
+      "mata untung",
+      "crb0031",
+      "mata",
+      "untung"
+    ],
+    "family": "Parfum / Attar & Oud",
+    "notes": {
+      "top": [
+        "bergamot",
+        "spices"
+      ],
+      "heart": [
+        "rose"
+      ],
+      "base": [
+        "amber",
+        "oud",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#8a6a4f",
+    "liquid": "#3f2d20",
+    "accent": "#d6b394",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "PG002",
+    "name": "Melati Keraton",
+    "fullName": "Melati Keraton",
+    "brand": "Alkaff",
+    "aliases": [
+      "melati keraton",
+      "pg002",
+      "melati",
+      "keraton"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "green notes"
+      ],
+      "heart": [
+        "jasmine",
+        "tuberose"
+      ],
+      "base": [
+        "sandalwood",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-075",
+    "name": "Melati Seroja",
+    "fullName": "Melati Seroja",
+    "brand": "Alkaff",
+    "aliases": [
+      "melati seroja",
+      "alk-p-075",
+      "melati",
+      "seroja"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot"
+      ],
+      "heart": [
+        "jasmine"
+      ],
+      "base": [
+        "musk",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0057",
+    "name": "Melon",
+    "fullName": "Melon",
+    "brand": "Alkaff",
+    "aliases": [
+      "melon",
+      "ibc0057"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "melon",
+        "watermelon"
+      ],
+      "heart": [
+        "jasmine"
+      ],
+      "base": [
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-077",
+    "name": "Modern Princess",
+    "fullName": "Modern Princess",
+    "brand": "Alkaff",
+    "aliases": [
+      "modern princess",
+      "alk-p-077",
+      "modern",
+      "princess"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "GCF008",
+    "name": "Moonlight D&G Light Blue Twist",
+    "fullName": "Moonlight D&G Light Blue Twist",
+    "brand": "Alkaff",
+    "aliases": [
+      "moonlight d&g light blue twist",
+      "gcf008",
+      "moonlight",
+      "light",
+      "blue",
+      "twist"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-080",
+    "name": "Myko Califoria",
+    "fullName": "Myko Califoria",
+    "brand": "Alkaff",
+    "aliases": [
+      "myko califoria",
+      "alk-p-080",
+      "myko",
+      "califoria"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-081",
+    "name": "Myko Hawaii",
+    "fullName": "Myko Hawaii",
+    "brand": "Alkaff",
+    "aliases": [
+      "myko hawaii",
+      "alk-p-081",
+      "myko",
+      "hawaii"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-082",
+    "name": "Myko Pink Beach",
+    "fullName": "Myko Pink Beach",
+    "brand": "Alkaff",
+    "aliases": [
+      "myko pink beach",
+      "alk-p-082",
+      "myko",
+      "pink",
+      "beach"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-083",
+    "name": "Myko Utopia",
+    "fullName": "Myko Utopia",
+    "brand": "Alkaff",
+    "aliases": [
+      "myko utopia",
+      "alk-p-083",
+      "myko",
+      "utopia"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "BELL0018",
+    "name": "Nagita Slavina",
+    "fullName": "Nagita Slavina",
+    "brand": "Alkaff",
+    "aliases": [
+      "nagita slavina",
+      "bell0018",
+      "nagita",
+      "slavina"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "peach"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "vanilla"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-085",
+    "name": "Ocean Fresh",
+    "fullName": "Ocean Fresh",
+    "brand": "Alkaff",
+    "aliases": [
+      "ocean fresh",
+      "alk-p-085",
+      "ocean",
+      "fresh"
+    ],
+    "family": "Parfum / Laundry",
+    "notes": {
+      "top": [
+        "bergamot",
+        "lemon"
+      ],
+      "heart": [
+        "sea notes",
+        "jasmine"
+      ],
+      "base": [
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 500,
+    "color": "#9fc7d8",
+    "liquid": "#416577",
+    "accent": "#d6eaf3",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-086",
+    "name": "Ombre Nomade Louis Vuitton",
+    "fullName": "Ombre Nomade Louis Vuitton",
+    "brand": "Alkaff",
+    "aliases": [
+      "ombre nomade louis vuitton",
+      "alk-p-086",
+      "ombre",
+      "nomade",
+      "louis",
+      "vuitton"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "raspberry",
+        "saffron"
+      ],
+      "heart": [
+        "rose",
+        "oud"
+      ],
+      "base": [
+        "benzoin",
+        "amber",
+        "leather"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "MANE0030",
+    "name": "Omnia Crystalline Bvlgari",
+    "fullName": "Omnia Crystalline Bvlgari",
+    "brand": "Alkaff",
+    "aliases": [
+      "omnia crystalline bvlgari",
+      "mane0030",
+      "omnia",
+      "crystalline",
+      "bvlgari"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ESEN0089",
+    "name": "One Million Lucky Paco Rabanne",
+    "fullName": "One Million Lucky Paco Rabanne",
+    "brand": "Alkaff",
+    "aliases": [
+      "one million lucky paco rabanne",
+      "esen0089",
+      "million",
+      "lucky",
+      "paco",
+      "rabanne"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-089",
+    "name": "One Million Paco Rabanne",
+    "fullName": "One Million Paco Rabanne",
+    "brand": "Alkaff",
+    "aliases": [
+      "one million paco rabanne",
+      "alk-p-089",
+      "million",
+      "paco",
+      "rabanne"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "blood orange",
+        "mint"
+      ],
+      "heart": [
+        "cinnamon",
+        "spices"
+      ],
+      "base": [
+        "leather",
+        "amber",
+        "tonka"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-090",
+    "name": "Orange Man Mont Blanc",
+    "fullName": "Orange Man Mont Blanc",
+    "brand": "Alkaff",
+    "aliases": [
+      "orange man mont blanc",
+      "alk-p-090",
+      "orange",
+      "mont",
+      "blanc"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-091",
+    "name": "Oud Glamy",
+    "fullName": "Oud Glamy",
+    "brand": "Alkaff",
+    "aliases": [
+      "oud glamy",
+      "alk-p-091",
+      "glamy"
+    ],
+    "family": "Parfum / Attar & Oud",
+    "notes": {
+      "top": [
+        "saffron",
+        "bergamot"
+      ],
+      "heart": [
+        "oud",
+        "rose"
+      ],
+      "base": [
+        "amber",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#8a6a4f",
+    "liquid": "#3f2d20",
+    "accent": "#d6b394",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0078",
+    "name": "Paris Hilton",
+    "fullName": "Paris Hilton",
+    "brand": "Alkaff",
+    "aliases": [
+      "paris hilton",
+      "ibc0078",
+      "paris",
+      "hilton"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "peach",
+        "melon"
+      ],
+      "heart": [
+        "jasmine",
+        "lily"
+      ],
+      "base": [
+        "musk",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-093",
+    "name": "Paul Smith Man2",
+    "fullName": "Paul Smith Man2",
+    "brand": "Alkaff",
+    "aliases": [
+      "paul smith man2",
+      "alk-p-093",
+      "paul",
+      "smith",
+      "man2"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "MCB0045",
+    "name": "Pink Chiffon BBW",
+    "fullName": "Pink Chiffon BBW",
+    "brand": "Alkaff",
+    "aliases": [
+      "pink chiffon bbw",
+      "mcb0045",
+      "pink",
+      "chiffon"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "pear",
+        "apple"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "vanilla",
+        "musk",
+        "sugar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-095",
+    "name": "Pink Guess",
+    "fullName": "Pink Guess",
+    "brand": "Alkaff",
+    "aliases": [
+      "pink guess",
+      "alk-p-095",
+      "pink",
+      "guess"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "GCF013",
+    "name": "Polo Sport Ralph Lauren",
+    "fullName": "Polo Sport Ralph Lauren",
+    "brand": "Alkaff",
+    "aliases": [
+      "polo sport ralph lauren",
+      "gcf013",
+      "polo",
+      "sport",
+      "ralph",
+      "lauren"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "lemon"
+      ],
+      "heart": [
+        "rosemary",
+        "jasmine"
+      ],
+      "base": [
+        "musk",
+        "cedar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "PRFX0072",
+    "name": "Rafti Ahmad",
+    "fullName": "Rafti Ahmad",
+    "brand": "Alkaff",
+    "aliases": [
+      "rafti ahmad",
+      "prfx0072",
+      "rafti",
+      "ahmad"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0069",
+    "name": "Romantic Wish Victoria Secret",
+    "fullName": "Romantic Wish Victoria Secret",
+    "brand": "Alkaff",
+    "aliases": [
+      "romantic wish victoria secret",
+      "ibc0069",
+      "romantic",
+      "wish",
+      "victoria",
+      "secret"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "pear",
+        "raspberry"
+      ],
+      "heart": [
+        "peony",
+        "jasmine",
+        "lily"
+      ],
+      "base": [
+        "musk",
+        "vanilla",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "MCB0053",
+    "name": "Sabaya",
+    "fullName": "Sabaya",
+    "brand": "Alkaff",
+    "aliases": [
+      "sabaya",
+      "mcb0053"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "spices"
+      ],
+      "heart": [
+        "rose",
+        "vanilla"
+      ],
+      "base": [
+        "amber",
+        "musk",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "PG003",
+    "name": "Safron / Zafran",
+    "fullName": "Safron / Zafran",
+    "brand": "Alkaff",
+    "aliases": [
+      "safron / zafran",
+      "pg003",
+      "safron",
+      "zafran"
+    ],
+    "family": "Parfum / Attar & Oud",
+    "notes": {
+      "top": [
+        "saffron"
+      ],
+      "heart": [
+        "rose",
+        "spices"
+      ],
+      "base": [
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#8a6a4f",
+    "liquid": "#3f2d20",
+    "accent": "#d6b394",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-103",
+    "name": "Sakura",
+    "fullName": "Sakura",
+    "brand": "Alkaff",
+    "aliases": [
+      "sakura",
+      "alk-p-103"
+    ],
+    "family": "Parfum / Laundry",
+    "notes": {
+      "top": [
+        "sakura",
+        "pear"
+      ],
+      "heart": [
+        "cherry blossom",
+        "jasmine"
+      ],
+      "base": [
+        "musk",
+        "white wood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 500,
+    "color": "#9fc7d8",
+    "liquid": "#416577",
+    "accent": "#d6eaf3",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "BELL0049",
+    "name": "Sauvage Dior",
+    "fullName": "Sauvage Dior",
+    "brand": "Alkaff",
+    "aliases": [
+      "sauvage dior",
+      "bell0049",
+      "sauvage",
+      "dior"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "pepper"
+      ],
+      "heart": [
+        "ambroxan",
+        "lavender",
+        "geranium"
+      ],
+      "base": [
+        "cedar",
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "MCB0051",
+    "name": "Scandalous Victoria Secret",
+    "fullName": "Scandalous Victoria Secret",
+    "brand": "Alkaff",
+    "aliases": [
+      "scandalous victoria secret",
+      "mcb0051",
+      "scandalous",
+      "victoria",
+      "secret"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "pear",
+        "pink pepper"
+      ],
+      "heart": [
+        "jasmine",
+        "caramel",
+        "almond"
+      ],
+      "base": [
+        "vanilla",
+        "musk",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-106",
+    "name": "Scarlet Cacharel",
+    "fullName": "Scarlet Cacharel",
+    "brand": "Alkaff",
+    "aliases": [
+      "scarlet cacharel",
+      "alk-p-106",
+      "scarlet",
+      "cacharel"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "plum",
+        "pink pepper"
+      ],
+      "heart": [
+        "rose",
+        "jasmine"
+      ],
+      "base": [
+        "vanilla",
+        "patchouli",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-107",
+    "name": "Selena Gomez",
+    "fullName": "Selena Gomez",
+    "brand": "Alkaff",
+    "aliases": [
+      "selena gomez",
+      "alk-p-107",
+      "selena",
+      "gomez"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "pear",
+        "raspberry"
+      ],
+      "heart": [
+        "jasmine",
+        "vanilla orchid"
+      ],
+      "base": [
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0074",
+    "name": "Sendoa",
+    "fullName": "Sendoa",
+    "brand": "Alkaff",
+    "aliases": [
+      "sendoa",
+      "ibc0074"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "LZ0104",
+    "name": "Sexy Graphics 795063",
+    "fullName": "Sexy Graphics 795063",
+    "brand": "Alkaff",
+    "aliases": [
+      "sexy graphics 795063",
+      "lz0104",
+      "sexy",
+      "graphics",
+      "795063"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "MANE0035",
+    "name": "Shiny L",
+    "fullName": "Shiny L",
+    "brand": "Alkaff",
+    "aliases": [
+      "shiny l",
+      "mane0035",
+      "shiny"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "EXPS0028",
+    "name": "Silver",
+    "fullName": "Silver",
+    "brand": "Alkaff",
+    "aliases": [
+      "silver",
+      "exps0028"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "lemon"
+      ],
+      "heart": [
+        "lavender",
+        "iris"
+      ],
+      "base": [
+        "musk",
+        "cedar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-112",
+    "name": "Sisi",
+    "fullName": "Sisi",
+    "brand": "Alkaff",
+    "aliases": [
+      "sisi",
+      "alk-p-112"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-113",
+    "name": "Snappy",
+    "fullName": "Snappy",
+    "brand": "Alkaff",
+    "aliases": [
+      "snappy",
+      "alk-p-113"
+    ],
+    "family": "Parfum / Laundry",
+    "notes": {
+      "top": [
+        "green apple",
+        "lemon"
+      ],
+      "heart": [
+        "jasmine",
+        "freesia"
+      ],
+      "base": [
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 500,
+    "color": "#9fc7d8",
+    "liquid": "#416577",
+    "accent": "#d6eaf3",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "MCB0058",
+    "name": "Soft Al Rehab",
+    "fullName": "Soft Al Rehab",
+    "brand": "Alkaff",
+    "aliases": [
+      "soft al rehab",
+      "mcb0058",
+      "soft",
+      "rehab"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "MANE0037",
+    "name": "Still / Platinum JLo",
+    "fullName": "Still / Platinum JLo",
+    "brand": "Alkaff",
+    "aliases": [
+      "still / platinum jlo",
+      "mane0037",
+      "still",
+      "platinum"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "raspberry"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IBC0083",
+    "name": "Strawberry",
+    "fullName": "Strawberry",
+    "brand": "Alkaff",
+    "aliases": [
+      "strawberry",
+      "ibc0083"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "strawberry",
+        "raspberry"
+      ],
+      "heart": [
+        "jasmine"
+      ],
+      "base": [
+        "vanilla",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-117",
+    "name": "Stronger With You",
+    "fullName": "Stronger With You",
+    "brand": "Alkaff",
+    "aliases": [
+      "stronger with you",
+      "alk-p-117",
+      "stronger",
+      "with"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ORI0051",
+    "name": "Suitsall",
+    "fullName": "Suitsall",
+    "brand": "Alkaff",
+    "aliases": [
+      "suitsall",
+      "ori0051"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "MCB0061",
+    "name": "Sultan Al Rehab",
+    "fullName": "Sultan Al Rehab",
+    "brand": "Alkaff",
+    "aliases": [
+      "sultan al rehab",
+      "mcb0061",
+      "sultan",
+      "rehab"
+    ],
+    "family": "Parfum / Attar & Oud",
+    "notes": {
+      "top": [
+        "saffron",
+        "bergamot"
+      ],
+      "heart": [
+        "rose",
+        "spices"
+      ],
+      "base": [
+        "amber",
+        "oud",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#8a6a4f",
+    "liquid": "#3f2d20",
+    "accent": "#d6b394",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "IFF0040",
+    "name": "Vanilla",
+    "fullName": "Vanilla",
+    "brand": "Alkaff",
+    "aliases": [
+      "vanilla",
+      "iff0040"
+    ],
+    "family": "Parfum / Gourmand",
+    "notes": {
+      "top": [
+        "vanilla"
+      ],
+      "heart": [
+        "vanilla",
+        "jasmine"
+      ],
+      "base": [
+        "vanilla",
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#c99352",
+    "liquid": "#6b4423",
+    "accent": "#f2d29b",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "PRFX0074",
+    "name": "Vanilla Cake",
+    "fullName": "Vanilla Cake",
+    "brand": "Alkaff",
+    "aliases": [
+      "vanilla cake",
+      "prfx0074",
+      "vanilla",
+      "cake"
+    ],
+    "family": "Parfum / Gourmand",
+    "notes": {
+      "top": [
+        "vanilla",
+        "cream"
+      ],
+      "heart": [
+        "caramel",
+        "almond"
+      ],
+      "base": [
+        "vanilla",
+        "musk",
+        "sugar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#c99352",
+    "liquid": "#6b4423",
+    "accent": "#f2d29b",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-122",
+    "name": "Vanilla Lace Victoria Secret",
+    "fullName": "Vanilla Lace Victoria Secret",
+    "brand": "Alkaff",
+    "aliases": [
+      "vanilla lace victoria secret",
+      "alk-p-122",
+      "vanilla",
+      "lace",
+      "victoria",
+      "secret"
+    ],
+    "family": "Parfum / Gourmand",
+    "notes": {
+      "top": [
+        "vanilla",
+        "mandarin"
+      ],
+      "heart": [
+        "jasmine",
+        "orchid"
+      ],
+      "base": [
+        "vanilla",
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#c99352",
+    "liquid": "#6b4423",
+    "accent": "#f2d29b",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "DLBRG019",
+    "name": "Versatile",
+    "fullName": "Versatile",
+    "brand": "Alkaff",
+    "aliases": [
+      "versatile",
+      "dlbrg019"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "MANE0040",
+    "name": "Viva L",
+    "fullName": "Viva L",
+    "brand": "Alkaff",
+    "aliases": [
+      "viva l",
+      "mane0040",
+      "viva"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "PG012",
+    "name": "White Musk / Misik Putih",
+    "fullName": "White Musk / Misik Putih",
+    "brand": "Alkaff",
+    "aliases": [
+      "white musk / misik putih",
+      "pg012",
+      "white",
+      "musk",
+      "misik",
+      "putih"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "peach"
+      ],
+      "heart": [
+        "jasmine",
+        "lily"
+      ],
+      "base": [
+        "white musk",
+        "amber",
+        "cedar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-P-127",
+    "name": "Zafaran White Surrati",
+    "fullName": "Zafaran White Surrati",
+    "brand": "Alkaff",
+    "aliases": [
+      "zafaran white surrati",
+      "alk-p-127",
+      "zafaran",
+      "white",
+      "surrati"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "MCB0073",
+    "name": "Zara Heart",
+    "fullName": "Zara Heart",
+    "brand": "Alkaff",
+    "aliases": [
+      "zara heart",
+      "mcb0073",
+      "zara",
+      "heart"
+    ],
+    "family": "Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-001",
+    "name": "Mykonos Marbella Extrait de Parfum",
+    "fullName": "Mykonos Marbella Extrait de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "mykonos marbella extrait de parfum",
+      "alk-l-001",
+      "mykonos",
+      "marbella",
+      "extrait"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "amalfi lemon",
+        "lavender"
+      ],
+      "heart": [
+        "clean musk",
+        "airy notes"
+      ],
+      "base": [
+        "white musk",
+        "cedar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 449000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-002",
+    "name": "Mykonos Sorrento Extrait de Parfum",
+    "fullName": "Mykonos Sorrento Extrait de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "mykonos sorrento extrait de parfum",
+      "alk-l-002",
+      "mykonos",
+      "sorrento",
+      "extrait"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "lemon"
+      ],
+      "heart": [
+        "neroli",
+        "jasmine"
+      ],
+      "base": [
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 449000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-003",
+    "name": "Mykonos Silent Whisper Extrait de Parfum",
+    "fullName": "Mykonos Silent Whisper Extrait de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "mykonos silent whisper extrait de parfum",
+      "alk-l-003",
+      "mykonos",
+      "silent",
+      "whisper",
+      "extrait"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "pear",
+        "bergamot"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "white musk",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-004",
+    "name": "Mykonos Matcha Latte Extrait de Parfum",
+    "fullName": "Mykonos Matcha Latte Extrait de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "mykonos matcha latte extrait de parfum",
+      "alk-l-004",
+      "mykonos",
+      "matcha",
+      "latte",
+      "extrait"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "matcha",
+        "bergamot"
+      ],
+      "heart": [
+        "vanilla",
+        "milk"
+      ],
+      "base": [
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-005",
+    "name": "Mykonos Black Opera Extrait de Parfum",
+    "fullName": "Mykonos Black Opera Extrait de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "mykonos black opera extrait de parfum",
+      "alk-l-005",
+      "mykonos",
+      "black",
+      "opera",
+      "extrait"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "saffron",
+        "bergamot"
+      ],
+      "heart": [
+        "oud",
+        "rose"
+      ],
+      "base": [
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-006",
+    "name": "Scarlett Extrait de Parfum Garden of Whisper 30ml",
+    "fullName": "Scarlett Extrait de Parfum Garden of Whisper 30ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "scarlett extrait de parfum garden of whisper 30ml",
+      "alk-l-006",
+      "scarlett",
+      "extrait",
+      "garden",
+      "whisper",
+      "30ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "pear"
+      ],
+      "heart": [
+        "jasmine",
+        "peony"
+      ],
+      "base": [
+        "musk",
+        "vanilla"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 60900,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-007",
+    "name": "Scarlett Extrait de Parfum Safa Ather 30ml",
+    "fullName": "Scarlett Extrait de Parfum Safa Ather 30ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "scarlett extrait de parfum safa ather 30ml",
+      "alk-l-007",
+      "scarlett",
+      "extrait",
+      "safa",
+      "ather",
+      "30ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "saffron",
+        "bergamot"
+      ],
+      "heart": [
+        "rose",
+        "jasmine"
+      ],
+      "base": [
+        "amber",
+        "oud",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-008",
+    "name": "Scarlett Extrait de Parfum Desert Lumina 30ml",
+    "fullName": "Scarlett Extrait de Parfum Desert Lumina 30ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "scarlett extrait de parfum desert lumina 30ml",
+      "alk-l-008",
+      "scarlett",
+      "extrait",
+      "desert",
+      "lumina",
+      "30ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "spices"
+      ],
+      "heart": [
+        "rose",
+        "jasmine"
+      ],
+      "base": [
+        "amber",
+        "sandalwood",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-009",
+    "name": "Scarlett Extrait de Parfum Sahara Mirage 30ml",
+    "fullName": "Scarlett Extrait de Parfum Sahara Mirage 30ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "scarlett extrait de parfum sahara mirage 30ml",
+      "alk-l-009",
+      "scarlett",
+      "extrait",
+      "sahara",
+      "mirage",
+      "30ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "cardamom"
+      ],
+      "heart": [
+        "rose",
+        "iris"
+      ],
+      "base": [
+        "amber",
+        "oud",
+        "vanilla"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-010",
+    "name": "HMNS Alpha Eau de Parfum 100ml",
+    "fullName": "HMNS Alpha Eau de Parfum 100ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "hmns alpha eau de parfum 100ml",
+      "alk-l-010",
+      "hmns",
+      "alpha",
+      "100ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "cardamom"
+      ],
+      "heart": [
+        "iris",
+        "cedar"
+      ],
+      "base": [
+        "sandalwood",
+        "tonka",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-011",
+    "name": "HMNS Farhampton Extrait de Parfum 100ml",
+    "fullName": "HMNS Farhampton Extrait de Parfum 100ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "hmns farhampton extrait de parfum 100ml",
+      "alk-l-011",
+      "hmns",
+      "farhampton",
+      "extrait",
+      "100ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "lemon"
+      ],
+      "heart": [
+        "lavender",
+        "geranium"
+      ],
+      "base": [
+        "cedar",
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 563343,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-012",
+    "name": "HMNS Melting Temptation Eau de Parfum",
+    "fullName": "HMNS Melting Temptation Eau de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "hmns melting temptation eau de parfum",
+      "alk-l-012",
+      "hmns",
+      "melting",
+      "temptation"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "caramel",
+        "bergamot"
+      ],
+      "heart": [
+        "vanilla orchid",
+        "jasmine"
+      ],
+      "base": [
+        "tonka",
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-013",
+    "name": "HMNS Unrosed Eau de Parfum",
+    "fullName": "HMNS Unrosed Eau de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "hmns unrosed eau de parfum",
+      "alk-l-013",
+      "hmns",
+      "unrosed"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "peach"
+      ],
+      "heart": [
+        "rose",
+        "jasmine"
+      ],
+      "base": [
+        "musk",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-014",
+    "name": "SAFF & Co EULALIE Extrait de Parfum",
+    "fullName": "SAFF & Co EULALIE Extrait de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "saff & co eulalie extrait de parfum",
+      "alk-l-014",
+      "saff",
+      "eulalie",
+      "extrait"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "pear",
+        "pink pepper"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "vanilla",
+        "musk",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 249000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-015",
+    "name": "SAFF & Co POSTOJNA Extrait de Parfum",
+    "fullName": "SAFF & Co POSTOJNA Extrait de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "saff & co postojna extrait de parfum",
+      "alk-l-015",
+      "saff",
+      "postojna",
+      "extrait"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "sea notes",
+        "jasmine"
+      ],
+      "base": [
+        "cedar",
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 269000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-016",
+    "name": "SAFF & Co ALENCINE Extrait de Parfum",
+    "fullName": "SAFF & Co ALENCINE Extrait de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "saff & co alencine extrait de parfum",
+      "alk-l-016",
+      "saff",
+      "alencine",
+      "extrait"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "peach",
+        "bergamot"
+      ],
+      "heart": [
+        "iris",
+        "jasmine"
+      ],
+      "base": [
+        "musk",
+        "sandalwood",
+        "vanilla"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 319000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-017",
+    "name": "SAFF & Co MECHLINE Extrait de Parfum",
+    "fullName": "SAFF & Co MECHLINE Extrait de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "saff & co mechline extrait de parfum",
+      "alk-l-017",
+      "saff",
+      "mechline",
+      "extrait"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "spices"
+      ],
+      "heart": [
+        "rose",
+        "violet"
+      ],
+      "base": [
+        "leather",
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 319000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-018",
+    "name": "Octarine Noctis Obscura Eau de Parfum 50ml",
+    "fullName": "Octarine Noctis Obscura Eau de Parfum 50ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "octarine noctis obscura eau de parfum 50ml",
+      "alk-l-018",
+      "octarine",
+      "noctis",
+      "obscura",
+      "50ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "pink pepper"
+      ],
+      "heart": [
+        "rose",
+        "jasmine"
+      ],
+      "base": [
+        "oud",
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 73800,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-019",
+    "name": "Octarine Sanctum Arcanum Eau de Parfum 50ml",
+    "fullName": "Octarine Sanctum Arcanum Eau de Parfum 50ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "octarine sanctum arcanum eau de parfum 50ml",
+      "alk-l-019",
+      "octarine",
+      "sanctum",
+      "arcanum",
+      "50ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "saffron",
+        "bergamot"
+      ],
+      "heart": [
+        "rose",
+        "jasmine"
+      ],
+      "base": [
+        "amber",
+        "sandalwood",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 73800,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-020",
+    "name": "Octarine Elixir One Eau de Parfum 50ml",
+    "fullName": "Octarine Elixir One Eau de Parfum 50ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "octarine elixir one eau de parfum 50ml",
+      "alk-l-020",
+      "octarine",
+      "elixir",
+      "50ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "lemon",
+        "bergamot"
+      ],
+      "heart": [
+        "lavender",
+        "geranium"
+      ],
+      "base": [
+        "cedar",
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 73800,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-021",
+    "name": "Octarine Elixir Homme Eau de Parfum 50ml",
+    "fullName": "Octarine Elixir Homme Eau de Parfum 50ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "octarine elixir homme eau de parfum 50ml",
+      "alk-l-021",
+      "octarine",
+      "elixir",
+      "homme",
+      "50ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "cardamom"
+      ],
+      "heart": [
+        "pepper",
+        "jasmine"
+      ],
+      "base": [
+        "leather",
+        "tonka",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 73800,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-022",
+    "name": "Octarine Boujee Fluff Eau de Parfum 50ml",
+    "fullName": "Octarine Boujee Fluff Eau de Parfum 50ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "octarine boujee fluff eau de parfum 50ml",
+      "alk-l-022",
+      "octarine",
+      "boujee",
+      "fluff",
+      "50ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "pear",
+        "raspberry"
+      ],
+      "heart": [
+        "jasmine",
+        "whipped cream"
+      ],
+      "base": [
+        "vanilla",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 73800,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-023",
+    "name": "Octarine Vanilla Laice Eau de Parfum 20ml",
+    "fullName": "Octarine Vanilla Laice Eau de Parfum 20ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "octarine vanilla laice eau de parfum 20ml",
+      "alk-l-023",
+      "octarine",
+      "vanilla",
+      "laice",
+      "20ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "whipped cream",
+        "vanilla"
+      ],
+      "heart": [
+        "musk",
+        "floral notes"
+      ],
+      "base": [
+        "woody notes"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 29900,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-024",
+    "name": "Macbrame Bibit Parfum Konsentrat (900+ aroma, B2B)",
+    "fullName": "Macbrame Bibit Parfum Konsentrat (900+ aroma, B2B)",
+    "brand": "Alkaff",
+    "aliases": [
+      "macbrame bibit parfum konsentrat (900+ aroma, b2b)",
+      "alk-l-024",
+      "macbrame",
+      "bibit",
+      "konsentrat",
+      "aroma"
+    ],
+    "family": "Bahan Baku / Bibit Parfum",
+    "notes": {
+      "top": [
+        "bergamot",
+        "citrus"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "woody"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-025",
+    "name": "Morris Eau de Parfum Frosted Edition Rose Vanilla 100ml",
+    "fullName": "Morris Eau de Parfum Frosted Edition Rose Vanilla 100ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "morris eau de parfum frosted edition rose vanilla 100ml",
+      "alk-l-025",
+      "morris",
+      "frosted",
+      "edition",
+      "rose",
+      "vanilla",
+      "100ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "pear"
+      ],
+      "heart": [
+        "rose",
+        "vanilla orchid"
+      ],
+      "base": [
+        "musk",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 50000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-026",
+    "name": "Morris Eau de Parfum Frosted Edition Eternal Glacier 100ml",
+    "fullName": "Morris Eau de Parfum Frosted Edition Eternal Glacier 100ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "morris eau de parfum frosted edition eternal glacier 100ml",
+      "alk-l-026",
+      "morris",
+      "frosted",
+      "edition",
+      "eternal",
+      "glacier",
+      "100ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "lemon"
+      ],
+      "heart": [
+        "jasmine",
+        "sea notes"
+      ],
+      "base": [
+        "musk",
+        "cedar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 50000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-027",
+    "name": "Morris Eau de Parfum Black Edition Woody 100ml",
+    "fullName": "Morris Eau de Parfum Black Edition Woody 100ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "morris eau de parfum black edition woody 100ml",
+      "alk-l-027",
+      "morris",
+      "black",
+      "edition",
+      "woody",
+      "100ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "pepper"
+      ],
+      "heart": [
+        "cedar",
+        "jasmine"
+      ],
+      "base": [
+        "sandalwood",
+        "amber",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 52500,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-028",
+    "name": "Morris Parfum Travel Edition 100ml - Paris",
+    "fullName": "Morris Parfum Travel Edition 100ml - Paris",
+    "brand": "Alkaff",
+    "aliases": [
+      "morris parfum travel edition 100ml - paris",
+      "alk-l-028",
+      "morris",
+      "travel",
+      "edition",
+      "100ml",
+      "paris"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "peach"
+      ],
+      "heart": [
+        "rose",
+        "jasmine"
+      ],
+      "base": [
+        "patchouli",
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-029",
+    "name": "Morris Teen EDP Infinite Space 50ml",
+    "fullName": "Morris Teen EDP Infinite Space 50ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "morris teen edp infinite space 50ml",
+      "alk-l-029",
+      "morris",
+      "teen",
+      "infinite",
+      "space",
+      "50ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "apple"
+      ],
+      "heart": [
+        "jasmine",
+        "freesia"
+      ],
+      "base": [
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 28500,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-030",
+    "name": "Velixir Panacea Extrait de Parfum",
+    "fullName": "Velixir Panacea Extrait de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "velixir panacea extrait de parfum",
+      "alk-l-030",
+      "velixir",
+      "panacea",
+      "extrait"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "saffron"
+      ],
+      "heart": [
+        "rose",
+        "vanilla"
+      ],
+      "base": [
+        "amber",
+        "musk",
+        "oud"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-031",
+    "name": "Velixir Comus Extrait de Parfum",
+    "fullName": "Velixir Comus Extrait de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "velixir comus extrait de parfum",
+      "alk-l-031",
+      "velixir",
+      "comus",
+      "extrait"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "cardamom"
+      ],
+      "heart": [
+        "oud",
+        "rose"
+      ],
+      "base": [
+        "sandalwood",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-032",
+    "name": "Velixir Harmonia Eau de Parfum",
+    "fullName": "Velixir Harmonia Eau de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "velixir harmonia eau de parfum",
+      "alk-l-032",
+      "velixir",
+      "harmonia"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "pear",
+        "bergamot"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "amber",
+        "musk",
+        "vanilla"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-033",
+    "name": "Velixir Ares Eau de Parfum",
+    "fullName": "Velixir Ares Eau de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "velixir ares eau de parfum",
+      "alk-l-033",
+      "velixir",
+      "ares"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "lemon",
+        "pink pepper"
+      ],
+      "heart": [
+        "cardamom",
+        "jasmine"
+      ],
+      "base": [
+        "cedar",
+        "leather",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-034",
+    "name": "Velixir Aphrodite Eau de Parfum",
+    "fullName": "Velixir Aphrodite Eau de Parfum",
+    "brand": "Alkaff",
+    "aliases": [
+      "velixir aphrodite eau de parfum",
+      "alk-l-034",
+      "velixir",
+      "aphrodite"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "peach",
+        "raspberry"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "vanilla"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-035",
+    "name": "Fres & Natural EDT Ocean Secrets 100ml",
+    "fullName": "Fres & Natural EDT Ocean Secrets 100ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "fres & natural edt ocean secrets 100ml",
+      "alk-l-035",
+      "fres",
+      "natural",
+      "ocean",
+      "secrets",
+      "100ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "leafy green",
+        "green",
+        "plum",
+        "peach"
+      ],
+      "heart": [
+        "rosewood",
+        "jasmine"
+      ],
+      "base": [
+        "heliotrope",
+        "amber",
+        "sandalwood",
+        "vanilla",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 27900,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-036",
+    "name": "Fres & Natural EDT Fairy Feathers 100ml",
+    "fullName": "Fres & Natural EDT Fairy Feathers 100ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "fres & natural edt fairy feathers 100ml",
+      "alk-l-036",
+      "fres",
+      "natural",
+      "fairy",
+      "feathers",
+      "100ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "pear"
+      ],
+      "heart": [
+        "jasmine",
+        "lily"
+      ],
+      "base": [
+        "musk",
+        "vanilla",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 28000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-037",
+    "name": "Fres & Natural Cologne Viva La Fresh 100ml",
+    "fullName": "Fres & Natural Cologne Viva La Fresh 100ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "fres & natural cologne viva la fresh 100ml",
+      "alk-l-037",
+      "fres",
+      "natural",
+      "cologne",
+      "viva",
+      "fresh",
+      "100ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "lemon",
+        "bergamot"
+      ],
+      "heart": [
+        "jasmine",
+        "green notes"
+      ],
+      "base": [
+        "musk",
+        "cedar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 12500,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-038",
+    "name": "Fres & Natural BT21 Yellow In Luv 100ml",
+    "fullName": "Fres & Natural BT21 Yellow In Luv 100ml",
+    "brand": "Alkaff",
+    "aliases": [
+      "fres & natural bt21 yellow in luv 100ml",
+      "alk-l-038",
+      "fres",
+      "natural",
+      "bt21",
+      "yellow",
+      "100ml"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "peach",
+        "apple"
+      ],
+      "heart": [
+        "jasmine",
+        "freesia"
+      ],
+      "base": [
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 11900,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-039",
+    "name": "Fres & Natural Dessert Collection Pink Cupcake",
+    "fullName": "Fres & Natural Dessert Collection Pink Cupcake",
+    "brand": "Alkaff",
+    "aliases": [
+      "fres & natural dessert collection pink cupcake",
+      "alk-l-039",
+      "fres",
+      "natural",
+      "dessert",
+      "collection",
+      "pink",
+      "cupcake"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "vanilla",
+        "juicy fruits"
+      ],
+      "heart": [
+        "cream",
+        "jasmine"
+      ],
+      "base": [
+        "vanilla",
+        "musk",
+        "sugar"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": null,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-040",
+    "name": "Evangeline Premium EDP Baby Powder",
+    "fullName": "Evangeline Premium EDP Baby Powder",
+    "brand": "Alkaff",
+    "aliases": [
+      "evangeline premium edp baby powder",
+      "alk-l-040",
+      "evangeline",
+      "premium",
+      "baby",
+      "powder"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "bergamot",
+        "peach"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "white musk",
+        "vanilla",
+        "sandalwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 35000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-041",
+    "name": "Evangeline Premium EDP Bakkarat",
+    "fullName": "Evangeline Premium EDP Bakkarat",
+    "brand": "Alkaff",
+    "aliases": [
+      "evangeline premium edp bakkarat",
+      "alk-l-041",
+      "evangeline",
+      "premium",
+      "bakkarat"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "saffron",
+        "bergamot"
+      ],
+      "heart": [
+        "jasmine",
+        "caramel"
+      ],
+      "base": [
+        "amber",
+        "fir",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 35000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-042",
+    "name": "Evangeline Premium EDP Black Opi",
+    "fullName": "Evangeline Premium EDP Black Opi",
+    "brand": "Alkaff",
+    "aliases": [
+      "evangeline premium edp black opi",
+      "alk-l-042",
+      "evangeline",
+      "premium",
+      "black"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "pear",
+        "pink pepper"
+      ],
+      "heart": [
+        "coffee",
+        "jasmine"
+      ],
+      "base": [
+        "vanilla",
+        "patchouli",
+        "musk"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 35000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-043",
+    "name": "Evangeline Premium EDP Creamy Butter",
+    "fullName": "Evangeline Premium EDP Creamy Butter",
+    "brand": "Alkaff",
+    "aliases": [
+      "evangeline premium edp creamy butter",
+      "alk-l-043",
+      "evangeline",
+      "premium",
+      "creamy",
+      "butter"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "vanilla",
+        "bergamot"
+      ],
+      "heart": [
+        "butter",
+        "jasmine"
+      ],
+      "base": [
+        "vanilla",
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 35000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-044",
+    "name": "Evangeline Premium EDP Flirt",
+    "fullName": "Evangeline Premium EDP Flirt",
+    "brand": "Alkaff",
+    "aliases": [
+      "evangeline premium edp flirt",
+      "alk-l-044",
+      "evangeline",
+      "premium",
+      "flirt"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "peach",
+        "raspberry"
+      ],
+      "heart": [
+        "jasmine",
+        "rose"
+      ],
+      "base": [
+        "musk",
+        "vanilla"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 35000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-045",
+    "name": "Evangeline Premium EDP French Pear",
+    "fullName": "Evangeline Premium EDP French Pear",
+    "brand": "Alkaff",
+    "aliases": [
+      "evangeline premium edp french pear",
+      "alk-l-045",
+      "evangeline",
+      "premium",
+      "french",
+      "pear"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "pear",
+        "bergamot"
+      ],
+      "heart": [
+        "jasmine",
+        "caramel"
+      ],
+      "base": [
+        "vanilla",
+        "musk",
+        "amber"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 35000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  },
+  {
+    "id": "ALK-L-046",
+    "name": "Evangeline Premium EDP Sea Salt",
+    "fullName": "Evangeline Premium EDP Sea Salt",
+    "brand": "Alkaff",
+    "aliases": [
+      "evangeline premium edp sea salt",
+      "alk-l-046",
+      "evangeline",
+      "premium",
+      "salt"
+    ],
+    "family": "Parfum / Lokal Indonesia",
+    "notes": {
+      "top": [
+        "sea salt",
+        "bergamot"
+      ],
+      "heart": [
+        "jasmine",
+        "water lily"
+      ],
+      "base": [
+        "musk",
+        "amber",
+        "driftwood"
+      ]
+    },
+    "variants": [
+      "EDT",
+      "EDP",
+      "EXTRAIT"
+    ],
+    "price": 35000,
+    "color": "#b6a58b",
+    "liquid": "#584e40",
+    "accent": "#e2d6c0",
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+  }
+]

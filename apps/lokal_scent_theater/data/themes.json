@@ -1,0 +1,102 @@
+[
+  {
+    "keyword": "kopi dingin",
+    "aliases": ["kopi", "coffee", "kopi dingin", "hujan"],
+    "theme": "Kopi & Gourmand",
+    "cta": "COFFEE",
+    "family": "Gourmand",
+    "notes": "vanilla · coffee · tonka",
+    "products": ["ALK-L-004", "ALK-L-023", "ALK-L-043"],
+    "caveat": "Tidak ada klaim menghangatkan tubuh."
+  },
+  {
+    "keyword": "kantor",
+    "aliases": ["kantor", "office", "rapi", "kerja"],
+    "theme": "Parfum Kantor Ringan",
+    "cta": "OFFICE",
+    "family": "Musk & Powdery",
+    "notes": "white musk · iris · lavender",
+    "products": ["ALK-L-001", "ALK-L-003", "ALK-L-040"],
+    "caveat": "Jangan klaim bebas alergi."
+  },
+  {
+    "keyword": "segar",
+    "aliases": ["segar", "fresh", "bersih", "mandi"],
+    "theme": "Parfum Setelah Mandi",
+    "cta": "FRESH",
+    "family": "Musk & Powdery",
+    "notes": "white musk · marine · cream",
+    "products": ["ALK-L-040", "ALK-L-001", "ALK-L-046"],
+    "caveat": "Hindari klaim medis."
+  },
+  {
+    "keyword": "marbella",
+    "aliases": ["marbella", "liburan", "pantai", "beach"],
+    "theme": "Marbella Air Laut",
+    "cta": "MARBELLA",
+    "family": "Aquatik / Laut",
+    "notes": "marine · bergamot · lavender",
+    "products": ["ALK-L-001", "ALK-L-015", "ALK-L-035"],
+    "caveat": "Pakai notes sesuai sumber resmi bila tersedia."
+  },
+  {
+    "keyword": "malam",
+    "aliases": ["malam", "night", "formal", "acara"],
+    "theme": "Wangi Malam Formal",
+    "cta": "NIGHT",
+    "family": "Amber / Oriental",
+    "notes": "amber · saffron · vanilla",
+    "products": ["ALK-L-005", "ALK-L-030", "ALK-L-041"],
+    "caveat": "Klaim premium harus sesuai harga dan stok."
+  },
+  {
+    "keyword": "hadiah",
+    "aliases": ["hadiah", "gift", "pasangan", "kado"],
+    "theme": "Hadiah untuk Pasangan",
+    "cta": "GIFT",
+    "family": "Floral Putih",
+    "notes": "rose · jasmine · vanilla",
+    "products": ["ALK-L-014", "ALK-L-034", "ALK-L-025"],
+    "caveat": "Cek stok dan harga sebelum promosi."
+  },
+  {
+    "keyword": "pria urban",
+    "aliases": ["urban", "pria", "jaket", "kulit"],
+    "theme": "Parfum Pria Urban",
+    "cta": "URBAN",
+    "family": "Spicy Leather",
+    "notes": "pink pepper · leather · tonka",
+    "products": ["ALK-L-020", "ALK-L-027", "ALK-L-016"],
+    "caveat": "Hindari stereotip gender berlebih."
+  },
+  {
+    "keyword": "attar",
+    "aliases": ["attar", "oud", "tradisional"],
+    "theme": "Parfum Attar & Oud",
+    "cta": "ATTAR",
+    "family": "Attar & Oud",
+    "notes": "oud · amber · rose",
+    "products": ["ALK-L-018", "ALK-L-005", "ALK-L-030"],
+    "caveat": "Jangan klaim kehalalan tanpa sertifikasi."
+  },
+  {
+    "keyword": "racik",
+    "aliases": ["racik", "bibit", "workshop", "hobby"],
+    "theme": "Bibit Racik Sendiri",
+    "cta": "RACIK",
+    "family": "Bibit / Konsentrat",
+    "notes": "bergamot · musk · amber",
+    "products": ["ALK-L-030", "ALK-L-002", "ALK-L-016"],
+    "caveat": "Sertakan petunjuk dilusi dan keamanan."
+  },
+  {
+    "keyword": "fruity",
+    "aliases": ["fruity", "buah", "manis buah", "cerah"],
+    "theme": "Parfum Buah Cerah",
+    "cta": "FRUITY",
+    "family": "Fruity",
+    "notes": "pear · peach · raspberry",
+    "products": ["ALK-L-034", "ALK-L-014", "ALK-L-043"],
+    "caveat": "Manis bukan berarti manis gula; jelaskan notes."
+  }
+]

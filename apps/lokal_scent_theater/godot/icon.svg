@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="26" fill="#0a1216"/>
+  <path d="M46 26h36v12H46z" fill="#d8ae6a"/>
+  <rect x="40" y="38" width="48" height="70" rx="10" fill="#9fd7e2" opacity="0.85"/>
+  <rect x="45" y="62" width="38" height="40" rx="6" fill="#14566a"/>
+  <text x="64" y="92" font-family="Arial" font-size="22" font-weight="bold" text-anchor="middle" fill="#e8c98a">L</text>
+</svg>

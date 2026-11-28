@@ -6,7 +6,7 @@ Repo publik `muhjadkaf/toko-alkaf` ini mengumpulkan tiga hal:
 2. **Katalog parfum Odoo** hasil olahan nota toko dan riset parfum lokal Indonesia, beserta skrip pembuatnya.
 3. **Rencana operasional dan teknis**, terutama dokumentasi interaksi TikTok LIVE dan rencana perbaikan Suite Odoo Namlah.
 
-Seluruh tulisan menggunakan bahasa Indonesia. Dokumen, data, addon Odoo, skeleton layanan LIVE, dan web app Flutter sudah tersedia. Modul `alkaff_catalog` serta 164 produk katalog sudah terpasang di database **`nml`**, dan web app theater sudah dipublish di `https://alkaff.lokal.or.id` untuk OBS screen-share. **Belum ada integrasi ke API TikTok** dan tidak ada auto-DM. Rencana bertahapnya ada di [`ROADMAP.md`](ROADMAP.md).
+Seluruh tulisan menggunakan bahasa Indonesia. Dokumen, data, addon Odoo, skeleton layanan LIVE, dan web app Flutter sudah tersedia. Modul `alkaff_catalog` serta 164 produk katalog sudah terpasang di database **`nml`**. Host `https://alkaff.lokal.or.id` / `https://alkaf.lokal.or.id` menyajikan **engine Three.js bersama** (`apps/lokal_scent_theater`) untuk OBS screen-share; web app Flutter tersedia sebagai **Live Console** di `https://app.lokal.or.id`. **Belum ada integrasi ke API TikTok** dan tidak ada auto-DM. Rencana bertahapnya ada di [`ROADMAP.md`](ROADMAP.md).
 
 ## Status fondasi
 
@@ -16,7 +16,8 @@ Seluruh tulisan menggunakan bahasa Indonesia. Dokumen, data, addon Odoo, skeleto
 | `data/katalog-alkaff-odoo/` | XLSX, CSV siap import Odoo, README katalog, dan `tambah_parfum_lokal.py` sudah disalin |
 | `data/pengetahuan-parfum/` | Basis pengetahuan turunan: 14 keluarga, 135 notes, 78 deskriptor, 56 accord, 40 tema, 70 frasa sensorik, 18 pagar klaim |
 | `odoo/addons/alkaff_catalog/` | Addon Odoo 20: kategori, field aroma/notes, log, wizard import CSV, dan API baca-saja; sudah di-install di `nml` |
-| `webapp/alkaff_scent_lab/` | Flutter Web Clean Lab dengan dunia pabrik maklon “Alkaff Maklon Hall”, narasi audio, dan bus kontrol; dipublish di `alkaf.lokal.or.id` / `alkaff.lokal.or.id` |
+| `odoo/addons/alkaff_custom_request/` | Addon Odoo 20 terpisah untuk draft custom/rebrand; tanpa harga/supplier/publish otomatis; sudah di-install hanya di `nml` |
+| `webapp/alkaff_scent_lab/` | Sumber Flutter Web Clean Lab (dunia pabrik maklon “Alkaff Maklon Hall”, narasi audio, bus kontrol, panel reward legacy); dipakai sebagai Live Console di `app.lokal.or.id`, **bukan** yang disajikan di host theater |
 | `services/live-bridge/` | Skeleton Python stdlib: normalisasi event, state machine, dedupe, dan overlay lokal (34 tes lulus) |
 | Interaksi TikTok LIVE | Punya rencana teknis + skeleton lokal; **belum terhubung ke API TikTok**, tanpa auto-DM |
 | Katalog parfum | 164 produk di sheet `IMPORT_odoo`; 42 `Sales Price` terisi dan 122 sengaja dikosongkan |
@@ -32,7 +33,7 @@ Angka di atas bersumber dari [`data/katalog-alkaff-odoo/README.md`](data/katalog
 | `docs/` | Dokumentasi LIVE TikTok, arsitektur, rencana perbaikan Odoo Namlah, dan catatan riset Biharul Anwar |
 | `data/` | Data katalog parfum untuk Odoo, termasuk file XLSX/CSV dan skrip pembuatnya; lihat [`data/pengetahuan-parfum/README.md`](data/pengetahuan-parfum/README.md) untuk kosakata, resep, dan tema layanan |
 | `odoo/` | Addon Odoo untuk operasional toko; lihat [`odoo/addons/alkaff_catalog/README.md`](odoo/addons/alkaff_catalog/README.md) |
-| `webapp/` | Aplikasi Flutter Web untuk OBS screen-share; lihat [`webapp/alkaff_scent_lab/README.md`](webapp/alkaff_scent_lab/README.md) |
+| `webapp/` | Sumber aplikasi Flutter Web Live Console di `app.lokal.or.id`; lihat [`webapp/alkaff_scent_lab/README.md`](webapp/alkaff_scent_lab/README.md) |
 | `services/` | Layanan pendukung; lihat [`services/live-bridge/README.md`](services/live-bridge/README.md). Quotation/DM gateway masih rencana, bukan kode |
 
 Isi `docs/`:
@@ -104,17 +105,25 @@ Dua demo visual mandiri juga tersedia:
 - [`services/live-bridge/overlay-demo/`](services/live-bridge/overlay-demo/) — Dark Emerald Atelier.
 - [`services/live-bridge/overlay-demo-clean-lab/`](services/live-bridge/overlay-demo-clean-lab/) — **Virtual Clean Lab / Interactive Scent Theater**: lima babak sinematik 20 detik per klien, mode `full` atau `split` (40% atas untuk kamera host), kabut, lens flare, SFX sintesis, kasta botol, easter egg, dan recap lima merek. Teks hanya menempel pada objek fisik (layar monitor, label botol/vial, plakat meja, panel mesin); tidak ada teks mengambang. Buka `preview.html` untuk pratinjau, atau `index.html?obs=1` untuk OBS.
 
-### 5. Memakai web app Flutter untuk OBS
+### 5. Memakai theater bersama untuk OBS
 
-Buka `https://alkaff.lokal.or.id/?controls=1&keyword=kopi%20dingin` saat menyiapkan host, lalu
-`https://alkaff.lokal.or.id/?keyword=kopi%20dingin` saat LIVE. Aplikasi mengambil tema dan produk
-langsung dari `/alkaff/api/recommendations` di Odoo `nml`; hasil build Flutter tidak di-commit.
-Theater menampilkan **Alkaff Maklon Hall**, visualisasi pabrik maklon skala besar berupa lima plate
+Buka `https://alkaf.lokal.or.id/?brand=alkaff&controls=1&keyword=kopi` (alias
+`https://alkaff.lokal.or.id/...`) saat menyiapkan host, lalu URL tanpa `controls=1`
+saat LIVE. Host ini menyajikan **engine Three.js bersama** dari
+`apps/lokal_scent_theater/dist`, bukan web app Flutter. Flutter Live Console ada
+di `https://app.lokal.or.id` (Beranda → Kurasi → **Live Console**); hasil build
+Flutter tidak di-commit.
+Deskripsi visual **Alkaff Maklon Hall** berikut mengikuti build Flutter lama (legacy); engine
+Three.js bersama memakai panggung 3D sendiri — lihat
+[`apps/lokal_scent_theater/README.md`](../apps/lokal_scent_theater/README.md). Build lama
+menampilkan pabrik maklon skala besar berupa lima plate
 CG + parallax: penerimaan bahan, pencampuran, QC, dan finishing. Ruangnya memakai tekstur nyata
 (dinding beton, lantai epoksi, stainless brushed, kayu hangat), rak botol kaca amber, tangki
 berjaket, drum, pipa/gauge, meja QC dengan vial/pipet/suntikan realistik, dan conveyor—bukan garis
 atau kotak generik. Teks hanya menempel pada benda fisik, tanpa sosok manusia, dan narasi disiarkan
-sebagai audio bahasa Indonesia tanpa subtitle. Rujukan visual multi-agen (butik parfum, peralatan
+sebagai audio bahasa Indonesia tanpa subtitle. Konsol Sarang Semut bisa memilih tiga mode presenter:
+`host` (CG jadi latar, mic host dari OBS), `robot` (operator menyuruh robot bicara/bergerak), atau
+`autopilot` (robot mengikuti script lima adegan). Rujukan visual multi-agen (butik parfum, peralatan
 maklon, lisensi foto) tercatat di
 [`webapp/alkaff_scent_lab/docs/REFERENSI-VISUAL.md`](webapp/alkaff_scent_lab/docs/REFERENSI-VISUAL.md);
 foto internet hanya dipakai sebagai referensi, bukan disalin ke repo.
@@ -125,13 +134,23 @@ Plate dan narasi bisa dibuat ulang dengan `tools/generate_world_plates.py`,
 tablet Opera maupun PC otomatis mengambil versi baru tanpa hard refresh.
 
 Di OBS cukup pakai **Window Capture** pada jendela browser. Opsi `?mode=split` menyediakan zona
-kamera host di 40% atas. Menu **Alkaff Live Console** di superapp `https://app.lokal.or.id`
+kamera host di 40% atas. Menu **Live Console** di superapp `https://app.lokal.or.id`
 menyediakan chat simulasi dan tombol sutradara adegan lewat bus kontrol bersama,
-tanpa iframe; theater dibuka terpisah di `https://alkaf.lokal.or.id` (alias
+dengan pemilih tema **ALKAFF** dan **SCENT**, tanpa iframe; theater dibuka terpisah di
+`https://alkaf.lokal.or.id` (alias
 `https://alkaff.lokal.or.id`) dengan channel yang sama. Perintah manual menghentikan
 auto-sequence sampai host menekan `Auto` atau mengubah keyword.
 Detail build, query string, generator aset, protokol pesan, dan pagar klaim ada di
 [`webapp/alkaff_scent_lab/README.md`](webapp/alkaff_scent_lab/README.md).
+
+Alur reward (legacy, **butuh backend**; backend/addon belum ada di repo dan endpoint
+belum terverifikasi) — poin → QR `/a/<token>` → produk allowlist → draft admin —
+dijelaskan di
+[`docs/ALKAFF-REWARD-QR-DRAFT.md`](docs/ALKAFF-REWARD-QR-DRAFT.md). QR memakai
+token opaque TTL 24 jam, replay maksimal 2, bisa dicabut, dan tidak memakai
+`/q/<kode>`. `custom_draft` tidak punya QR, harga, atau janji produk jadi; nama
+penonton hanya dipakai sebagai label setelah opt-in dan approval admin.
+Token admin hanya dari environment `NAMLAH_WEB_ADMIN_TOKEN`, bukan repo.
 
 Sebelum produksi, tetap ikuti dokumentasi LIVE: endpoint `/internal/*` wajib dilindungi, token disimpan di secret manager, dan uji memakai akun TikTok uji dengan moderator manual.
 

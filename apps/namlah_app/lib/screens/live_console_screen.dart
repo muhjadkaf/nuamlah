@@ -2,35 +2,87 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme.dart';
 
-/// Konsol manual sutradara untuk Alkaff Scent Theater.
+/// Konsol sutradara Live Console untuk dua tema: ALKAFF dan SCENT.
 ///
-/// TIDAK memakai iframe/pratinjau. Perintah dikirim ke bus kontrol bersama
-/// lewat `/alkaff/control`, lalu theater yang dibuka di perangkat lain
-/// (mis. `https://alkaf.lokal.or.id/?channel=live`) melakukan polling.
+/// TIDAK memakai iframe/pratinjau. Perintah dikirim ke bus kontrol tema
+/// (`/alkaff/control` atau `/scent/control` lewat proxy same-origin), lalu
+/// theater yang dibuka di perangkat lain melakukan polling.
 ///
 /// Ini SIMULASI: bukan API TikTok, tidak ada auto-DM, dan CTA tetap
 /// dimulai dari penonton.
-class AlkaffLiveConsoleScreen extends StatefulWidget {
-  const AlkaffLiveConsoleScreen({super.key});
+enum LiveConsoleTheme { alkaff, scent }
 
-  @override
-  State<AlkaffLiveConsoleScreen> createState() => _AlkaffLiveConsoleScreenState();
+class LiveConsoleConfig {
+  const LiveConsoleConfig({
+    required this.id,
+    required this.label,
+    required this.theaterBase,
+    required this.controlBase,
+    required this.source,
+    required this.keywords,
+    required this.defaultComment,
+    required this.rewardEnabled,
+  });
+
+  final String id;
+  final String label;
+  final String theaterBase;
+  final String controlBase;
+  final String source;
+  final List<String> keywords;
+  final String defaultComment;
+  final bool rewardEnabled;
+
+  String get statePath => '$controlBase/state';
 }
 
-class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
-  static const String _source = 'namlah-alkaff-console';
-  static const String _theaterBase = 'https://alkaf.lokal.or.id';
+const Map<LiveConsoleTheme, LiveConsoleConfig> kLiveConsoleThemes = {
+  LiveConsoleTheme.alkaff: LiveConsoleConfig(
+    id: 'alkaff',
+    label: 'ALKAFF',
+    theaterBase: 'https://alkaf.lokal.or.id',
+    controlBase: '/alkaff/control',
+    source: 'namlah-alkaff-console',
+    keywords: ['kopi', 'vanilla', 'marbella', 'office', 'attar', 'floral', 'gift', 'oud'],
+    defaultComment: 'kopi',
+    rewardEnabled: true,
+  ),
+  LiveConsoleTheme.scent: LiveConsoleConfig(
+    id: 'lokal',
+    label: 'SCENT',
+    theaterBase: 'https://scent.lokal.or.id',
+    controlBase: '/scent/control',
+    source: 'lokal-live-console',
+    keywords: ['kopi dingin', 'marbella', 'office', 'hadiah', 'attar', 'urban', 'fruity'],
+    defaultComment: 'kopi dingin',
+    rewardEnabled: false,
+  ),
+};
+
+class LiveConsoleScreen extends StatefulWidget {
+  const LiveConsoleScreen({super.key, this.initialTheme = LiveConsoleTheme.alkaff});
+
+  final LiveConsoleTheme initialTheme;
+
+  @override
+  State<LiveConsoleScreen> createState() => _LiveConsoleScreenState();
+}
+
+class _LiveConsoleScreenState extends State<LiveConsoleScreen> {
   static const List<String> _scenes = ['boot', 'scan', 'mix', 'analyze', 'result'];
+  static const List<int> _coinTiers = [1, 2, 5, 10, 20];
 
   late final Dio _dio;
   Timer? _stateTimer;
 
+  late LiveConsoleTheme _activeTheme;
   final _channelController = TextEditingController(text: 'live');
   final _username = TextEditingController(text: 'viewer_demo');
-  final _comment = TextEditingController(text: 'kopi dingin');
+  final _comment = TextEditingController();
   final _speakText = TextEditingController();
 
   // Panel reward + decision engine.
@@ -47,6 +99,8 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   String _theme = '—';
   String _cta = '—';
   int _products = 0;
+  String _quoteUrl = '';
+  String _variant = 'EDT';
   bool _split = false;
   String _presenterMode = 'autopilot';
   String _robotAction = 'idle';
@@ -74,6 +128,9 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   @override
   void initState() {
     super.initState();
+    _activeTheme = widget.initialTheme;
+    _comment.text = _config.defaultComment;
+    _rewardKeyword.text = _config.defaultComment;
     _dio = Dio(BaseOptions(
       baseUrl: '',
       connectTimeout: const Duration(seconds: 10),
@@ -106,20 +163,24 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   Future<void> _pollState() async {
     try {
       final response = await _dio.get(
-        '/alkaff/control/state',
+        _statePath,
         queryParameters: {'channel': _channel},
       );
       if (!mounted) return;
       final data = response.data;
       if (data is! Map) return;
-      final state = data['state'];
-      if (state is! Map) return;
+      // Bus ALKAFF membungkus state di `state`; bus SCENT mengembalikan
+      // field state langsung di top-level. Terima keduanya supaya pemilih tema
+      // memakai satu konsol.
+      final wrapped = data['state'];
+      final state = wrapped is Map ? wrapped : data;
       setState(() {
         _scene = '${state['scene'] ?? 'boot'}';
         _status = '${state['status'] ?? ''}';
         _theme = '${state['theme'] ?? '—'}';
         _cta = '${state['cta'] ?? '—'}';
         _products = state['products'] is int ? state['products'] as int : 0;
+        _quoteUrl = '${state['quoteUrl'] ?? ''}';
         _split = state['split'] is bool ? state['split'] as bool : false;
         final mode = '${state['presenterMode'] ?? 'autopilot'}';
         if (['host', 'robot', 'autopilot'].contains(mode)) _presenterMode = mode;
@@ -138,7 +199,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   Future<void> _send(String command, [Map<String, dynamic> payload = const {}]) async {
     try {
       await _dio.post(
-        '/alkaff/control',
+        _controlPath,
         data: {
           'source': _source,
           'channel': _channel,
@@ -173,6 +234,26 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     _submitComment();
   }
 
+  /// Pilihan 1/2/3 mengikuti state machine teater 3D (WaitingChoice → Mixing).
+  void _sendChoice(int choice) {
+    final user = _username.text.trim().isEmpty ? 'viewer_demo' : _username.text.trim();
+    final clock = DateTime.now().toString().split(' ').last.substring(0, 8);
+    setState(() {
+      _chat.insert(0, _ChatLine(user, '$choice', clock));
+      if (_chat.length > 20) _chat.removeLast();
+    });
+    _send('chat', {'username': user, 'comment': '$choice'});
+  }
+
+  Future<void> _copyQuoteKeyword() async {
+    final keyword = "DM ${_cta == '—' ? 'QUOTE' : _cta}";
+    await Clipboard.setData(ClipboardData(text: keyword));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Tersalin: $keyword — viewer yang memulai DM')),
+    );
+  }
+
   void _applyChannel(String value) {
     final next = value.trim().isEmpty ? 'live' : value.trim();
     setState(() {
@@ -183,6 +264,10 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   }
 
   Future<void> _loadAllowlist() async {
+    if (!_rewardEnabled) {
+      _allowlist = {'products': {}, 'themes': []};
+      return;
+    }
     try {
       final response = await _dio.get('/alkaff/reward/allowlist');
       final data = response.data;
@@ -363,12 +448,38 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     return themes.map((item) => '$item').toList();
   }
 
-  String get _theaterUrl => '$_theaterBase/?controls=0&channel=${Uri.encodeComponent(_channel)}';
+  LiveConsoleConfig get _config => kLiveConsoleThemes[_activeTheme]!;
+  String get _source => _config.source;
+  String get _controlPath => _config.controlBase;
+  String get _statePath => _config.statePath;
+  List<String> get _scentKeywords => _config.keywords;
+  bool get _rewardEnabled => _config.rewardEnabled;
+
+  String get _theaterUrl =>
+      '${_config.theaterBase}/?brand=${_config.id}&controls=0'
+      '&channel=${Uri.encodeComponent(_channel)}';
+
+  void _switchTheme(LiveConsoleTheme theme) {
+    if (_activeTheme == theme) return;
+    setState(() {
+      _activeTheme = theme;
+      _comment.text = _config.defaultComment;
+      _rewardKeyword.text = _config.defaultComment;
+      _quoteUrl = '';
+      _decision = null;
+      _decisionError = null;
+      _rewardId = '';
+      _rewardStatus = '';
+      _rewardDecision = '';
+    });
+    _pollState();
+    if (_rewardEnabled) _loadAllowlist();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Alkaff Live Console')),
+      appBar: AppBar(title: Text('Live Console · ${_config.label}')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(18),
         child: Center(
@@ -377,6 +488,21 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                _sectionTitle('TEMA LIVE'),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    for (final theme in LiveConsoleTheme.values)
+                      ChoiceChip(
+                        label: Text(kLiveConsoleThemes[theme]!.label,
+                            style: const TextStyle(fontSize: 11)),
+                        selected: _activeTheme == theme,
+                        onSelected: (_) => _switchTheme(theme),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
                 _sectionTitle('KANAL BERSAMA'),
                 const SizedBox(height: 8),
                 TextField(
@@ -415,9 +541,15 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                 const SizedBox(height: 8),
                 _statusCard(),
                 const SizedBox(height: 16),
-                _sectionTitle('REWARD → PRODUK / DRAFT CUSTOM'),
+                _sectionTitle('ALUR 3D · RESEP & QUOTATION'),
                 const SizedBox(height: 8),
-                _rewardPanel(),
+                _scentFlowPanel(),
+                if (_rewardEnabled) ...[
+                  const SizedBox(height: 16),
+                  _sectionTitle('REWARD → PRODUK / DRAFT CUSTOM'),
+                  const SizedBox(height: 8),
+                  _rewardPanel(),
+                ],
                 const SizedBox(height: 16),
                 _sectionTitle('MODE PRESENTER'),
                 const SizedBox(height: 8),
@@ -532,7 +664,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                 Wrap(
                   spacing: 6,
                   children: [
-                    for (final keyword in ['kopi dingin', 'vanilla', 'floral', 'musk'])
+                    for (final keyword in _scentKeywords)
                       ActionChip(
                         label: Text(keyword, style: const TextStyle(fontSize: 11)),
                         onPressed: () => _quickKeyword(keyword),
@@ -666,6 +798,100 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// Panel alur penuh Lokal Scent di dalam menu Sarang Semut:
+  /// keyword → rekomendasi → pilih 1/2/3 → mixing → quotation → DM viewer.
+  Widget _scentFlowPanel() {
+    final waitingChoice = _status == 'waiting-choice';
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: kSurface3,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            waitingChoice
+                ? 'Teater menunggu pilihan viewer: kirim 1 / 2 / 3.'
+                : 'Komentar → rekomendasi → pilih 1/2/3 → mixing → quotation → DM.',
+            style: const TextStyle(color: kMuted, fontSize: 11),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final choice in [1, 2, 3])
+                ActionChip(
+                  label: Text('Pilih $choice', style: const TextStyle(fontSize: 11)),
+                  onPressed: () => _sendChoice(choice),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Text('Pilih koin (simulasi efek, bukan pembayaran)',
+              style: TextStyle(color: kMuted, fontSize: 10)),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final coins in _coinTiers)
+                ActionChip(
+                  label: Text('$coins koin', style: const TextStyle(fontSize: 11)),
+                  onPressed: () => _send('gift', {'tier': coins}),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  key: ValueKey(_variant),
+                  initialValue: _variant,
+                  isDense: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Variant quotation',
+                    isDense: true,
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'EDT', child: Text('EDT')),
+                    DropdownMenuItem(value: 'EDP', child: Text('EDP')),
+                    DropdownMenuItem(value: 'EXTRAIT', child: Text('EXTRAIT')),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _variant = value);
+                      _send('variant', {
+                        'userId': _username.text.trim().isEmpty
+                            ? 'viewer_demo'
+                            : _username.text.trim(),
+                        'variant': value,
+                      });
+                    }
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Text('Quotation', style: TextStyle(color: kMuted, fontSize: 10)),
+          const SizedBox(height: 4),
+          SelectableText(
+            _quoteUrl.isEmpty ? 'Belum ada quotation dari theater.' : _quoteUrl,
+            style: const TextStyle(color: kGreen, fontSize: 12),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _quoteUrl.isEmpty ? null : _copyQuoteKeyword,
+            icon: const Icon(Icons.copy_all_outlined, size: 18),
+            label: const Text('Salin keyword DM'),
+          ),
+        ],
       ),
     );
   }

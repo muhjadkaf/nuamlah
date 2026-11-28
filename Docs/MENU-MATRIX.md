@@ -65,7 +65,7 @@ Pemeriksaan konsistensi doc: `python3 scripts/check_menu_docs.py --enforce` → 
 | 26 | Membership | Koloni | semua | [`membership.md`](menus/membership.md) | Alias menu lain | Membuka `AkunScreen` |
 | 27 | Pustaka | Komunitas | semua | [`pustaka.md`](menus/pustaka.md) | Bergantung data/role | 12 API; buku perlu entitlement/akses |
 | 28 | CCTV Kios | Koloni | ratu, admin | [`cctv-kios.md`](menus/cctv-kios.md) | Bergantung data/role | 10 API IoT; snapshot via `/api/iot/*` |
-| 29 | Alkaff Live Console | Kurasi | semua | [`alkaff-live-console.md`](menus/alkaff-live-console.md) | Statis/simulasi | iframe simulasi, 0 API, 0 doc sebelumnya |
+| 29 | Live Console | Kurasi | semua | [`live-console.md`](menus/live-console.md) | Statis/simulasi | Tanpa iframe; dua tema ALKAFF & SCENT lewat bus `/alkaff/control` dan `/scent/control` |
 | 30 | Akun Saya | Akun | semua | [`akun-saya.md`](menus/akun-saya.md) | teruji sebagian | ~13 submenu termasuk `Kurasi Mega` bersyarat; smoke 2026-11-27 read-only pada `auth/session`, `auth/identity`, `roles` OK |
 | 31 | Kurasi Mega | (submenu Akun) | semua, koloni `mega_lokalkaryabakti` | [`kurasi-mega.md`](menus/kurasi-mega.md) | Bergantung data/role | `fetchMegaCandidates`, `toggleMegaPick` |
 
@@ -114,8 +114,9 @@ dokumen menu induknya masing-masing.
 7. Dokumen `FULL-FEATURE-PLAN-2026-11-16.md` dan `WEBAPP-AUDIT-20261116.md` sudah menyatakan
    beberapa fitur ❌ padahal kode saat ini memiliki API-nya — sudah diberi addendum status
    terbaru tanpa mengubah narasi historis.
-8. `Peta Trip` dan `Alkaff Live Console` sebelumnya tidak memiliki dokumentasi sama sekali;
-   kini keduanya punya doc per menu.
+8. `Peta Trip` dan `Live Console` sebelumnya tidak memiliki dokumentasi sama sekali;
+   kini keduanya punya doc per menu. `Live Console` menggantikan label lama
+   `Alkaff Live Console` dan mendukung dua tema (ALKAFF, SCENT).
 9. **`GET /api/identity/card` — RESOLVED 2026-11-27.** `GET /api/identity/card` sempat 500
    karena field `mobile` tidak ada di Odoo 20 — sudah diperbaiki 2026-11-27 dan diverifikasi
    smoke 200 (guard `_fields` di `identity_shared.py`, `misc.py`, `jastip_config.py`).
