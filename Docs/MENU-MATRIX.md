@@ -17,9 +17,23 @@ Label memakai definisi persis di [`menus/_TEMPLATE.md`](menus/_TEMPLATE.md). Rin
 Audit statis 2026-11-27: 53 file di `lib/screens`, 51 di antaranya memanggil `ApiClient`;
 187 method klien memiliki route. Dua layar tanpa panggilan API adalah
 `komunitas_screen.dart` (shell native Discuss) dan `trip_route_screen.dart` (render dari argumen).
-Inventaris terkini `scripts/api_route_inventory.json`: **252 route `/api/...` dari 95 file**;
-guard `python3 scripts/check_deny_by_default.py --enforce --check-inventory` → **0 violation**.
-Pemeriksaan konsistensi doc: `python3 scripts/check_menu_docs.py --enforce` → 31 doc, 0 masalah.
+
+> **Angka route — baca ini sebelum memakai angka lama.** Sumber kebenaran deploy adalah
+> checkout utama (root) di branch `manggar`. Inventory root yang dipakai gate Akademi
+> mencatat **263 route `/api/...` dari 98 file** dengan
+> `python3 scripts/check_deny_by_default.py --enforce --check-inventory` → **0 violation**
+> (bukti: [`akademi/IMPLEMENTASI.md`](akademi/IMPLEMENTASI.md) §4). Angka **282 route**
+> yang sebelumnya tercatat di matriks ini berasal dari **salinan mirror `namlah-work/`**
+> yang memuat katalog template/misi tambahan; **bukan** jumlah route root dan tidak boleh
+> dipakai sebagai angka deploy. Doc Akademi juga mencatat **275 route/100 file** untuk mirror
+> pada gate Akademi — itu snapshot mirror lain, bukan angka root. Angka root lama
+> **252 route/95 file** adalah baseline sebelum inventory root diregenerasi.
+> Setelah port Aktivitas/Template dan endpoint akses selesai di root, jalankan ulang
+> inventory dari source root: angka root baru menggantikan 263, sedangkan 282/275 tetap
+> catatan historis mirror. **Catatan terbuka:** angka final pasca-port belum diverifikasi
+> di sesi docs ini; jangan mengarang angka baru.
+>
+> Pemeriksaan konsistensi doc: `python3 scripts/check_menu_docs.py --enforce` → 31 doc, 0 masalah.
 
 > Hasil smoke ulang 2026-11-27: **46 endpoint read-only → 46 OK, 0 AKSES, 0 DATA, 0 GAGAL**.
 > Cakupan hanya akun `admin (role administrator)`; endpoint write/mutasi dan role selain admin belum diuji.
@@ -44,7 +58,7 @@ Pemeriksaan konsistensi doc: `python3 scripts/check_menu_docs.py --enforce` → 
 | 5 | Aktivitas | Koloni | semua (buat/ubah: `ratu`, `admin`) | [`aktivitas.md`](menus/aktivitas.md) | teruji sebagian | Penugasan Ratu/admin tanpa filter `roleCode`/`plan_code`; tab katalog template pusat; review real-time (Kanban 3 status/KPI/audit/notifikasi); 8 API task/kanban/e-learning; smoke 2026-11-27 read-only pada `activity/koloni` & `tasks/stages` |
 | 6 | Peta Koloni | Koloni | semua | [`peta-koloni.md`](menus/peta-koloni.md) | Bergantung data/role | `fetchPins`; bergantung data pin |
 | 7 | Validasi Produk | Kurasi | ratu, admin | [`validasi-produk.md`](menus/validasi-produk.md) | Bergantung data/role | Antrean submission via `RatuScreen` |
-| 8 | Misi Namlah | Koloni | sesuai `x_namlah_role_code` | [`misi-namlah.md`](menus/misi-namlah.md) | Gap teridentifikasi | Alias akan dihapus; Misi = penugasan berbasis role, dapat berasal dari template jenis misi; `planCode` hanya metadata (belum diimplementasikan) |
+| 8 | Misi Namlah | Koloni | sesuai `x_namlah_role_code` | [`misi-namlah.md`](menus/misi-namlah.md) | teruji sebagian | `MisiScreen` terpisah & aktif di root (alias dihapus); `/api/missions*`, katalog `/api/activity/templates*`, dan audit `membership.*` aktif; `planCode` hanya metadata |
 | 9 | Kurasi Katalog | Kurasi | ratu, admin | [`kurasi-katalog.md`](menus/kurasi-katalog.md) | Bergantung data/role | `moveProducts` lintas katalog |
 | 10 | Kasir | Niaga | kasir, agen | [`kasir.md`](menus/kasir.md) | teruji sebagian | Route kontak & detail order ditambahkan 2026-11-27; smoke parsial 2026-11-27 (read-only `cashier/orders`, `cashier/contacts` OK), write kontak belum diuji |
 | 11 | Paket | Niaga | kurir & driver | [`paket.md`](menus/paket.md) | Bergantung data/role | `acceptJob`, `completeJob` |
@@ -132,20 +146,39 @@ Rujuk bukti uji live di [`MENU-SMOKE-2026-11-27.md`](MENU-SMOKE-2026-11-27.md) d
 - [`QRIS-COST-RESEARCH-2026-11-27.md`](QRIS-COST-RESEARCH-2026-11-27.md) — riset biaya & jalur integrasi QRIS; keputusan Fase 1/Fase 2 tercatat di [`menus/kasir.md`](menus/kasir.md).
 - [`LAYAR-INDEX.md`](LAYAR-INDEX.md) — indeks layar (dibuat terpisah).
 
-## Alur kerja template/SOP (berlaku 2026-11-27)
+## Alur kerja template/SOP (sumber kebenaran: checkout utama)
+
+Seluruh kontrol di bawah **aktif di root** (`namlah-odoo-addons/`, `apps/`, `packages/`),
+bukan hanya di salinan `namlah-work/`. Mirror hanya artefak porting, bukan sumber
+kebenaran deploy. Kontrak lengkap ada di
+[`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md) dan [`GATE-MATRIX.md`](GATE-MATRIX.md).
 
 - Katalog pusat Sarang Semut `x_namlah.work.template` berisi **39 template aktif**
   (4 template awal + 31 template menu + 4 template alur keanggotaan). Setiap doc
   di [`menus/`](menus/) punya satu template dengan `menuCode` yang sama; koperasi
   hanya membaca dan memilih.
 - **Level 1 — semua mutasi API** wajib memiliki template/SOP aktif untuk menu
-  pengirim route. Guard di `namlah_api/controllers/_decorators.py` menolak `POST`,
-  `PUT`, `PATCH`, dan `DELETE` dengan `403` bila template belum ada. Route
-  `/api/auth*` dan `/api/odoo*` dikecualikan agar login/health tetap berfungsi.
+  pengirim route. Guard `menu_template_guard` di
+  `namlah_api/controllers/_decorators.py` + `helpers.py` menolak `POST`, `PUT`,
+  `PATCH`, dan `DELETE` dengan `403 TEMPLATE_MISSING` bila template belum ada.
+  Route `/api/auth*` dan `/api/odoo*` dikecualikan agar login/health tetap berfungsi.
 - **Level 2 — pelaksanaan lapangan** (`/api/driver*`, `/api/cashier*`,
   `/api/survey*`, `/api/transport*`, `/api/iot*`, `/api/products/submissions`)
   tambahan mewajibkan actor memiliki tugas aktif hasil template bila
-  `requireActiveTask=true`. Ratu/admin dibebaskan dari pemeriksaan tugas.
+  `x_require_active_task=true`; Ratu/admin dibebaskan dari pemeriksaan tugas,
+  tetapi setiap bypass akses wajib mencatat alasan di event.
+- **Gate proof:** stage `fold=True` ditolak dengan `409 PROOF_REQUIRED` selama
+  proof `required`/`pending`; hanya Service API `namlah_project` yang boleh
+  menutup stage, dengan alasan tertulis bila `force=True`.
+- **Akses record:** setiap baca/tulis record di luar koloni actor wajib berasal
+  dari tugas aktif atau grant `x_namlah.data_access` yang masih berlaku. Tombol
+  **Batalkan** (member, hanya `requested` milik sendiri, event
+  `data_access.cancelled`) dan **Cabut** (Ratu/admin, `granted`, event
+  `data_access.revoked`) memakai endpoint `revoke` yang sama dengan alasan wajib;
+  payload list/check mengirim `requestedBy`, `grantedBy`, `partnerId`, dan
+  `roleCode`. Kontrak `/api/activity/access*` (list/request/grant/reject/revoke/
+  check) ada di [`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md) dan ringkasan gatenya di
+  [`GATE-MATRIX.md`](GATE-MATRIX.md).
 - Template menentukan hasil: `kind=aktivitas` mencetak satu `Aktivitas`;
   `kind=misi` mencetak satu misi per `roleCode`. Ratu/admin memilih template dan
   penerima (kurir/kasir/anggota) dari tab **Template program kerja** di menu
@@ -161,10 +194,14 @@ Rujuk bukti uji live di [`MENU-SMOKE-2026-11-27.md`](MENU-SMOKE-2026-11-27.md) d
   `POST /api/activity/templates/<id>/membership`. Setiap aksi membuat/menautkan
   misi, lalu menutupnya lewat Service API `namlah_project`.
 - Jejak perubahan ditulis ke `x_namlah.event` dengan
-  `x_type='membership.*'` dan `x_asal='template:<kode>'`; bisa dibaca lewat
-  `GET /api/activity/templates/<id>/audit`. Peran `agen` kini tersedia di
-  selection membership, daftar peran, dan pilihan Ratu.
-- Bukti: smoke route Aktivitas/Misi dan aksi template `200/ok=true` (39 template
-  terbaca; negatif `400`/`404`), guard selftest 6/6 (termasuk pemetaan
-  `/api/missions` → `misi-namlah`), `check_deny_by_default.py --enforce
-  --check-inventory` 282 route tanpa violasi.
+  `x_type='membership.*'` untuk keanggotaan dan `x_type='data_access.*'` untuk
+  grant, penolakan, pencabutan Ratu/admin, serta pembatalan member, dengan
+  `x_asal='template:<kode>'` bila berasal dari SOP;
+  bisa dibaca lewat `GET /api/activity/templates/<id>/audit`. Peran `agen` kini
+  tersedia di selection membership, daftar peran, dan pilihan Ratu.
+- Bukti yang tercatat: smoke route Aktivitas/Misi dan aksi template
+  `200/ok=true` (39 template terbaca; negatif `400`/`404`), guard selftest 6/6
+  (termasuk pemetaan `/api/missions` → `misi-namlah`), dan
+  `check_deny_by_default.py --enforce --check-inventory` **lolos 0 violation pada
+  inventory root 263 route** (bukan 282 milik mirror). **Catatan terbuka:** angka
+  inventory root final setelah penambahan endpoint akses belum diverifikasi.

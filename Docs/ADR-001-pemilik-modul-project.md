@@ -90,15 +90,22 @@ domain, filter, izin, dan bukti pengujian:
   bukan penentu Misi.
 
 Alias `Misi Namlah` → `AktivitasScreen` (`beranda_screen.dart:580-582`)
-dinyatakan **harus dihapus**, bukan dipertahankan sebagai transisi permanen.
-Katalog template program kerja dimiliki platform pusat (Sarang Semut) dan
-diakses Ratu lewat tab di menu `Aktivitas`, bukan menu tersendiri; koperasi
-bersifat read-only. Jenis template menentukan hasil: template aktivitas mencetak
-`Aktivitas`, template misi mencetak `Misi` per role. Rencana lengkap, tahapan
-D0–D3, dan kriteria penerimaan ada di
+**sudah dihapus di root**; launcher membuka `MisiScreen()` dan route
+`/api/missions*` aktif. Katalog template program kerja dimiliki platform pusat
+(Sarang Semut) dan diakses Ratu lewat tab di menu `Aktivitas`, bukan menu
+tersendiri; koperasi bersifat read-only. Jenis template menentukan hasil:
+template aktivitas mencetak `Aktivitas`, template misi mencetak `Misi` per role.
+Guard template level 1 (mutasi tanpa template aktif ditolak `403`) dan level 2
+(pelaksanaan lapangan wajib tugas aktif) aktif di root. Proof per stage milik
+`namlah_project` dan stage `fold` ditolak selama `required`/`pending`. Akses
+record wajib berasal dari tugas aktif atau grant `x_namlah.data_access`;
+Ratu/admin bypass hanya dengan alasan tercatat. Rencana lengkap, tahapan D0–D3,
+dan kriteria penerimaan ada di
 [`RENCANA-PEMISAHAN-AKTIVITAS-MISI.md`](RENCANA-PEMISAHAN-AKTIVITAS-MISI.md).
-Amandemen ini hanya mengubah perencanaan; implementasi kode menyusul pada fase
-D1–D3 dan tidak termasuk perubahan dokumen ini.
+Kontrak operasionalnya ada di
+[`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md) dan
+[`GATE-MATRIX.md`](GATE-MATRIX.md). Amandemen ini kini mencatat keadaan final
+yang dituju, bukan rencana yang masih menunggu implementasi.
 
 ## Catatan ratifikasi
 

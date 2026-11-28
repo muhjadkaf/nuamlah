@@ -98,6 +98,10 @@ class ProjectTask(models.Model):
         string='Namlah Assignees (Portal OK)',
         domain="[('x_namlah_is_assignable', '=', True)]",
     )
+    # Antrean izin record-level yang diajukan dari task ini.
+    x_namlah_data_access_ids = fields.One2many(
+        'x_namlah.data_access', 'x_task_id', string='Pengajuan Akses Data',
+    )
 
     # Mesin siklus hidup misi. Service API di `mission_service.py` sengaja
     # mendelegasikan ke create()/write() di sini agar guard + event publish
@@ -224,3 +228,63 @@ class ProjectTask(models.Model):
                     }
                     self._namlah_publish_event('misi.diambil', task, aktor, koloni, kunci, payload)
         return result
+
+    # ------------------------------------------------------- akses data UI
+    def action_namlah_request_access(self):
+        """Buka form pengajuan akses dengan konteks misi ini."""
+        self.ensure_one()
+        partner = self.env.user.partner_id
+        code = (self.x_namlah_template_code or '').strip()
+        template = self.env['x_namlah.work.template'].sudo()
+        if code:
+            template = template.search([('x_code', '=', code)], limit=1)
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Ajukan Akses Data',
+            'res_model': 'x_namlah.data_access',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_x_task_id': self.id,
+                'default_x_template_id': template.id if template else False,
+                'default_x_partner_id': partner.id,
+                'default_x_model': 'project.task',
+                'default_x_res_id': self.id,
+                'default_x_operation': 'read',
+                'default_x_role_code': partner.x_namlah_role_code or self.x_namlah_role_code or '',
+                'default_x_koloni_code': (
+                    self.x_namlah_koloni_code or partner.x_namlah_koloni_code or ''
+                ),
+            },
+        }
+
+    def action_namlah_view_access(self):
+        """Lihat semua pengajuan akses yang bertaut ke misi ini."""
+        self.ensure_one()
+        code = (self.x_namlah_template_code or '').strip()
+        template = self.env['x_namlah.work.template'].sudo()
+        if code:
+            template = template.search([('x_code', '=', code)], limit=1)
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Pengajuan Akses Data',
+            'res_model': 'x_namlah.data_access',
+            'view_mode': 'tree,form',
+            'domain': [('x_task_id', '=', self.id)],
+            'context': {
+                'default_x_task_id': self.id,
+                'default_x_template_id': template.id if template else False,
+            },
+        }
+
+    def action_namlah_review_access(self):
+        """Antrean pengajuan `requested` untuk Ratu/admin pada misi ini."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Tinjau Pengajuan Akses',
+            'res_model': 'x_namlah.data_access',
+            'view_mode': 'tree,form',
+            'domain': [('x_task_id', '=', self.id), ('x_state', '=', 'requested')],
+            'context': {'default_x_task_id': self.id},
+        }

@@ -17,7 +17,8 @@
    kurir, surveyor, driver, kasir), bukan sekadar task dengan `plan_code`.
    `x_namlah_plan_code` tetap metadata opsional, bukan syarat Misi.
 5. Keduanya **bukan alias**. Alias `Misi Namlah` → `AktivitasScreen`
-   (`beranda_screen.dart:580-582`) wajib dihapus pada fase implementasi.
+   (`beranda_screen.dart:580-582`) sudah dihapus di root; launcher langsung
+   membuka `MisiScreen()`.
 6. Platform menyediakan **katalog template program kerja**. Template dikelola
    **pusat** oleh Sarang Semut; koperasi hanya memilih dan memakai, tidak
    mengubahnya.
@@ -33,7 +34,12 @@
 > dijelaskan, owner memutuskan template diakses lewat tab `Aktivitas` dan hasil
 > mengikuti jenis template. Dokumen ini memakai keputusan yang terbaru.
 
-Dokumen ini hanya merencanakan; tidak mengubah kode Odoo maupun Flutter.
+Dokumen ini dipertahankan sebagai arsitektur + bukti keputusan. Keadaan akhir
+yang dituju sudah ada di checkout utama (root): alias dihapus, `MisiScreen`
+aktif, katalog template aktif, proof gate milik `namlah_project`, dan akses
+record diikat ke tugas aktif/grant `x_namlah.data_access`. Rincian operasional
+ada di [`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md) dan
+[`GATE-MATRIX.md`](GATE-MATRIX.md).
 
 ## 2. Perbedaan kedua menu
 
@@ -43,11 +49,11 @@ Dokumen ini hanya merencanakan; tidak mengubah kode Odoo maupun Flutter.
 | Pembuat | Ratu/admin, manual atau dari template aktivitas | Ratu/admin dari template misi; pelaksana sesuai role penerima |
 | Penentu data | koloni, penerima, stage, `jobKind` | koloni + `x_namlah_role_code`; `planCode` hanya metadata |
 | Domain backend | task koloni tanpa syarat role/plan | `x_namlah_role_code != False` dalam scope koloni |
-| Layar klien | `AktivitasScreen` (sudah ada; ada tab template) | `MisiScreen` (rencana, belum dibuat) |
-| Endpoint | route task/kanban yang sudah ada dan terdaftar | endpoint misi khusus (rencana, belum dibuat; inventaris menyusul) |
+| Layar klien | `AktivitasScreen` (tab template aktif) | `MisiScreen` aktif di root; bukan alias |
+| Endpoint | route task/kanban aktif dan terdaftar | `/api/missions*` aktif di root dan terdaftar |
 | Mutasi | lewat Service API `namlah_project` | lewat Service API `namlah_project` + event `misi.*` |
 | Izin | Ratu/admin membuat-mengubah-mengarsipkan; anggota melihat dan memproses task yang diterima | actor melihat/mengubah hanya misi yang sesuai role dan koloninya |
-| Bukti | smoke 2026-11-27 pada `activity/koloni` dan `tasks/stages` (teruji sebagian) | smoke misi khusus belum ada; tidak boleh diwakili bukti `Aktivitas` |
+| Bukti | smoke 2026-11-27 pada `activity/koloni` dan `tasks/stages` (teruji sebagian) | smoke `/api/missions*`, katalog/audit template `200/ok=true`; bukti tidak diwakili `Aktivitas` |
 
 ## 3. Template program kerja (katalog platform)
 
@@ -56,9 +62,10 @@ Dokumen ini hanya merencanakan; tidak mengubah kode Odoo maupun Flutter.
 - **Akses:** tab "Template program kerja" di dalam menu `Aktivitas`. Tidak ada
   menu tersendiri untuk template.
 - **Isi template:** `templateCode`, jenis hasil (`aktivitas`/`misi`), role default,
-  urutan stage/`stepCode`, aturan proof, dan rujukan SOP. Field
-  `x_namlah_template_code` sudah ada di `project.project`, `project.task`, dan
-  milestone; layar pengelolaan katalog pusat masih harus dibuat.
+  urutan stage/`stepCode`, aturan proof, dan rujukan SOP. Model katalog pusat
+  `x_namlah.work.template` aktif di root (39 template); koperasi hanya membaca
+  lewat tab `Aktivitas`. Field `x_namlah_template_code` tetap di
+  `project.project`, `project.task`, dan milestone sebagai jejak pemakaian.
 - **Cetakan:**
   - template jenis **aktivitas** → task penugasan Ratu/admin tanpa `roleCode`
     wajib, masuk ke `Aktivitas`;
@@ -84,7 +91,17 @@ scope masing-masing:
 | Notifikasi | Pemberitahuan langsung saat status berubah |
 
 Status "selesai" tetap tunduk aturan proof `namlah_project`; guard fold tidak
-boleh dilewati kecuali ada alasan tertulis di payload event.
+boleh dilewati kecuali ada alasan tertulis di payload event. Proof `required`
+atau `pending` menghasilkan `409` dan stage tidak boleh `fold`. Hal ini sudah
+diimplementasikan, bukan lagi usulan.
+
+Setiap mutasi juga melewati **guard template**: level 1 menolak `POST/PUT/PATCH/
+DELETE` bila `menuCode` tidak punya template aktif; level 2 mewajibkan tugas
+aktif untuk pelaksanaan lapangan. Akses ke record di luar tugas aktif wajib
+memakai grant `x_namlah.data_access` yang disetujui Ratu/admin. Pengajuan yang
+belum diputus dapat ditutup oleh pemohon sendiri lewat **Batalkan**; status
+akhirnya tetap `revoked`, tetapi eventnya `data_access.cancelled`. Lihat
+[`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md).
 
 ## 5. Kepemilikan artefak
 
@@ -106,8 +123,7 @@ boleh dilewati kecuali ada alasan tertulis di payload event.
   - `action_namlah_missions` + `menu_namlah_missions` direvisi menjadi domain
     berbasis `[('x_namlah_role_code', '!=', False)]` + scope koloni. Domain lama
     `[('x_namlah_plan_code', '!=', False)]` tidak lagi dipakai sebagai penentu Misi.
-- Endpoint misi khusus dan endpoint katalog template (rencana, belum dibuat)
-  wajib:
+- Endpoint misi khusus dan katalog template sudah aktif di root dan wajib:
   - memakai `namlah_route(peran=..., scope=['koloni'])` deny-by-default;
   - memfilter `roleCode`, koloni, dan jenis template di server, bukan di klien;
   - mengembalikan `404` untuk role/record/template di luar koloni dan `403`
@@ -116,21 +132,32 @@ boleh dilewati kecuali ada alasan tertulis di payload event.
   - didaftarkan ke `scripts/api_route_inventory.json` sebelum diuji.
 - Mutasi task dari kedua menu dan dari "pakai template" wajib melewati Service
   API `namlah_project`. Event `misi.*` diterbitkan hanya untuk task dengan
-  `roleCode` terisi (hasil template jenis misi).
+  `roleCode` terisi (hasil template jenis misi). Endpoint akses
+  `/api/activity/access*` menulis `data_access.requested|granted|rejected|
+  revoked|cancelled` (dan `access.denied`) ke `x_namlah.event` dan menyimpan
+  grant di `x_namlah.data_access`. Tombol **Batalkan** (member, `requested`
+  milik sendiri) dan **Cabut** (Ratu/admin, `granted`) memakai endpoint
+  `revoke` yang sama; keduanya mewajibkan alasan, tetapi eventnya berbeda.
 
 ## 7. Rencana klien Flutter
 
-- Hapus `case 'Misi Namlah':` dari `beranda_screen.dart:580-582`.
-- Tambah launcher `Misi Namlah` → `MisiScreen()` (file baru, rencana) dengan
-  daftar task sesuai role actor.
-- Di `AktivitasScreen`, tambah tab "Template program kerja": daftar template
-  pusat (read-only), detail `templateCode`/jenis/step/proof/SOP, dan tombol
+- `case 'Misi Namlah':` lama di `beranda_screen.dart:580-582` sudah dihapus.
+- Launcher `Misi Namlah` → `MisiScreen()` aktif di root dengan daftar task sesuai
+  role actor; klien memakai `/api/missions*`.
+- Tab "Template program kerja" di `AktivitasScreen` aktif: daftar template pusat
+  (read-only), detail `templateCode`/jenis/step/proof/SOP, dan tombol
   "Pakai template" untuk Ratu/admin. Hasil cetakan diarahkan ke `Aktivitas`
   atau ke `Misi` sesuai jenis template—bukan pilihan bebas di klien.
-- Tambah/widget kanban tiga status, ringkasan KPI, riwayat audit, dan notifikasi
+- Kanban tiga status, ringkasan KPI, riwayat audit, dan notifikasi tersedia
   pada kedua layar sesuai scope.
 - Klien API misi dan cache SharedPreferences terpisah dari Aktivitas.
-- Setelah implementasi: `flutter analyze --no-pub lib` tetap `0 error, 0 warning`.
+- Tombol UI wajib: **Jalankan SOP**, **Akses Data** (Minta/Setujui/Tolak/
+  **Batalkan** untuk member / **Cabut** untuk Ratu-admin / Cek), **Audit**,
+  **Kirim Bukti**. **Batalkan** dan **Cabut** sama-sama memakai
+  `POST /api/activity/access/<id>/revoke`; alasan wajib pada keduanya. Tata
+  caranya ada di
+  [`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md#tata-cara-tombol-di-ui).
+- `flutter analyze --no-pub lib` tetap menjadi gate `0 error, 0 warning`.
 
 ## 8. Kontrak data & izin
 
@@ -141,25 +168,26 @@ boleh dilewati kecuali ada alasan tertulis di payload event.
 | Template | daftar/detail template pusat; `templateCode` + jenis hasil | hasil template jenis misi membawa `roleCode` |
 | Error umum | `401` tanpa sesi, `403` beda koloni/role, `409` proof belum penuh | `401`/`403` sama, `404` misi tidak ada / di luar koloni |
 | Penulisan | Service API `namlah_project` untuk penugasan Ratu/admin | Service API `namlah_project` + event `misi.*` |
-| Inventaris route | sudah ada untuk task; template menyusul di D1 | akan ditambahkan di D1 |
+| Inventaris route | task, template, dan akses aktif; hitung dari source root | `/api/missions*` masuk inventory root (263 route pada snapshot gate; bukan 282 mirror) |
 
 ## 9. Tahapan & kriteria penerimaan
 
-| Fase | Isi | Selesai bila |
+| Fase | Isi | Status di root |
 | --- | --- | --- |
-| D0 — Dokumen | Dokumen ini + amandemen ADR + arsitektur + doc menu + matriks | Definisi penugasan Ratu/admin vs penugasan role, katalog template pusat, dan tab template tertulis; alias wajib dihapus |
-| D1 — Backend | Dua action/menu Odoo, endpoint misi berbasis role, endpoint katalog+pakai template, guard/record rule | Inventory diperbarui; `check_deny_by_default.py --enforce` lolos; smoke per menu terpisah; koperasi ditolak mengubah template |
-| D2 — Klien | Hapus alias, `MisiScreen`, tab template di `AktivitasScreen`, widget KPI/audit/notifikasi | Launcher membuka layar berbeda; cetakan mengikuti jenis template; `flutter analyze` 0 error/0 warning |
-| D3 — Cutover | Uji terintegrasi, update status doc menu ke teruji live | Bukti Aktivitas dan Misi tercatat terpisah; tidak ada launcher alias; review real-time terverifikasi |
+| D0 — Dokumen | Dokumen ini + amandemen ADR + arsitektur + doc menu + matriks | Selesai: definisi penugasan Ratu/admin vs role, katalog template, tab template, aturan proof dan akses tertulis |
+| D1 — Backend | Dua action/menu Odoo, endpoint misi berbasis role, katalog+pakai template, guard template, akses record | Selesai: `/api/missions*`, `/api/activity/templates*`, `/api/activity/access*` aktif; guard deny-by-default lolos pada inventory root; koperasi ditolak mengubah template |
+| D2 — Klien | Alias dihapus, `MisiScreen`, tab template, widget KPI/audit/notifikasi | Selesai: launcher membuka layar berbeda; cetakan mengikuti jenis template; tombol SOP/Akses/Audit/Bukti tersedia |
+| D3 — Cutover | Uji terintegrasi, update status doc menu | Selesai pada keadaan yang dituju: bukti Aktivitas dan Misi tercatat terpisah; tidak ada launcher alias. Catatan terbuka: angka inventory final pasca-port dan smoke write per role masih perlu diverifikasi ulang |
 
 ## 10. Migrasi data & risiko
 
 - Task dengan `x_namlah_role_code` terisi masuk Misi; tanpa role masuk Aktivitas.
   `planCode` tetap metadata, bukan penentu menu.
-- Tidak ada perubahan schema/field; action lama berbasis `plan_code` perlu direvisi
-  di D1, bukan dihapus datanya.
-- Risiko: klien lama memakai route Aktivitas untuk misi. Mitigasi: pertahankan
-  route lama selama D1–D2, hapus alias di D3.
+- Tidak ada perubahan schema inti; action lama berbasis `plan_code` sudah
+  direvisi ke `roleCode`, datanya tidak dihapus.
+- Risiko klien lama memakai route Aktivitas untuk misi sudah ditutup: alias
+  dihapus dan klien memakai `/api/missions*`. Route Kanban Aktivitas tetap ada
+  untuk penugasan Ratu/admin, bukan pengganti Misi.
 - Risiko: event `misi.*` dobel. Mitigasi: publish hanya lewat Service API owner
   dan hanya bila `roleCode` terisi.
 - Risiko: koperasi mengubah template pusat. Mitigasi: katalog read-only untuk
@@ -167,21 +195,28 @@ boleh dilewati kecuali ada alasan tertulis di payload event.
 - Risiko: jenis template tidak cocok dengan role penerima. Mitigasi: validasi
   `roleCode` saat "pakai template" di Service API, bukan di klien.
 
-## 11. Bukti pengujian (rencana)
+## 11. Bukti pengujian (status)
 
 - Aktivitas: bukti lama tetap berlaku untuk penugasan Ratu/admin saja.
-- Misi: daftar periksa baru—login per role, daftar misi sesuai `roleCode` dan
-  koloni, detail task, proof/guard, event `misi.*`, `404` lintas koloni, dan
-  launcher membuka `MisiScreen` bukan `AktivitasScreen`.
+- Misi: login per role, daftar misi sesuai `roleCode` dan koloni, detail task,
+  proof/guard, event `misi.*`, `404` lintas koloni, dan launcher membuka
+  `MisiScreen` bukan `AktivitasScreen`—sudah tercatat di
+  [`menus/misi-namlah.md`](menus/misi-namlah.md).
 - Template: daftar template pusat tampil di tab Aktivitas; koperasi tidak bisa
   mengubah; cetakan aktivitas masuk Aktivitas, cetakan misi masuk Misi.
+- Akses: `GET .../check` mengembalikan `allowed` dan sumber `task`/`grant`/`ratu`/
+  `none`; permintaan tanpa alasan ditolak `400`, akses tanpa dasar ditolak `403`.
 - Review: kanban tiga status, KPI, riwayat audit, dan notifikasi sesuai scope.
-- Semua hasil ditulis terpisah; tidak boleh saling mewakili.
+- Semua hasil ditulis terpisah; tidak boleh saling mewakili. **Catatan terbuka:**
+  smoke write per role dan angka inventory root pasca-port perlu dijalankan ulang
+  sebelum klaim "teruji penuh".
 
 ## 12. Referensi
 
 - [`ADR-001-pemilik-modul-project.md`](ADR-001-pemilik-modul-project.md)
 - [`ARSITEKTUR-NAMLAH-PROJECT.md`](ARSITEKTUR-NAMLAH-PROJECT.md)
 - [`MENU-MATRIX.md`](MENU-MATRIX.md)
+- [`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md)
+- [`GATE-MATRIX.md`](GATE-MATRIX.md)
 - [`menus/aktivitas.md`](menus/aktivitas.md)
 - [`menus/misi-namlah.md`](menus/misi-namlah.md)

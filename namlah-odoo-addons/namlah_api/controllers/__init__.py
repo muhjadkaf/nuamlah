@@ -11,6 +11,8 @@ from . import customer
 from . import catalog
 from . import checkout
 from . import colonies
+from . import activity_templates
+from . import activity_access
 from . import dashboard
 from . import driver
 from . import health

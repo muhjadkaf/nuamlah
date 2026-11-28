@@ -15,6 +15,13 @@
 > pemindahan record rule Project dan CI guard kepemilikan.
 > Lihat juga [`ADR-001-pemilik-modul-project.md`](ADR-001-pemilik-modul-project.md)
 > dan README implementasi di `namlah-odoo-addons/namlah_project/README.md`.
+>
+> **Pembaruan alur kerja (2026-11-28):** pemisahan `Aktivitas`/`Misi Namlah`,
+> katalog template, guard template/SOP, proof gate, dan kontrol akses record
+> (`x_namlah.data_access`) berada di **checkout utama (root)** sebagai sumber
+> kebenaran. Kontrak operasionalnya ada di
+> [`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md) dan
+> [`GATE-MATRIX.md`](GATE-MATRIX.md); salinan `namlah-work/` bukan sumber deploy.
 
 ## Daftar isi
 
@@ -161,8 +168,11 @@ flowchart TB
    user service (`uid=2` → PT Lokal Karya Bakti), sehingga **tidak terlihat**
    oleh user koloni/Ratu yang company-nya berbeda lewat restriction
    `Namlah: multi-company (event)`. Sekarang event mewarisi `task.company_id`.
-8. **Event belum dikonsumsi.** `x_namlah.event` berfungsi sebagai audit/outbox,
-   tetapi tidak ada endpoint yang membacanya; feed `/api/activity` memakai cache.
+8. **Event dulu belum dikonsumsi (✅ RESOLVED).** `x_namlah.event` kini dibaca
+   lewat `GET /api/activity/templates/<id>/audit` untuk `membership.*` dan
+   lewat `GET /api/activity/access`/`check` untuk jejak akses; feed
+   `/api/activity` tetap memakai cache. Catatan historis dibiarkan agar jelas
+   bahwa endpoint audit adalah penutup gap ini, bukan desain baru.
 
 ---
 
@@ -210,17 +220,24 @@ flowchart TB
 | Record rule Project | `namlah_project` | Tidak boleh menimpa |
 | Konstanta `step_code`/`required_proof` | `namlah_project/models/mission_lifecycle.py` | Import konstanta, jangan hardcode string |
 
-**Pemisahan menu (hasil wawancara owner 2026-11-27):** `Aktivitas` dan
-`Misi Namlah` adalah dua menu dengan fungsi dan domain berbeda, bukan alias.
-`Aktivitas` = penugasan yang dibuat dan ditetapkan Ratu/admin; `Misi Namlah` =
-penugasan berbasis `x_namlah_role_code` (kurir/surveyor/driver/kasir), dengan
-`x_namlah_plan_code` sebagai metadata opsional. Action `action_namlah_missions`
-yang lama berbasis `plan_code` perlu direvisi ke `roleCode` pada D1. Keduanya tetap
-dimiliki `namlah_project`. Alias klien `Misi Namlah` → `AktivitasScreen` wajib
-dihapus. Katalog template program kerja dimiliki platform pusat dan diakses Ratu
-lewat tab di `Aktivitas`; jenis template menentukan hasil (aktivitas atau misi
-per role). Detail rencana dan tahapan ada di
-[`RENCANA-PEMISAHAN-AKTIVITAS-MISI.md`](RENCANA-PEMISAHAN-AKTIVITAS-MISI.md).
+**Pemisahan menu (hasil wawancara owner 2026-11-27, diterapkan di root):**
+`Aktivitas` dan `Misi Namlah` adalah dua menu dengan fungsi dan domain berbeda,
+bukan alias. `Aktivitas` = penugasan yang dibuat dan ditetapkan Ratu/admin;
+`Misi Namlah` = penugasan berbasis `x_namlah_role_code` (kurir/surveyor/driver/
+kasir), dengan `x_namlah_plan_code` sebagai metadata opsional. Action
+`action_namlah_missions` sudah memakai domain `roleCode`, bukan `plan_code`.
+Keduanya tetap dimiliki `namlah_project`. Alias klien `Misi Namlah` →
+`AktivitasScreen` **sudah dihapus**; launcher membuka `MisiScreen()` dan route
+`/api/missions*` aktif di root. Katalog template program kerja dimiliki platform
+pusat dan diakses Ratu lewat tab di `Aktivitas`; jenis template menentukan hasil
+(aktivitas atau misi per role). Guard template level 1 (semua mutasi) dan level 2
+(tugas aktif untuk pelaksanaan lapangan) aktif di root; proof per stage diikat di
+`namlah_project`; akses record harus berasal dari tugas aktif atau grant
+`x_namlah.data_access`, dengan jalur ketiga berupa pembatalan pengajuan
+`requested` milik sendiri oleh member. Detail dan bukti ada di
+[`RENCANA-PEMISAHAN-AKTIVITAS-MISI.md`](RENCANA-PEMISAHAN-AKTIVITAS-MISI.md),
+[`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md), dan
+[`GATE-MATRIX.md`](GATE-MATRIX.md).
 
 ### 4.3 Kontrak Service API (✅ diimplementasikan Fase 1)
 
@@ -261,6 +278,11 @@ def namlah_stage_for(self, step_code, project=None):
   menjadi `required` (perbaikan Fase 1); stage ber-`required_proof` hanya
   menaikkan `none → required`. Tanpa ini, task yang sudah kirim proof akan
   diblokir guard saat dipindah ke stage terminal.
+- **Gate yang mengapit Service API:** mutasi API lebih dulu lolos guard template
+  level 1/2 di `namlah_api`, lalu proof di `namlah_project`, lalu akses record
+  dari tugas aktif atau `x_namlah.data_access`. Ratu/admin boleh bypass hanya
+  dengan alasan yang ditulis ke `x_namlah.event`. Rincian urutan ada di
+  [`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md).
 
 ### 4.4 Kontrak event & hook
 
@@ -308,6 +330,12 @@ Daftar manifest yang perlu disesuaikan saat fase migrasi:
 ---
 
 ## 5. Alur misi end-to-end
+
+> Urutan lengkap yang mengikat setiap mutasi (Login → AuthGate → dekorator
+> peran/scope/CSRF → eLearning → template level 1 → tugas aktif level 2 → proof
+> → akses record → audit → notifikasi) ada di
+> [`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md). Diagram di bawah memfokuskan
+> kepemilikan Service API dan event, bukan seluruh lapisan gate.
 
 ```mermaid
 sequenceDiagram
@@ -508,6 +536,8 @@ schema inti Project.
 - README modul: `namlah-odoo-addons/namlah_project/README.md`
 - Keputusan: [`ADR-001-pemilik-modul-project.md`](ADR-001-pemilik-modul-project.md)
 - Pemisahan menu: [`RENCANA-PEMISAHAN-AKTIVITAS-MISI.md`](RENCANA-PEMISAHAN-AKTIVITAS-MISI.md)
+- SOP gerak data: [`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md)
+- Matriks gate: [`GATE-MATRIX.md`](GATE-MATRIX.md)
 - Field vocabulary: `namlah-odoo-addons/namlah_project/models/project_task.py`
   (definisi field juga di `project_project.py`, `project_task_type.py`,
   `project_milestone.py` dalam modul yang sama)

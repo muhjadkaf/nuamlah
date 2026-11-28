@@ -12,6 +12,64 @@ mapping ke workflow Namlah, dan daftar field yang tidak/hampir tidak berguna.
 > Definisi tidak dihitung sebagai pemakaian. Script `verify_local_odoo.cjs` & `seed_*.cjs`
 > dihitung terpisah (harness pilot) — field yang hanya muncul di sana ditandai tersendiri.
 
+> **Addendum 2026-11-28 (status terkini, menggantikan catatan historis di bawah):**
+> `x_namlah.event` **tidak lagi rusak senyap**. Perbaikan Fase 1 `namlah_project`
+> memakai `x_namlah_source_app`, `_now_utc()`, `_logger.exception()`, dan
+> `company_id = task.company_id`; event `misi.*` dan `membership.*` kini bisa
+> dibaca lewat `GET /api/activity/templates/<id>/audit`. Selain itu ada model
+> baru **`x_namlah.data_access`** untuk grant akses record (detail §Addendum).
+> Angka "0 baris/RUSAK" di bagian 2–7 adalah **snapshot 17 Nov 2026**, bukan
+> keadaan root saat ini.
+
+---
+
+## 0. Addendum status (28 Nov 2026)
+
+### 0.1 `x_namlah.event` — dari rusak senyap menjadi audit aktif
+
+| Aspek | Status 17 Nov (historis) | Status terkini di root |
+| --- | --- | --- |
+| Publish `misi.*` | gagal senyap (`x_namlah_asal` phantom, `x_waktu` ISO string) | diperbaiki: `x_namlah_source_app`, `_now_utc()`, `_logger.exception()` |
+| Visibilitas event | tersembunyi oleh restriction multi-company | `company_id` event mengikuti `task.company_id` |
+| Endpoint pembaca | tidak ada | `GET /api/activity/templates/<id>/audit` (`x_type like membership.%`, `x_asal='template:<kode>'`) |
+| Audit akses record | tidak ada | `data_access.requested\|granted\|rejected\|revoked\|cancelled` (plus `access.denied`) ditulis ke event yang sama |
+
+Backfill lama masih menjadi catatan terbuka: event yang tersimpan sebelum
+perbaikan perlu `company_id = x_task_id.company_id` bila ingin langsung terlihat
+oleh user koloni. Lihat
+[`ARSITEKTUR-NAMLAH-PROJECT.md`](ARSITEKTUR-NAMLAH-PROJECT.md) Fase 1.
+
+### 0.2 Model baru `x_namlah.data_access`
+
+Model ini menyimpan **grant akses record** yang menjadi dasar kedua (selain
+tugas aktif) untuk mengakses data di luar scope koloni actor. Bukan field di
+`project.task`; pemiliknya `namlah_project`, ditulis melalui
+`/api/activity/access*`.
+
+| Field | Fungsi |
+| --- | --- |
+| `x_code`, `x_partner_id` | kode pengajuan unik (`ACC-…`) dan pemohon/penerima akses |
+| `x_template_id`, `x_task_id`, `x_role_code` | SOP/misi yang menautkan permintaan (bila ada) dan peran pemohon |
+| `x_model`, `x_res_id`, `x_operation` | target record (`res.partner`, `sale.order`, dll.) + operasi `read\|write\|create\|unlink\|export` |
+| `x_koloni_code` | scope koloni record yang diakses |
+| `x_state` | `requested \| granted \| rejected \| revoked \| expired` |
+| `x_reason`, `x_note` | alasan pengajuan/penolakan/cabut (wajib) dan catatan Ratu/admin |
+| `x_granted_by_id`, `x_granted_at`, `x_expires_at` | Ratu/admin yang memutus, waktu persetujuan, batas berlaku grant |
+
+Status akhir `revoked` dihasilkan dua jalur: `action_revoke()` untuk **Cabut**
+Ratu/admin pada `granted` (event `data_access.revoked`) dan `action_cancel()`
+untuk **Batalkan** member pada `requested` milik sendiri (event
+`data_access.cancelled`). Keduanya memakai `POST /api/activity/access/<id>/revoke`
+dan mewajibkan alasan; pengajuan `requested` yang akan diputus Ratu/admin lewat
+`/grant` atau `/reject`. Payload `access` memuat `partnerId`, `requestedBy`,
+`grantedBy`, dan `roleCode`—bukan hanya `grantedById`. Lihat
+[`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md).
+
+`x_state='expired'` tersedia sebagai nilai selection; pengecekan berlaku memakai
+`x_expires_at > now()` di guard. **Catatan terbuka:** belum ada cron yang
+mengubah otomatis status menjadi `expired`. Kontrak endpoint dan alur tombol ada
+di [`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md).
+
 ---
 
 ## 1. Ringkasan eksekutif
@@ -81,7 +139,7 @@ flowchart TB
         end
 
         subgraph MisiArea["Misi & Proof (namlah_project)"]
-            Tasks[project.task x_namlah_semut_id/proof_status<br/>+ project.task.type SOP] --> Event[(x_namlah.event<br/>APEND-ONLY, 0 baris — RUSAK)]
+            Tasks[project.task x_namlah_semut_id/proof_status<br/>+ project.task.type SOP] --> Event[(x_namlah.event<br/>APPEND-ONLY — 0 baris/RUSAK pada 17 Nov;<br/>lihat Addendum 2026-11-28)]
         end
 
         subgraph NotifikasiArea["Notifikasi"]
@@ -177,9 +235,10 @@ erDiagram
     X_NAMLAH_JASTIP_CONFIG }o..|| RES_PARTNER : "permit via partner"
 ```
 
-Catatan relasi penting:
+Catatan relasi penting (snapshot 17 Nov; status terkini lihat §0):
 - `x_namlah.event` adalah **satu-satunya model yang dipublish otomatis** dari write `project.task`
-  (misi.dibuat/misi.diambil/misi.selesai) — sayangnya **tidak pernah berhasil** (lihat §4.A).
+  (misi.dibuat/misi.diambil/misi.selesai) — pada audit 17 Nov **tidak pernah berhasil**
+  (lihat §4.A). Perbaikan dan endpoint audit ada di §0.1.
 - `x_namlah.membership` = sumber kebenaran **siapa Semut di koloni mana + peran** (dipakai
   `is_ratu_or_admin`, `koloni.members`, scope toko/kurir/assign).
 - `x_namlah.koloni.link` = aliansi Ratu (approved/proposed/rejected/revoked) — dipakai untuk
@@ -196,7 +255,7 @@ Catatan relasi penting:
 | `x_sale_order_id` | `x_namlah.event` | 0 kemunculan di seluruh repo (usage_python_xml.md: TIDAK DITEMUKAN). Seluruh pipeline event ikut lumpuh — lihat B. |
 | `x_namlah_pin_hash` | `res.users` | Hanya definisi + view `res_users_views.xml` + `verify_local_odoo.cjs`. PIN aplikasi disimpan di `ir.config_parameter` (`namlah.pin.{uid}` via `hash_pin()`); field ini **tidak pernah dibaca/ditulis aplikasi**. |
 
-### B. Phantom / pipeline rusak (field dipakai, tapi never works — bug nyata)
+### B. Phantom / pipeline rusak (snapshot 17 Nov — **sudah diperbaiki**, lihat §0.1)
 
 - **`project.task.x_namlah_asal`** (namlah_project/project_task.py:64) — **field tidak ada** di
   `project.task` (tidak di definisikan di namlah_core: tidak ada `x_namlah_asal`).
@@ -327,7 +386,8 @@ Relasi: `x_namlah_project_id`, `x_namlah_task_id`. Kasir/POS: `x_namlah_outlet_c
 ### namlah_core — model-model `x_namlah.*`
 - `x_namlah.article.comment` — komentar artikel Komunitas (blog).
 - `x_namlah.chat.message` — DM 1:1 Komunitas (Pesan tab).
-- `x_namlah.event` — append-only log misi (§4.B, kosong).
+- `x_namlah.event` — append-only log misi (§4.B historis; status terkini §0.1).
+- `x_namlah.data_access` — permintaan/grant akses record lintas koloni (model baru; field lihat §0.2).
 - `x_namlah.koloni.link` — aliansi koloni (Jejaring).
 - `x_namlah.mega.catalog.pick` — usulan produk koloni → Mega Catalog PT.
 - `x_namlah.membership` — semut↔koloni + peran (sumber kebenaran scoping).
@@ -407,8 +467,8 @@ mengikuti koloni (konsolidasi per company struct).
 ## 7. Rekomendasi
 
 **Segera (fix kecil, no migration):**
-1. Perbaiki `x_namlah_asal` di `namlah_project/project_task.py:64` → konstanta `'lokal.or.id'`
-   (atau hapus barisnya) — membuka kembali event log misi (sekarang 0 baris).
+1. ~~Perbaiki `x_namlah_asal` di `namlah_project/project_task.py:64` → konstanta `'lokal.or.id'`~~
+   — **SELESAI di root** (§0.1): publish event memakai `x_namlah_source_app`, bukan phantom field.
 2. Hapus/pindahkan `x_namlah_pin_hash` view yang menyesatkan (§4.A) — PIN sudah di-icp;
    biar tidak ada admin salah isi.
 3. Rapikan `x_namlah_koloni_ids` & `x_namlah_outlet_code`/`x_namlah_cashier_partner_id` — beri
@@ -417,15 +477,18 @@ mengikuti koloni (konsolidasi per company struct).
 **Cleanup terjadwal (satu PR, jangan campur dengan fitur):**
 4. Drop 2 field mati total (§4.A) + 2 inverse O2m (§4.D) + 2–4 field §4.C — semua kandidat aman
    karena 0 referensi kode; sertakan migration `ALTER TABLE ... DROP COLUMN IF EXISTS` agar `-u` bersih.
-5. `x_namlah.event`: putuskan — perbaiki `awal` (isi `x_asal`) dan verifikasi `x_consumed_at`
-   terisi, atau drop modelnya. **Jangan dibiarkan 0 baris & ter-wire** selamanya.
+5. ~~`x_namlah.event`: putuskan — perbaiki `awal` (isi `x_asal`) dan verifikasi `x_consumed_at`
+   terisi, atau drop modelnya. **Jangan dibiarkan 0 baris & ter-wire** selamanya.~~ —
+   **SELESAI di root** (§0.1): event aktif dan bisa dibaca lewat
+   `GET /api/activity/templates/<id>/audit`. Backfill event lama masih catatan terbuka.
 6. Selidiki `is_admin` UnboundLocalError (§5.2) — request tertentu 500; bukan field tapi terkait.
 
 **Kebijakan/kebiasaan:**
 7. Larang field baru tanpa (a) satu konsumen nyata (controller/view/mobile), (b) terdata di dokumen
-   ini. Field definisi tanpa konsumen = bug.
-8. Audit ulang setelah event pipeline diperbaiki — `x_namlah.event` + `koloni.dashboard` bisa jadi
-   sumber telemetry misi; field `x_namlah.event.*` baru layak kempes bila diputuskan dibuang.
+   ini. Field definisi tanpa konsumen = bug. Pengecualian terdokumentasi: `x_namlah.data_access`
+   (§0.2) sudah punya konsumen nyata di `/api/activity/access*`.
+8. Audit ulang setelah event pipeline diperbaiki (§0.1) — `x_namlah.event` + `koloni.dashboard`
+   bisa jadi sumber telemetry misi; field `x_namlah.event.*` baru layak kempes bila diputuskan dibuang.
 
 ---
 

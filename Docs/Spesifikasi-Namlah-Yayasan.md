@@ -620,6 +620,39 @@ Jawa Timur → Kabupaten Jember → Kecamatan Kaliwates` + koloni siblings; `nam
 restriksi aktif; webapp Namlah/LokalMart live; backup 14 Nov 2026 tersedia. Target
 spec ini menggantikan tree tersebut lewat migrasi M0–M3 (§11).
 
+## 18. Addendum status teknis 28 Nov 2026 (bukan keputusan baru)
+
+Bagian ini hanya menyelaraskan dokumentasi dengan implementasi yang sudah ada
+di checkout utama (root); **tidak mengubah** keputusan Y1–Y17 maupun keputusan
+terbuka §13. Sumber kebenaran detail ada di
+[`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md) dan
+[`GATE-MATRIX.md`](GATE-MATRIX.md).
+
+- **Cara kerja (Y5) tetap satu alur**, tetapi penugasan kini dibedakan:
+  `Aktivitas` = penugasan Ratu/admin tanpa filter `roleCode`; `Misi Namlah` =
+  penugasan per `x_namlah_role_code`. Alias lama ke `AktivitasScreen` sudah
+  dihapus; `MisiScreen`, `/api/missions*`, katalog `/api/activity/templates*`,
+  audit `membership.*`, dan `/api/activity/access*` aktif di root.
+- **Gerbang eLearning (keputusan 10) ditegakkan per handler**, bukan oleh satu
+  guard pusat: kasir/agen (`Onboarding Wajib Kasir`), kurir/angkutan
+  (`Onboarding Wajib Kurir & Angkutan`), UMKM/pedagang (`Onboarding Wajib
+  Pedagang`), dan Ratu (`Onboarding Wajib Semut Ratu`). Kursus selesai =
+  `member_status=completed`.
+- **Template/SOP dua level:** level 1 menolak mutasi tanpa template aktif untuk
+  menu pengirim route (`/api/auth*` dan `/api/odoo*` dikecualikan agar login/
+  health tetap jalan); level 2 mewajibkan tugas aktif untuk pelaksanaan lapangan.
+- **Proof sebelum tutup:** stage `fold` ditolak selama proof `required`/`pending`;
+  `force=True` hanya untuk aksi istimewa Ratu/admin dan wajib beralasan.
+- **Akses record:** selain tugas aktif dan grant, member dapat menutup pengajuan
+  `requested` miliknya lewat tombol **Batalkan**; Ratu/admin mencabut `granted`
+  lewat **Cabut**. Keduanya memakai `POST /api/activity/access/<id>/revoke`
+  dengan alasan wajib, tetapi eventnya `data_access.cancelled` vs
+  `data_access.revoked`.
+- **Catatan terbuka (tidak dihapus):** angka inventaris route root final
+  pasca-port dan bukti smoke write per role belum diverifikasi ulang; angka
+  263 (root) serta 282/275 (mirror) tetap catatan historis, bukan angka deploy
+  terbaru.
+
 ---
 
 ## Lampiran A — Ilustrasi Anggaran Dasar Yayasan (poin-poin; BUKAN teks hukum final)

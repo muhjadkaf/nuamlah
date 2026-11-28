@@ -2,6 +2,16 @@
 
 > **Catatan versi (26 Nov 2026):** angka versi modul di dokumen ini adalah catatan historis pada saat penulisan, **bukan sumber kebenaran**. Versi aktual: [`VERSIONS.md`](VERSIONS.md) (turunan `__manifest__.py`).
 
+> **Addendum status teknis (28 Nov 2026 — tetap `SUPERSEDED`):** dokumen ini
+> tidak berubah menjadi acuan baru. Rujukan teknis terkini ada di
+> [`Spesifikasi-Namlah-Yayasan.md`](Spesifikasi-Namlah-Yayasan.md) §18,
+> [`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md), dan
+> [`GATE-MATRIX.md`](GATE-MATRIX.md). Ringkasnya: root adalah sumber kebenaran
+> deploy; gate eLearning, template/SOP dua level, proof sebelum stage `fold`,
+> dan akses record (tugas aktif / grant / **Batalkan** member / **Cabut**
+> Ratu-admin) aktif di root. Catatan terbuka: angka inventory root final
+> pasca-port dan smoke write per role belum diverifikasi ulang.
+
 
 > **Catatan path (26 Nov 2026):** path absolut mesin tertentu sudah diganti placeholder relatif (`<workspace>`, `<config_path>`, `<backup_dir>`, dll.). Prosedur instalasi/backup aktif: [`DEPLOY-LINUX-SELFHOST.md`](DEPLOY-LINUX-SELFHOST.md).
 

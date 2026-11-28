@@ -22,6 +22,8 @@ Namlah Project adalah pemilik tunggal domain `project.*` Namlah (ADR-001, Fase 3
     'depends': ['namlah_core', 'project'],
     'data': [
         'security/project_rules.xml',
+        'security/ir.access.csv',
+        'data/work_templates.xml',
         'views/project_views.xml',
         'views/menu_views.xml',
     ],

@@ -24,7 +24,7 @@
 | Kategori | `Koloni` |
 | Role yang melihat | semua |
 | `instituteOnly` | tidak |
-| Alias | `Misi Namlah` membuka layar yang sama |
+| Alias | tidak ada — `Misi Namlah` memakai `MisiScreen()` tersendiri di root |
 | File UI utama | `apps/namlah_app/lib/screens/aktivitas_screen.dart` |
 | Layar turunan | `widgets/chatter_sheet.dart` (diskusi task), `koloni_admin_screen.dart` (kelola anggota dari Kanban), `create_koloni_screen.dart`, `trip_route_screen.dart` (rute trip dari task) |
 
@@ -36,8 +36,8 @@
   Aksi memakai `/api/activity/templates/<id>/membership`, menautkan misi, dan
   menulis audit `membership.*` yang bisa dibaca di dialog yang sama.
 - **Empty state:** Tidak ada task → tiap fase menampilkan daftar kosong; milestone e-learning kosong → strip milestone tidak menampilkan entri; daftar koloni kosong → pilih koloni tidak tersedia dan pesan sesuai ditampilkan.
-- **Error state:** Fetch gagal → `friendlyError(e)` + opsi muat ulang; `setTaskStage`, `createTask`, `updateTask`, `deleteTask` mengembalikan `error` klien dan ditampilkan sebagai SnackBar; perubahan stage ditolak bila role/koloni tidak berhak (`403`).
-- **Batas kewenangan:** UI hanya menampilkan tombol Buat/Ubah/Hapus untuk `admin`/`ratu` (`aktivitas_screen.dart:237-239,819,825,880`); backend menolak create/update/delete bukan Ratu/admin (`task.py:214-215,288-289,357-358`). Perpindahan stage oleh anggota tetap tunduk scope koloni dan proof stage (`task.py:376-409`). Klien tidak menentukan koloni secara bebas: server memeriksa `_koloni_scope_ok`/`_task_scope_ok`.
+- **Error state:** Fetch gagal → `friendlyError(e)` + opsi muat ulang; `setTaskStage`, `createTask`, `updateTask`, `deleteTask` mengembalikan `error` klien dan ditampilkan sebagai SnackBar; perubahan stage ditolak bila role/koloni tidak berhak (`403`), bila template/SOP menu tidak aktif (`403 TEMPLATE_MISSING`), atau bila proof wajib belum terpenuhi (`409 PROOF_REQUIRED`/`PROOF_PENDING`).
+- **Batas kewenangan:** UI hanya menampilkan tombol Buat/Ubah/Hapus untuk `admin`/`ratu` (`aktivitas_screen.dart:237-239,819,825,880`); backend menolak create/update/delete bukan Ratu/admin (`task.py:214-215,288-289,357-358`). Perpindahan stage oleh anggota tetap tunduk scope koloni, tugas aktif, dan proof stage (`task.py:376-409`). Aturan proof per stage **sudah diimplementasikan di `namlah_project`** lewat `x_namlah_required_proof` pada `project.task.type` dan guard fold `namlah_set_stage`; bukan lagi keputusan owner yang tertunda. Klien tidak menentukan koloni secara bebas: server memeriksa `_koloni_scope_ok`/`_task_scope_ok`.
 
 ## 3. Arsitektur (alur data)
 
@@ -119,9 +119,20 @@ UI widget (pilih koloni saat sesi admin)
 
 ## 7. Gap, risiko & keputusan owner
 
-- Gap: `Misi Namlah` adalah alias ke layar ini (`beranda_screen.dart:580-582`), sehingga dokumentasi keduanya merujuk ke satu implementasi. Tidak ada route e-learning terpisah selain `/api/activity/koloni` yang dipakai UI.
-- Risiko: admin tanpa koloni perlu memilih koloni secara eksplisit; bila tidak, data Kanban dapat kosong. Stage bergantung pada task type Odoo; task yang tidak lagi ada menghasilkan `404`. Hapus bersifat arsip agar riwayat tetap ada.
-- Perlu keputusan owner: kebijakan proof wajib per stage dan apakah anggota boleh memindah stage tanpa persetujuan Ratu; pesan `409` perlu diverifikasi terhadap implementasi `namlah_set_stage`.
+- Selesai: alias lama `Misi Namlah` → layar ini sudah dihapus di root; `Misi Namlah`
+  memakai `MisiScreen()` dan endpoint `/api/missions*` sendiri. Dokumentasi keduanya
+  tidak lagi saling mewakili.
+- Selesai: proof per stage sudah diimplementasikan di `namlah_project` dan diikat
+  ke `project.task.type.x_namlah_required_proof` + `namlah_set_stage`. Stage `fold`
+  ditolak selama proof `required`/`pending`; anggota tidak boleh memindah stage
+  tanpa tugas aktif dan proof yang sah. Rujuk
+  [`../SOP-GERAK-DATA.md`](../SOP-GERAK-DATA.md).
+- Risiko yang tersisa: admin tanpa koloni perlu memilih koloni secara eksplisit;
+  bila tidak, data Kanban dapat kosong. Stage bergantung pada task type Odoo;
+  task yang tidak lagi ada menghasilkan `404`. Hapus bersifat arsip agar riwayat tetap ada.
+- Catatan terbuka: pesan `409` dari `namlah_set_stage` perlu diverifikasi lagi saat
+  smoke test write per role di root. Ini bukan lagi keputusan desain—aturannya sudah
+  ditetapkan—melainkan verifikasi kontrak respons.
 
 ## 8. Checklist smoke test
 
@@ -134,6 +145,8 @@ UI widget (pilih koloni saat sesi admin)
 ## 9. Referensi
 
 - [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
+- [`../SOP-GERAK-DATA.md`](../SOP-GERAK-DATA.md) — aturan mutasi, proof, dan akses record
+- [`../GATE-MATRIX.md`](../GATE-MATRIX.md) — lapisan gate yang berlaku
 - [`../ARSITEKTUR-NAMLAH-PROJECT.md`](../ARSITEKTUR-NAMLAH-PROJECT.md)
 - [`../ADR-001-pemilik-modul-project.md`](../ADR-001-pemilik-modul-project.md)
 - [`../NAMLAH-FIELDS-AUDIT-2026-11-17.md`](../NAMLAH-FIELDS-AUDIT-2026-11-17.md)

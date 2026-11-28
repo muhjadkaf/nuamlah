@@ -25,7 +25,7 @@ import logging
 from odoo import http
 from odoo.http import request
 
-from .helpers import json_error, origin_allowed
+from .helpers import json_error, menu_template_guard, origin_allowed
 
 _logger = logging.getLogger(__name__)
 
@@ -142,6 +142,10 @@ def namlah_route(rule, methods=None, peran=None, scope=None, type='http',
         @functools.wraps(fn)
         def wrapped(*args, **kw):
             rejected = _csrf_guard(http_methods)
+            if rejected is not None:
+                return rejected
+            # Setiap mutasi wajib memiliki template/SOP aktif untuk menunya.
+            rejected = menu_template_guard(rule, http_methods)
             if rejected is not None:
                 return rejected
             return fn(*args, **kw)

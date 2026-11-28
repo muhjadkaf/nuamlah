@@ -62,6 +62,26 @@
                             <field name="x_namlah_sop_article_id"/>
                         </group>
                     </group>
+                    <group string="Akses Data">
+                        <div class="oe_button_box">
+                            <button name="action_namlah_request_access" type="object"
+                                    string="Ajukan Akses Data" class="oe_highlight"/>
+                            <button name="action_namlah_view_access" type="object"
+                                    string="Lihat Pengajuan"/>
+                            <button name="action_namlah_review_access" type="object"
+                                    string="Tinjau Pengajuan"/>
+                        </div>
+                        <field name="x_namlah_data_access_ids" nolabel="1" readonly="1">
+                            <tree>
+                                <field name="x_code"/>
+                                <field name="x_model"/>
+                                <field name="x_res_id"/>
+                                <field name="x_operation"/>
+                                <field name="x_state"/>
+                                <field name="x_koloni_code"/>
+                            </tree>
+                        </field>
+                    </group>
                     <group string="Tugas Foto Surveyor" invisible="not x_namlah_photo_kind">
                         <group>
                             <field name="x_namlah_product_id"/>
@@ -159,6 +179,95 @@
                     <field name="x_namlah_plan_code"/>
                 </group>
             </xpath>
+        </field>
+    </record>
+
+    <!-- ═══════════ x_namlah.data_access: antrean izin record-level ═══════════ -->
+    <record id="data_access_view_search" model="ir.ui.view">
+        <field name="name">x_namlah.data_access.search</field>
+        <field name="model">x_namlah.data_access</field>
+        <field name="arch" type="xml">
+            <search string="Cari Pengajuan Akses">
+                <field name="x_code"/>
+                <field name="x_template_id"/>
+                <field name="x_task_id"/>
+                <field name="x_partner_id"/>
+                <field name="x_model"/>
+                <field name="x_res_id"/>
+                <field name="x_koloni_code"/>
+                <filter name="requested" string="Diajukan" domain="[('x_state', '=', 'requested')]"/>
+                <filter name="granted" string="Disetujui" domain="[('x_state', '=', 'granted')]"/>
+                <filter name="closed" string="Selesai"
+                        domain="[('x_state', 'in', ['rejected', 'revoked', 'expired'])]"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter name="group_state" string="Status" context="{'group_by': 'x_state'}"/>
+                    <filter name="group_template" string="Template"
+                            context="{'group_by': 'x_template_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="data_access_view_tree" model="ir.ui.view">
+        <field name="name">x_namlah.data_access.tree</field>
+        <field name="model">x_namlah.data_access</field>
+        <field name="arch" type="xml">
+            <tree string="Pengajuan Akses Data">
+                <field name="x_code"/>
+                <field name="x_template_id"/>
+                <field name="x_task_id"/>
+                <field name="x_partner_id"/>
+                <field name="x_role_code"/>
+                <field name="x_model"/>
+                <field name="x_res_id"/>
+                <field name="x_operation"/>
+                <field name="x_state"/>
+                <field name="x_koloni_code"/>
+                <field name="x_granted_at" optional="hide"/>
+                <field name="x_expires_at" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="data_access_view_form" model="ir.ui.view">
+        <field name="name">x_namlah.data_access.form</field>
+        <field name="model">x_namlah.data_access</field>
+        <field name="arch" type="xml">
+            <form string="Pengajuan Akses Data">
+                <header>
+                    <button name="action_grant" type="object" string="Setujui"
+                            class="oe_highlight" invisible="x_state != 'requested'"/>
+                    <button name="action_reject" type="object" string="Tolak"
+                            invisible="x_state != 'requested'"/>
+                    <button name="action_revoke" type="object" string="Cabut"
+                            invisible="x_state != 'granted'"/>
+                    <field name="x_state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Pengajuan">
+                            <field name="x_code" readonly="1"/>
+                            <field name="x_template_id"/>
+                            <field name="x_task_id"/>
+                            <field name="x_partner_id"/>
+                            <field name="x_role_code"/>
+                            <field name="x_koloni_code"/>
+                        </group>
+                        <group string="Objek Akses">
+                            <field name="x_model"/>
+                            <field name="x_res_id"/>
+                            <field name="x_operation"/>
+                            <field name="x_reason"/>
+                        </group>
+                        <group string="Keputusan Ratu/Admin">
+                            <field name="x_granted_by_id" readonly="1"/>
+                            <field name="x_granted_at" readonly="1"/>
+                            <field name="x_expires_at"/>
+                            <field name="x_note"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
         </field>
     </record>
 </odoo>

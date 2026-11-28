@@ -11,6 +11,8 @@ import '../widgets/chatter_sheet.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/friendly_error.dart';
 import '../widgets/selection_field.dart';
+import '../widgets/activity_access_dialog.dart';
+import '../widgets/template_action_dialog.dart';
 import 'create_koloni_screen.dart';
 import 'koloni_admin_screen.dart';
 import 'trip_route_screen.dart';
@@ -37,6 +39,14 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
   String? _coloniesError;
   String _groupBy = 'stage';
   final _collapsedStages = <int>{};
+
+  // Tab kedua: katalog template program kerja milik platform Sarang Semut.
+  int _tab = 0;
+  List<WorkTemplate> _templates = const [];
+  bool _templateLoading = false;
+  String? _templateError;
+  int? _applyingTemplateId;
+  int? _templateAssigneeId;
 
   void _toggleStage(int stageId) {
     setState(() {
@@ -815,6 +825,13 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
                                             _TaskCard(
                                               task: phase.tasks[taskIndex],
                                               onChatter: _openChatter,
+                                              onAccess: (t) =>
+                                                  showActivityAccessDialog(
+                                                context,
+                                                taskId: t.id,
+                                                model: 'project.task',
+                                                resId: t.id,
+                                              ),
                                               onSetStage: _setStage,
                                               onEdit: canManage
                                                   ? (t, s) => _showTaskEditor(
@@ -843,6 +860,332 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
                 ),
         ),
       ],
+    );
+  }
+
+  // ------------------------------------------------ template program kerja
+
+  Widget _buildTemplateTabs() {
+    Widget tab(int index, String label) {
+      final active = _tab == index;
+      return Expanded(
+        child: InkWell(
+          onTap: () {
+            setState(() => _tab = index);
+            if (index == 1 && _templates.isEmpty && !_templateLoading) {
+              _loadTemplates();
+            }
+          },
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: active ? kDeep : Colors.transparent,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: kInk, width: active ? 1.8 : 1),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                color: active ? kCream : kInk,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(children: [
+        tab(0, 'Kanban'),
+        const SizedBox(width: 8),
+        tab(1, 'Template program kerja'),
+      ]),
+    );
+  }
+
+  Future<void> _loadTemplates() async {
+    setState(() {
+      _templateLoading = true;
+      _templateError = null;
+    });
+    final api = context.read<ApiClient>();
+    try {
+      final rows = await api.fetchWorkTemplates();
+      if (!mounted) return;
+      setState(() {
+        _templates = rows;
+        _templateLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _templateError = friendlyError(e);
+        _templateLoading = false;
+      });
+    }
+  }
+
+  Future<void> _applyTemplate(WorkTemplate template) async {
+    final api = context.read<ApiClient>();
+    if (!_canManage(api)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Hanya Ratu/admin yang boleh memakai template.')),
+      );
+      return;
+    }
+    final koloniCode = _effectiveKoloni(api);
+    final membersFuture = api.fetchKoloniMemberOptions(koloniCode: koloniCode);
+    int? selectedAssignee = _templateAssigneeId;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          backgroundColor: kCream,
+          title: Text('Pakai template ${template.templateCode}?'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  template.isMisi
+                      ? 'Sistem akan membuat satu misi per role: ${template.roleCodes.join(", ")}.'
+                      : 'Sistem akan membuat satu aktivitas untuk koloni ini.',
+                ),
+                if (template.requireActiveTask) ...[
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Template ini mewajibkan tugas aktif sebelum pelaksanaan lapangan.',
+                    style: TextStyle(fontSize: 12, color: kDeep),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                FutureBuilder<
+                    List<({int partnerId, String name, String semutId, String role})>>(
+                  future: membersFuture,
+                  builder: (context, snapshot) {
+                    final members = snapshot.data ?? const [];
+                    return DropdownButtonFormField<int?>(
+                      key: ValueKey(selectedAssignee),
+                      initialValue: selectedAssignee,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Penerima tugas (opsional)',
+                        helperText: 'Pilih kurir/kasir/anggota sesuai role template.',
+                      ),
+                      items: [
+                        const DropdownMenuItem<int?>(
+                          value: null,
+                          child: Text('Tanpa penerima'),
+                        ),
+                        for (final member in members)
+                          DropdownMenuItem<int?>(
+                            value: member.partnerId,
+                            child: Text(
+                              member.name.isEmpty
+                                  ? member.semutId
+                                  : '${member.name} · ${member.role}',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
+                      onChanged: (value) =>
+                          setDialogState(() => selectedAssignee = value),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Batal', style: TextStyle(color: kInk)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Pakai', style: TextStyle(color: kDeep)),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _templateAssigneeId = selectedAssignee);
+
+    setState(() => _applyingTemplateId = template.id);
+    try {
+      final result = await api.applyWorkTemplate(
+        templateId: template.id,
+        koloniCode: koloniCode,
+        assigneePartnerId: selectedAssignee,
+        roleCodes: template.isMisi ? template.roleCodes : null,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result.ok
+                ? '${result.tasks.length} tugas dibuat dari template ${template.templateCode}.'
+                : (result.error ?? 'Template gagal dipakai.'),
+          ),
+        ),
+      );
+      if (result.ok) {
+        await _load();
+      }
+    } finally {
+      if (mounted) setState(() => _applyingTemplateId = null);
+    }
+  }
+
+  Widget _buildTemplateTab() {
+    final api = context.watch<ApiClient>();
+    if (_templateLoading) {
+      return const Center(child: CircularProgressIndicator(color: kGreen));
+    }
+    if (_templateError != null) {
+      return EmptyState(
+        icon: '🛠',
+        title: 'Katalog template belum bisa dimuat',
+        description: _templateError!,
+        actionLabel: 'Muat ulang',
+        onAction: _loadTemplates,
+      );
+    }
+    if (_templates.isEmpty) {
+      return EmptyState(
+        icon: '📋',
+        title: 'Belum ada template',
+        description: 'Katalog template program kerja Sarang Semut kosong.',
+        actionLabel: 'Muat ulang',
+        onAction: _loadTemplates,
+      );
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      itemCount: _templates.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      itemBuilder: (context, index) {
+        final template = _templates[index];
+        final applying = _applyingTemplateId == template.id;
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: kInk, width: 1.2),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      template.name,
+                      style: const TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.w700, color: kInk),
+                    ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: template.isMisi
+                          ? const Color(0xFFFFF4E0)
+                          : const Color(0xFFEAF7EE),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      template.isMisi ? 'Misi' : 'Aktivitas',
+                      style: const TextStyle(fontSize: 11, color: kInk),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  Text('Kode: ${template.templateCode}',
+                      style: const TextStyle(fontSize: 11, color: kMuted)),
+                  Text('Menu: ${template.menuCode}',
+                      style: const TextStyle(fontSize: 11, color: kMuted)),
+                  if (template.sopVersion != null)
+                    Text('SOP v${template.sopVersion}',
+                        style: const TextStyle(fontSize: 11, color: kMuted)),
+                  if (template.roleCodes.isNotEmpty)
+                    Text('Role: ${template.roleCodes.join(", ")}',
+                        style: const TextStyle(fontSize: 11, color: kMuted)),
+                  Text('Proof: ${template.requiredProof}',
+                      style: const TextStyle(fontSize: 11, color: kMuted)),
+                  if (template.requireActiveTask)
+                    const Text('Wajib tugas aktif',
+                        style: TextStyle(fontSize: 11, color: kDeep)),
+                ],
+              ),
+              if (template.sop.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(template.sop,
+                    style: const TextStyle(fontSize: 12, color: kInk)),
+              ],
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  const Expanded(
+                    child: Text('Milik platform Sarang Semut (baca saja)',
+                        style: TextStyle(fontSize: 11, color: kMuted)),
+                  ),
+                  if (_canManage(api))
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        if (template.hasAction)
+                          TextButton.icon(
+                            onPressed: () => showTemplateActionDialog(
+                              context,
+                              template: template,
+                              koloniCode: _effectiveKoloni(api),
+                            ),
+                            icon: const Icon(Icons.fact_check_rounded, size: 16),
+                            label: const Text('Jalankan SOP'),
+                            style: TextButton.styleFrom(foregroundColor: kDeep),
+                          ),
+                        ElevatedButton(
+                          onPressed: applying
+                              ? null
+                              : () => _applyTemplate(template),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: kDeep,
+                            foregroundColor: kCream,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 8),
+                          ),
+                          child: applying
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Text('Pakai template'),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -890,9 +1233,24 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
                   tooltip: 'Muat ulang',
                 ),
               ],
-              controls: _buildControls(context),
+              controls: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildControls(context),
+                  _buildTemplateTabs(),
+                ],
+              ),
             ),
-            Expanded(child: _buildContent()),
+            Expanded(
+              child: IndexedStack(
+                index: _tab,
+                children: [
+                  _buildContent(),
+                  _buildTemplateTab(),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -1011,6 +1369,7 @@ class _TaskCard extends StatelessWidget {
   final KanbanTask task;
   final String? stage;
   final void Function(KanbanTask task)? onChatter;
+  final void Function(KanbanTask task)? onAccess;
   final void Function(KanbanTask task, String stage)? onSetStage;
   final void Function(KanbanTask task, String? stage)? onEdit;
   final void Function(KanbanTask task)? onDelete;
@@ -1020,6 +1379,7 @@ class _TaskCard extends StatelessWidget {
     required this.task,
     this.stage,
     this.onChatter,
+    this.onAccess,
     this.onSetStage,
     this.onEdit,
     this.onDelete,
@@ -1178,6 +1538,21 @@ class _TaskCard extends StatelessWidget {
                           ),
                         ),
                       ],
+                    ),
+                  if (onAccess != null)
+                    IconButton(
+                      onPressed: () => onAccess!(task),
+                      tooltip: 'Akses Data',
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 36,
+                        minHeight: 36,
+                      ),
+                      icon: const Icon(
+                        Icons.lock_open_rounded,
+                        size: 17,
+                        color: kDeep,
+                      ),
                     ),
                   if (onChatter != null)
                     IconButton(

@@ -34,6 +34,7 @@ export 'src/models/identity_card.dart';
 export 'src/models/promo.dart';
 export 'src/models/jastip_compare.dart';
 export 'src/models/pustaka_iot.dart';
+export 'src/models/misi.dart';
 export 'src/models/map.dart';
 export 'src/models/store_status.dart';
 export 'src/models/offline_order.dart';

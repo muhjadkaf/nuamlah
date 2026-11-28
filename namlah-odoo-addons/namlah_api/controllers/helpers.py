@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 from datetime import timedelta
 from urllib.parse import urlsplit
 
@@ -548,6 +549,372 @@ def get_actor():
         'roleCode': ((partner.x_namlah_role_code or 'member').strip().lower()) or 'member',
         'name': partner.name or user.login,
     }
+
+
+# ------------------------------------------------ template / SOP work guard
+# Setiap mutasi API menuntut template aktif untuk menu sumber route.
+# Template umum `x_menu_code='*'` dipakai bila menu belum punya template khusus.
+MENU_ROUTE_MAP = {
+    '/api/account': 'akun-saya',
+    '/api/activity': 'aktivitas',
+    '/api/activity/access': 'aktivitas',
+    '/api/activity/templates': 'aktivitas',
+    '/api/admin': 'akun-saya',
+    '/api/akademi': 'pustaka',
+    '/api/buyers': 'kasir',
+    '/api/cashier': 'kasir',
+    '/api/checkout': 'katalog-koloni',
+    '/api/colonies': 'koloni',
+    '/api/discuss': 'komunitas',
+    '/api/driver': 'paket',
+    '/api/forum': 'komunitas',
+    '/api/iot': 'cctv-kios',
+    '/api/jastip': 'katalog-jastip',
+    '/api/koloni': 'koloni',
+    '/api/kurasi': 'kurasi-katalog',
+    '/api/livekit': 'komunitas',
+    '/api/messages': 'komunitas',
+    '/api/missions': 'misi-namlah',
+    '/api/partners': 'akun-saya',
+    '/api/pinjam': 'pustaka',
+    '/api/products': 'toko',
+    '/api/projects': 'aktivitas',
+    '/api/pustaka': 'pustaka',
+    '/api/qr': 'qr-namlah',
+    '/api/ratu': 'validasi-produk',
+    '/api/roles': 'akun-saya',
+    '/api/semut': 'akun-saya',
+    '/api/social': 'komunitas',
+    '/api/store': 'toko',
+    '/api/survey': 'survey',
+    '/api/tasks': 'aktivitas',
+    '/api/trace': 'tracing-namlah',
+    '/api/transport': 'transportasi',
+    '/api/umkm': 'toko',
+    '/api/wallet': 'e-wallet',
+    '/api/whatsapp': 'log-whatsapp',
+}
+# Route onboarding/login tidak boleh terkena gate template (tidak bisa login
+# kalau belum punya template). Semua route lain mengikuti aturan template.
+MUTATION_ALLOWLIST = ('/api/auth', '/api/odoo')
+# Pelaksanaan lapangan: actor wajib memiliki tugas aktif yang dicetak template.
+FIELD_EXECUTION_PREFIXES = (
+    '/api/driver/', '/api/survey/', '/api/products/submissions',
+    '/api/cashier/', '/api/transport/', '/api/iot/',
+)
+# Endpoint pengajuan akses sengaja membawa `model`/`resId`/`operation` di body.
+# Guard level-record dilewati di sini (guard template tetap berlaku).
+_RECORD_ACCESS_EXEMPT_PREFIXES = ('/api/activity/access',)
+_GUARD_MUTATING = frozenset({'POST', 'PUT', 'PATCH', 'DELETE'})
+_ACCESS_DENIED_MESSAGE = 'Ajukan lewat Aktivitas/Misi Namlah.'
+_PATH_PARAM_RE = re.compile(r'<(?:(?P<conv>[^:<>]+):)?(?P<name>[^<>]+)>')
+
+
+def _menu_code_for_rule(rule):
+    """Petakan rule Odoo ke slug menu superapp; jatuh ke '*' bila tak dikenal."""
+    for prefix in sorted(MENU_ROUTE_MAP, key=len, reverse=True):
+        if rule.startswith(prefix):
+            return MENU_ROUTE_MAP[prefix]
+    return '*'
+
+
+def _coerce_int(value):
+    """Angka dari query/body/route; 0 bila tidak bisa diparsing."""
+    if value in (None, '', False):
+        return 0
+    try:
+        return int(str(value).strip())
+    except (TypeError, ValueError):
+        return 0
+
+
+def _request_path_params(rule):
+    """Ambil parameter path Odoo (`<int:task_id>`) dari URL aktual."""
+    try:
+        path = str(request.httprequest.path or '')
+    except Exception:
+        return {}
+    parts = []
+    pos = 0
+    for match in _PATH_PARAM_RE.finditer(str(rule or '')):
+        parts.append(re.escape(str(rule)[pos:match.start()]))
+        name = match.group('name')
+        converter = match.group('conv') or 'string'
+        parts.append(
+            f'(?P<{name}>\\d+)' if converter == 'int' else f'(?P<{name}>[^/]+)'
+        )
+        pos = match.end()
+    parts.append(re.escape(str(rule)[pos:]))
+    found = re.match('^' + ''.join(parts) + '$', path)
+    return found.groupdict() if found else {}
+
+
+def _request_record_access_context(rule):
+    """Kumpulkan konteks record dari query, body JSON, dan parameter path."""
+    context = {}
+    try:
+        query = dict(getattr(request, 'params', {}) or {})
+    except Exception:
+        query = {}
+    body = read_json_body()
+    if not isinstance(body, dict):
+        body = {}
+
+    def put(mapping, target, *names):
+        for name in names:
+            value = mapping.get(name)
+            if value not in (None, '', False):
+                context[target] = value
+                return
+
+    # Body menang atas query string (nilai akhir yang dikirim klien).
+    for source in (query, body):
+        put(source, 'templateCode', 'templateCode', 'template_code')
+        put(source, 'templateId', 'templateId', 'template_id')
+        put(source, 'taskId', 'taskId', 'task_id')
+        put(source, 'model', 'model')
+        put(source, 'resId', 'resId', 'res_id')
+        put(source, 'operation', 'operation')
+
+    for key, value in _request_path_params(rule).items():
+        lowered = str(key).lower()
+        if lowered in ('task_id', 'taskid', 'mission_id', 'missionid'):
+            context['taskId'] = value
+        elif lowered in ('template_id', 'templateid'):
+            context.setdefault('templateId', value)
+        elif lowered.endswith('_id') or lowered.endswith('id'):
+            context.setdefault('resId', value)
+    return context
+
+
+def _record_ratu_access(env, actor, template, template_code, model, res_id,
+                        operation, role_code, koloni_code):
+    """Tulis satu grant idempoten untuk Ratu/admin (audit, bukan bypass diam)."""
+    if not (model and res_id and operation):
+        return None
+    return env['x_namlah.data_access'].sudo()._namlah_record_ratu_access(
+        actor=actor,
+        template=template,
+        template_code=template_code,
+        model=model,
+        res_id=res_id,
+        operation=operation,
+        role_code=role_code,
+        koloni_code=koloni_code,
+    )
+
+
+def _record_access_decision(actor, template=None, context=None, record=True):
+    """Putuskan akses record: ratu → task aktif → grant → ditolak.
+
+    Mengembalikan ``None`` bila request tidak membawa konteks record, sehingga
+    guard generik tidak mengubah perilaku mutasi tanpa identifier.
+    """
+    ctx = dict(context or {})
+    if not actor:
+        return {'allowed': False, 'source': 'none', 'reason': 'Sesi tidak valid.'}
+
+    env = service_env()
+    template_model = env['x_namlah.work.template'].sudo()
+    tpl = template
+    template_code = str(ctx.get('templateCode') or '').strip()
+    if tpl is None:
+        template_id = _coerce_int(ctx.get('templateId'))
+        if template_id:
+            tpl = template_model.browse(template_id).exists()
+        elif template_code:
+            tpl = template_model.search([('x_code', '=', template_code)], limit=1)
+    if tpl:
+        template_code = tpl.x_code or template_code
+
+    task_id = _coerce_int(ctx.get('taskId'))
+    model = str(ctx.get('model') or '').strip()
+    res_id = _coerce_int(ctx.get('resId'))
+    operation = str(ctx.get('operation') or '').strip().lower()
+    # Mutasi bertaut misi tanpa model eksplisit dicatat sebagai project.task.
+    if task_id and not model:
+        model = 'project.task'
+        res_id = res_id or task_id
+
+    if not template_code or not (task_id or (model and res_id and operation)):
+        return None
+
+    partner_id = _coerce_int(actor.get('partnerId'))
+    uid = _coerce_int(actor.get('uid'))
+    role_code = (actor.get('roleCode') or '').strip().lower()
+    koloni_code = (actor.get('koloniCode') or '').strip()
+
+    if is_ratu_or_admin(actor):
+        if record:
+            try:
+                _record_ratu_access(
+                    env, actor, tpl, template_code, model, res_id, operation,
+                    role_code, koloni_code,
+                )
+            except Exception:
+                _logger.exception('Gagal mencatat akses Ratu/admin; akses tetap diizinkan.')
+        return {'allowed': True, 'source': 'ratu', 'reason': ''}
+
+    # Level 2: actor harus punya tugas aktif dari template yang sama.
+    if task_id or (model == 'project.task' and res_id):
+        domain = [('x_namlah_template_code', '=', template_code)]
+        if task_id:
+            domain.append(('id', '=', task_id))
+        elif res_id:
+            domain.append(('id', '=', res_id))
+        if role_code:
+            domain.append(('x_namlah_role_code', '=', role_code))
+        if koloni_code:
+            domain.append(('x_namlah_koloni_code', '=', koloni_code))
+        actor_domain = []
+        if partner_id:
+            actor_domain.append(('x_namlah_actor_partner_id', '=', partner_id))
+        if uid:
+            actor_domain.append(('user_ids', 'in', [uid]))
+        if actor_domain:
+            # (actor_partner = actor) OR (actor_user ikut ditugaskan)
+            domain = ['|'] * (len(actor_domain) - 1) + actor_domain + domain
+        domain += [
+            '|', ('stage_id', '=', False), ('stage_id.fold', '=', False),
+            '|', ('x_namlah_proof_status', '=', False),
+            ('x_namlah_proof_status', 'not in', ('required', 'pending')),
+        ]
+        if env['project.task'].sudo().search_count(domain, limit=1):
+            return {'allowed': True, 'source': 'task', 'reason': ''}
+
+    # Level 3: grant yang masih berlaku untuk actor/role/koloni ini.
+    if model and res_id and operation:
+        access_domain = [
+            ('x_state', '=', 'granted'),
+            ('x_model', '=', model),
+            ('x_res_id', '=', res_id),
+            ('x_operation', '=', operation),
+            ('x_partner_id', '=', partner_id),
+        ]
+        if tpl:
+            access_domain.append(('x_template_id', '=', tpl.id))
+        elif template_code:
+            access_domain.append(('x_template_id.x_code', '=', template_code))
+        if role_code:
+            access_domain.append(('x_role_code', '=', role_code))
+        if koloni_code:
+            access_domain.append(('x_koloni_code', '=', koloni_code))
+        access_domain += [
+            '|', ('x_expires_at', '=', False),
+            ('x_expires_at', '>', fields.Datetime.now()),
+        ]
+        if env['x_namlah.data_access'].sudo().search_count(access_domain, limit=1):
+            return {'allowed': True, 'source': 'grant', 'reason': ''}
+
+    decision = {'allowed': False, 'source': 'none', 'reason': _ACCESS_DENIED_MESSAGE}
+    if record:
+        try:
+            env['x_namlah.data_access'].sudo()._namlah_publish_access_event(
+                None, 'access.denied', actor, {
+                    'templateCode': template_code,
+                    'model': model,
+                    'resId': res_id,
+                    'operation': operation,
+                    'reason': decision['reason'],
+                },
+            )
+        except Exception:
+            _logger.exception('Gagal menulis event penolakan akses.')
+    return decision
+
+
+def record_access_allowed(actor, template=None, context=None, record=True):
+    """Bool untuk guard; ``None`` bila konteks record tidak tersedia."""
+    decision = _record_access_decision(
+        actor, template=template, context=context, record=record,
+    )
+    return None if decision is None else bool(decision['allowed'])
+
+
+def record_access_check(actor, template=None, context=None, record=True):
+    """Respons kanonik `/api/activity/access/check`."""
+    return _record_access_decision(
+        actor, template=template, context=context, record=record,
+    ) or {
+        'allowed': False,
+        'source': 'none',
+        'reason': _ACCESS_DENIED_MESSAGE,
+    }
+
+
+def menu_template_guard(rule, methods):
+    """Return respons 403 bila mutasi belum memiliki template/SOP aktif.
+
+    Level 1 (semua mutasi): template aktif harus ada untuk menu tersebut.
+    Level 1b (mutasi dengan identifier): actor harus punya tugas aktif atau
+    grant yang masih berlaku untuk record yang disentuh.
+    Level 2 (pelaksanaan lapangan): actor harus punya tugas aktif hasil
+    template bila template menandai `x_require_active_task`.
+    """
+    if not _GUARD_MUTATING.intersection({str(m).upper() for m in (methods or ())}):
+        return None
+    if any(str(rule).startswith(prefix) for prefix in MUTATION_ALLOWLIST):
+        return None
+    actor = get_actor()
+    if not actor:
+        return None  # otorisasi sesi ditangani handler masing-masing
+    try:
+        env = service_env()
+        menu_code = _menu_code_for_rule(rule)
+        rows = env['x_namlah.work.template'].sudo().search([
+            ('x_active', '=', True),
+            ('x_menu_code', 'in', [menu_code, '*']),
+        ], order='x_sequence, id')
+        template = next((row for row in rows if row.x_menu_code == menu_code), None)
+        template = template or (rows[:1] and rows[0])
+        if not template:
+            return json_error(403, (
+                f'Menu {menu_code} belum memiliki template/SOP aktif. '
+                'Minta Ratu/platform menyiapkan template terlebih dahulu.'
+            ))
+
+        # Enforcemen level-record berlaku untuk semua mutasi yang menyentuh
+        # identifier. Endpoint /api/activity/access dikecualikan karena body
+        # `model`/`resId`/`operation`-nya memang sedang mengajukan akses.
+        if not any(str(rule).startswith(prefix)
+                   for prefix in _RECORD_ACCESS_EXEMPT_PREFIXES):
+            allowed = record_access_allowed(
+                actor, template, _request_record_access_context(rule),
+            )
+            if allowed is False:
+                _logger.warning(
+                    'Akses ditolak untuk %s oleh actor %s', rule, actor.get('semutId'),
+                )
+                return json_error(403, _ACCESS_DENIED_MESSAGE)
+
+        if not template.x_require_active_task:
+            return None
+        if not any(str(rule).startswith(p) for p in FIELD_EXECUTION_PREFIXES):
+            return None
+        if is_ratu_or_admin(actor):
+            return None
+        role = (actor.get('roleCode') or '').lower()
+        roles = [part.strip().lower() for part in (template.x_role_code or '').split(',') if part.strip()]
+        domain = [('x_namlah_template_code', '=', template.x_code)]
+        if roles:
+            domain.append(('x_namlah_role_code', 'in', roles))
+        if actor.get('koloniCode'):
+            domain.append(('x_namlah_koloni_code', '=', actor['koloniCode']))
+        tasks = env['project.task'].sudo().search(domain, limit=50)
+        active = [
+            task for task in tasks
+            if not (task.stage_id and task.stage_id.fold)
+            and (task.x_namlah_proof_status or 'none') not in ('required', 'pending')
+        ]
+        if not active:
+            return json_error(403, (
+                f'Anda belum memiliki tugas aktif dari template {template.x_code}. '
+                'Ambil tugas di Aktivitas/Misi Namlah sebelum bekerja di lapangan.'
+            ))
+    except Exception:
+        _logger.exception('Gagal memeriksa template/SOP untuk %s; menolak (fail closed).', rule)
+        return json_error(503, 'Pemeriksaan template/SOP sedang tidak tersedia.')
+    return None
 
 
 def is_ratu_or_admin(actor):

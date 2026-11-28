@@ -1,5 +1,35 @@
 part of '../namlah_api.dart';
 
+/// Hasil eksekusi aksi khusus template (undang anggota / peran ID).
+typedef TemplateActionResult = ({
+  bool ok,
+  String? error,
+  String? actionCode,
+  int? taskId,
+  Map<String, dynamic>? result,
+});
+
+/// Satu baris audit perubahan data dari template.
+typedef TemplateAuditRow = ({
+  int id,
+  String type,
+  String waktu,
+  String aktor,
+  String koloni,
+  int? taskId,
+  Map<String, dynamic> payload,
+});
+
+/// Hasil pengajuan/keputusan akses data (`grant`/`reject`/`revoke`).
+typedef AccessMutationResult = ({
+  bool ok,
+  String? error,
+  ActivityAccess? access,
+});
+
+/// Hasil cek akses; [source] salah satu `task`/`grant`/`ratu`/`none`.
+typedef AccessCheckResult = ({bool allowed, String source, String reason});
+
 /// Permukaan `NamlahApi`: field state + kontrak abstrak agar mixin per-domain
 /// bisa saling memanggil. Implementasi ada di mixin domain dan di kelas utama.
 mixin NamlahApiContract on NamlahApiClientBase {
@@ -268,6 +298,71 @@ mixin NamlahApiContract on NamlahApiClientBase {
   Future<String?> deleteTask(int taskId);
   Future<List<KanbanPhase>> fetchKanban(String koloniCode);
   Future<List<ElearningEvent>> fetchElearningMilestones(String koloniCode);
+  /// Katalog template program kerja milik platform (read-only untuk koperasi).
+  Future<List<WorkTemplate>> fetchWorkTemplates({String? kind});
+  /// Pakai template; server yang menentukan hasil Aktivitas atau Misi.
+  Future<({bool ok, String? error, List<({int id, String kind, String roleCode, String planCode})> tasks})> applyWorkTemplate({
+    required int templateId,
+    String? koloniCode,
+    int? assigneePartnerId,
+    List<String>? roleCodes,
+  });
+  /// Misi berbasis role, cache terpisah dari Aktivitas.
+  Future<List<MissionTask>> fetchMissions({
+    String? roleCode,
+    String? koloniCode,
+    int limit = 100,
+    bool forceRefresh = false,
+  });
+  Future<MissionTask?> fetchMissionDetail(int missionId);
+  /// Jalankan aksi template (invite_member / set_role) dengan misi + audit.
+  Future<TemplateActionResult> executeTemplateAction({
+    required int templateId,
+    required String actionCode,
+    String? koloniCode,
+    String? email,
+    String? name,
+    String? roleCode,
+    String? targetRoleCode,
+    String? membershipId,
+    String? partnerId,
+    String? mode,
+    String? reason,
+    int? taskId,
+  });
+  /// Jejak penambahan/perubahan/pengurangan data dari template terpilih.
+  Future<List<TemplateAuditRow>> fetchTemplateAudit(int templateId);
+  /// Daftar pengajuan akses data/record yang masih terkait aktivitas/template.
+  Future<List<ActivityAccess>> fetchAccesses({
+    String? templateCode,
+    int? taskId,
+    String? state,
+    int limit = 100,
+  });
+  /// Ajukan akses ke satu record untuk keperluan pelaksanaan tugas.
+  Future<AccessMutationResult> requestAccess({
+    required String templateCode,
+    int? taskId,
+    required String model,
+    required int resId,
+    required String operation,
+    required String reason,
+  });
+  /// Setujui/tolak/cabut pengajuan akses berdasarkan [decision].
+  Future<AccessMutationResult> decideAccess(
+    int id,
+    String decision, {
+    String? reason,
+    String? note,
+    String? expiresAt,
+  });
+  /// Cek apakah pemakai saat ini diizinkan mengoperasikan record tertentu.
+  Future<AccessCheckResult> checkAccess({
+    required String model,
+    required int resId,
+    required String operation,
+    String? templateCode,
+  });
   Future<Map<String, dynamic>> checkoutGuest({
     required List<Map<String, dynamic>> items,
     required String fulfillment,

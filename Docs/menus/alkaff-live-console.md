@@ -158,3 +158,15 @@ Tombol **Analisis** memanggil decision engine; **Terapkan** mengirim perintah
 - [ ] Klaim `tahan 24 jam` ditolak 422.
 - [ ] Token admin benar → draft bisa dimuat/disetujui; salah → 403.
 - [ ] Tidak ada error baru di console browser.
+
+## 9. Catatan Operasional
+
+- Bus kontrol dan file state berada di luar repo (`/home/mintbag/namlah-web/`);
+  perubahan di repo ini tidak otomatis memperbarui layanan `alkaff-web.service`
+  maupun `namlah-web.service`.
+- Token admin review dibaca dari environment `NAMLAH_WEB_ADMIN_TOKEN`, bukan
+  dari kode atau dokumentasi; rotasi token = tindakan operator.
+- Menu ini sengaja berstatus simulasi manual: tidak ada route Odoo dan tidak ada
+  integrasi TikTok/DM otomatis. Rujuk
+  [`../alkaff-reward-qr-custom-draft.md`](../alkaff-reward-qr-custom-draft.md)
+  untuk pagar klaim dan alur draft custom.
