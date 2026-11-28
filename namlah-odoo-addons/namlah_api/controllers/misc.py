@@ -569,7 +569,7 @@ class NamlahMisc(http.Controller):
         if len(business_name) < 2:
             return json_error(400, 'businessName wajib diisi untuk onboarding UMKM real.')
         env = service_env()
-        project = env['project.project'].create({
+        project = env['project.project'].namlah_ensure_project({
             'name': f'Onboard {business_name}'[:200],
             'x_namlah_koloni_code': actor['koloniCode'],
             'x_lokal_wilayah_code': actor.get('wilayahCode') or '',
@@ -673,7 +673,7 @@ class NamlahMisc(http.Controller):
         import time
         ts = int(time.time())
         project_name = f'{template_code}.{actor["semutId"]}.{ts}'
-        project = env['project.project'].create({
+        project = env['project.project'].namlah_ensure_project({
             'name': project_name[:200],
             'x_namlah_koloni_code': actor['koloniCode'],
             'x_lokal_wilayah_code': actor.get('wilayahCode') or '',

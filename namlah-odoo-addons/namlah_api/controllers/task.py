@@ -297,21 +297,22 @@ class NamlahTasks(http.Controller):
             return json_error(403, 'Task ini bukan milik koloni Anda.')
 
         vals = {}
+        assignee_ids = None
         if 'title' in body:
             title = str(body.get('title') or '').strip()
             if not title:
                 return json_error(400, 'title tidak boleh kosong.')
             vals['name'] = title[:200]
         if 'assigneePartnerId' in body:
+            # Assignee (user_ids + x_namlah_assignee_ids) ditulis lewat
+            # Service API owner — bukan write() langsung dari controller.
             if body.get('assigneePartnerId') in (None, '', False):
-                vals['user_ids'] = [(5, 0, 0)]
-                vals['x_namlah_assignee_ids'] = [(5, 0, 0)]
+                assignee_ids = [(5, 0, 0)]
             else:
                 user, error = _resolve_assignee(env, body.get('assigneePartnerId'))
                 if error:
                     return json_error(400, error)
-                vals['user_ids'] = [(6, 0, [user.id])]
-                vals['x_namlah_assignee_ids'] = [(6, 0, [user.id])]
+                assignee_ids = [(6, 0, [user.id])]
         if 'dueDate' in body:
             due_date, error = _parse_due_date(body.get('dueDate'))
             if error:
@@ -324,10 +325,11 @@ class NamlahTasks(http.Controller):
             if error:
                 return json_error(400, error)
             vals['priority'] = priority
+        active_value = None
         if 'active' in body:
             if not isinstance(body.get('active'), bool):
                 return json_error(400, 'active harus bernilai true/false.')
-            vals['active'] = body['active']
+            active_value = body['active']
 
         stage_code = str(body.get('stageCode') or '').strip() if 'stageCode' in body else ''
         stage = None
@@ -335,12 +337,24 @@ class NamlahTasks(http.Controller):
             stage = _resolve_stage(stage_code)
             if not stage:
                 return json_error(400, f'Stage dengan kode {stage_code} tidak ditemukan di Odoo.')
-        if not vals and not stage:
+        if not vals and assignee_ids is None and active_value is None and not stage:
             return json_error(400, 'Tidak ada perubahan yang dikirim.')
 
         try:
             if vals:
+                # TODO domain-field: name/date_deadline/description/priority belum
+                # punya Service API owner; tulisan langsung tetap dipertahankan
+                # sampai kontrak tersedia. Jangan menambah API baru di sini.
                 task.sudo().write(vals)
+            if assignee_ids is not None:
+                # Service API owner: user_ids + x_namlah_assignee_ids + misi.diambil.
+                task.namlah_assign(assignee_ids, actor=actor)
+            if active_value is not None:
+                # Archive/unarchive lewat Service API owner, bukan write() langsung.
+                task.namlah_set_active(
+                    active_value, actor=actor,
+                    reason='update via PATCH /api/tasks/<task_id>',
+                )
             if stage:
                 # Stage tetap lewat Service API owner (guard proof + event misi.*).
                 task.sudo().namlah_set_stage(stage=stage, actor=actor)
@@ -365,7 +379,10 @@ class NamlahTasks(http.Controller):
 
         try:
             # "Hapus" = arsipkan. Task dipakai event/riwayat, jangan hard-delete.
-            task.sudo().write({'active': False})
+            task.namlah_set_active(
+                False, actor=actor,
+                reason=f'arsip via DELETE /api/tasks/{task_id}',
+            )
         except Exception as err:
             _logger.exception('task archive gagal untuk task %s', task.id)
             return json_error(400, str(err) or 'Gagal mengarsipkan aktivitas.')

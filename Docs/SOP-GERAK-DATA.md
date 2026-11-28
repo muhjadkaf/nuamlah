@@ -14,11 +14,15 @@
    `x_namlah_role_code` untuk kurir, surveyor, driver, kasir, dan peran lain.
    Alias lama `Misi Namlah → AktivitasScreen` sudah dihapus; `MisiScreen`
    aktif di root.
-2. **Pemilik tunggal domain.** `project.task`, field `x_namlah_*`, guard fold,
-   proof, dan event dikelola `namlah_project`. Mutasi wajib lewat Service API
+2. **Pemilik tunggal domain inti misi.** `project.task`, field `x_namlah_*`,
+   guard fold, proof, dan event dikelola `namlah_project`. Semua **mutasi inti
+   misi** (create/stage/proof/assign/archive) wajib lewat Service API
    `namlah_project` (`namlah_create_mission`, `namlah_assign`,
-   `namlah_set_stage`, `namlah_submit_proof`, `namlah_decide_proof`), bukan
-   penulisan langsung dari konsumen.
+   `namlah_set_stage`, `namlah_submit_proof`, `namlah_decide_proof`, plus method
+   struktural pada amandemen ADR-001); **baca** lintas modul diizinkan.
+   Penulisan **field domain konsumen** (sale order, invoice, rating, akuntansi)
+   dicatat sebagai pengecualian di allowlist checker per field + alasan.
+   Lihat [`GATE-MATRIX.md`](GATE-MATRIX.md).
 3. **Template pusat, koperasi memilih.** Katalog `x_namlah.work.template` adalah
    39 template aktif milik platform/Sarang Semut. Koperasi read-only; Ratu/admin
    hanya memilih dan menjalankan. Setiap menu punya satu template
@@ -28,8 +32,10 @@
    lapangan wajib punya tugas aktif bila `x_require_active_task=true`. Detail di
    [`GATE-MATRIX.md`](GATE-MATRIX.md).
 5. **Proof sebelum selesai.** Stage dengan `fold=true` ditolak selama
-   `x_namlah_proof_status` bernilai `required`/`pending`. `force=True` hanya
-   aksi istimewa Ratu/admin dan alasan wajib dicatat.
+   `x_namlah_proof_status` bernilai `required`/`pending`. Satu-satunya jalan
+   resmi adalah `namlah_set_stage(force=True, reason=...)`; `namlah_force_fold`
+   dilarang di luar owner dan dijaga checker. `force=True` hanya aksi istimewa
+   Ratu/admin dan alasan wajib dicatat.
 6. **Akses mengikuti tugas atau grant.** Di luar scope koloni, actor wajib
    memiliki tugas aktif atau grant `x_namlah.data_access` yang masih berlaku.
    Ratu/admin tercatat otomatis sebagai grant; member dapat menutup pengajuan

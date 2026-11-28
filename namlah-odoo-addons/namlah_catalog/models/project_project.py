@@ -36,13 +36,13 @@ class ProjectProject(models.Model):
         if company_id:
             vals['company_id'] = company_id
         if not project:
-            project = self.sudo().create(vals)
+            project = self.namlah_ensure_project(vals)
         else:
             patch = {k: v for k, v in vals.items() if k != 'name' and not project[k]}
             if company_id and not project.company_id:
                 patch['company_id'] = company_id
             if patch:
-                project.sudo().write(patch)
+                project.namlah_patch_project(patch)
         project._namlah_ensure_kurasi_stages()
         return project
 
@@ -54,11 +54,10 @@ class ProjectProject(models.Model):
             for name, seq, fold in _KURASI_STAGES:
                 if name in existing_names:
                     continue
-                Stage.create({
+                Stage.namlah_ensure_stage(project, {
                     'name': name,
                     'sequence': seq,
                     'fold': fold,
-                    'project_ids': [(6, 0, [project.id])],
                 })
 
     def _namlah_kurasi_stage(self, name):

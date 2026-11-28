@@ -1772,7 +1772,7 @@
         "DELETE"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/task.py",
-      "line": 354,
+      "line": 368,
       "decorator": "namlah_route",
       "handler": "task_delete"
     },
@@ -1782,7 +1782,7 @@
         "PATCH"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/task.py",
-      "line": 376,
+      "line": 393,
       "decorator": "namlah_route",
       "handler": "update_status"
     },
@@ -1792,7 +1792,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/task.py",
-      "line": 414,
+      "line": 431,
       "decorator": "namlah_route",
       "handler": "submit_proof"
     },

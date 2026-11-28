@@ -6,8 +6,12 @@ SEBAIKNYA memakai method di file ini, bukan menulis ``stage_id`` /
 
 Prinsip penting: method di sini **mendelegasikan** ke ``create()`` / ``write()``
 di ``project_task.py``. Mesin itu yang menjalankan guard fold dan mempublish
-event ``misi.*`` tepat satu kali. Jadi tidak boleh ada publish event di file ini.
+event ``misi.*`` tepat satu kali. Satu-satunya pengecualian adalah event audit
+``misi.audit`` untuk aksi ``force=True`` pada ``namlah_set_stage()``: alasan
+paksa harus tercatat terpisah dari event ``misi.selesai`` bawaan ``write()``.
 """
+
+from uuid import uuid4
 
 from odoo import _, api, models
 from odoo.exceptions import UserError
@@ -146,7 +150,14 @@ class ProjectTaskMissionService(models.Model):
 
         :param user_ids: list/dict penulisan Many2many Odoo, mis. ``[(6, 0, [12])]``
         """
-        return self.write({'user_ids': user_ids, **self._namlah_actor_vals(actor)})
+        vals = {
+            'user_ids': user_ids,
+            # Portal memakai field ini (LIHAT project_task.py); keduanya harus
+            # sinkron supaya assignee tidak hilang saat caller memakai Service API.
+            'x_namlah_assignee_ids': user_ids,
+        }
+        vals.update(self._namlah_actor_vals(actor))
+        return self.write(vals)
 
     def namlah_set_stage(self, stage_code=None, actor=None, proof_status=None,
                          force=False, reason=None, mobile_status=None,
@@ -159,15 +170,19 @@ class ProjectTaskMissionService(models.Model):
           ``proof_status='required'`` bila caller tidak mengirim ``proof_status``.
           Status ``pending`` tidak ditimpa (masih menunggu keputusan Ratu).
         - Guard fold tetap berlaku. Gunakan ``force=True`` HANYA untuk aksi
-          istimewa Ratu/Admin; ``reason`` wajib diisi dan dicatat di chatter.
+          istimewa Ratu/Admin; ``reason`` wajib diisi, kalau kosong naikkan
+          ``UserError``. Alasan dicatat di chatter dan event audit.
         - Event ``misi.selesai`` terbit otomatis bila stage baru ``fold=True``.
+          Untuk ``force=True`` tetap terbit event ``misi.audit`` berisi alasan
+          (tambahan, tidak menggantikan event bawaan ``write()``).
 
         :return: self (untuk chaining)
         """
         code = (stage_code or '').strip()
         if not code and stage is None:
             raise UserError(_('stage_code wajib diisi untuk namlah_set_stage().'))
-        if force and not (reason or '').strip():
+        alasan = (reason or '').strip() if isinstance(reason, str) else (str(reason) if reason else '')
+        if force and not alasan:
             raise UserError(_('Alasan (reason) wajib diisi bila memakai force=True.'))
 
         proof_override = None
@@ -202,10 +217,26 @@ class ProjectTaskMissionService(models.Model):
                 **extra,
             }
             task.with_context(namlah_force_fold=force).write(vals)
-            if force and reason:
+            if force and alasan:
                 task.message_post(
-                    body=_('Perpindahan stage dipaksa (force=True). Alasan: %s') % reason.strip(),
+                    body=_('Perpindahan stage dipaksa (force=True). Alasan: %s') % alasan,
                     subtype_xmlid='mail.mt_note',
+                )
+                # Tetap audit: write() sudah mempublish misi.selesai bila stage
+                # fold, tapi aksi paksa butuh jejak alasan yang terpisah.
+                aktor = actor_vals.get('x_namlah_semut_id') or f'uid={self.env.uid}'
+                task._namlah_publish_event(
+                    'misi.audit', task, aktor, task.x_namlah_koloni_code or '',
+                    f'force_stage_{task.id}_{resolved.id}_{uuid4().hex[:8]}',
+                    {
+                        'task_id': task.id,
+                        'task_name': task.name,
+                        'event': 'stage_forced',
+                        'stage_id': resolved.id,
+                        'stage_name': resolved.name,
+                        'actor': aktor,
+                        'reason': alasan,
+                    },
                 )
         return self
 

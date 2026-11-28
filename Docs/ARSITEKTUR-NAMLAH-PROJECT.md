@@ -27,7 +27,7 @@
 
 1. [Tujuan & ruang lingkup](#1-tujuan--ruang-lingkup)
 2. [Prinsip desain](#2-prinsip-desain)
-3. [Kondisi saat ini (aktual)](#3-kondisi-saat-ini-aktual)
+3. [Riwayat (kondisi awal sebelum Fase 1–4)](#3-riwayat-kondisi-awal-sebelum-fase-14)
 4. [Arsitektur target (usulan)](#4-arsitektur-target-usulan)
 5. [Alur misi end-to-end](#5-alur-misi-end-to-end)
 6. [Rencana migrasi](#6-rencana-migrasi)
@@ -74,9 +74,16 @@ perubahan pada model di luar domain Project.
 
 ---
 
-## 3. Kondisi saat ini (aktual)
+## 3. Riwayat (kondisi awal sebelum Fase 1–4)
 
-### 3.1 Peta ketergantungan & titik modifikasi
+> **Riwayat, bukan kondisi aktual.** Bagian ini adalah snapshot kondisi awal
+> (22 Nov 2026) yang sengaja dipertahankan sebagai jejak keputusan dan alasan
+> refactor. Status aktual ada di ringkasan di atas (ayat 9–24) dan hasil Fase 2–4
+> di [§6 Rencana migrasi](#6-rencana-migrasi): `write()` langsung serta context
+> `namlah_force_fold` di luar owner sudah dipindah ke Service API; **baca** lintas
+> modul diizinkan, penulisan field domain konsumen tercatat di allowlist.
+
+### 3.1 Peta ketergantungan & titik modifikasi (riwayat)
 
 ```mermaid
 flowchart TB
@@ -107,7 +114,7 @@ flowchart TB
     SCATTER -.->|"write()/field/view Project"| ODOO
 ```
 
-**Angka kondisi saat ini:**
+**Angka kondisi awal (riwayat):**
 
 - **10** deklarasi `_inherit = 'project.*'` tersebar di **6 modul**.
 - **10** `ir.ui.view` dengan `inherit_id` ke view `project.*` tersebar di **5 modul**.
@@ -178,6 +185,10 @@ flowchart TB
 
 ## 4. Arsitektur target (usulan)
 
+> Fase 1–4 sudah dieksekusi dan terverifikasi (lihat ringkasan status di atas
+> dan [§6](#6-rencana-migrasi)); tabel "target" di bawah dibaca sebagai kontrak
+> yang berlaku sekarang, bukan rencana yang masih menunggu implementasi.
+
 ### 4.1 Layer & kepemilikan
 
 ```mermaid
@@ -194,7 +205,7 @@ flowchart TB
     L3 -.->|"WAJIB lewat Service API + hook"| L2
 ```
 
-**Perubahan struktural terhadap kondisi saat ini:**
+**Perubahan struktural terhadap kondisi awal (Riwayat §3):**
 
 | Pindah dari | Ke | Catatan |
 |-------------|----|---------|
@@ -215,7 +226,7 @@ flowchart TB
 |---------|---------|----------------|
 | Field `x_namlah_*` di `project.*` | `namlah_project` | Membaca, mengirim nilai lewat Service API |
 | View `project.*` | `namlah_project` | Menambah tombol via **satu** `project_task_form2_namlah_<modul>` dengan `priority` terurut |
-| Guard stage fold | `namlah_project` | Tidak boleh menimpa; gunakan context `namlah_force_fold` jika memang perlu |
+| Guard stage fold | `namlah_project` | Tidak boleh menimpa; lewat `namlah_set_stage(force=True, reason=...)` saja. `namlah_force_fold` dilarang di luar owner |
 | Event `misi.*` | `namlah_project` | Publish hanya lewat method owner; konsumsi lewat hook |
 | Record rule Project | `namlah_project` | Tidak boleh menimpa |
 | Konstanta `step_code`/`required_proof` | `namlah_project/models/mission_lifecycle.py` | Import konstanta, jangan hardcode string |
@@ -251,9 +262,11 @@ def namlah_create_mission(self, vals):
 def namlah_assign(self, user_ids, actor=None):
     """Set assignee (user_ids + x_namlah_assignee_ids) + event misi.diambil."""
 
-def namlah_set_stage(self, stage_code, actor=None, proof_status=None, force=False):
+def namlah_set_stage(self, stage_code, actor=None, proof_status=None,
+                     force=False, reason=None):
     """Resolve stage dari x_namlah_sop_step_code, terapkan required_proof,
-    jalankan guard fold, tulis event misi.selesai bila terminal."""
+    jalankan guard fold, tulis event misi.selesai bila terminal.
+    `force=True` wajib disertai `reason`."""
 
 def namlah_submit_proof(self, status, note=None, actor=None):
     """Status proof valid: none|required|submitted|approved|rejected + catatan chatter."""
@@ -267,11 +280,25 @@ def namlah_stage_for(self, step_code, project=None):
     """Satu-satunya resolver step_code -> project.task.type."""
 ```
 
+Tujuh method struktural tambahan (`namlah_ensure_project`,
+`namlah_patch_project`, `namlah_ensure_stage`, `namlah_patch_stage`,
+`namlah_set_active`, `namlah_ensure_milestone`, dan penguatan
+`namlah_set_stage(force=True, reason=...)`) didaftarkan sebagai daftar utama di
+[`ADR-001`](ADR-001-pemilik-modul-project.md), amandemen 2026-11-28.
+
 **Aturan pemakaian:**
 
-- Semua controller API/portal memanggil method di atas, bukan `write()` langsung.
-- `namlah_set_stage(..., force=True)` adalah satu-satunya jalan resmi
-  menggantikan context `namlah_force_fold`; pemanggil wajib mencatat alasan.
+- Semua controller API/portal memanggil Service API di atas untuk **mutasi inti
+  misi** (create/stage/proof/assign/archive), bukan `write()` langsung.
+  **Baca** lintas modul diizinkan; penulisan **field domain konsumen** (sale
+  order, invoice, rating, akuntansi) dicatat sebagai pengecualian di allowlist
+  checker per field + alasan.
+- `namlah_set_stage(..., force=True, reason=...)` adalah **satu-satunya jalan
+  resmi** menggantikan context `namlah_force_fold`; argumen `reason` wajib dan
+  alasannya ditulis ke event. `namlah_force_fold` dilarang di luar
+  `namlah_project` dan sekarang dijaga runtime scan + enforce oleh
+  `scripts/check_project_owner.py` (CI `project-owner`). Rincian mode `warn`/
+  `enforce` ada di [`GATE-MATRIX.md`](GATE-MATRIX.md).
 - Method mengembalikan `self` agar bisa dirangkai, dan menaikkan `UserError`
   yang sama seperti guard saat ini.
 - `namlah_set_stage()` **tidak menimpa** proof `submitted/approved/rejected`
@@ -507,9 +534,9 @@ schema inti Project.
 | Urutan override `write()` berubah saat migrasi | Notifikasi dobel/hilang | Fase 2 memindahkan WA/TG ke hook sebelum field dipindah |
 | `ir.model.fields` berpindah modul | Field hilang saat modul lama di-uninstall | Migrasi dengan `-u`, bukan reinstall; jangan uninstall `namlah_core` di environment produksi |
 | View `inherit_id` lama tidak lagi ditemukan | Error saat update modul | Simpan XML ID lama sebagai record `noupdate='1'` yang me-ref view baru |
-| Controller lupa pakai Service API | Aturan lifecycle kembali tercerber | CI grep + code review checklist |
+| Controller lupa pakai Service API | Aturan lifecycle kembali tercerber | CI grep + runtime scan `env['project.*']` (warn untuk baca, enforce untuk tulis) + code review checklist |
 | Event gagal karena field/format salah | Audit log kosong | ✅ Fase 1: `x_namlah_source_app` + `_now_utc()` + `_logger.exception()` + test eksplisit |
-| `namlah_force_fold` dipakai sembarangan | Proof wajib bisa dilewati | Ganti ke `force=True` dengan alasan wajib di payload event |
+| `namlah_force_fold` dipakai sembarangan | Proof wajib bisa dilewati | Dilarang di luar owner; satu-satunya jalan `namlah_set_stage(force=True, reason=...)`; enforce CI `project-owner` |
 
 ---
 

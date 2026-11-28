@@ -243,14 +243,24 @@ class XNamlahPinjam(models.Model):
                 force=True,
                 reason=f'Transisi otomatis pinjam: {stage_name}',
             )
-        except Exception:
+        except Exception as exc:
             # Fallback aman: jaga perilaku lama bila stage/step belum sinkron.
             if not stage:
                 return False
-            vals = {'stage_id': stage.id}
-            if proof_status:
-                vals['x_namlah_proof_status'] = proof_status
-            task.with_context(namlah_force_fold=True).write(vals)
+            _logger.warning(
+                'namlah_pinjam: namlah_set_stage gagal untuk %s (%s); '
+                'mencoba ulang lewat Service API.', self.x_ref, exc, exc_info=True,
+            )
+            task.namlah_set_stage(
+                stage_code=step_code,
+                stage=stage,
+                proof_status=proof_status,
+                force=True,
+                reason=(
+                    f'Pinjam {self.x_ref}: transisi otomatis ke {stage_name} '
+                    'dengan fallback sinkronisasi stage/step.'
+                ),
+            )
         return True
 
     def _namlah_append_ledger(self, direction, note=''):

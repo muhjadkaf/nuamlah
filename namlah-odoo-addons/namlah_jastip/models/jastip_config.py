@@ -186,7 +186,7 @@ class XNamlahJastipConfig(models.Model):
             vals['company_id'] = company_id
         if not project:
             try:
-                project = Project.create(vals)
+                project = env['project.project'].namlah_ensure_project(vals)
             except Exception:
                 project = Project.search(domain, limit=1)
                 if not project:
@@ -196,7 +196,7 @@ class XNamlahJastipConfig(models.Model):
             if company_id and not project.company_id:
                 patch['company_id'] = company_id
             if patch:
-                project.write(patch)
+                project.namlah_patch_project(patch)
         stage_defs = [
             ('Menunggu', 10, 'driver_waiting', False),
             ('Diantar', 20, 'driver_enroute', False),
@@ -207,9 +207,8 @@ class XNamlahJastipConfig(models.Model):
         for name, seq, step, fold in stage_defs:
             if step in by_step and by_step[step]:
                 continue
-            created = env['project.task.type'].create({
+            created = env['project.task.type'].namlah_ensure_stage(project, {
                 'name': name, 'sequence': seq, 'fold': fold,
-                'project_ids': [(6, 0, [project.id])],
                 'x_namlah_sop_step_code': step,
             })
             by_step[step] = created

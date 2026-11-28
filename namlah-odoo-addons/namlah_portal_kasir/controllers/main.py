@@ -193,7 +193,7 @@ class NamlahPortalKasir(http.Controller):
         project = env['project.project'].sudo().search(domain, limit=1)
         wilayah_code = wilayah or koloni_code
         if not project:
-            project = env['project.project'].sudo().create({
+            project = env['project.project'].namlah_ensure_project({
                 'name': f'Kasir - Wilayah {koloni_code}',
                 'company_id': company.id if company else False,
                 'x_namlah_koloni_code': koloni_code,
@@ -209,7 +209,7 @@ class NamlahPortalKasir(http.Controller):
             if not project.x_lokal_wilayah_code:
                 patch['x_lokal_wilayah_code'] = wilayah_code
             if patch:
-                project.sudo().write(patch)
+                project.namlah_patch_project(patch)
         task = env['project.task'].sudo().search([
             ('x_namlah_template_code', '=', 'cashier_transaction_flow'),
             ('x_namlah_plan_code', '=', f'cashier_task.{koloni_code}.{semut_id}'),

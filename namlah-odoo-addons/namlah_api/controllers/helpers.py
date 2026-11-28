@@ -335,7 +335,7 @@ def ensure_cashier_project_task(env, koloni_code, semut_id, wilayah=''):
         ('x_namlah_koloni_code', '=', koloni_code),
     ], limit=1)
     if not project:
-        project = env['project.project'].create({
+        project = env['project.project'].namlah_ensure_project({
             'name': f'Kasir {koloni_code}',
             'x_namlah_koloni_code': koloni_code,
             'x_lokal_wilayah_code': (wilayah or '').strip(),

@@ -24,13 +24,6 @@ class ProjectProject(models.Model):
     def _namlah_get_pinjam_project(self, koloni_code, company_id=None, wilayah_code=None):
         """Cari/buat project pinjam khusus wilayah (idempoten)."""
         code = (koloni_code or '').strip() or 'Umum'
-        domain = [
-            ('x_namlah_is_pinjam', '=', True),
-            ('x_namlah_koloni_code', '=', code),
-        ]
-        if company_id:
-            domain.append(('company_id', '=', company_id))
-        project = self.sudo().search(domain, limit=1)
         vals = {
             'name': f'Pinjam Barang - Wilayah {code}',
             'x_namlah_koloni_code': code,
@@ -42,14 +35,12 @@ class ProjectProject(models.Model):
         }
         if company_id:
             vals['company_id'] = company_id
-        if not project:
-            project = self.sudo().create(vals)
-        else:
-            patch = {k: v for k, v in vals.items() if k != 'name' and not project[k]}
-            if company_id and not project.company_id:
-                patch['company_id'] = company_id
-            if patch:
-                project.sudo().write(patch)
+        project = self.env['project.project'].namlah_ensure_project(vals)
+        patch = {k: v for k, v in vals.items() if k != 'name' and not project[k]}
+        if company_id and not project.company_id:
+            patch['company_id'] = company_id
+        if patch:
+            project.namlah_patch_project(patch)
         project._namlah_ensure_pinjam_stages()
         return project
 
@@ -70,9 +61,9 @@ class ProjectProject(models.Model):
                     patch = {k: v for k, v in vals.items() if not stage[k] and v is not False}
                     # always ensure step code/fold/sequence correctness
                     patch.update({'sequence': seq, 'fold': fold, 'x_namlah_sop_step_code': step_code})
-                    stage.sudo().write(patch)
+                    stage.namlah_patch_stage(patch)
                     continue
-                Stage.create({
+                self.env['project.task.type'].namlah_ensure_stage(project, {
                     'name': name,
                     'project_ids': [(6, 0, [project.id])],
                     **vals,

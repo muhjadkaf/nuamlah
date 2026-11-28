@@ -170,7 +170,7 @@ jobs:
       - name: Selftest guard deny-by-default (positif + negatif)
         run: python scripts/tests/test_guard_deny_by_default.py
       - name: Project owner (ADR-001 Fase 4)
-        run: python scripts/check_project_owner.py
+        run: python scripts/check_project_owner.py --enforce --enforce-runtime=write
 
   node-scripts:
     runs-on: ubuntu-latest

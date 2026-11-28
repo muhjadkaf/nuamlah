@@ -26,9 +26,12 @@ diprediksi, dan konsumen bisa langsung menulis ke Odoo tanpa melalui kontrak Nam
 
 1. **`namlah_project` adalah satu-satunya pemilik** schema, view, perilaku,
    event, hook, dan record rule untuk model `project.*`.
-2. Semua perubahan misi dari modul lain **wajib** memanggil Service API
-   (`namlah_create_mission`, `namlah_assign`, `namlah_set_stage`,
-   `namlah_submit_proof`, `namlah_decide_proof`).
+2. Semua **mutasi inti misi** (create/stage/proof/assign/archive) dari modul lain
+   **wajib** memanggil Service API (`namlah_create_mission`, `namlah_assign`,
+   `namlah_set_stage`, `namlah_submit_proof`, `namlah_decide_proof`, dan method
+   struktural pada amandemen 2026-11-28). **Baca** lintas modul diizinkan;
+   penulisan **field domain konsumen** (sale order, invoice, rating, akuntansi)
+   adalah pengecualian yang wajib tercatat di allowlist checker per field + alasan.
 3. Efek samping (WA/Telegram) **wajib** memakai hook
    `_namlah_on_mission_event()`, bukan override `write()`.
 4. `namlah_core` tetap menyimpan model `x_namlah.event` dan vocabulary non-Project;
@@ -106,6 +109,34 @@ Kontrak operasionalnya ada di
 [`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md) dan
 [`GATE-MATRIX.md`](GATE-MATRIX.md). Amandemen ini kini mencatat keadaan final
 yang dituju, bukan rencana yang masih menunggu implementasi.
+
+## Amandemen 2026-11-28 — perluasan Service API struktural & batas mutasi
+
+Audit membuktikan klaim "semua akses ke `project.*` lewat Service API" terlalu
+luas. Keputusan yang berlaku sekarang (menggantikan poin 2 di atas):
+
+- **Mutasi inti misi** (create/stage/proof/assign/archive) wajib lewat Service
+  API `namlah_project`. **Baca** lintas modul diizinkan; penulisan field domain
+  konsumen (sale order, invoice, rating, akuntansi) dicatat sebagai pengecualian
+  di allowlist checker.
+- Tujuh method Service API yang ditambahkan/diperkuat di `namlah_project`:
+
+  | Method | Fungsi |
+  | --- | --- |
+  | `namlah_ensure_project` | Pastikan `project.project` ada (idempoten) sebelum dipakai konsumen. |
+  | `namlah_patch_project` | Mutasi field inti `project.project` lewat owner. |
+  | `namlah_ensure_stage` | Pastikan `project.task.type` untuk `step_code` ada (idempoten). |
+  | `namlah_patch_stage` | Mutasi konfigurasi stage (urutan, `required_proof`, `fold`) lewat owner. |
+  | `namlah_set_active` | Aktif/nonaktifkan (archive) record Project milik owner. |
+  | `namlah_ensure_milestone` | Pastikan `project.milestone` ada (idempoten). |
+  | `namlah_set_stage(..., force=True, reason=...)` | Satu-satunya jalan resmi melewati guard fold; alasan wajib dan tercatat di event. |
+
+- `namlah_force_fold` **dilarang di luar `namlah_project`**. Konsumen yang
+  sebelumnya memakainya dipindah ke `namlah_set_stage(force=True, reason=...)`.
+- `scripts/check_project_owner.py` (CI job `project-owner`) kini memindai
+  pemakaian runtime `env['project.*']`: mode `warn` untuk baca, `enforce` untuk
+  tulis/`force_fold`, dengan allowlist per field dan alasan. Rincian di
+  [`GATE-MATRIX.md`](GATE-MATRIX.md).
 
 ## Catatan ratifikasi
 

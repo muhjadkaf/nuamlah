@@ -229,6 +229,42 @@ class ProjectTask(models.Model):
                     self._namlah_publish_event('misi.diambil', task, aktor, koloni, kunci, payload)
         return result
 
+    def namlah_set_active(self, active, actor=None, reason=None):
+        """Aktifkan/nonaktifkan misi lewat Service API + event audit.
+
+        Penulisan ``active`` memakai hak service. Event ``misi.audit`` sengaja
+        dipakai (bukan ``misi.dibuat``) agar tidak menduplikasi event yang
+        sudah terbit saat task dibuat. Event tetap fail-silent lewat
+        ``_namlah_publish_event()``.
+
+        :param bool active: True = aktifkan, False = arsipkan misi
+        :param actor: Semut-ID (str) atau dict ``{'semutId': ...}``
+        :param str reason: alasan perubahan (dicatat di payload event)
+        :return: self (untuk chaining)
+        """
+        self.ensure_one()
+        status = bool(active)
+        self.sudo().write({'active': status})
+
+        if isinstance(actor, dict):
+            actor_label = (actor.get('semutId') or actor.get('semut_id') or '').strip()
+        else:
+            actor_label = (actor or '').strip()
+        actor_label = actor_label or (self.x_namlah_semut_id or '').strip() or f'uid={self.env.uid}'
+        reason_text = (reason or '').strip() if isinstance(reason, str) else (str(reason) if reason else '')
+        koloni = (self.x_namlah_koloni_code or '').strip()
+        payload = {
+            'task_id': self.id,
+            'task_name': self.name,
+            'active': status,
+            'action': 'diaktifkan' if status else 'dinonaktifkan',
+            'actor': actor_label,
+            'reason': reason_text,
+        }
+        kunci = f'active_{self.id}_{int(status)}_{_ulid_now()}'
+        self._namlah_publish_event('misi.audit', self, actor_label, koloni, kunci, payload)
+        return self
+
     # ------------------------------------------------------- akses data UI
     def action_namlah_request_access(self):
         """Buka form pengajuan akses dengan konteks misi ini."""

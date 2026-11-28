@@ -17,6 +17,7 @@
 | Template/SOP | `menu_template_guard()`, `MENU_ROUTE_MAP`, `MUTATION_ALLOWLIST`, `FIELD_EXECUTION_PREFIXES`. | `helpers.py`, `namlah_project/data/work_templates.xml` |
 | Akses record | `record_access_check()` / `_record_access_decision()` dan `x_namlah.data_access`. | `helpers.py`, `namlah_project/models/data_access.py` |
 | Proof & fold | `x_namlah_proof_status`, `_namlah_check_fold_guard()`, Service API `namlah_project`. | `namlah_project/models/project_task.py`, `mission_service.py` |
+| Kepemilikan `project.*` | Runtime scan `env['project.*']`: `warn` untuk baca, `enforce` untuk tulis/`force_fold`; allowlist per field + alasan. | `scripts/check_project_owner.py` (CI `project-owner`) |
 | Gate khusus | handler Kurasi Mega, Jastip, Pustaka, Akademi, QR. | `colonies.py`, `driver.py`, `namlah_ebook/controllers/api_ebook.py`, `akademi_core/controllers/api.py`, `services/gate.py`, `namlah_qr/controllers/qr_admin.py` |
 
 ## 2. Matriks lapisan gate
@@ -33,6 +34,25 @@
 | Akses record | Sumber izin: `task` (tugas aktif cocok template/role/koloni), `grant` (`x_namlah.data_access` state `granted`, operasi cocok, belum kedaluwarsa), `ratu` (Ratu/admin, dicatat otomatis), atau `none`. | Mutasi dengan identifier; endpoint `/api/activity/access*` dikecualikan dari guard ini tetapi tetap kena level 1. | `403` "Ajukan lewat Aktivitas/Misi Namlah." + event `access.denied`. `GET .../check` mengembalikan `allowed=false`, `source='none'`. |
 | Proof/fold | Stage `fold` ditolak bila proof `required`/`pending`. `namlah_decide_proof()` menulis `approved`/`rejected` lebih dulu, lalu memindahkan stage. `force=True` butuh `reason`. | Semua penutupan Aktivitas/Misi lewat Service API | `409` "Proses proof terlebih dahulu…" (label docs: `PROOF_REQUIRED`); `400` bila `force=True` tanpa alasan. |
 | Audit/event | Event ditulis via helper `namlah_project`; event gagal bersifat fail-silent. `GET /api/activity/templates/<id>/audit` hanya memfilter `x_type like membership.%`. | `membership.*`, `misi.*`, `data_access.*`, `access.denied` | Tidak memblokir bisnis; audit harus dicek terpisah saat rapor. |
+
+### Guard runtime `env['project.*']` (CI `project-owner`)
+
+Selain `_inherit`, `scripts/check_project_owner.py` memindai pemakaian runtime
+`env['project.*']` di luar `namlah_project`:
+
+| Akses | Mode checker | Perlakuan |
+| --- | --- | --- |
+| Baca (`search`, `browse`, `search_read`, tanpa mutasi) | `warn` | Dilaporkan sebagai peringatan; CI tidak gagal. |
+| Tulis (`create`, `write`, `unlink`, termasuk lewat record set) | `enforce` | CI gagal kecuali field masuk allowlist per field + alasan. |
+| `namlah_force_fold` di luar owner | `enforce` | Dilarang; gunakan `namlah_set_stage(force=True, reason=...)`. |
+
+Allowlist berlaku **per field**, bukan per modul secara umum: setiap entri harus
+menyebut modul, field, dan alasan bisnis. Yang lazim dikecualikan adalah
+penulisan field domain konsumen — sale order, invoice, rating, dan akuntansi —
+karena memang domain modul tersebut, bukan mutasi inti misi. Semua mutasi inti
+misi (create/stage/proof/assign/archive) tetap wajib lewat Service API
+`namlah_project` (daftar method:
+[`ADR-001`](ADR-001-pemilik-modul-project.md), amandemen 2026-11-28).
 
 Respons aktual selalu `{ok:false, error:"..."}` dengan HTTP status. Label
 seperti `TEMPLATE_MISSING`, `PROOF_REQUIRED`, atau `ACCESS_DENIED` hanya
