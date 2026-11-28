@@ -1,0 +1,66 @@
+/**
+ * Penyajian produksi: static build/Vite dist + API bus kontrol.
+ * Jalankan: npm run build && npm start
+ */
+
+import { createServer } from 'node:http';
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { handleApi } from './api.js';
+
+const root = fileURLToPath(new URL('../dist/', import.meta.url));
+const port = Number(process.env.PORT ?? 8089);
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.woff2': 'font/woff2',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.hdr': 'application/octet-stream',
+  '.bin': 'application/octet-stream',
+  '.gltf': 'model/gltf+json',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+};
+
+function resolveFile(pathname) {
+  const clean = normalize(decodeURIComponent(pathname)).replace(/^([/\\]|\.\.[/\\])+/, '');
+  const candidate = join(root, clean);
+  if (candidate.startsWith(root) && existsSync(candidate) && statSync(candidate).isFile()) return candidate;
+  if (pathname.startsWith('/quote/')) return join(root, 'quote.html');
+  if (!extname(pathname)) return join(root, 'index.html');
+  return null;
+}
+
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url ?? '/', 'http://localhost');
+  try {
+    const handled = await handleApi(req, res, url);
+    if (handled) return;
+  } catch (error) {
+    res.statusCode = 500;
+    res.end('API error');
+    return;
+  }
+
+  const file = resolveFile(url.pathname === '/' ? '/index.html' : url.pathname);
+  if (!file) {
+    res.statusCode = 404;
+    res.end('Not found');
+    return;
+  }
+  res.statusCode = 200;
+  res.setHeader('Content-Type', MIME[extname(file)] ?? 'application/octet-stream');
+  createReadStream(file).pipe(res);
+});
+
+server.listen(port, '0.0.0.0', () => {
+  console.log(`LOKAL Scent Theater siap di http://localhost:${port}`);
+  console.log('Theater: /  |  Konsol: /console.html  |  Quote: /quote/<id>');
+});

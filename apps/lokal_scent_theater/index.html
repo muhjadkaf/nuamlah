@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#070c10" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>LOKAL Scent Theater — TikTok LIVE</title>
+  </head>
+  <body class="theater">
+    <div id="camera-zone" aria-hidden="true">
+      <span>ZONA KAMERA HOST · 40% ATAS · ISI VIA OVERLAY OBS</span>
+    </div>
+    <div id="stage-wrap">
+      <canvas id="stage" aria-label="Teater parfum tiga dimensi LOKAL"></canvas>
+    </div>
+
+    <aside id="controls" hidden>
+      <h2>Alkaff-style Live Console</h2>
+      <p class="muted" id="control-channel">Channel: live</p>
+      <form id="control-keyword-form">
+        <input type="text" id="control-keyword" placeholder="keyword, mis. kopi dingin" />
+        <button type="submit">Keyword</button>
+      </form>
+      <div class="scene-buttons">
+        <button data-scene="boot">boot</button>
+        <button data-scene="scan">scan</button>
+        <button data-scene="mix">mix</button>
+        <button data-scene="analyze">analyze</button>
+        <button data-scene="result">result</button>
+      </div>
+      <div class="scene-buttons">
+        <button data-auto>Auto</button>
+        <button data-reset>Reset</button>
+      </div>
+      <dl>
+        <dt>Status</dt><dd data-status>—</dd>
+        <dt>Tema</dt><dd data-theme>—</dd>
+        <dt>CTA</dt><dd data-cta>—</dd>
+        <dt>Quote</dt><dd data-link>—</dd>
+        <dt>Bus</dt><dd data-offline>—</dd>
+      </dl>
+    </aside>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

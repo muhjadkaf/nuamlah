@@ -1,0 +1,150 @@
+# LOKAL Scent Theater — teater parfum 3D untuk TikTok LIVE
+
+Web app LIVE untuk **Lokal** (bukan Alkaff) yang memakai **Three.js** — kit 3D open-source
+berlisensi MIT — sebagai pengganti plate 2D pada Alkaff Scent Lab. Alur interaksinya sengaja
+mirip: komentar viewer → rekomendasi → pilih `1/2/3` → animasi mixing → quotation → CTA DM.
+Teater ini ditujukan untuk **OBS / TikTok Live Studio** dan akan dipublish di:
+
+**https://scent.lokal.or.id/**
+
+Tidak ada koneksi API TikTok dan **tidak ada auto-DM**. Viewer yang memulai DM dengan kata
+kunci; ini mengikuti pagar platform seperti yang tercatat di
+[`DOKUMENTASI-LIVE-TIKTOK-ALKAFF.md`](../../toko-alkaf/docs/DOKUMENTASI-LIVE-TIKTOK-ALKAFF.md).
+
+## Alur
+
+```text
+Viewer: "kopi dingin"
+  → matcher (tema → alias → nama → fuzzy) → 3 kandidat parfum lokal
+  → teater: babak scan (tiga botol di podium)
+Viewer: "2"
+  → state machine: WaitingChoice → Mixing
+  → teater: tetesan bahan → cincin mixer berputar → botol terisi
+  → quotation dibuat (/api/quote) → babak result
+Teater: "DM KATA KUNCI COFFEE"
+  → viewer mengirim DM sendiri → DMCaptured
+```
+
+State machine: `Idle → ProductShown → WaitingChoice → Mixing → QuoteReady → DMCaptured`,
+TTL 60 detik dan +15 detik per interaksi, satu sesi per `userId`. Gift hanya berupa efek
+visual (sparkle / mix / premium reveal) dan **tidak pernah menjadi syarat melihat harga**.
+
+## Halaman
+
+| Path | Fungsi |
+|---|---|
+| `/` | Theater 3D untuk OBS / Live Studio |
+| `/console.html` | Konsol sutradara: chat simulasi, gift, pindah adegan, status |
+| `/quote/<id>` | Halaman quotation publik (link dikirim manual oleh viewer/host) |
+| `/api/health` | Health check layanan |
+| `/api/recommendations?keyword=...` | Rekomendasi dari katalog lokal (bisa diganti Odoo) |
+| `/api/quote` (POST) | Membuat quotation statis |
+| `/control`, `/control/state` | Bus kontrol bersama theater ↔ konsol |
+
+## Query string theater
+
+| Parameter | Default | Fungsi |
+|---|---|---|
+| `keyword` | `kopi dingin` | Keyword awal saat halaman dibuka |
+| `controls` | `0` | `1` menampilkan panel kontrol host saat persiapan |
+| `mode` | `full` | `split` menyediakan 40% atas untuk kamera host |
+| `channel` | `live` | Channel bus; harus sama dengan konsol |
+| `transparent` | `0` | `1` membuat background transparan untuk Browser Source OBS |
+| `api` | `/api` | Override URL API untuk pengujian |
+| `control` | `/control` | Override URL bus kontrol |
+
+Contoh:
+
+```text
+https://scent.lokal.or.id/?controls=1&keyword=kopi%20dingin
+https://scent.lokal.or.id/?channel=live&keyword=marbella
+https://scent.lokal.or.id/?mode=split&channel=live
+https://scent.lokal.or.id/console.html?channel=live
+```
+
+## Menjalankan
+
+```bash
+cd apps/lokal_scent_theater
+npm install
+npm run dev        # http://localhost:5173 (API + bus ikut aktif via plugin Vite)
+npm test           # 12 unit test matcher & state machine
+npm run build
+npm start          # http://localhost:8089 (dist + API)
+npm run smoke      # uji browser: WebGL, konsol, quotation (butuh Chrome)
+```
+
+Aset sudah disimpan di repo dan **tidak perlu internet saat LIVE**. Untuk mengunduh ulang
+aset CC0 dari sumber aslinya: `npm run assets` (butuh Python 3).
+
+## Pakai di OBS / TikTok Live Studio
+
+1. Buka `https://scent.lokal.or.id/?channel=live&keyword=kopi%20dingin` di Chrome/Edge,
+   tekan `F11` untuk full-screen, lalu klik sekali halaman bila browser meminta gesture audio.
+2. Di OBS tambahkan **Window Capture** pada jendela browser tersebut. Alternatif:
+   **Browser Source** dengan URL yang sama dan `transparent background` bila memakai
+   `?transparent=1`.
+3. Untuk mode `split`, isi 40% atas dengan kamera host lewat overlay OBS.
+4. Buka `https://scent.lokal.or.id/console.html?channel=live` di perangkat/host lain.
+   Kirim komentar simulasi atau tekan tombol adegan; theater akan mengikuti bus yang sama.
+5. Saat quotation muncul, salin link `/quote/<id>` dan bagikan manual/DM sesuai jalur resmi.
+
+Perintah manual menghentikan auto-sequence, seperti perilaku Alkaff. Tekan **Auto** atau
+ubah keyword untuk kembali ke urutan otomatis.
+
+## Arsitektur singkat
+
+```text
+src/world.js      Three.js: podium, botol kaca, cairan, mixer, partikel,
+                  rak botol + mikroskop + pipa dari model CC0, panel teks diegetik
+src/matcher.js    normalisasi → theme alias → product alias → fuzzy ringan
+src/session.js    state machine per viewer + TTL + variant
+src/bus.js        polling /control dan /control/state, /api/*
+server/api.js     bus in-memory, rekomendasi, quotation (Node stdlib)
+data/*.json       katalog parfum lokal + tema layanan (turunan aman dari CSV Alkaff)
+```
+
+Data katalog diambil dari `toko-alkaf/data/katalog-alkaff-odoo/katalog_parfum_alkaff_odoo.csv`
+hanya untuk nama, keluarga aroma, notes, dan varian. **Data supplier, harga beli, dan kontak
+tidak ikut disalin.** Harga pada Quotations adalah angka referensi demo dan wajib diverifikasi
+sebelum dipakai transaksi.
+
+## Deploy ke scent.lokal.or.id
+
+1. Di server: `npm ci && npm run build`.
+2. Jalankan sebagai service (contoh systemd):
+
+   ```ini
+   [Service]
+   WorkingDirectory=/srv/lokal-scent-theater
+   ExecStart=/usr/bin/node server/index.js
+   Environment=PORT=8089
+   Restart=always
+   ```
+
+3. Cloudflare Tunnel: petakan hostname `scent.lokal.or.id` ke `http://127.0.0.1:8089`:
+
+   ```yaml
+   ingress:
+     - hostname: scent.lokal.or.id
+       service: http://127.0.0.1:8089
+     - service: http_status:404
+   ```
+
+4. Pastikan `PORT`, token tunnel, dan kredensial lain disimpan di secret manager, bukan repo.
+5. Setelah deploy, uji `https://scent.lokal.or.id/api/health` lalu buka theater dan konsol
+   dengan `channel` yang sama.
+
+Endpoint `/control` sengaja terbuka untuk simulasi lokal. Sebelum produksi dengan data nyata,
+terapkan autentikasi/otorisasi dan proteksi CSRF/CORS seperti yang diwajibkan dokumen LIVE
+untuk endpoint `/internal/*`, serta batasi akses ke bus kontrol.
+
+## Pagar konten
+
+- Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.
+- Tidak ada klaim tahan 24 jam, bebas alergi, afrodisiak, menghangatkan tubuh, halal,
+  atau kesehatan tanpa bukti/sertifikasi.
+- Harga tidak disembunyikan di balik gift.
+- DM selalu dimulai oleh viewer; tidak ada auto-DM.
+
+Rincian sumber aset, lisensi, dan inspirasi visual ada di [`ASSETS.md`](ASSETS.md).

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#081114" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>LOKAL Live Console — Sutradara Teater</title>
+  </head>
+  <body class="console-page">
+    <header class="console-header">
+      <div class="brand-lockup">
+        <span class="brand-mark">LOKAL</span>
+        <span class="brand-sub">SCENT THEATER · LIVE CONSOLE</span>
+      </div>
+      <p>Komentar masuk → teater 3D → quotation. Viewer yang memulai DM; tidak ada auto-DM.</p>
+    </header>
+
+    <main class="console-grid">
+      <section class="card">
+        <h2>1 · Simulasi komentar LIVE</h2>
+        <form id="chat-form">
+          <label>Username TikTok
+            <input id="chat-user" value="viewer_demo" autocomplete="off" />
+          </label>
+          <label>Komentar / keyword
+            <input id="chat-comment" placeholder="misal: kopi dingin, marbella, 2, QUOTE COFFEE" autocomplete="off" />
+          </label>
+          <button type="submit" class="primary">Kirim ke teater</button>
+        </form>
+        <div class="chips" id="quick-keywords"></div>
+        <h3>Gift (efek visual, bukan syarat harga)</h3>
+        <div class="chips">
+          <button data-gift="sparkle">Sparkle</button>
+          <button data-gift="mix">Mix boost</button>
+          <button data-gift="premium">Premium reveal</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2 · Sutradara adegan</h2>
+        <div class="scene-grid" id="scene-buttons"></div>
+        <div class="chips">
+          <button data-action="play" class="primary">Auto sequence</button>
+          <button data-action="reset">Reset</button>
+          <button data-action="clearChat">Hapus chat</button>
+          <button data-action="split">Split / Full</button>
+        </div>
+        <label>Variant quotation
+          <select id="variant-select">
+            <option value="EDT">EDT</option>
+            <option value="EDP">EDP</option>
+            <option value="EXTRAIT">EXTRAIT</option>
+          </select>
+        </label>
+        <button id="variant-send">Terapkan variant</button>
+      </section>
+
+      <section class="card">
+        <h2>3 · Status & tautan</h2>
+        <dl class="status-list">
+          <dt>Channel</dt><dd id="status-channel">live</dd>
+          <dt>Scene</dt><dd id="status-scene">—</dd>
+          <dt>Status</dt><dd id="status-state">—</dd>
+          <dt>Tema</dt><dd id="status-theme">—</dd>
+          <dt>CTA</dt><dd id="status-cta">—</dd>
+          <dt>Produk</dt><dd id="status-products">—</dd>
+          <dt>Quote</dt><dd id="status-quote">—</dd>
+          <dt>Update</dt><dd id="status-updated">—</dd>
+        </dl>
+        <label>Channel bersama
+          <input id="channel-input" value="live" />
+        </label>
+        <button id="channel-apply">Ganti channel</button>
+        <div class="theater-link">
+          <input id="theater-url" readonly />
+          <button id="open-theater">Buka theater</button>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/console.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+# Hasil build dibuat ulang dengan `npm run build` saat deploy.
+dist/
+
+# Dependensi & log lokal (sudah juga diabaikan di root repo).
+node_modules/
+*.log

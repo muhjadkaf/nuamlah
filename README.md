@@ -53,6 +53,10 @@ melos.yaml               — orkestrasi monorepo (melos bootstrap / run analyze 
   + kuis), disajikan di **https://arabiyyun.lokal.or.id/** sebagai website ke-5 Odoo (modul
   `namlah-odoo-addons/arabiyyun_web`, pola `lokalmart_web`). Publik tanpa login; progres tersimpan
   di perangkat pengunjung. Deploy: `Docs/DEPLOY-ARABIYYUN.md`.
+- **`apps/lokal_scent_theater/`** — teater parfum 3D berbasis Three.js untuk TikTok LIVE /
+  OBS dengan alur ala Alkaff (komentar → rekomendasi → pilih `1/2/3` → mixing → quotation →
+  DM oleh viewer). Dijadwalkan di **https://scent.lokal.or.id/**; lihat
+  `apps/lokal_scent_theater/README.md` dan `ASSETS.md`.
 - Customer ("LokalMart"), kurir, kasir/agen, UMKM — digabung ke `namlah_app` sebagai
   modul peran (bertahap; fitur terbaik `namlah-customer` — register PIN/Telegram tanpa
   password + antrean pesanan offline — dijadwalkan digabung; lihat
