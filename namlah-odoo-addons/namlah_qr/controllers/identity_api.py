@@ -9,7 +9,7 @@ tidak pernah dikirim ke actor yang belum login / koloni lain / role biasa.
 import re
 
 from odoo import http
-from odoo.addons.namlah_api.controllers._decorators import namlah_route
+from .route_compat import namlah_route
 
 from odoo.addons.namlah_api.controllers.helpers import (
     get_actor,
@@ -17,10 +17,18 @@ from odoo.addons.namlah_api.controllers.helpers import (
     service_env,
 )
 
-from .identity_shared import access_tier, ensure_identity, find_identity, identity_payload
+from .identity_shared import (
+    access_tier,
+    can_view_transactions,
+    ensure_identity,
+    find_identity,
+    identity_payload,
+    log_scan,
+)
 
 _CODE_RE = re.compile(r'^[a-z0-9]{6,32}$')
 _NOINDEX = {'X-Robots-Tag': 'noindex, nofollow, noarchive, nosnippet'}
+_TRANSACTION_LIMIT = 5
 
 
 class NamlahIdentityApi(http.Controller):
@@ -50,7 +58,14 @@ class NamlahIdentityApi(http.Controller):
             return _error_noindex(410, 'Kartu identitas ini sudah dicabut.')
         actor = get_actor()
         tier = access_tier(actor, rec)
-        payload = identity_payload(env, rec, tier)
+        # Audit append-only; x_scan_count tidak diubah.
+        log_scan(env, rec, actor, tier, 'identity_api')
+        # `include_transactions=True` tetap disaring identity_payload menurut tier.
+        payload = identity_payload(
+            env, rec, tier,
+            include_transactions=can_view_transactions(tier),
+            transaction_limit=_TRANSACTION_LIMIT,
+        )
         return json_ok({'card': payload}, headers=_NOINDEX)
 
 

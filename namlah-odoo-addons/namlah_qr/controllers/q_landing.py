@@ -15,7 +15,17 @@ from odoo.http import request
 
 from odoo.addons.namlah_api.controllers.helpers import get_actor
 
-from .identity_shared import access_tier, ensure_identity, identity_payload, role_label
+from .identity_shared import (
+    access_tier,
+    can_view_transactions,
+    ensure_identity,
+    field,
+    identity_payload,
+    landing_blocks,
+    owner_transactions,
+    role_label,
+    rupiah_text,
+)
 
 try:
     import qrcode
@@ -140,6 +150,44 @@ h1 { font-size: 26px; line-height: 1.25; color: #0C2F21; margin-top: 12px; }
 .self-card-section .id-card .id-name { font-size: 13px; }
 .self-card-section .id-card .id-kv { padding: 4px 6px; }
 .self-card-section .id-card .id-kv-value { font-size: 9.5px; }
+/* Galeri, blok konten, info tertaut & transaksi pemilik */
+.extra-sections { margin-top: 18px; text-align: left; }
+.section-title { font-size: 12px; font-weight: 800; letter-spacing: .12em;
+  text-transform: uppercase; color: #1F7A4D; margin: 14px 0 8px; }
+.gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gallery figure { margin: 0; min-width: 0; }
+.gallery img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover;
+  border-radius: 10px; border: 1px solid #E4E8DE; background: #fff; }
+.gallery figcaption { margin-top: 3px; font-size: 9px; line-height: 1.3; color: #6B7A6D;
+  word-break: break-word; }
+.block-text { margin-top: 8px; font-size: 13px; line-height: 1.6; color: #3C4A3F; }
+.block-image { display: block; max-width: 100%; margin: 10px auto; border-radius: 12px;
+  border: 1px solid #E4E8DE; }
+.spec-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+.spec-table th, .spec-table td { padding: 6px 8px; border-bottom: 1px solid #E4E8DE;
+  text-align: left; vertical-align: top; word-break: break-word; }
+.spec-table th { width: 38%; color: #6B7A6D; font-weight: 700; }
+.linked-info { margin-top: 14px; padding: 10px 12px; border-radius: 12px;
+  background: #F4F7F1; border: 1px solid #D5DDD2; font-size: 11px; color: #3C4A3F; }
+.linked-info b { color: #0C2F21; }
+.tx-section { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #C9D6C6; }
+.tx-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0;
+  border-bottom: 1px solid #E4E8DE; font-size: 11.5px; }
+.tx-row:last-child { border-bottom: 0; }
+.tx-name { font-weight: 700; color: #0C2F21; word-break: break-word; }
+.tx-meta { font-size: 9.5px; color: #6B7A6D; margin-top: 2px; }
+.tx-amount { white-space: nowrap; font-weight: 800; color: #1F7A4D; }
+.tx-badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px;
+  background: #EAF1EA; font-size: 8.5px; letter-spacing: .08em; color: #0C2F21; }
+.id-card .extra-sections { margin-top: 8px; }
+.id-card .section-title { color: #F0B848; font-size: 9px; margin: 7px 0 4px; }
+.id-card .gallery, .id-card .spec-table, .id-card .tx-section { font-size: 10px; }
+.id-card .linked-info { background: rgba(255,255,255,.08); border-color: rgba(240,184,72,.35);
+  color: #FFFDF7; }
+.id-card .linked-info b { color: #F0B848; }
+.id-card .tx-name { color: #FFFDF7; }
+.id-card .tx-amount { color: #F0B848; }
+.id-card .tx-row { border-bottom-color: rgba(240,184,72,.25); }
 """
 
 _KIND_LABEL = {
@@ -195,6 +243,153 @@ def _find_qr(code):
     return env['x_namlah.qr'].sudo().search([('x_code', '=', code)], limit=1)
 
 
+def _owner_of(rec):
+    """Pemilik QR = sumber transaksi (bukan pemindai)."""
+    partner = field(rec, 'x_owner_partner_id', False) or field(rec, 'x_partner_id', False)
+    semut_id = (field(rec, 'x_owner_semut_id', '') or field(rec, 'x_semut_id', '') or '').strip()
+    if not semut_id and partner:
+        semut_id = (field(partner, 'x_namlah_semut_id', '') or '').strip()
+    return partner, semut_id
+
+
+def _tx_limit(rec):
+    try:
+        return min(max(int(field(rec, 'x_transaction_limit', 5) or 5), 1), 20)
+    except (TypeError, ValueError):
+        return 5
+
+
+def _render_gallery(rec):
+    rows = list(field(rec, 'x_image_ids', False) or [])
+    if not rows:
+        return ''
+    rows.sort(key=lambda img: int(field(img, 'x_sequence', 0) or 0))
+    figures = []
+    for img in rows[:8]:
+        caption = (field(img, 'x_caption', '') or '').strip()
+        cover = ' ★' if field(img, 'x_is_cover', False) else ''
+        src = f'/q/{html.escape(rec.x_code)}/image?imageId={img.id}'
+        figures.append(
+            '<figure><a href="' + src + '" target="_blank" rel="noopener noreferrer">'
+            f'<img src="{src}" alt="{html.escape((caption or "Foto QR") + cover, quote=True)}">'
+            '</a>'
+            + (f'<figcaption>{html.escape(caption + cover)}</figcaption>' if caption or cover else '')
+            + '</figure>')
+    return ('<section class="extra-sections"><div class="section-title">Galeri</div>'
+            '<div class="gallery">' + ''.join(figures) + '</div></section>')
+
+
+def _render_blocks(rec, tier):
+    blocks = landing_blocks(field(rec, 'x_landing_blocks', False))
+    parts = []
+    for block in blocks:
+        btype = (block.get('type') or '').strip().lower()
+        if btype == 'text':
+            title = (block.get('title') or '').strip()
+            text = (block.get('text') or '').strip()
+            if title:
+                parts.append(f'<div class="section-title">{html.escape(title)}</div>')
+            if text:
+                parts.append(f'<p class="block-text">{nl2br(html.escape(text))}</p>')
+        elif btype == 'image':
+            caption = (block.get('caption') or '').strip()
+            image_id = block.get('imageId')
+            url = (block.get('url') or '').strip()
+            src = ''
+            if str(image_id or '').isdigit() and int(image_id):
+                src = f'/q/{html.escape(rec.x_code)}/image?imageId={int(image_id)}'
+            elif url.startswith('http://') or url.startswith('https://'):
+                src = url
+            if src:
+                parts.append(
+                    f'<img class="block-image" src="{html.escape(src, quote=True)}" '
+                    f'alt="{html.escape(caption or "Foto", quote=True)}">')
+                if caption:
+                    parts.append(f'<div class="tx-meta">{html.escape(caption)}</div>')
+        elif btype == 'spec':
+            rows = block.get('items') or []
+            if isinstance(rows, dict):
+                rows = [{'name': key, 'value': val} for key, val in rows.items()]
+            if not isinstance(rows, list) or not rows:
+                continue
+            cells = []
+            for row in rows[:20]:
+                if not isinstance(row, dict):
+                    continue
+                name = (row.get('name') or '').strip()
+                value = (row.get('value') or '').strip()
+                if name or value:
+                    cells.append('<tr><th>' + html.escape(name or '—') + '</th><td>'
+                                 + html.escape(value or '—') + '</td></tr>')
+            if cells:
+                title = (block.get('title') or '').strip()
+                if title:
+                    parts.append(f'<div class="section-title">{html.escape(title)}</div>')
+                parts.append('<table class="spec-table">' + ''.join(cells) + '</table>')
+        elif btype == 'transaction':
+            # Dirender sekali oleh `_extra_sections` (butuh x_show_transactions
+            # DAN tier berhak). Tier rendah tidak menerima field ini sama sekali.
+            continue
+    if not parts:
+        return ''
+    return '<section class="extra-sections">' + ''.join(parts) + '</section>'
+
+
+def _render_linked(rec):
+    product = field(rec, 'x_product_id', False)
+    task = field(rec, 'x_task_id', False)
+    identity_type = field(rec, 'x_identity_type', '') or ''
+    identity_key = (field(rec, 'x_identity_key', '') or '').strip()
+    rows = []
+    if product:
+        rows.append(('Produk', product.name or ''))
+        barcode = (field(product, 'default_code', '') or field(product, 'barcode', '') or '').strip()
+        if barcode:
+            rows.append(('Kode produk', barcode))
+    if identity_type == 'serial' and identity_key:
+        rows.append(('Serial', identity_key))
+    if task:
+        rows.append(('Aktivitas', task.name or ''))
+    if not rows:
+        return ''
+    body = ''.join(
+        f'<div>{html.escape(label)}: <b>{html.escape(str(value))}</b></div>'
+        for label, value in rows if value)
+    return ('<section class="linked-info"><div class="section-title">Informasi Tertaut</div>'
+            + body + '</section>')
+
+
+def _transactions_html(rec, tier):
+    if not can_view_transactions(tier):
+        return ''
+    partner, semut_id = _owner_of(rec)
+    items = owner_transactions(partner, semut_id, _tx_limit(rec))
+    parts = ['<section class="tx-section"><div class="section-title">Transaksi Terakhir</div>'
+             f'<div class="tx-badge">{html.escape(tier.upper())}</div>']
+    if not items:
+        parts.append('<p class="block-text">Belum ada transaksi untuk pemilik QR ini.</p>')
+    for order in items:
+        lines = order.get('lines') or []
+        preview = ', '.join(
+            f"{line['name']} × {line['qty']:g}" for line in lines[:2] if line.get('name'))
+        meta = ' · '.join(filter(None, [order.get('date') or '', preview]))
+        parts.append(
+            '<div class="tx-row"><div><div class="tx-name">'
+            + html.escape(order.get('name') or '—') + '</div>'
+            + (f'<div class="tx-meta">{html.escape(meta)}</div>' if meta else '')
+            + '</div><div class="tx-amount">' + html.escape(rupiah_text(order.get('amountTotal')))
+            + '</div></div>')
+    parts.append('</section>')
+    return ''.join(parts)
+
+
+def _extra_sections(rec, tier):
+    sections = [_render_gallery(rec), _render_linked(rec), _render_blocks(rec, tier)]
+    if field(rec, 'x_show_transactions', False) and can_view_transactions(tier):
+        sections.append(_transactions_html(rec, tier))
+    return ''.join(part for part in sections if part)
+
+
 class NamlahQrLanding(http.Controller):
 
     @http.route('/q/<string:code>', type='http', auth='public', methods=['GET'], csrf=False)
@@ -207,12 +402,13 @@ class NamlahQrLanding(http.Controller):
                          '<p class="body">Kode pada tautan ini tidak dikenali. Periksa kembali stiker QR-nya.</p>'
                          '</div>', status=404)
         rec = _find_qr(safe_code)
-        if rec and rec.x_kind == 'identity' and rec.x_status == 'revoked':
-            return _page('Kartu dicabut',
+        if rec and field(rec, 'x_status', '') == 'revoked':
+            # Revoke permanen: semua jenis QR, bukan hanya kartu identitas.
+            return _page('QR dicabut',
                          '<div class="error-card"><div class="error-emoji">🐜</div>'
-                         '<h1>Kartu dicabut</h1>'
-                         '<p class="body">Kartu identitas ini sudah tidak berlaku. '
-                         'Hubungi Ratu Koloni atau Admin Namlah untuk informasi lebih lanjut.</p>'
+                         '<h1>QR dicabut</h1>'
+                         '<p class="body">QR ini sudah dicabut permanen dan tidak berlaku lagi. '
+                         'Hubungi Admin Namlah untuk informasi lebih lanjut.</p>'
                          '</div>', status=410)
         if rec and rec.x_status == 'active':
             # Catat scan (metrik sederhana); gagal menulis tidak boleh menggagalkan halaman.
@@ -314,6 +510,9 @@ class NamlahQrLanding(http.Controller):
         actor = get_actor()
         tier = access_tier(actor, rec)
         parts, _data = self._identity_parts(rec, tier)
+        extra = _extra_sections(rec, tier)
+        if extra:
+            parts.append(extra)
         return _page('Kartu Anggota Namlah', '\n'.join(parts), status=200,
                      card_class='card id-card')
 
@@ -336,6 +535,8 @@ class NamlahQrLanding(http.Controller):
         )
 
     def _render_active(self, rec):
+        actor = get_actor()
+        tier = access_tier(actor, rec)
         product = rec.x_product_id
         task = rec.x_task_id
         title = (rec.x_title or '').strip() or (product.name if product else '') or (task.name if task else '') or rec.x_name
@@ -350,7 +551,7 @@ class NamlahQrLanding(http.Controller):
         if product and float(product.list_price or 0) > 0:
             parts.append(f'<div class="price">{html.escape(_format_rupiah(product.list_price))}</div>')
 
-        if rec.x_image or (product and product.image_1920):
+        if rec.x_image or (product and product.image_1920) or field(rec, 'x_image_ids', False):
             parts.append(f'<img class="qr-img" src="/q/{html.escape(rec.x_code)}/image" alt="{html.escape(title)}">')
 
         if description:
@@ -360,6 +561,10 @@ class NamlahQrLanding(http.Controller):
         cta_url = (rec.x_cta_url or '').strip()
         if cta_label and (cta_url.startswith('http://') or cta_url.startswith('https://')):
             parts.append(f'<a class="cta" href="{html.escape(cta_url, quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(cta_label)}</a>')
+
+        extra = _extra_sections(rec, tier)
+        if extra:
+            parts.append(extra)
 
         parts.append(
             '<div class="footer"><b>Namlah</b> · Sarang Semut · <b>namlah.lokal.or.id</b>'
@@ -374,9 +579,26 @@ class NamlahQrLanding(http.Controller):
         if not _CODE_RE.match(safe_code):
             return request.make_response(b'', status=404)
         rec = _find_qr(safe_code)
-        if not rec or rec.x_status != 'active':
+        if not rec or field(rec, 'x_status', '') != 'active':
             return request.make_response(b'', status=404)
         payload = rec.x_image
+        raw_image_id = request.params.get('imageId') or request.params.get('image_id')
+        if raw_image_id:
+            # Galeri: imageId harus milik QR ini, kalau tidak → 404.
+            try:
+                image_id = int(raw_image_id)
+            except (TypeError, ValueError):
+                return request.make_response(b'', status=404)
+            try:
+                image = request.env['x_namlah.qr.image'].sudo().search([
+                    ('id', '=', image_id),
+                    ('x_qr_id', '=', rec.id),
+                ], limit=1)
+            except KeyError:
+                image = False
+            if not image or not field(image, 'x_image', False):
+                return request.make_response(b'', status=404)
+            payload = image.x_image
         if not payload and rec.x_product_id and rec.x_product_id.image_1920:
             payload = rec.x_product_id.image_1920
         if not payload and rec.x_kind == 'identity' and qrcode is not None:

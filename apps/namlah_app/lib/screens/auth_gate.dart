@@ -7,6 +7,21 @@ import 'complete_profile_screen.dart';
 import 'home_shell.dart';
 import 'login_screen.dart';
 
+/// Peran arbitrary dari sesi aktif (roleCode saat ini ATAU roleCodes yang
+/// dimiliki akun), dibandingkan case-insensitive.
+bool hasAnyRole(BuildContext context, Set<String> roles) {
+  final identity = context.read<ApiClient>().identity;
+  if (identity == null) return false;
+  final wanted = roles.map((r) => r.toLowerCase()).toSet();
+  final current = (identity.roleCode ?? '').toLowerCase();
+  if (wanted.contains(current)) return true;
+  return identity.roleCodes.any((r) => wanted.contains(r.toLowerCase()));
+}
+
+/// Admin Institute = akun dengan peran `admin` (aktif maupun multi-role).
+bool isInstituteAdmin(BuildContext context) =>
+    hasAnyRole(context, const {'admin'});
+
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
@@ -42,13 +57,30 @@ class _AuthGateState extends State<AuthGate> {
                       color: kCream,
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(color: kInk, width: 2.2),
-                      boxShadow: const [BoxShadow(color: Color(0x1F000000), offset: Offset(3, 3), blurRadius: 0)],
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x1F000000),
+                          offset: Offset(3, 3),
+                          blurRadius: 0,
+                        ),
+                      ],
                     ),
                     alignment: Alignment.center,
-                    child: const Icon(Icons.bug_report_rounded, size: 46, color: kInk),
+                    child: const Icon(
+                      Icons.bug_report_rounded,
+                      size: 46,
+                      color: kInk,
+                    ),
                   ),
                   const SizedBox(height: 18),
-                  const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.6, color: kGold)),
+                  const SizedBox(
+                    width: 26,
+                    height: 26,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.6,
+                      color: kGold,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -59,8 +91,13 @@ class _AuthGateState extends State<AuthGate> {
           // Administrator / Ratu tidak wajib terdaftar sebagai semut di koloni —
           // mereka adalah akun pengawas lintas-koloni.
           final roleCode = (identity?.roleCode ?? '').toLowerCase();
-          final roleCodes = (identity?.roleCodes ?? const []).map((r) => r.toLowerCase());
-          final privileged = roleCodes.any((r) => r == 'ratu' || r == 'admin') || roleCode == 'ratu' || roleCode == 'admin';
+          final roleCodes = (identity?.roleCodes ?? const []).map(
+            (r) => r.toLowerCase(),
+          );
+          final privileged =
+              roleCodes.any((r) => r == 'ratu' || r == 'admin') ||
+              roleCode == 'ratu' ||
+              roleCode == 'admin';
           final semutId = identity?.semutId?.trim() ?? '';
           final koloniCode = identity?.koloniCode?.trim() ?? '';
           if (!privileged && (semutId.isEmpty || koloniCode.isEmpty)) {

@@ -24,7 +24,7 @@ Future<void> _printSpecs(BuildContext context, List<QrCardSpec> specs, String fi
 
 // ============================================================ unit detail
 class TraceUnitDetailSheet extends StatefulWidget {
-  const TraceUnitDetailSheet({required this.serial, required this.onChanged});
+  const TraceUnitDetailSheet({super.key, required this.serial, required this.onChanged});
   final String serial;
   final VoidCallback onChanged;
 
@@ -240,7 +240,7 @@ class TraceUnitDetailSheetState extends State<TraceUnitDetailSheet> {
 
 // ========================================================== carton detail
 class TraceCartonDetailSheet extends StatelessWidget {
-  const TraceCartonDetailSheet({required this.carton, required this.onChanged});
+  const TraceCartonDetailSheet({super.key, required this.carton, required this.onChanged});
   final Map<String, dynamic> carton;
   final VoidCallback onChanged;
 
@@ -330,7 +330,7 @@ class TraceCartonDetailSheet extends StatelessWidget {
 
 // ============================================================ transfer
 class TraceTransferSheet extends StatefulWidget {
-  const TraceTransferSheet({required this.code});
+  const TraceTransferSheet({super.key, required this.code});
   final String code;
 
   @override
@@ -524,7 +524,7 @@ class TraceTransferSheetState extends State<TraceTransferSheet> {
 
 // ============================================================== unit edit
 class TraceEditUnitSheet extends StatefulWidget {
-  const TraceEditUnitSheet({required this.serial, required this.current});
+  const TraceEditUnitSheet({super.key, required this.serial, required this.current});
   final String serial;
   final Map<String, dynamic> current;
 

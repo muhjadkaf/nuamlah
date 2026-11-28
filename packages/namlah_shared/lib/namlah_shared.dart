@@ -31,6 +31,7 @@ export 'src/models/order.dart';
 export 'src/models/notifications.dart';
 export 'src/models/wallet.dart';
 export 'src/models/identity_card.dart';
+export 'src/models/qr_resolve.dart';
 export 'src/models/promo.dart';
 export 'src/models/jastip_compare.dart';
 export 'src/models/pustaka_iot.dart';

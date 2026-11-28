@@ -51,7 +51,7 @@ cara menjalankan guard ada di `RELEASE-CHECKLIST.md`.
 | `namlah_portal_ratu` | `20.0.3.0.1` | belum diverifikasi di sesi ini | manifest + tidak ada hasil uji sesi ini | 2026-11-26 |
 | `namlah_portal_umkm` | `20.0.2.0.0` | belum diverifikasi di sesi ini | manifest + tidak ada hasil uji sesi ini | 2026-11-26 |
 | `namlah_project` | `20.0.4.0.0` | belum diverifikasi di sesi ini | manifest + tidak ada hasil uji sesi ini | 2026-11-26 |
-| `namlah_qr` | `20.0.1.2.0` | belum diverifikasi di sesi ini | manifest + tidak ada hasil uji sesi ini | 2026-11-26 |
+| `namlah_qr` | `20.0.1.3.0` | terpasang di produksi `namlah`; smoke anonim/landing lolos | manifest + registry identitas baru (28 Nov 2026); py_compile, guard 281 route, analyze bersih, test 14/14, build web sukses; smoke peran menyusul | 2026-11-28 |
 | `namlah_qr_trace` | `20.0.1.0.0` | belum diverifikasi di sesi ini | manifest + tidak ada hasil uji sesi ini | 2026-11-26 |
 | `namlah_security` | `20.0.1.4.0` | terpasang & terverifikasi di uji lokal | Wave 1–3 — tes Odoo di DB `nml` | 2026-11-26 |
 | `namlah_subscription` | `20.0.1.0.0` | belum diverifikasi di sesi ini | manifest + tidak ada hasil uji sesi ini | 2026-11-26 |
@@ -66,6 +66,14 @@ cara menjalankan guard ada di `RELEASE-CHECKLIST.md`.
 | `namlah_whatsapp` | `20.0.1.0.0` | terpasang & terverifikasi di uji lokal | Wave 1–3 — tes Odoo di DB `nml` | 2026-11-26 |
 | `pandu_abi_prokercab` | `20.0.1.0.0` | belum diverifikasi di sesi ini | manifest + tidak ada hasil uji sesi ini | 2026-11-26 |
 | `semut_academy_bridge` | `20.0.2.0.0` | belum diverifikasi di sesi ini | manifest + gate statis akademi; belum uji Odoo live | 2026-11-27 |
+
+> **Catatan `namlah_qr` (28 Nov 2026):** versi `20.0.1.3.0` terpasang di DB produksi
+> `namlah` lewat `-u namlah_qr`; migrasi backfill registry berjalan dan service
+> `NamlahOdoo` sudah direstart. Verifikasi statik/build/test lolos, deny-by-default
+> guard melaporkan 281 route tanpa violation. Smoke anonim (`/api/qr*` 403, landing
+> 200 + `noindex`) dan snapshot DB produksi lolos. Smoke dengan sesi login per peran
+> masih menunggu kredensial uji. Deploy perlu menyalin folder `namlah_qr` root ke
+> addon path `Lokalmart\namlah-odoo-addons` yang dipakai `odoo.conf`.
 
 ## Cara regenerasi / pengecekan drift
 

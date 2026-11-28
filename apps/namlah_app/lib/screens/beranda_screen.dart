@@ -7,6 +7,9 @@ import '../cart.dart';
 import '../theme.dart';
 import '../widgets/friendly_error.dart';
 import '../widgets/hero_banner.dart';
+import '../widgets/qr_resolve_sheet.dart';
+import '../widgets/qr_scanner_sheet.dart';
+import 'auth_gate.dart';
 import 'beranda_notifications_dialog.dart';
 import 'akun_screen.dart';
 import 'aktivitas_screen.dart';
@@ -148,16 +151,18 @@ class _BerandaScreenState extends State<BerandaScreen> {
 
   Future<void> _openTrip(int taskId) async {
     try {
-      final trip = await context.read<ApiClient>().resolveTripShare(taskId: taskId);
+      final trip = await context.read<ApiClient>().resolveTripShare(
+        taskId: taskId,
+      );
       if (!mounted || trip == null) return;
       await Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => TripRouteScreen.fromHistory(trip)),
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(friendlyError(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(friendlyError(e))));
     }
   }
 
@@ -393,6 +398,13 @@ class _BerandaScreenState extends State<BerandaScreen> {
         'Koloni',
         roles: {'admin'},
       ),
+      // Scan QR dibuka untuk SEMUA peran login (termasuk surveyor).
+      const _AppAction(
+        'Pindai QR',
+        Icons.qr_code_scanner_rounded,
+        'Pindai & cek QR Namlah',
+        'Koloni',
+      ),
       const _AppAction(
         'QR Namlah',
         Icons.qr_code_2_rounded,
@@ -448,7 +460,12 @@ class _BerandaScreenState extends State<BerandaScreen> {
           .where((a) => !a.instituteOnly || role == 'admin')
           .toList(growable: false);
     }
-    return actions.where((a) => !a.instituteOnly && (a.roles.isEmpty || a.roles.contains(role))).toList(growable: false);
+    return actions
+        .where(
+          (a) =>
+              !a.instituteOnly && (a.roles.isEmpty || a.roles.contains(role)),
+        )
+        .toList(growable: false);
   }
 
   static const _categoryOrder = [
@@ -567,6 +584,14 @@ class _BerandaScreenState extends State<BerandaScreen> {
 
   Route _push(Widget screen) => MaterialPageRoute(builder: (_) => screen);
 
+  /// Pintu scan terpadu: hasil scan apa adanya → resolver → sheet sesuai peran.
+  Future<void> _openQrScanner() async {
+    final isAdmin = isInstituteAdmin(context);
+    final raw = await showQrScannerSheet(context);
+    if (raw == null || raw.isEmpty || !mounted) return;
+    await showQrScanFlow(context, raw, isAdmin: isAdmin);
+  }
+
   void _open(String label) {
     switch (label) {
       case 'Katalog Koloni':
@@ -632,6 +657,9 @@ class _BerandaScreenState extends State<BerandaScreen> {
       case 'Koloni':
         Navigator.of(context).push(_push(const KoloniScreen()));
         break;
+      case 'Pindai QR':
+        _openQrScanner();
+        break;
       case 'QR Namlah':
         Navigator.of(context).push(_push(const QrManagerScreen()));
         break;
@@ -689,7 +717,9 @@ class _BerandaScreenState extends State<BerandaScreen> {
     final roleLower = role.toLowerCase();
     // Member biasa: keranjang milik pembeli (client-side) ditambahkan ke badge;
     // kasir/agen: keranjang belum diproses sudah dihitung server.
-    final badgeCount = _notifCount + ((roleLower == 'kasir' || roleLower == 'agen') ? 0 : cart.count);
+    final badgeCount =
+        _notifCount +
+        ((roleLower == 'kasir' || roleLower == 'agen') ? 0 : cart.count);
     final semutId = identity?.semutId ?? '';
 
     return NotificationListener<ScrollNotification>(
@@ -937,7 +967,12 @@ class _KpiCard extends StatelessWidget {
 typedef _DetailRow = ({String label, String value});
 
 /// Hasil pemuatan detail KPI untuk pop-up (`live: true` = dari `/api/kpi/detail`).
-typedef _KpiDetail = ({List<_DetailRow> rows, int value, String? valueSub, bool live});
+typedef _KpiDetail = ({
+  List<_DetailRow> rows,
+  int value,
+  String? valueSub,
+  bool live,
+});
 
 /// Pop-up detail kartu KPI beranda.
 /// Menampilkan angka besar + detail tambahan (live dari API bila tersedia),
@@ -1032,7 +1067,8 @@ class _KpiDetailDialogState extends State<_KpiDetailDialog> {
           accent: kCream,
           iconColor: kInk,
           target: 'Aktivitas',
-          description: 'Misi & tugas yang di-assign ke Anda di papan kanban koloni.',
+          description:
+              'Misi & tugas yang di-assign ke Anda di papan kanban koloni.',
           valueText: '${d.tugas}',
           valueSub: null,
         );
@@ -1049,7 +1085,9 @@ class _KpiDetailDialogState extends State<_KpiDetailDialog> {
       final d = await api.fetchKpiDetail(kind: widget.type.name);
       if (d.rows.isNotEmpty) {
         return (
-          rows: d.rows.map((r) => (label: r.label, value: r.value)).toList(growable: false),
+          rows: d.rows
+              .map((r) => (label: r.label, value: r.value))
+              .toList(growable: false),
           value: d.value,
           valueSub: d.valueSub,
           live: true,
@@ -1058,7 +1096,12 @@ class _KpiDetailDialogState extends State<_KpiDetailDialog> {
     } catch (_) {
       // Backend belum menyajikan /api/kpi/detail — fallback di bawah.
     }
-    return (rows: await _loadLegacyDetail(), value: _metaValue, valueSub: meta.valueSub, live: false);
+    return (
+      rows: await _loadLegacyDetail(),
+      value: _metaValue,
+      valueSub: meta.valueSub,
+      live: false,
+    );
   }
 
   int get _metaValue => switch (widget.type) {
@@ -1083,17 +1126,26 @@ class _KpiDetailDialogState extends State<_KpiDetailDialog> {
           rows.add((label: 'Total koloni (daftar)', value: '${page.total}'));
           for (final c in page.colonies) {
             final name = c.name.trim();
-            rows.add((label: name.isEmpty ? c.koloniCode : name, value: c.koloniCode));
+            rows.add((
+              label: name.isEmpty ? c.koloniCode : name,
+              value: c.koloniCode,
+            ));
           }
         } catch (_) {
-          rows.add((label: 'Total koloni terdaftar', value: '${widget.data.koloniTerdaftar}'));
+          rows.add((
+            label: 'Total koloni terdaftar',
+            value: '${widget.data.koloniTerdaftar}',
+          ));
         }
         return rows;
       case _KpiType.semut:
         if (widget.koloni.isNotEmpty) {
           try {
             final detail = await api.fetchKoloniMembers(widget.koloni);
-            rows.add((label: 'Anggota koloni ${widget.koloni}', value: '${detail.total}'));
+            rows.add((
+              label: 'Anggota koloni ${widget.koloni}',
+              value: '${detail.total}',
+            ));
             if (detail.ratuName.trim().isNotEmpty) {
               rows.add((label: 'Ratu koloni', value: detail.ratuName));
             }
@@ -1105,7 +1157,10 @@ class _KpiDetailDialogState extends State<_KpiDetailDialog> {
             // Bukan Ratu/Admin atau API gagal — pakai angka dasar.
           }
         }
-        rows.add((label: 'Total semut terdaftar', value: '${widget.data.semut}'));
+        rows.add((
+          label: 'Total semut terdaftar',
+          value: '${widget.data.semut}',
+        ));
         if (widget.koloni.isNotEmpty) {
           rows.add((label: 'Koloni Anda', value: widget.koloni));
         }
@@ -1118,22 +1173,43 @@ class _KpiDetailDialogState extends State<_KpiDetailDialog> {
             rows.add((label: s.name, value: s.price > 0 ? _rp(s.price) : '-'));
           }
           if (queue.length > 5) {
-            rows.add((label: 'Dan lainnya', value: '+${queue.length - 5} pengajuan'));
+            rows.add((
+              label: 'Dan lainnya',
+              value: '+${queue.length - 5} pengajuan',
+            ));
           }
         } catch (_) {
-          rows.add((label: 'Antrean menunggu', value: '${widget.data.validasi}'));
+          rows.add((
+            label: 'Antrean menunggu',
+            value: '${widget.data.validasi}',
+          ));
         }
         return rows;
       case _KpiType.order:
         try {
           final res = await api.fetchCashierOrdersWithSummary();
-          rows.add((label: 'Transaksi hari ini', value: '${res.summary.todayCount}'));
-          rows.add((label: 'Nilai hari ini', value: _rp(res.summary.todayTotal)));
-          rows.add((label: 'Total struk tercatat', value: '${res.summary.countListed}'));
-          rows.add((label: 'Nilai total tercatat', value: _rp(res.summary.totalListed)));
+          rows.add((
+            label: 'Transaksi hari ini',
+            value: '${res.summary.todayCount}',
+          ));
+          rows.add((
+            label: 'Nilai hari ini',
+            value: _rp(res.summary.todayTotal),
+          ));
+          rows.add((
+            label: 'Total struk tercatat',
+            value: '${res.summary.countListed}',
+          ));
+          rows.add((
+            label: 'Nilai total tercatat',
+            value: _rp(res.summary.totalListed),
+          ));
         } catch (_) {
           rows.add((label: 'Order hari ini', value: '${widget.data.order}'));
-          rows.add((label: 'Nilai order hari ini', value: _rp(widget.data.orderNilai)));
+          rows.add((
+            label: 'Nilai order hari ini',
+            value: _rp(widget.data.orderNilai),
+          ));
         }
         return rows;
       case _KpiType.tugas:
@@ -1144,7 +1220,10 @@ class _KpiDetailDialogState extends State<_KpiDetailDialog> {
           for (final p in phases) {
             total += p.tasks.length;
             if (p.tasks.isNotEmpty) {
-              phaseRows.add((label: 'Fase · ${p.name}', value: '${p.tasks.length} tugas'));
+              phaseRows.add((
+                label: 'Fase · ${p.name}',
+                value: '${p.tasks.length} tugas',
+              ));
             }
           }
           rows.add((label: 'Total tugas di papan', value: '$total'));
@@ -1236,7 +1315,9 @@ class _KpiDetailDialogState extends State<_KpiDetailDialog> {
                     future: _detailFuture,
                     builder: (context, snapshot) {
                       final d = snapshot.data;
-                      final valueText = d != null ? '${d.value}' : meta.valueText;
+                      final valueText = d != null
+                          ? '${d.value}'
+                          : meta.valueText;
                       final valueSub = d?.valueSub ?? meta.valueSub;
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -1286,7 +1367,12 @@ class _KpiDetailDialogState extends State<_KpiDetailDialog> {
                   ),
                 ),
               ),
-              const Divider(height: 18, thickness: 1.2, indent: 20, endIndent: 20),
+              const Divider(
+                height: 18,
+                thickness: 1.2,
+                indent: 20,
+                endIndent: 20,
+              ),
               // ── Detail ────────────────────────────────────────────────
               Flexible(
                 child: SingleChildScrollView(
@@ -1307,7 +1393,8 @@ class _KpiDetailDialogState extends State<_KpiDetailDialog> {
                       FutureBuilder<_KpiDetail>(
                         future: _detailFuture,
                         builder: (context, snapshot) {
-                          if (snapshot.connectionState != ConnectionState.done) {
+                          if (snapshot.connectionState !=
+                              ConnectionState.done) {
                             return const Padding(
                               padding: EdgeInsets.symmetric(vertical: 14),
                               child: Row(
@@ -1333,7 +1420,8 @@ class _KpiDetailDialogState extends State<_KpiDetailDialog> {
                               ),
                             );
                           }
-                          final rows = snapshot.data?.rows ?? const <_DetailRow>[];
+                          final rows =
+                              snapshot.data?.rows ?? const <_DetailRow>[];
                           if (rows.isEmpty) {
                             return const Padding(
                               padding: EdgeInsets.symmetric(vertical: 10),
@@ -1351,9 +1439,12 @@ class _KpiDetailDialogState extends State<_KpiDetailDialog> {
                             children: [
                               for (final row in rows)
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                  ),
                                   child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Expanded(
                                         flex: 3,
@@ -1392,7 +1483,12 @@ class _KpiDetailDialogState extends State<_KpiDetailDialog> {
                   ),
                 ),
               ),
-              const Divider(height: 14, thickness: 1.2, indent: 20, endIndent: 20),
+              const Divider(
+                height: 14,
+                thickness: 1.2,
+                indent: 20,
+                endIndent: 20,
+              ),
               // ── Footer: rujukan ke Menu Utama ─────────────────────────
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
@@ -1424,7 +1520,10 @@ class _KpiDetailDialogState extends State<_KpiDetailDialog> {
                         Expanded(
                           child: FilledButton.icon(
                             onPressed: () => widget.onOpenMenu(meta.target),
-                            icon: const Icon(Icons.open_in_new_rounded, size: 17),
+                            icon: const Icon(
+                              Icons.open_in_new_rounded,
+                              size: 17,
+                            ),
                             label: Text(
                               'Buka ${meta.target}',
                               maxLines: 1,

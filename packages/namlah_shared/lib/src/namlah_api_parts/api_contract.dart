@@ -83,12 +83,12 @@ mixin NamlahApiContract on NamlahApiClientBase {
     String? imageBase64,
     int? partnerId,
   });
+
   /// Opsi partner toko/UMKM untuk dropdown manage.
-  Future<List<({int partnerId, String name, String semutId, String koloniCode})>>
-  fetchUmkmPartners({
-    String? koloniCode,
-    String? q,
-  });
+  Future<
+    List<({int partnerId, String name, String semutId, String koloniCode})>
+  >
+  fetchUmkmPartners({String? koloniCode, String? q});
   Future<({bool ok, String? error, int? partnerId, String? semutId})>
   createUmkmStore({
     required String businessName,
@@ -280,6 +280,7 @@ mixin NamlahApiContract on NamlahApiClientBase {
     String? description,
     String kind = 'umum',
   });
+
   /// Opsi tahap (project.task.type) untuk dropdown form aktivitas.
   Future<List<({int id, String stageCode, String name})>> fetchTaskStages({
     String? koloniCode,
@@ -298,15 +299,25 @@ mixin NamlahApiContract on NamlahApiClientBase {
   Future<String?> deleteTask(int taskId);
   Future<List<KanbanPhase>> fetchKanban(String koloniCode);
   Future<List<ElearningEvent>> fetchElearningMilestones(String koloniCode);
+
   /// Katalog template program kerja milik platform (read-only untuk koperasi).
   Future<List<WorkTemplate>> fetchWorkTemplates({String? kind});
+
   /// Pakai template; server yang menentukan hasil Aktivitas atau Misi.
-  Future<({bool ok, String? error, List<({int id, String kind, String roleCode, String planCode})> tasks})> applyWorkTemplate({
+  Future<
+    ({
+      bool ok,
+      String? error,
+      List<({int id, String kind, String roleCode, String planCode})> tasks,
+    })
+  >
+  applyWorkTemplate({
     required int templateId,
     String? koloniCode,
     int? assigneePartnerId,
     List<String>? roleCodes,
   });
+
   /// Misi berbasis role, cache terpisah dari Aktivitas.
   Future<List<MissionTask>> fetchMissions({
     String? roleCode,
@@ -315,6 +326,7 @@ mixin NamlahApiContract on NamlahApiClientBase {
     bool forceRefresh = false,
   });
   Future<MissionTask?> fetchMissionDetail(int missionId);
+
   /// Jalankan aksi template (invite_member / set_role) dengan misi + audit.
   Future<TemplateActionResult> executeTemplateAction({
     required int templateId,
@@ -330,8 +342,10 @@ mixin NamlahApiContract on NamlahApiClientBase {
     String? reason,
     int? taskId,
   });
+
   /// Jejak penambahan/perubahan/pengurangan data dari template terpilih.
   Future<List<TemplateAuditRow>> fetchTemplateAudit(int templateId);
+
   /// Daftar pengajuan akses data/record yang masih terkait aktivitas/template.
   Future<List<ActivityAccess>> fetchAccesses({
     String? templateCode,
@@ -339,6 +353,7 @@ mixin NamlahApiContract on NamlahApiClientBase {
     String? state,
     int limit = 100,
   });
+
   /// Ajukan akses ke satu record untuk keperluan pelaksanaan tugas.
   Future<AccessMutationResult> requestAccess({
     required String templateCode,
@@ -348,6 +363,7 @@ mixin NamlahApiContract on NamlahApiClientBase {
     required String operation,
     required String reason,
   });
+
   /// Setujui/tolak/cabut pengajuan akses berdasarkan [decision].
   Future<AccessMutationResult> decideAccess(
     int id,
@@ -356,6 +372,7 @@ mixin NamlahApiContract on NamlahApiClientBase {
     String? note,
     String? expiresAt,
   });
+
   /// Cek apakah pemakai saat ini diizinkan mengoperasikan record tertentu.
   Future<AccessCheckResult> checkAccess({
     required String model,
@@ -445,12 +462,11 @@ mixin NamlahApiContract on NamlahApiClientBase {
     int limit = 50,
   });
   Future<KoloniDetail> fetchKoloniMembers(String koloniCode);
+
   /// Opsi anggota koloni untuk dropdown (partnerId = nilai referensi tugas).
   Future<List<({int partnerId, String name, String semutId, String role})>>
-  fetchKoloniMemberOptions({
-    String? koloniCode,
-    String? q,
-  });
+  fetchKoloniMemberOptions({String? koloniCode, String? q});
+
   /// Role resmi dari backend (menghindari beda daftar di client).
   Future<List<({String code, String label, bool privileged})>>
   fetchKoloniRoles();
@@ -864,6 +880,11 @@ mixin NamlahApiContract on NamlahApiClientBase {
     Map<String, dynamic> body,
   );
   Future<bool> deleteQrCategory(int id);
+  Future<Map<String, dynamic>> resolveQrCode(String raw);
+  Future<Map<String, dynamic>> fetchQrTransactions(int id, {int limit = 5});
+  Future<Map<String, dynamic>> revokeQrCode(int id);
+  Future<Map<String, dynamic>> lookupIdentityQr(String semutId);
+  Future<Map<String, dynamic>> exportQrRegistry(String format);
   Future<Map<String, dynamic>> fetchTraceSummary();
   Future<List<Map<String, dynamic>>> fetchTraceBatches({
     String? q,

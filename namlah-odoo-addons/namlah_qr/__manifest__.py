@@ -1,8 +1,8 @@
 {
     'name': 'Namlah QR — Manajemen & Engineering QR Code',
-    'version': '20.0.1.2.0',
+    'version': '20.0.1.3.0',
     'category': 'Website/Website',
-    'summary': 'QR Code unik bertema Namlah untuk produk & aktivitas — kelola dari web app /app/, landing publik /q/<kode>',
+    'summary': 'Registry QR Namlah: identity key unik, scan lintas peran, revoke permanen — kelola di /app/, landing /q/<kode>',
     'description': """
 Namlah QR membawa manajemen QR code Namlah ke web app (`/app/`):
 
@@ -27,9 +27,15 @@ Namlah QR membawa manajemen QR code Namlah ke web app (`/app/`):
   diberi `X-Robots-Tag: noindex` dan dilarang di `robots.txt`.
 * Status langganan diambil dari addon Community `namlah_subscription`
   (`x_namlah.subscription`) — tidak bergantung modul Enterprise.
+* **Registry identitas terpadu**: `x_identity_type` + `x_identity_key` unik
+  (semut/product/serial/activity/custom), pointer `x_ref`, pemilik QR, galeri
+  foto, blok landing, dan log scan lintas peran (`x_namlah.qr.scan`).
+  Pencabutan via `action_revoke()` bersifat permanen — tidak ada reaktivasi.
 """,
     'depends': ['namlah_api', 'website', 'namlah_subscription'],
     'data': [
+        # Odoo 20 fork menggabungkan ACL & aturan record di `ir.access`;
+        # domain pemilik ada langsung di CSV (lihat namlah_access_qr*).
         'security/ir.access.csv',
         'data/robots.xml',
     ],

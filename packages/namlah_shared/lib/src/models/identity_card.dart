@@ -1,3 +1,5 @@
+import 'qr_resolve.dart';
+
 /// Kartu identitas digital Semut — data dari `/api/identity/card` & `/api/identity/scan/<kode>`.
 ///
 /// Backend yang menentukan [tier]; client tidak pernah boleh menganggap semua
@@ -31,6 +33,9 @@ class IdentityCardInfo {
   final String walletBalanceDisplay;
   final String walletCardCode;
 
+  /// Hanya dikirim backend untuk tier `ops|owner|admin`; null bila tidak ada.
+  final List<QrTransaction>? transactions;
+
   const IdentityCardInfo({
     this.kind = 'identity',
     this.code = '',
@@ -54,21 +59,35 @@ class IdentityCardInfo {
     this.walletBalance = 0,
     this.walletBalanceDisplay = '',
     this.walletCardCode = '',
+    this.transactions,
   });
 
   bool get isOwner => tier == 'owner' || tier == 'admin';
   bool get canSeeBiodata => tier != 'public' && tier != 'other_colony';
   bool get canSeeWallet => isOwner || tier == 'ops';
 
-  String get displayName => namaSapaan.trim().isNotEmpty ? namaSapaan.trim() : nama.trim();
+  String get displayName =>
+      namaSapaan.trim().isNotEmpty ? namaSapaan.trim() : nama.trim();
   String get visibleSemutId => canSeeBiodata ? semutId : semutIdMasked;
-  String get statusLabel => memberActive ? 'Anggota aktif' : 'Status tidak aktif';
+  String get statusLabel =>
+      memberActive ? 'Anggota aktif' : 'Status tidak aktif';
 
   factory IdentityCardInfo.fromJson(Map<String, dynamic> json) {
     final subscription = json['subscription'];
     final wallet = json['wallet'];
-    final subMap = subscription is Map ? Map<String, dynamic>.from(subscription) : const <String, dynamic>{};
-    final walletMap = wallet is Map ? Map<String, dynamic>.from(wallet) : const <String, dynamic>{};
+    final subMap = subscription is Map
+        ? Map<String, dynamic>.from(subscription)
+        : const <String, dynamic>{};
+    final walletMap = wallet is Map
+        ? Map<String, dynamic>.from(wallet)
+        : const <String, dynamic>{};
+    final rawTransactions = json['transactions'];
+    final transactions = rawTransactions is List
+        ? rawTransactions
+              .whereType<Map>()
+              .map((e) => QrTransaction.fromJson(Map<String, dynamic>.from(e)))
+              .toList()
+        : null;
     return IdentityCardInfo(
       kind: '${json['kind'] ?? 'identity'}',
       code: '${json['code'] ?? ''}',
@@ -92,6 +111,7 @@ class IdentityCardInfo {
       walletBalance: (walletMap['balance'] as num?)?.toDouble() ?? 0,
       walletBalanceDisplay: '${walletMap['balanceDisplay'] ?? ''}',
       walletCardCode: '${walletMap['cardCode'] ?? ''}',
+      transactions: transactions,
     );
   }
 }

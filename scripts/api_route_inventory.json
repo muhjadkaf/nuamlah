@@ -1,7 +1,7 @@
 {
   "version": 1,
   "root": "namlah-odoo-addons",
-  "route_count": 276,
+  "route_count": 281,
   "routes": [
     {
       "path": "/api/akademi/v1/courses",
@@ -2575,6 +2575,56 @@
       "line": 426,
       "decorator": "namlah_route",
       "handler": "delete_qr_category"
+    },
+    {
+      "path": "/api/qr/resolve",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_resolve.py",
+      "line": 147,
+      "decorator": "namlah_route",
+      "handler": "resolve"
+    },
+    {
+      "path": "/api/qr/<int:qr_id>/transactions",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 626,
+      "decorator": "namlah_route",
+      "handler": "qr_transactions"
+    },
+    {
+      "path": "/api/qr/<int:qr_id>/revoke",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 649,
+      "decorator": "namlah_route",
+      "handler": "revoke_qr"
+    },
+    {
+      "path": "/api/qr/identity/lookup",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 668,
+      "decorator": "namlah_route",
+      "handler": "lookup_identity"
+    },
+    {
+      "path": "/api/qr/export",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 691,
+      "decorator": "namlah_route",
+      "handler": "export_registry"
     },
     {
       "path": "/api/trace/summary",

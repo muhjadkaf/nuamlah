@@ -11,17 +11,26 @@
 
 > **Catatan path (26 Nov 2026):** path absolut mesin tertentu sudah diganti placeholder relatif (`<workspace>`, `<config_path>`, `<backup_dir>`, dll.). Prosedur instalasi/backup aktif: [`DEPLOY-LINUX-SELFHOST.md`](DEPLOY-LINUX-SELFHOST.md).
 
+> **Catatan registry identitas (28 Nov 2026):** `x_namlah.qr` kini dipakai sebagai registry identitas terpadu (Semut-ID, produk, serial, aktivitas, kustom): `x_identity_type` + `x_identity_key` unik, `x_ref`, owner QR, galeri `x_namlah.qr.image`, log `x_namlah.qr.scan`, `x_landing_blocks`, toggle/limit transaksi, dan audit revoke permanen. Rencana final & keputusan owner: [`QR-IDENTITY-MANAGER-RENCANA.md`](QR-IDENTITY-MANAGER-RENCANA.md) (§11). **Status: implementasi baru — statik/build lolos, smoke test Odoo belum** (belum ada smoke test untuk endpoint/UI baru). Versi modul `20.0.1.3.0` sudah sinkron dengan manifest (lihat [`VERSIONS.md`](VERSIONS.md)); catatan verifikasi di bawah adalah arsip perilaku lama.
+
 
 Fitur baru: **menu "QR Namlah"** di beranda web app (`/app/`) untuk membuat,
 mengkategorikan, dan mengekspor **stiker QR unik bertema Namlah** yang ditempel
 ke produk/aktivitas Namlah. Dipindahkan dari kebutuhan "baris QR code" yang
 bisa langsung di-export jadi foto/PDF banyak sekaligus.
 
-## Siapa yang akses (keputusan owner 19 Nov 2026)
+## Siapa yang akses (keputusan owner 19 Nov 2026; diperbarui 28 Nov 2026)
 
-**HANYA Administrator Institute** (`base.group_system`, actor `roleCode == 'admin'`).
-Ratu koloni & role lain: tile tidak tampil + layar menampilkan gate 403
-(backend juga menolak dengan 403 — bukan hanya front-end).
+**Tile "QR Namlah" (kelola/mutasi): HANYA Administrator Institute** (`base.group_system`,
+actor `roleCode == 'admin'`). Ratu koloni & role lain: tile tidak tampil + layar
+menampilkan gate 403 (backend juga menolak dengan 403 — bukan hanya front-end).
+
+**Tile "Pindai QR": semua peran login, termasuk surveyor.** Resolver butuh sesi
+(anonim → 403; URL `/q/<kode>` publik tetap bisa dibuka). Mutasi (buat/edit/hapus/
+cabut/ekspor registry) tetap Admin Institute. Aksi menurut peran: admin kelola
+penuh (edit, landing, transaksi, cabut permanen, ekspor); ops (ratu/agen/kasir)
+landing + transaksi + pindai kartu anggota; surveyor landing + prefill survey
+(tanpa transaksi); peran lain landing.
 
 ## Konsep
 
@@ -33,7 +42,9 @@ Ratu koloni & role lain: tile tidak tampil + layar menampilkan gate 403
 - Konten landing **diisi admin Institute** di web app (judul, deskripsi, kategori,
   jenis, tombol CTA, gambar). Jika QR ditautkan ke `product.template`, harga &
   foto produk tampil otomatis (live).
-- Setiap kunjungan landing menambah **`x_scan_count`** (+ `x_last_scan`) — metrik sederhana per QR.
+- Setiap kunjungan landing menambah **`x_scan_count`** (+ `x_last_scan`) — metrik sederhana per QR. Scan lewat resolver/aplikasi dicatat di `x_namlah.qr.scan` (log terpisah) dan **tidak** menaikkan `x_scan_count`.
+- **Registry identitas (28 Nov 2026):** QR = pointer opak `/q/<kode>`; sumber kebenaran di Odoo. Satu entitas = satu QR kanonik dengan kunci unik `(x_identity_type, x_identity_key)`; `x_ref` menunjuk ke record sumber, `x_owner_*` menentukan pemilik QR (bisa beda dari pemindai).
+- **Revoke permanen:** status `revoked` final, tanpa reaktivasi; kode lama selamanya HTTP 410. Kartu pengganti dibuat sebagai QR baru dengan `identityKey`/kode baru.
 - **Batch export**: pilih banyak QR → atur teks label di bawah tiap QR
   (default = judul; bisa diketik bebas, mis. nama produk atau nama aktivitas) →
   unduh **PDF A4 siap cetak** (12 stiker/halaman, garis potong tipis) atau
@@ -54,12 +65,13 @@ Ratu koloni & role lain: tile tidak tampil + layar menampilkan gate 403
 
 | Lapisan | Lokasi | Isi |
 |---|---|---|
-| Odoo model+ACL | `namlah-odoo-addons/namlah_qr/models/` | `x_namlah.qr` (kode unik, kategori, jenis, konten landing, CTA, gambar, status, scan counter) + `x_namlah.qr.category` (nama unik, warna chip, urutan) |
-| API Admin Institute | `namlah-odoo-addons/namlah_qr/controllers/qr_admin.py` | `GET/POST /api/qr`, `PATCH/DELETE /api/qr/<id>`, `GET/POST /api/qr/categories`, `PATCH/DELETE /api/qr/categories/<id>` — semua `is_admin()` (403 bila bukan admin) |
-| Landing publik | `namlah-odoo-addons/namlah_qr/controllers/q_landing.py` | `GET /q/<kode>` (halaman scan) + `GET /q/<kode>/image` (gambar untuk `<img>`/og:image) |
-| Flutter API client | `packages/namlah_shared/lib/src/namlah_api.dart` | `fetchQrCodes`, `createQrCode`, `updateQrCode`, `deleteQrCode`, `fetchQrCategories`, `createQrCategory`, `updateQrCategory`, `deleteQrCategory` |
-| Flutter screen | `apps/namlah_app/lib/screens/qr_manager_screen.dart` | Tab QR (cari/filter/CRUD/pilih banyak → export) + tab Kategori; tile beranda "QR Namlah" (`beranda_screen.dart`, `instituteOnly`) |
-| Form CRUD | `apps/namlah_app/lib/screens/qr_form_screen.dart` | Nama, Jenis (Produk/Aktivitas/Kustom), Kategori (+ tambah inline), cari & tautkan produk (opsional), konten landing, upload gambar, status Draft/Aktif, pratinjau kartu live |
+| Odoo model+ACL | `namlah-odoo-addons/namlah_qr/models/` | `x_namlah.qr` (kode unik, kategori, jenis termasuk `identity`, identitas unik, `x_ref`, owner, konten landing, CTA, gambar, status, scan counter, audit revoke) + `x_namlah.qr.category`; galeri `x_namlah.qr.image` & log scan `x_namlah.qr.scan` |
+| API QR (CRUD/kategori: admin) | `namlah-odoo-addons/namlah_qr/controllers/qr_admin.py` | `GET/POST /api/qr`, `PATCH/DELETE /api/qr/<id>`, `GET/POST /api/qr/categories`, `PATCH/DELETE /api/qr/categories/<id>` (semuanya `is_admin()`) + `GET /api/qr/<id>/transactions` (`ops\|owner\|admin`), `POST /api/qr/<id>/revoke`, `GET /api/qr/identity/lookup`, `GET /api/qr/export` (admin) |
+| Resolver scan | `namlah-odoo-addons/namlah_qr/controllers/qr_resolve.py` | `GET /api/qr/resolve?code=` — semua peran login; `actions`/field dipotong menurut tier, payload transaksi hanya `ops\|owner\|admin` |
+| Landing publik | `namlah-odoo-addons/namlah_qr/controllers/q_landing.py` | `GET /q/<kode>` (halaman scan) + `GET /q/<kode>/image` (gambar; galeri via `?imageId=`); galeri & blok konten, seksi transaksi sesuai tier |
+| Flutter API client | `packages/namlah_shared/lib/src/namlah_api.dart`, `.../chatter_auth_qr_trace.dart` | CRUD/kategori QR + `resolveQrCode`, `fetchQrTransactions`, `revokeQrCode`, `lookupIdentityQr`, `exportQrRegistry` |
+| Flutter screen | `apps/namlah_app/lib/screens/qr_manager_screen.dart`, `beranda_screen.dart`, `widgets/qr_scanner_sheet.dart`, `widgets/qr_resolve_sheet.dart` | Tab QR (filter identity/revoked, CRUD, transaksi, revoke, ekspor) + tab Kategori; tile beranda admin "QR Namlah" (`instituteOnly`) dan tile "Pindai QR" untuk semua peran login |
+| Form CRUD | `apps/namlah_app/lib/screens/qr_form_screen.dart`, `widgets/qr_landing_preview.dart` | Nama, Jenis (Produk/Aktivitas/Kustom/Identity), kunci & owner identitas, Kategori, cari & tautkan produk/serial, galeri foto, blok landing, toggle/total transaksi, status Draft/Aktif, pratinjau kartu & landing |
 | Export engine | `apps/namlah_app/lib/services/qr_exporter.dart` | `renderQrCardPng` (1 kartu), `renderQrSheetPng` (contact sheet), `buildQrSheetPdf` (A4 3×4, garis potong) — satu sumber painter utk preview & file |
 
 ## Dependensi baru (pubspec)
@@ -171,11 +183,28 @@ dibuat server-side (`/q/<kode>/image`, `qrcode` opsional) dengan
 **Deploy:** setelah `-u namlah_qr`, build ulang web (`flutter build web --target
 lib/main.dart --base-href /app/`) agar widget kartu virtual ikut terdeploy.
 
+## Registry identitas & manajemen terpadu (28 Nov 2026 — smoke test menyusul)
+
+Sesuai [`QR-IDENTITY-MANAGER-RENCANA.md`](QR-IDENTITY-MANAGER-RENCANA.md) §11:
+istilah "Viar" = seluruh QR terdaftar, bukan QR tertentu.
+
+| Bagian | Perubahan |
+| --- | --- |
+| `x_namlah.qr` | `x_identity_type` (`semut\|product\|serial\|activity\|custom`) + `x_identity_key` unik, `x_ref` (`res.partner`, `product.product`, `x_namlah.qr.unit`, `project.task`), `x_owner_partner_id`/`x_owner_semut_id`, `x_image_ids` (cover lama `x_image` tetap didukung), `x_landing_blocks`, `x_show_transactions`, `x_transaction_limit` (maks 20), `x_revoked_at`/`x_revoked_by_id`. `x_kind` tetap dipakai untuk tampilan/landing. |
+| Model baru | `x_namlah.qr.image` (foto galeri + caption/urutan/cover, maks 8 foto) dan `x_namlah.qr.scan` (audit append-only: aktor, role, tier, sumber, IP ter-hash, retensi 90 hari). |
+| Resolver | `GET /api/qr/resolve?code=` menerima URL `/q/...`, `/trace/...`, kode `SMT-...`, barcode; mengembalikan satu QR kanonik + entitas + `tier` + `actions`. Semua peran login; anonim 403. **Tidak menaikkan `x_scan_count`** — scan dicatat di log terpisah. |
+| Endpoint lain | `GET /api/qr/<id>/transactions?limit=`, `POST /api/qr/<id>/revoke`, `GET /api/qr/identity/lookup?semutId=`, `GET /api/qr/export?format=csv\|json` (dump registry untuk admin). |
+| Transaksi | **Semua** `sale.order` pemilik QR (berdasarkan `x_namlah_semut_id`/`partner_id`), diurutkan terbaru dan dibatasi `x_transaction_limit`, dengan `amount_total` **nominal penuh**. Hanya tier `ops\|owner\|admin`; `public`/`same_colony`/surveyor/anonim tidak menerima field `transactions` sama sekali. |
+| Revoke | `action_revoke()` final + audit; `PATCH` status dari `revoked` ditolak, tidak ada rute `/activate`, kode lama HTTP 410 permanen, kunci identitas lama tidak dipakai ulang. |
+| UI | Form QR: kind `identity`, pemilih Semut-ID/partner, galeri, blok landing, toggle "Tampilkan transaksi pemilik", dan pratinjau landing. Manager menampilkan label `identity` dan status `revoked` dengan benar. Tile "Pindai QR" tersedia untuk semua peran login (termasuk surveyor), sedangkan tile "QR Namlah" tetap khusus admin. |
+
+**Status: modul `20.0.1.3.0` terpasang di DB produksi `namlah` (28 Nov 2026).** Python compile, deny-by-default guard 281 route, JSON inventory, `flutter analyze` bersih (app + shared), `flutter test` 14/14, dan `flutter build web --target lib/main.dart --base-href /app/` sukses; artefak web disalin ke `apps/namlah_app/build/namlah_web` dan dilayani di `/app/`. Migrasi backfill registry berjalan. Smoke anonim (403 pada semua `/api/qr*`, 405 pada GET revoke), landing tamu 200 + `noindex`, dan snapshot DB produksi sudah lolos. **Belum** di-smoke: mutasi dengan sesi login per peran, duplikat `identityKey`, 410 permanen, galeri/blok/preview, dan alur scan per peran (butuh kredensial uji). Catatan deploy: `odoo.conf` memuat addon dari `Lokalmart\namlah-odoo-addons`, jadi folder `namlah_qr` root harus disalin ke path itu sebelum `-u namlah_qr`; `controllers/route_compat.py` menjaga kompatibilitas dengan `namlah_api` lama.
+
 ## Catatan & batas yang diketahui (sengaja belum ada di v1)
 
 - **Modul Odoo tidak menyediakan backend view** — kelola QR sepenuhnya dari web app (keputusan UX). Bila perlu, tambah `views/` + menu Institute bayangkan nanti.
 - **Tautan aktivitas (`x_task_id`)** didukung model & API, tapi belum ada picker di UI (cari via `/api/koloni/kanban` perlu keputusan scope) — sebagai gantinya isi judul/label bebas.
-- **Tracking scan** bersifat hitung kasar (1 view landing = 1 scan); belum anti-bot.
+- **Tracking scan** bersifat hitung kasar (1 view landing = 1 `x_scan_count`); belum anti-bot. Sejak 28 Nov 2026, app scan/resolver dicatat di `x_namlah.qr.scan` tanpa menaikkan `x_scan_count` (lihat section registry di atas; belum di-smoke-test).
 - **Gambar QR di tengah**: logo tile deep green — jangan diganti gambar terang/gelap tanpa tes scan ulang (error level H dipakai karena alasan ini).
 - Kategori warna hanya dipakai untuk chip UI; PDF/PNG memakai desain terkunci.
-- QR tanpa `status=active` menampilkan halaman "QR belum aktif" (HTTP 410) — sengaja, agar stiker draft tidak bocor konten.
+- QR tanpa `status=active` menampilkan halaman "QR belum aktif" (HTTP 410) — sengaja, agar stiker draft tidak bocor konten. Untuk `revoked`, 410 bersifat permanen (tidak ada reaktivasi).

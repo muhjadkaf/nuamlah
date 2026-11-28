@@ -11,13 +11,16 @@ class XNamlahQrCategory(models.Model):
     description = fields.Char(string='Keterangan')
     x_color = fields.Char(string='Warna (hex)', default='#1F7A4D')
     qr_count = fields.Integer(string='Jumlah QR', compute='_compute_qr_count')
+    # Inverse untuk dependency: cukup ganti kategori di QR untuk menyegarkan qr_count.
+    qr_ids = fields.One2many('x_namlah.qr', 'x_category_id', string='QR Terkait')
 
     _name_unique = models.Constraint(
         'unique(name)',
         'Nama kategori QR harus unik.',
     )
 
-    @api.depends('name')
+    @api.depends('qr_ids', 'qr_ids.x_category_id')
     def _compute_qr_count(self):
         for rec in self:
-            rec.qr_count = self.env['x_namlah.qr'].search_count([('x_category_id', '=', rec.id)])
+            rec.qr_count = self.env['x_namlah.qr'].sudo().search_count(
+                [('x_category_id', '=', rec.id)])

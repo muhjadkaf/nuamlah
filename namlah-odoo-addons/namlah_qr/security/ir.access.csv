@@ -1,3 +1,9 @@
 id,name,model_id,group_id/id,operation,domain
-namlah_access_qr,x_namlah.qr crud,x_namlah.qr,base.group_user,crud,
-namlah_access_qr_category,x_namlah.qr.category crud,x_namlah.qr.category,base.group_user,crud,
+namlah_access_qr_admin,x_namlah.qr crud Admin Institute,x_namlah.qr,base.group_system,crud,
+namlah_access_qr,x_namlah.qr read pemilik,x_namlah.qr,base.group_user,r,"[('x_owner_partner_id', '=', user.partner_id.id)]"
+namlah_access_qr_category_admin,x_namlah.qr.category crud Admin Institute,x_namlah.qr.category,base.group_system,crud,
+namlah_access_qr_category,x_namlah.qr.category read,x_namlah.qr.category,base.group_user,r,
+namlah_access_qr_image_admin,x_namlah.qr.image crud Admin Institute,x_namlah.qr.image,base.group_system,crud,
+namlah_access_qr_image,x_namlah.qr.image read pemilik,x_namlah.qr.image,base.group_user,r,"[('x_qr_id.x_owner_partner_id', '=', user.partner_id.id)]"
+namlah_access_qr_scan_admin,x_namlah.qr.scan crud Admin Institute,x_namlah.qr.scan,base.group_system,crud,
+namlah_access_qr_scan,x_namlah.qr.scan read pemilik,x_namlah.qr.scan,base.group_user,r,"[('x_qr_id.x_owner_partner_id', '=', user.partner_id.id)]"

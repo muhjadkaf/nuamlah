@@ -89,8 +89,9 @@ class _ChatterSheetState extends State<ChatterSheet> {
         _loading = false;
       });
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients)
+        if (_scroll.hasClients) {
           _scroll.jumpTo(_scroll.position.maxScrollExtent);
+        }
       });
     } catch (e) {
       if (!mounted) return;

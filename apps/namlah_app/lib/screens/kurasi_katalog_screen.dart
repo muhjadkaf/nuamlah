@@ -371,8 +371,9 @@ class _MoverListState extends State<_MoverList>
   }
 
   Widget _body() {
-    if (_loading)
+    if (_loading) {
       return const Center(child: CircularProgressIndicator(color: kGreen));
+    }
     if (_error != null) {
       return EmptyState(
         icon: '🛠',
