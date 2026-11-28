@@ -1,91 +1,152 @@
 # Deploy Namlah (self-hosted)
 
-Ringkasan deployment yang dipakai di mesin lokal (`nml`) per 27 Nov 2026.
+Topologi repo untuk server target dengan DB **`nml`**. Path di bawah adalah
+placeholder; operator menggantinya di server. Jangan simpan token Cloudflare,
+password DB, atau token admin di repo.
 
 ## Arsitektur
 
 | Host | Tujuan | Upstream |
 | --- | --- | --- |
 | `nml.lokal.or.id` | Odoo DB `nml` (web + API) | `127.0.0.1:8071` |
-| `app.lokal.or.id` | Flutter web superapp Namlah | `127.0.0.1:8085` → proxy `/api/` ke `8071` |
-| `namlah.lokal.or.id` | PC lama (LAN pilot) | `192.168.3.6:8069` (dikembalikan 27 Nov 2026) |
+| `namlah.lokal.or.id` | Webapp superapp Namlah di `/app` (modul `namlah_web`, host-gated) + console Alkaff di root path | `127.0.0.1:8071` |
+| `app.lokal.or.id` | Flutter web superapp Namlah (statis + proxy `/api/`) | `127.0.0.1:8085` → `8071` |
+| `alkaff.lokal.or.id`, `alkaf.lokal.or.id` | Theater Alkaff + proxy `/alkaff/api/` + bus kontrol | `127.0.0.1:8088` → `8071` |
 
-`nml` dan `app` memakai tunnel Cloudflare khusus `nml-app`
-(`f0bab5e8-6938-4d3e-94e0-de4e4e9dd509`), unit `deploy/cloudflared-nml.service`.
-`namlah.lokal.or.id` tetap memakai tunnel lama `namlah`
-(`0038b34c-2121-495c-ac1f-81d8fff0f345`) ke PC lama `192.168.3.6:8069`.
-Semua memakai Public Hostname + CNAME proxied, bukan A record. Tunnel dipisah
-karena koneksi tunnel lama sering menghasilkan `502` di edge Cloudflare untuk
-`nml`/`app`.
+`nml`/`app`/`namlah`/`alkaff` sebaiknya memakai satu tunnel Cloudflare yang
+sama di server target. Unit contoh ada di `deploy/cloudflared-nml.service`;
+token tunnel berada di luar repo. Pemindahan Public Hostname dilakukan operator
+di Cloudflare Zero Trust, lalu CNAME proxied tetap di DNS.
 
-Zone `lokal.or.id` sudah mengaktifkan **Always Use HTTPS**: `http://` otomatis
-di-redirect `301` ke `https://` (menghindari badge browser "Not secure").
+> DB `namlah` lama tidak ikut dipindah. Ini cutover ke DB `nml`.
 
 ## Build Flutter web
 
-Sumber: `apps/namlah_app`. Flutter SDK `3.50.1` / Dart `3.14.0`.
+### Namlah di `namlah.lokal.or.id/app/`
+
+```bash
+./deploy/build-namlah-web.sh
+```
+
+Script memakai `--base-href /app/` dan API base `https://namlah.lokal.or.id`.
+Hasil copy ke `apps/namlah_app/build/namlah_web`, sesuai default
+`NAMLAH_WEB_ROOT` di `namlah_web/controllers/main.py`. Build ini **tidak**
+boleh memakai `base-href /` karena aset akan jatuh ke route Odoo lain.
+
+Override yang tersedia: `FLUTTER`, `NAMLAH_WEB_ROOT`, `NAMLAH_WEB_ORIGIN`.
+
+### Namlah di `app.lokal.or.id`
 
 ```bash
 ./deploy/build.sh
 ```
 
-Script melakukan:
+Script memakai `--base-href /` dan API base `https://app.lokal.or.id`.
+Output default `deploy/www/` (diabaikan git) dan bisa diubah lewat
+`NAMLAH_WEB_WWW`.
+
+### Theater Alkaff
 
 ```bash
-flutter build web --release --base-href / --target lib/main.dart \
-  --dart-define=NAMLAH_API_BASE=https://app.lokal.or.id \
-  --dart-define=LOKALMART_API_BASE=https://app.lokal.or.id
+bash toko-alkaf/webapp/alkaff_scent_lab/build_web.sh
 ```
 
-Artifact disalin ke `www/` (di luar repo; diabaikan oleh `.gitignore`).
+Script menulis ke `toko-alkaf/webapp/alkaff_scent_lab/build/web` dan
+`version.json`. Set `FLUTTER` bila SDK tidak berada di path bawaan.
 
-## Server statis + proxy
-
-`deploy/serve.py` menyajikan file Flutter dan meneruskan path Odoo
-(`/api/`, `/discuss`, `/web/`, `/q/`, `/trace/`, dll.) ke `127.0.0.1:8071`.
-Dengan begitu Flutter memakai API **same-origin** dan tidak memerlukan CORS.
-
-Jalankan sebagai systemd user service:
+## Service
 
 ```bash
 systemctl --user daemon-reload
-systemctl --user enable --now namlah-web.service
+systemctl --user enable --now namlah-web.service alkaff-web.service
 ```
 
-Unit ada di `deploy/namlah-web.service`. Port default `8085`, hanya bind `127.0.0.1`.
+| Unit | Port | Fungsi |
+| --- | --- | --- |
+| `odoo-nml.service` | 8071 | Odoo DB `nml` |
+| `namlah-web.service` | 8085 | Build Namlah untuk `app.lokal.or.id` |
+| `alkaff-web.service` | 8088 | Build Alkaff + `/alkaff/api/` proxy + bus kontrol |
+
+`deploy/serve.py` dipakai ulang oleh dua unit web. `namlah-web.service` mematikan
+bus (`ALKAFF_CONTROL_ENABLED=0`); `alkaff-web.service` mengaktifkannya.
+
+Untuk host `namlah.lokal.or.id`, webapp disajikan langsung oleh Odoo lewat
+`namlah_web`, jadi tidak perlu service port 8085 untuk host itu.
 
 ## Odoo
 
-Config contoh: `deploy/odoo-nml.conf.example` (tanpa kredensial).
-DB `nml` memakai port `8071`; instance `8069` tidak tersentuh.
+Config contoh: `deploy/odoo-nml.conf.example` (tanpa kredensial). DB `nml`
+memakai port `8071`; instance `8069` tidak tersentuh.
 
-Modul pendukung yang harus ada di `addons_path`:
+`addons_path` harus memuat:
 
 - `namlah-odoo-addons` (repo ini)
-- OCA `account-financial-tools` branch `20.0` (modul `account_usability`)
+- `toko-alkaf/odoo/addons` (addon `alkaff_catalog`)
+- OCA `account-financial-tools` branch `20.0`
 
-### Allow-list origin login Flutter
+Pasang/upgrade `alkaff_catalog` di DB `nml` agar
+`/alkaff/api/health|themes|recommendations` tersedia.
 
-Endpoint `/api/auth/login` menolak request POST dengan `Origin`/`Referer` di luar
-daftar berikut (respons `403 Origin/Referer tidak diizinkan.`):
+### Origin login Flutter
+
+Endpoint `/api/auth/login` menolak POST dengan `Origin`/`Referer` di luar
+daftar berikut (respons `403`):
 
 ```text
-namlah.security.allowed_origins = https://app.lokal.or.id, https://nml.lokal.or.id, https://namlah.lokal.or.id
-namlah.web_base_url             = https://app.lokal.or.id
+namlah.security.allowed_origins = https://app.lokal.or.id, https://nml.lokal.or.id, https://namlah.lokal.or.id, https://alkaff.lokal.or.id, https://alkaf.lokal.or.id
+namlah.web_base_url             = https://namlah.lokal.or.id
 ```
 
-Keduanya adalah `ir.config_parameter` di DB `nml` (bukan file di repo). Identifier
-boleh email, nomor HP, Semut-ID, atau login polos seperti `admin`. Setelah mengubah
-parameter, tidak perlu restart jika tidak mengubah kode Python.
+Keduanya adalah `ir.config_parameter` di DB `nml` (bukan file di repo).
+
+## Bus kontrol Alkaff
+
+Konsol Namlah (`/app`) dan theater (`alkaff/...`) memakai endpoint yang sama:
+
+| Metode | Path | Fungsi |
+| --- | --- | --- |
+| `POST` | `/alkaff/control` | antrekan perintah |
+| `GET` | `/alkaff/control?channel=...&since=...&limit=40` | theater mengambil perintah baru |
+| `POST` | `/alkaff/control/state?channel=...` | theater mempublikasikan state |
+| `GET` | `/alkaff/control/state?channel=...` | konsol membaca state |
+
+Pada host `namlah.lokal.or.id`, `namlah_web` mem-proxy endpoint ini ke
+`http://127.0.0.1:8088`. Pada host `alkaff`/`alkaf`, `serve.py` menyajikannya
+langsung. State disimpan bersama di `ALKAFF_CONTROL_STATE` (default
+`deploy/runtime/alkaff-control.json`; di service contoh memakai
+`/path/to/odoo-data/alkaff-control.json`) dengan lock file. `since=-1` berarti
+bootstrap tanpa replay.
+
+Perintah yang diterima bus: `keyword`, `scene`, `play`, `reset`, `split`,
+`chat`, `clearChat`, `presenter`, `speak`, `robot`, `reward`,
+`rewardReplay`, `rewardClear`, `rewardRevoke`, `customDraft`.
+
+> Bus belum punya HMAC/sesi wajib. Jangan dipakai untuk kanal `live` publik
+> sebelum pagar akses ditambahkan.
+
+### Yang belum ikut ter-porting
+
+Backend reward/decision/QR (`/alkaff/reward/*`, `/a/<token>`) dan addon
+`alkaff_custom_request` belum ada di repo ini. Endpoint tersebut sebelumnya
+hidup di `/home/mintbag/namlah-web/serve.py` di host lama. Theater dan perintah
+kontrol dasar sudah bisa jalan dari repo; panel reward/custom draft baru penuh
+setelah backend itu dipindah atau ditulis ulang.
 
 ## Verifikasi cepat
 
+Dari server target:
+
 ```bash
-curl -sS https://app.lokal.or.id/api/odoo/health
-curl -sS https://nml.lokal.or.id/api/odoo/health
+curl -fsS -H 'Host: nml.lokal.or.id' http://127.0.0.1:8071/api/odoo/health
+curl -fsS -H 'Host: namlah.lokal.or.id' -o /dev/null -w '%{http_code}\n' \
+  http://127.0.0.1:8071/app/
+curl -fsS http://127.0.0.1:8088/alkaff/api/health
+curl -fsS 'http://127.0.0.1:8088/alkaff/control/state?channel=live'
 ```
 
-Keduanya harus mengembalikan `"status":"connected","ok":true`.
+Setelah tunnel dipindah, ulangi lewat HTTPS untuk keempat host dan uji:
+`/app/` 200 hanya di host `namlah`, host lain 404, bus control berbalas,
+theater menerima perintah, dan login Flutter lolos allowlist origin.
 
 > Jangan simpan token Cloudflare/GitHub di repo. Token aktif tersimpan di luar
 > working copy dengan izin `600`.

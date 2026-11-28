@@ -33,6 +33,21 @@
 
 Ini adalah bukti **uji lokal**, bukan persetujuan cutover produksi.
 
+### Persiapan sisi repo untuk target `nml`
+
+Repo sudah menyiapkan jalur cutover ke server yang memakai DB `nml`:
+
+- Webapp Namlah disajikan modul `namlah_web` di `/app`, host-gated untuk
+  `namlah.lokal.or.id`; build wajib memakai `--base-href /app/`
+  (`deploy/build-namlah-web.sh`).
+- Bus kontrol Alkaff dan proxy `/alkaff/api/` ada di `deploy/serve.py` +
+  `deploy/alkaff-web.service`; console `/app` mem-proxy ke bus yang sama.
+- `addons_path` contoh memuat `toko-alkaf/odoo/addons` untuk `alkaff_catalog`.
+
+Ini **persiapan kode**, bukan perpindahan domain. Backend reward/QR lama dan
+addon `alkaff_custom_request` masih belum ada di repo; item `[isi]` infra/owner
+di bawah tetap berlaku.
+
 ## 2. Masih menunggu keputusan owner / infra — `[isi]`
 
 1. **Domain & registrar:** apex/host final, skema `apex`+`www` vs subdomain: `[isi]`.

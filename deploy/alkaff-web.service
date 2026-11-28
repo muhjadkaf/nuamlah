@@ -1,0 +1,17 @@
+[Unit]
+Description=Alkaff Scent Lab web + control bus (alkaff/alkaf.lokal.or.id)
+After=network.target odoo-nml.service
+
+[Service]
+Type=simple
+WorkingDirectory=/path/to/nuamlah
+Environment=ALKAFF_WEB_WWW=/path/to/nuamlah/toko-alkaf/webapp/alkaff_scent_lab/build/web
+Environment=ALKAFF_WEB_PORT=8088
+Environment=ALKAFF_WEB_UPSTREAM=http://127.0.0.1:8071
+Environment=ALKAFF_CONTROL_STATE=/path/to/odoo-data/alkaff-control.json
+ExecStart=/usr/bin/python3 /path/to/nuamlah/deploy/serve.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

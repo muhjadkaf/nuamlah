@@ -2,7 +2,9 @@
 
 > Status: simulasi manual, siap dipakai dengan operator
 > Review terakhir: 2026-11-27
-> Implementasi: `/home/mintbag/namlah-web/serve.py` (bus + ledger),
+> Implementasi lama: `/home/mintbag/namlah-web/serve.py` (bus + ledger di host
+> lama). Repo ini sudah mem-porting bus dasar ke `deploy/serve.py`; backend
+> reward/QR ledger **belum** ikut ter-porting.
 > `toko-alkaf/webapp/alkaff_scent_lab/` (theater),
 > `apps/namlah_app/lib/screens/alkaff_live_console_screen.dart` (konsol),
 > `toko-alkaf/odoo/addons/alkaff_custom_request/` (draft Odoo).
@@ -58,11 +60,15 @@ headless/OBS tidak melesetkan timing (bukti QA: 3002, 3016, 3010 ms).
 
 Ledger lokal (tidak pernah dikirim ke browser):
 
-| File | Isi |
+| File (host lama; belum di repo) | Isi |
 | --- | --- |
 | `/home/mintbag/namlah-web/state/alkaff-rewards.json` | reward, hash token, replay, revoke |
 | `/home/mintbag/namlah-web/state/alkaff-reward-allowlist.json` | SKU allowlist + URL tujuan |
 | `/home/mintbag/namlah-web/state/alkaff-custom-drafts.json` | draft custom lokal |
+
+Bus dasar di repo memakai `ALKAFF_CONTROL_STATE` (default
+`deploy/runtime/alkaff-control.json`) hanya untuk antrean perintah dan state
+theater. File di atas tidak ikut otomatis.
 
 **Penting:** `productUrl` per-SKU saat ini masih fallback
 `https://mart.lokal.or.id/`. Admin wajib menggantinya dengan URL produk
@@ -131,8 +137,8 @@ ADMIN_TOKEN_NOT_CONFIGURED`; token salah menjawab `403 FORBIDDEN`.
 Konsol menyediakan field token (di-`obscureText`), tombol **Muat draft untuk
 review**, lalu **Setujui**/**Tolak**. Token tidak ditulis ke state atau log.
 
-Alur Odoo terpisah di addon `alkaff_custom_request` (sudah di-install hanya di
-DB `nml`):
+Alur Odoo terpisah di addon `alkaff_custom_request` (dulu terpasang di DB `nml`
+host lama, **belum ada di repo ini**):
 
 ```text
 custom_draft → draft → Kirim ke Review → admin Setujui/Tolak

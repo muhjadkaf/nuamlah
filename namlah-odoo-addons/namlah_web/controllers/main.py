@@ -1,6 +1,10 @@
+import json
 import mimetypes
 import os
 import pathlib
+import urllib.error
+import urllib.parse
+import urllib.request
 
 from odoo import http
 from odoo.http import request, Response
@@ -15,6 +19,18 @@ ROOT = pathlib.Path(
 
 # Hanya layani pada host ini — host lain mendapat 404.
 ALLOWED_HOSTS = frozenset({'namlah.lokal.or.id'})
+
+# Bus kontrol Alkaff berjalan di service alkaff-web (127.0.0.1:8088) memakai
+# serve.py yang sama dengan theater. Konsol di /app mem-proxy endpoint ini
+# supaya memakai origin yang sama dengan webapp Namlah.
+ALKAFF_CONTROL_UPSTREAM = os.environ.get(
+    'ALKAFF_CONTROL_UPSTREAM', 'http://127.0.0.1:8088'
+).rstrip('/')
+
+_HOP_HEADERS = {
+    'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
+    'te', 'trailers', 'transfer-encoding', 'upgrade', 'content-length', 'host',
+}
 
 _MIME = {
     '.html': 'text/html; charset=utf-8',
@@ -45,12 +61,26 @@ _MIME = {
 _NO_STORE = {'index.html', 'manifest.json', 'flutter_bootstrap.js', 'flutter.js', 'main.dart.js', 'version.json'}
 
 
+def _host_allowed():
+    host = (request.httprequest.host or '').split(':', 1)[0].strip().lower()
+    return host in ALLOWED_HOSTS
+
+
+def _json_response(payload, status=200):
+    body = json.dumps(payload, ensure_ascii=False).encode('utf-8')
+    response = Response(
+        body, status=status, content_type='application/json; charset=utf-8'
+    )
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
+
+
 class NamlahWebController(http.Controller):
 
     @http.route(['/app', '/app/', '/app/<path:path>'], type='http', auth='public', methods=['GET'], sitemap=False)
     def namlah_static(self, path=None, **kwargs):
-        host = (request.httprequest.host or '').split(':', 1)[0].strip().lower()
-        if host not in ALLOWED_HOSTS:
+        if not _host_allowed():
             return request.not_found()
 
         rel = (path or 'index.html').lstrip('/')
@@ -75,4 +105,59 @@ class NamlahWebController(http.Controller):
         response.headers['Cache-Control'] = cache
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+        return response
+
+    @http.route(
+        ['/alkaff/control', '/alkaff/control/',
+         '/alkaff/control/state', '/alkaff/control/state/'],
+        type='http', auth='public', methods=['GET', 'POST', 'OPTIONS'],
+        csrf=False, sitemap=False,
+    )
+    def alkaff_control_proxy(self, **kwargs):
+        """Jembatan console /app → bus kontrol alkaff-web (same-origin)."""
+        if not _host_allowed():
+            return request.not_found()
+        return self._proxy_to(request.httprequest.path, ALKAFF_CONTROL_UPSTREAM)
+
+    def _proxy_to(self, path, upstream):
+        query = request.httprequest.query_string
+        target = upstream + path
+        if query:
+            target += '?' + query.decode('latin-1')
+
+        length = int(request.httprequest.headers.get('Content-Length', 0) or 0)
+        body = request.httprequest.get_data(cache=False) if length else None
+        headers = {}
+        original_host = request.httprequest.headers.get('Host', '')
+        for key, value in request.httprequest.headers.items():
+            if key.lower() not in _HOP_HEADERS:
+                headers[key] = value
+        headers['Host'] = urllib.parse.urlsplit(upstream).netloc
+        headers['X-Forwarded-Proto'] = request.httprequest.headers.get(
+            'X-Forwarded-Proto', 'https'
+        )
+        headers['X-Forwarded-Host'] = original_host
+
+        req = urllib.request.Request(
+            target, data=body, headers=headers, method=request.httprequest.method
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                data = resp.read()
+                status = resp.status
+                content_type = resp.headers.get(
+                    'Content-Type', 'application/json; charset=utf-8'
+                )
+        except urllib.error.HTTPError as exc:
+            data = exc.read()
+            status = exc.code
+            content_type = exc.headers.get(
+                'Content-Type', 'application/json; charset=utf-8'
+            )
+        except Exception:
+            return _json_response({'error': 'Alkaff control bus tidak tersedia'}, 502)
+
+        response = Response(data, status=status, content_type=content_type)
+        response.headers['Cache-Control'] = 'no-store'
+        response.headers['X-Content-Type-Options'] = 'nosniff'
         return response

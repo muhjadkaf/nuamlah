@@ -8,7 +8,7 @@ http_interface = 127.0.0.1
 list_db = False
 workers = 0
 data_dir = /path/to/odoo-data
-addons_path = /path/to/odoo/odoo/addons,/path/to/odoo/addons,/path/to/nuamlah/namlah-odoo-addons,/path/to/OCA/account-financial-tools
+addons_path = /path/to/odoo/odoo/addons,/path/to/odoo/addons,/path/to/nuamlah/namlah-odoo-addons,/path/to/nuamlah/toko-alkaf/odoo/addons,/path/to/OCA/account-financial-tools
 db_filter = nml
 
 [colors]

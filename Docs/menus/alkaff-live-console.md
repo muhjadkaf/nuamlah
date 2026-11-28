@@ -35,10 +35,11 @@ kontrol bersama, lalu theater di perangkat lain yang melakukan polling.
 ## 3. Arsitektur (alur data)
 
 ```text
-Konsol (apps/namlah_app/.../alkaff_live_console_screen.dart)
-  → Dio POST /alkaff/control
-  → /home/mintbag/namlah-web/serve.py (file state bersama, lock)
-  → theater Flutter web polling GET /alkaff/control
+Konsol (apps/namlah_app/.../alkaff_live_console_screen.dart di /app)
+  → Dio POST /alkaff/control (host namlah.lokal.or.id)
+  → namlah_web → http://127.0.0.1:8088/alkaff/control
+  → deploy/serve.py pada alkaff-web.service (file state bersama, lock)
+  → theater Flutter web polling GET /alkaff/control (host alkaff/alkaf)
   → theater POST /alkaff/control/state
   → konsol polling GET /alkaff/control/state
 ```
@@ -46,8 +47,9 @@ Konsol (apps/namlah_app/.../alkaff_live_console_screen.dart)
 | Komponen | Lokasi | Catatan |
 | --- | --- | --- |
 | UI konsol | `apps/namlah_app/lib/screens/alkaff_live_console_screen.dart` | `Dio`; bukan `dart:html`/iframe |
-| Bus kontrol | `/home/mintbag/namlah-web/serve.py` | dipakai bersama oleh `alkaff-web.service` dan `namlah-web.service` |
-| File state | `/home/mintbag/namlah-web/state/alkaff-control.json` | `channels.<channel>.head/commands/state` |
+| Proxy konsol | `namlah-odoo-addons/namlah_web/controllers/main.py` | host-gated; hanya `namlah.lokal.or.id` |
+| Bus kontrol | `deploy/serve.py` via `deploy/alkaff-web.service` | port `8088`; satu file state untuk console + theater |
+| File state | `ALKAFF_CONTROL_STATE` | default `deploy/runtime/alkaff-control.json`; di service contoh `/path/to/odoo-data/alkaff-control.json` |
 | Theater | `toko-alkaf/webapp/alkaff_scent_lab/lib/main.dart` | `_pollControl`, `_applyCommand`, `_postState` |
 | Robot | `toko-alkaf/webapp/alkaff_scent_lab/lib/robot_presenter.dart` | presenter mesin, bukan manusia |
 
@@ -118,7 +120,8 @@ Tombol **Analisis** memanggil decision engine; **Terapkan** mengirim perintah
 
 ## 5. Prasyarat & konfigurasi
 
-- `alkaff-web.service` dan `namlah-web.service` aktif dan memakai `serve.py` yang sama.
+- `alkaff-web.service` aktif di port `8088`; `namlah_web` terpasang di DB `nml`.
+- Modul `alkaff_catalog` terpasang agar `/alkaff/api/*` tersedia di theater.
 - Channel konsol dan theater harus identik.
 - Browser theater perlu satu kali interaksi jika autoplay audio diblokir.
 - Mode `host` mengandaikan mic host diambil dari OBS/TikTok Live Studio.
@@ -129,11 +132,11 @@ Tombol **Analisis** memanggil decision engine; **Terapkan** mengirim perintah
 | --- | --- |
 | UI konsol | `apps/namlah_app/lib/screens/alkaff_live_console_screen.dart` |
 | Klien | `Dio` ke `/alkaff/control` dan `/alkaff/control/state` |
-| Route backend | tidak ada route Odoo; endpoint disediakan `serve.py` |
+| Route backend | `namlah_web` mem-proxy `/alkaff/control*` ke `alkaff-web.service` |
 | Robot & lip-sync | `lib/robot_presenter.dart` + `_startSpeaking()` di `main.dart` |
 | Smoke test | manual lewat channel uji (`uitest`) |
-| Panel reward/decision | `alkaff_live_console_screen.dart` → `/alkaff/reward/decide` |
-| Draft Odoo | addon `alkaff_custom_request` terpasang di `nml` (ACL `ir_access`) |
+| Panel reward/decision | `alkaff_live_console_screen.dart` → `/alkaff/reward/decide` (**belum ter-porting**) |
+| Draft Odoo | addon `alkaff_custom_request` **belum ada di repo** (dulu hanya di host lama) |
 | QA reward CDP | 3002/3016/3010 ms, replay, revoke, tanpa error console |
 | QA custom draft | opt-in, pagar klaim 422, approve/reject, kartu tanpa QR |
 
@@ -161,9 +164,11 @@ Tombol **Analisis** memanggil decision engine; **Terapkan** mengirim perintah
 
 ## 9. Catatan Operasional
 
-- Bus kontrol dan file state berada di luar repo (`/home/mintbag/namlah-web/`);
-  perubahan di repo ini tidak otomatis memperbarui layanan `alkaff-web.service`
-  maupun `namlah-web.service`.
+- Bus kontrol sekarang berada di repo (`deploy/serve.py`, unit
+  `deploy/alkaff-web.service`). File state tetap di luar git lewat
+  `ALKAFF_CONTROL_STATE`.
+- Backend reward/decision/QR dan addon `alkaff_custom_request` masih di luar
+  repo; panel reward baru penuh setelah keduanya dipindah atau ditulis ulang.
 - Token admin review dibaca dari environment `NAMLAH_WEB_ADMIN_TOKEN`, bukan
   dari kode atau dokumentasi; rotasi token = tindakan operator.
 - Menu ini sengaja berstatus simulasi manual: tidak ada route Odoo dan tidak ada

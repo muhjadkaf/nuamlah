@@ -29,6 +29,12 @@ Thumbs.db
 # Odoo runtime data — lokal, bukan source; jangan pernah ter-track
 odoo-data/
 
+# Bus kontrol Alkaff (state bersama, dibuat oleh alkaff-web.service)
+deploy/runtime/
+
+# Output build Flutter web untuk app.lokal.or.id
+deploy/www/
+
 # Secrets / local env
 .env
 .env.*

@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Build Flutter web Namlah untuk hostname app.lokal.or.id (same-origin API).
+# Untuk host namlah.lokal.or.id (/app via modul namlah_web), pakai
+# deploy/build-namlah-web.sh karena base-href harus /app/.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-FLUTTER=/home/mintbag/flutter-sdk/bin/flutter
+FLUTTER="${FLUTTER:-/path/to/flutter-sdk/bin/flutter}"
 APP="$REPO_ROOT/apps/namlah_app"
-WWW=/home/mintbag/namlah-web/www
-ORIGIN=https://app.lokal.or.id
+WWW="${NAMLAH_WEB_WWW:-$REPO_ROOT/deploy/www}"
+ORIGIN="${NAMLAH_WEB_ORIGIN:-https://app.lokal.or.id}"
 
 cd "$APP"
 "$FLUTTER" build web --release \
