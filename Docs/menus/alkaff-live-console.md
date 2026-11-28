@@ -14,7 +14,7 @@
 | Role yang melihat | semua |
 | `instituteOnly` | tidak |
 | File UI aktif | `apps/namlah_app/lib/screens/alkaff_live_console_screen.dart` |
-| Salinan lama | `namlah-work/apps/namlah_app/lib/screens/alkaff_live_console_screen.dart` (tidak dipakai build utama) |
+| Salinan lama (**riwayat; sudah dihapus 28 Nov 2026**) | `namlah-work/apps/namlah_app/lib/screens/alkaff_live_console_screen.dart` (dulu tidak dipakai build utama; sumber sekarang `apps/namlah_app/lib/screens/alkaff_live_console_screen.dart`) |
 | Theater | `https://alkaf.lokal.or.id/?controls=0&channel=<channel>` |
 
 ## 2. Perilaku

@@ -26,10 +26,8 @@ Thumbs.db
 *.log
 /tmp/
 
-# Odoo runtime data (keep filestore for pustaka/data)
-odoo-data/sessions/
-odoo-data/addons/
-odoo-data/*.log
+# Odoo runtime data — lokal, bukan source; jangan pernah ter-track
+odoo-data/
 
 # Secrets / local env
 .env

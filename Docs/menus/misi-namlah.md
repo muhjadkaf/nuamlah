@@ -158,7 +158,9 @@ dan [`../GATE-MATRIX.md`](../GATE-MATRIX.md).
 - Selesai di root: katalog template, tab di `Aktivitas`, dan cetakan template
   jenis misi (D1–D2) sudah aktif; `MisiScreen`, `/api/missions*`,
   `/api/activity/templates*`, audit `membership.*`, dan endpoint akses
-  `/api/activity/access*` tidak lagi hanya ada di `namlah-work/`.
+  `/api/activity/access*` tidak lagi hanya ada di salinan mirror lama
+  `namlah-work/` (**riwayat; sudah dihapus 28 Nov 2026**, commit `24f3c7a`;
+  sumber sekarang root `namlah-odoo-addons/`).
 - Keputusan lanjutan: template diakses lewat tab di `Aktivitas` (bukan menu
   tersendiri), dikelola pusat, dan jenis template menentukan apakah hasilnya
   Aktivitas atau Misi. Misi dari template tetap berbasis `roleCode`.

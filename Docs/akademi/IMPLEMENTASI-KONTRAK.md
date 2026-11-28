@@ -29,9 +29,9 @@
 | UI/portal | Agen `ui` | `namlah-odoo-addons/akademi_core/views/**`, `static/**`, `controllers/portal.py` |
 | Seed & validator | Agen `content` | `namlah-odoo-addons/akademi_core/scripts/**`, `content/**`, `tools/**`, `tests/test_content*.py` |
 | QA & docs | Agen `qa` | `scripts/qa/**`, `scripts/tests/**`, `scripts/api_route_inventory.json`, `Docs/akademi/IMPLEMENTASI.md`, `namlah-odoo-addons/verify_semut_academy_bridge.cjs` |
-| Kerangka & sinkronisasi | Koordinator | `akademi_core/__manifest__.py`, `akademi_core/__init__.py`, `akademi_core/hooks.py`, `*/__init__.py`, `Docs/VERSIONS.md`, salinan `namlah-work` |
+| Kerangka & sinkronisasi | Koordinator | `akademi_core/__manifest__.py`, `akademi_core/__init__.py`, `akademi_core/hooks.py`, `*/__init__.py`, `Docs/VERSIONS.md`; **riwayat:** dulu ada salinan mirror `namlah-work` (sudah dihapus 28 Nov 2026) |
 
-Aturan: satu agen tidak boleh mengubah file milik agen lain. Koordinator sudah membuat kerangka berisi stub; agen mengganti **hanya** file miliknya. Bila butuh perubahan lintas batas, kirim permintaan ke koordinator. Semua agen bekerja di checkout utama `/home/mintbag/Desktop/NUAMLAH`; **jangan menyentuh `namlah-work/`** (perubahan ebook milik user) dan jangan menyentuh `odoo-data/`/`toko-alkaf/`.
+Aturan: satu agen tidak boleh mengubah file milik agen lain. Koordinator sudah membuat kerangka berisi stub; agen mengganti **hanya** file miliknya. Bila butuh perubahan lintas batas, kirim permintaan ke koordinator. Semua agen bekerja di checkout utama (path mesin saat penulisan: `/home/mintbag/Desktop/NUAMLAH`). **Riwayat:** dulu ada mirror `namlah-work/` dan aturannya adalah jangan menyentuhnya (perubahan ebook milik user); mirror itu **sudah dihapus 28 Nov 2026** (commit `24f3c7a`; lihat [`../README.md`](../README.md)), jadi aturan lama hanya catatan historis. Tetap jangan menyentuh `odoo-data/`/`toko-alkaf/`.
 
 ---
 

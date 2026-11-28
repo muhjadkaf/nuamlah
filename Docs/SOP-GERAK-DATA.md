@@ -2,7 +2,8 @@
 
 > Status: ringkasan operasional, diselaraskan 2026-11-28 dengan checkout utama
 > (root). Sumber kebenaran deploy adalah root (`namlah-odoo-addons/`, `apps/`,
-> `packages/`); `namlah-work/` hanya mirror/artefak porting.
+> `packages/`). **Riwayat:** dulu ada mirror/artefak porting `namlah-work/`,
+> sudah **dihapus 28 Nov 2026** (commit `24f3c7a`); bukan path aktif.
 > Matriks menu: [`MENU-MATRIX.md`](MENU-MATRIX.md). Ringkasan gate:
 > [`GATE-MATRIX.md`](GATE-MATRIX.md). Kepemilikan modul:
 > [`ADR-001-pemilik-modul-project.md`](ADR-001-pemilik-modul-project.md).

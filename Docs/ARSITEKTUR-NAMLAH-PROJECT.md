@@ -21,7 +21,10 @@
 > (`x_namlah.data_access`) berada di **checkout utama (root)** sebagai sumber
 > kebenaran. Kontrak operasionalnya ada di
 > [`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md) dan
-> [`GATE-MATRIX.md`](GATE-MATRIX.md); salinan `namlah-work/` bukan sumber deploy.
+> [`GATE-MATRIX.md`](GATE-MATRIX.md). Salinan mirror `namlah-work/` sudah
+> **dihapus 28 Nov 2026** (commit `24f3c7a`; riwayat) — sumber sekarang root
+> (`namlah-odoo-addons/`, `apps/`, `packages/`, `Docs/`, `scripts/`, `deploy/`),
+> bukan mirror lama.
 
 ## Daftar isi
 

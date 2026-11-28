@@ -174,7 +174,12 @@ Pemetaan cepat soal kanonik:
 
 | File | Pemilik | Status |
 |---|---|---|
-| `/home/mintbag/Desktop/NUAMLAH/namlah-work/Docs/akademi/KURIKULUM-MULTI-COURSE.md` | Agen 2 - peta kurikulum | Dibuat pada batch ini |
-| `/home/mintbag/Desktop/NUAMLAH/namlah-work/Docs/akademi/AGENT-PLAYBOOK.md` | Agen 1 - template & governance | Dibuat pada batch ini |
+| `/home/mintbag/Desktop/NUAMLAH/namlah-work/Docs/akademi/KURIKULUM-MULTI-COURSE.md` (**riwayat; mirror sudah dihapus**) | Agen 2 - peta kurikulum | Dibuat pada batch ini |
+| `/home/mintbag/Desktop/NUAMLAH/namlah-work/Docs/akademi/AGENT-PLAYBOOK.md` (**riwayat; mirror sudah dihapus**) | Agen 1 - template & governance | Dibuat pada batch ini |
+
+> **Riwayat:** kedua path di atas merujuk mirror lama `namlah-work/` yang sudah
+> dihapus dari repo pada 28 Nov 2026 (commit `24f3c7a`). Lokasi aktif di root:
+> `Docs/akademi/KURIKULUM-MULTI-COURSE.md` dan `Docs/akademi/AGENT-PLAYBOOK.md`.
+> Lihat catatan di [`../README.md`](../README.md).
 
 Dokumen `TEMPLATE-KANONIK.md` v1.0.0 dan `CONTENT-REVIEW.md` menjadi rujukan wajib sesuai bagian 7, tetapi **tidak dibuat dan tidak diubah** dalam batch ini. Tidak ada file lain yang disentuh.

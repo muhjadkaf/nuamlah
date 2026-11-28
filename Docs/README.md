@@ -21,6 +21,12 @@ lokal; `archive/` berisi app lama yang dikonsolidasi; backend ada di
 `../namlah-odoo-addons/`. **Clone cukup `git clone` biasa — tanpa
 `--recurse-submodules`.**
 
+> **Riwayat (28 Nov 2026):** direktori `namlah-work/` sudah **dihapus dari repo**
+> pada commit `24f3c7a`. Penyebutan path itu di dokumen lain adalah **riwayat**
+> (mirror lama), bukan path aktif dan bukan sumber kebenaran. Sumber kebenaran
+> sekarang: `namlah-odoo-addons/`, `apps/`, `packages/`, `Docs/`, `scripts/`,
+> `deploy/`.
+
 | File | Isi |
 |------|-----|
 | **`ARSITEKTUR-NAMLAH-PROJECT.md`** | Arsitektur & konsolidasi modifikasi **Project Odoo** oleh Namlah: inventarisasi 6 addon yang menyentuh `project.*`, prinsip pemilik tunggal `namlah_project`, kontrak Service API + event/hook, diagram Mermaid, dan rencana migrasi Fase 0–4. **Fase 0–4 selesai dan terverifikasi di DB (25 Nov 2026): schema/view/record rule Project dimiliki `namlah_project`, CI guard kepemilikan aktif — baca sebelum mengubah modul Project.** |

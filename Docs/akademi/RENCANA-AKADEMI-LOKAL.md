@@ -325,8 +325,12 @@ Rollback: revert file + `-u semut_academy_bridge`, data lama tetap terbaca karen
 
 ### 5.2 Struktur dokumen & kode
 
+**Riwayat** — struktur saat dokumen ini disusun; mirror `namlah-work/` sudah
+**dihapus 28 Nov 2026** (commit `24f3c7a`). Struktur aktif ada di root repo
+(`Docs/`, `namlah-odoo-addons/`, `apps/`, `packages/`, `scripts/`).
+
 ```text
-namlah-work/
+namlah-work/   ← RIWAYAT (sudah dihapus; bukan path aktif)
 ├─ Docs/akademi/                 ← dokumen (pola Docs/menus, Docs/layar)
 │  ├─ README.md
 │  ├─ RENCANA-AKADEMI-LOKAL.md   ← dokumen ini
@@ -339,7 +343,10 @@ namlah-work/
    └─ akademi_core/, akademi_api/ ← Fase 2 (versi 20.0.1.0.0)
 ```
 
-Folder baru di root tidak disarankan: `namlah-work` sudah work tree/git sendiri; memisahkan dokumen akan memecah kepemilikan dan regenerasi VERSIONS.md.
+Riwayat keputusan lama: folder baru di root tidak disarankan karena `namlah-work`
+saat itu sudah work tree/git sendiri; memisahkan dokumen akan memecah kepemilikan
+dan regenerasi VERSIONS.md. Setelah mirror dihapus, dokumen dan kode berada di
+struktur root aktif; lihat catatan di [`../README.md`](../README.md).
 
 ### 5.3 Content authoring pipeline
 

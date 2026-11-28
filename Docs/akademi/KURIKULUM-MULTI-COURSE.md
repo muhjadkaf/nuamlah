@@ -323,7 +323,12 @@ Setiap perubahan pada chapter, lesson, gate, soal 17–20, metadata Odoo, atau k
 
 | File | Pemilik | Status |
 |---|---|---|
-| `namlah-work/Docs/akademi/KURIKULUM-MULTI-COURSE.md` | Agen 2 - peta kurikulum | Dibuat pada batch ini |
-| `namlah-work/Docs/akademi/AGENT-PLAYBOOK.md` | Agen 1 - template & governance | Dibuat pada batch ini |
+| `namlah-work/Docs/akademi/KURIKULUM-MULTI-COURSE.md` (**riwayat; mirror sudah dihapus**) | Agen 2 - peta kurikulum | Dibuat pada batch ini |
+| `namlah-work/Docs/akademi/AGENT-PLAYBOOK.md` (**riwayat; mirror sudah dihapus**) | Agen 1 - template & governance | Dibuat pada batch ini |
+
+> **Riwayat:** kedua path di atas merujuk mirror lama `namlah-work/` yang sudah
+> dihapus dari repo pada 28 Nov 2026 (commit `24f3c7a`). Lokasi aktif di root:
+> `Docs/akademi/KURIKULUM-MULTI-COURSE.md` dan `Docs/akademi/AGENT-PLAYBOOK.md`.
+> Lihat catatan di [`README.md`](../README.md).
 
 Tidak ada file lain yang diubah dalam batch ini.

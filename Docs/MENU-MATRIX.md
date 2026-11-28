@@ -23,14 +23,17 @@ Audit statis 2026-11-27: 53 file di `lib/screens`, 51 di antaranya memanggil `Ap
 > mencatat **263 route `/api/...` dari 98 file** dengan
 > `python3 scripts/check_deny_by_default.py --enforce --check-inventory` → **0 violation**
 > (bukti: [`akademi/IMPLEMENTASI.md`](akademi/IMPLEMENTASI.md) §4). Angka **282 route**
-> yang sebelumnya tercatat di matriks ini berasal dari **salinan mirror `namlah-work/`**
-> yang memuat katalog template/misi tambahan; **bukan** jumlah route root dan tidak boleh
-> dipakai sebagai angka deploy. Doc Akademi juga mencatat **275 route/100 file** untuk mirror
-> pada gate Akademi — itu snapshot mirror lain, bukan angka root. Angka root lama
+> yang sebelumnya tercatat di matriks ini berasal dari **salinan mirror lama
+> `namlah-work/`** (**riwayat; sudah dihapus 28 Nov 2026**, commit `24f3c7a`;
+> sumber sekarang root `namlah-odoo-addons/`, `apps/`, `packages/`, `Docs/`,
+> `scripts/`, `deploy/`) yang dulu memuat katalog template/misi tambahan; **bukan**
+> jumlah route root dan tidak boleh dipakai sebagai angka deploy. Doc Akademi juga
+> mencatat **275 route/100 file** untuk mirror lama itu pada gate Akademi — itu
+> snapshot historis mirror, bukan angka root. Angka root lama
 > **252 route/95 file** adalah baseline sebelum inventory root diregenerasi.
 > Setelah port Aktivitas/Template dan endpoint akses selesai di root, jalankan ulang
 > inventory dari source root: angka root baru menggantikan 263, sedangkan 282/275 tetap
-> catatan historis mirror. **Catatan terbuka:** angka final pasca-port belum diverifikasi
+> catatan historis mirror lama (sudah dihapus). **Catatan terbuka:** angka final pasca-port belum diverifikasi
 > di sesi docs ini; jangan mengarang angka baru.
 >
 > Pemeriksaan konsistensi doc: `python3 scripts/check_menu_docs.py --enforce` → 31 doc, 0 masalah.
@@ -149,8 +152,9 @@ Rujuk bukti uji live di [`MENU-SMOKE-2026-11-27.md`](MENU-SMOKE-2026-11-27.md) d
 ## Alur kerja template/SOP (sumber kebenaran: checkout utama)
 
 Seluruh kontrol di bawah **aktif di root** (`namlah-odoo-addons/`, `apps/`, `packages/`),
-bukan hanya di salinan `namlah-work/`. Mirror hanya artefak porting, bukan sumber
-kebenaran deploy. Kontrak lengkap ada di
+bukan hanya di salinan mirror lama `namlah-work/` (**riwayat; sudah dihapus
+28 Nov 2026**, commit `24f3c7a`). Mirror lama itu hanya artefak porting, bukan
+sumber kebenaran deploy. Kontrak lengkap ada di
 [`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md) dan [`GATE-MATRIX.md`](GATE-MATRIX.md).
 
 - Katalog pusat Sarang Semut `x_namlah.work.template` berisi **39 template aktif**

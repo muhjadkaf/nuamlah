@@ -19,7 +19,7 @@
 | Pemilik | File yang disentuh agen `qa` |
 | --- | --- |
 | `qa` | `scripts/qa/check_akademi_static.py`, `namlah-odoo-addons/verify_semut_academy_bridge.cjs`, `Docs/akademi/IMPLEMENTASI.md` (file ini) |
-| Koordinator | `scripts/api_route_inventory.json`, `__manifest__.py` kerangka, `Docs/VERSIONS.md`, salinan `namlah-work` |
+| Koordinator | `scripts/api_route_inventory.json`, `__manifest__.py` kerangka, `Docs/VERSIONS.md`; **riwayat:** dulu ada salinan mirror `namlah-work` (sudah dihapus 28 Nov 2026) |
 | `bridge` | `namlah-odoo-addons/semut_academy_bridge/**` |
 | `models` / `api` / `ui` / `gate` / `content` | `namlah-odoo-addons/akademi_core/**`, `content/**` sesuai kontrak |
 
@@ -30,8 +30,10 @@ Aturan keras:
   menjadi tanggung jawab koordinator.
 * **Jangan menyunting `scripts/api_route_inventory.json`** dari agen `qa`.
   Koordinator akan regenerate setelah agen `api` dan `ui` selesai.
-* **Jangan menyentuh `namlah-work/`** dari runbook ini selain lewat script tes
-  lokal yang memang sudah disediakan.
+* **Riwayat:** dulu ada mirror `namlah-work/` dan aturan lamanya adalah jangan
+  menyentuhnya selain lewat script tes lokal yang sudah disediakan. Mirror itu
+  **sudah dihapus 28 Nov 2026** (commit `24f3c7a`; lihat
+  [`../README.md`](../README.md)); aturan lama hanya catatan historis.
 
 ---
 
@@ -111,20 +113,22 @@ export NAMLAH_LEGACY_TOKEN='...'   # bila kosong: Q5 token lama di-skip
 
 ## 4. Hasil gate yang benar-benar dijalankan
 
-Dicatat pada 27 Nov 2026 di checkout utama dan di salinan `namlah-work`,
+Dicatat pada 27 Nov 2026 di checkout utama dan (**riwayat**) di salinan mirror
+lama `namlah-work` yang **sudah dihapus 28 Nov 2026** (commit `24f3c7a`),
 lingkungan Python 3.12.3. **Tidak ada binary `node`**, sehingga gate Node
 tidak tereksekusi lokal dan dilaporkan apa adanya.
 
 | Perintah | Hasil nyata | Keterangan |
 | --- | --- | --- |
-| `python3 scripts/qa/check_akademi_static.py` | **PASS** (exit 0): 13 PASS, 0 FAIL, 0 SKIP | Dijalankan ulang setelah semua agen selesai. Manifest `akademi_core` `20.0.1.0.0` dan bridge `20.0.2.0.0`; 18 + 8 file .py compile; 5 + 2 file .xml parse; `NO-LOCAL-XP` hijau pada kedua modul (kunci wire lama `'xp'` tetap didukung); `answer_key_json` ber-`groups`; ICP publish `False`; tanpa `cors='*'`; enam angka kanonik hadir. Salinan `namlah-work` juga **13 PASS**. |
+| `python3 scripts/qa/check_akademi_static.py` | **PASS** (exit 0): 13 PASS, 0 FAIL, 0 SKIP | Dijalankan ulang setelah semua agen selesai. Manifest `akademi_core` `20.0.1.0.0` dan bridge `20.0.2.0.0`; 18 + 8 file .py compile; 5 + 2 file .xml parse; `NO-LOCAL-XP` hijau pada kedua modul (kunci wire lama `'xp'` tetap didukung); `answer_key_json` ber-`groups`; ICP publish `False`; tanpa `cors='*'`; enam angka kanonik hadir. (**Riwayat**) Salinan mirror lama `namlah-work`
+(sudah dihapus) juga **13 PASS** saat itu. |
 | `python3 namlah-odoo-addons/akademi_core/tools/validate_content.py` | **PASS** (exit 0) | `Validasi berhasil: 5 course, 20 chapter, 58 lesson, 58 problem, 560 menit, 4 angka kanonik.` |
 | `python3 -m unittest discover -s namlah-odoo-addons/akademi_core/tests -p 'test_content*.py'` | **PASS** (exit 0): 13 test OK | Termasuk total 560 menit, target per course `70/150/80/120/140`, identitas lesson kanonik, dan deteksi duplikat. |
-| `python3 scripts/check_deny_by_default.py --enforce --check-inventory` | **PASS** (exit 0): 0 violation pada **263 route / 98 file** (checkout utama) | Inventory diregenerate koordinator dari source aktual. Salinan `namlah-work` diregenerate terpisah: **0 violation pada 275 route / 100 file** karena ebook milik user di mirror berbeda dari checkout utama. Source `namlah_ebook` tidak disunting. |
-| `python3 scripts/tests/test_guard_deny_by_default.py` | **PASS** (exit 0): 9 test OK | Dijalankan juga di `namlah-work`: 9 test OK. Guard tidak vacuous. |
+| `python3 scripts/check_deny_by_default.py --enforce --check-inventory` | **PASS** (exit 0): 0 violation pada **263 route / 98 file** (checkout utama) | Inventory diregenerate koordinator dari source aktual. (**Riwayat**) Salinan mirror lama `namlah-work` (sudah dihapus) diregenerate terpisah saat itu: **0 violation pada 275 route / 100 file** karena ebook milik user di mirror berbeda dari checkout utama. Source `namlah_ebook` tidak disunting. |
+| `python3 scripts/tests/test_guard_deny_by_default.py` | **PASS** (exit 0): 9 test OK | (**Riwayat**) Dijalankan juga di mirror lama `namlah-work` (sudah dihapus): 9 test OK saat itu. Guard tidak vacuous. |
 | `bash /tmp/opencode/run_akademi_odoo_tests.sh` | **PASS** (exit 0): 87 modul termuat; **0 failed, 0 error(s) of 11 tests** | DB uji segar `nml_akademi_test`; DB `nml` / `namlah_local` tidak disentuh. `tests.stats`: `semut_academy_bridge` 11 test, `web` 6 test. Satu `Traceback: badge gagal` di log adalah exception yang sengaja dipicu test retry badge, bukan kegagalan. |
 | Seed nyata di `odoo shell -d nml_akademi_test` | **PASS**: 147 objek dibuat; import kedua **0 dibuat / 147 dilewati** | 5 `slide.channel`, 78 `slide.slide`, 58 `akademi.problem`; 0 course dan 0 lesson ber-`website_published=True`; `namlah.akademi.publish_enabled='False'`. Hanya DB uji yang di-commit. |
-| `node namlah-odoo-addons/verify_semut_academy_bridge.cjs` | **tidak tereksekusi lokal — binary `node` tidak tersedia** | Skrip Q1–Q9 sudah ditulis dan disalin ke `namlah-work`; perlu dijalankan pada instance Odoo live. |
+| `node namlah-odoo-addons/verify_semut_academy_bridge.cjs` | **tidak tereksekusi lokal — binary `node` tidak tersedia** | (**Riwayat**) Skrip Q1–Q9 sudah ditulis dan disalin ke mirror lama `namlah-work` (sudah dihapus); perlu dijalankan pada instance Odoo live. |
 
 Catatan tambahan (bukan gate yang dieksekusi di sini):
 

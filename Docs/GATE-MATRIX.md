@@ -3,8 +3,10 @@
 > Status: ringkasan gate operasional, diselaraskan 2026-11-28 dengan checkout
 > utama (root). SOP langkah demi langkah ada di
 > [`SOP-GERAK-DATA.md`](SOP-GERAK-DATA.md). Daftar menu ada di
-> [`MENU-MATRIX.md`](MENU-MATRIX.md). `namlah-work/` bukan sumber kebenaran
-> deploy.
+> [`MENU-MATRIX.md`](MENU-MATRIX.md). **Riwayat:** salinan mirror
+> `namlah-work/` sudah **dihapus 28 Nov 2026** (commit `24f3c7a`); sumber
+> sekarang root (`namlah-odoo-addons/`, `apps/`, `packages/`, `Docs/`,
+> `scripts/`, `deploy/`), bukan mirror lama.
 
 ## 1. Sumber aturan
 
@@ -99,7 +101,8 @@ dan [`SOP-GERAK-DATA.md#kontrak-apiactivityaccess`](SOP-GERAK-DATA.md#kontrak-ap
 
 - Angka inventory root final setelah port Aktivitas/Template/akses belum
   diverifikasi. Angka **263 route/98 file** adalah snapshot gate root;
-  **282/275** berasal dari mirror `namlah-work/`. Lihat
+  **282/275** adalah angka historis dari mirror lama `namlah-work/`
+  (**sudah dihapus 28 Nov 2026**, commit `24f3c7a`), bukan angka root. Lihat
   [`MENU-MATRIX.md`](MENU-MATRIX.md).
 - Smoke write per role belum diverifikasi menyeluruh; bukti yang ada terbatas
   pada 16/16 langkah dengan 4 akun uji.
