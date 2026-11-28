@@ -59,11 +59,12 @@ async function check(name, url, verify) {
 }
 
 try {
-  await check('theater', `${base}/?controls=1&keyword=kopi%20dingin`, async (page) => ({
+  await check('theater', `${base}/?controls=1&quality=high&keyword=kopi%20dingin`, async (page) => ({
     canvas: await page.$eval('#stage', (el) => ({ width: el.width, height: el.height })),
     status: await page.$eval('[data-status]', (el) => el.textContent),
     theme: await page.$eval('[data-theme]', (el) => el.textContent),
     webgl: await page.$eval('#stage', (el) => Boolean(el.getContext('webgl2') || el.getContext('webgl'))),
+    quality: await page.$eval('[data-quality]', (el) => el.textContent),
   }));
 
   await check('console', `${base}/console.html`, async (page) => ({

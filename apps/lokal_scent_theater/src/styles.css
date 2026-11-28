@@ -92,6 +92,28 @@ body.theater { overflow: hidden; }
 
 body.split #stage-wrap { top: 40%; }
 
+body.no-webgl { overflow: auto; }
+body.no-webgl #stage-wrap { display: none; }
+
+#webgl-fallback {
+  position: relative;
+  z-index: 2;
+  max-width: 860px;
+  margin: 6vh auto;
+  padding: 28px 32px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(160deg, #14232a, #070d11);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+}
+
+#webgl-fallback[hidden] { display: none; }
+#webgl-fallback h1 { margin: 0 0 10px; color: var(--gold); letter-spacing: 0.14em; font-size: 30px; }
+#webgl-fallback p { color: var(--muted); line-height: 1.6; }
+#webgl-fallback ol { padding-left: 26px; line-height: 2; font-size: 17px; }
+#webgl-fallback code { color: var(--mint); }
+body.no-webgl #controls { position: static; width: auto; margin: 0 auto 6vh; }
+
 #camera-zone {
   display: none;
   position: fixed;

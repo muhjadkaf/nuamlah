@@ -10,6 +10,7 @@ import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 import { COIN_TIERS } from './coin-tiers.js';
+import { QUALITY_PRESETS } from './quality.js';
 
 const ASSETS = '/assets/polyhaven';
 const FONT = '"Plus Jakarta Sans", Arial, sans-serif';
@@ -202,14 +203,19 @@ function drawQuote(ctx, w, h, quote) {
   ctx.fillText('Harga contoh · wajib diverifikasi sebelum transaksi', 44, h - 32);
 }
 
-export function createWorld(canvas, { transparent = false } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: transparent, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+export function createWorld(canvas, { transparent = false, quality = 'medium' } = {}) {
+  const qualityName = QUALITY_PRESETS[quality] ? quality : 'medium';
+  const preset = QUALITY_PRESETS[qualityName];
+  let pixelRatio = Math.min(window.devicePixelRatio || 1, preset.pixelRatio);
+  const renderer = new THREE.WebGLRenderer({
+    canvas, antialias: preset.pixelRatio > 1, alpha: transparent, powerPreference: 'high-performance',
+  });
+  renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = preset.shadows;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   if (!transparent) {
     renderer.setClearColor(0x070c10, 1);
   } else {
@@ -237,8 +243,8 @@ export function createWorld(canvas, { transparent = false } = {}) {
   const key = new THREE.SpotLight(0xffd6a3, 110, 16, 0.58, 0.85, 2);
   key.position.set(2.6, 5.2, 3.4);
   key.target.position.set(0, 1.3, 0);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
+  key.castShadow = preset.shadows;
+  key.shadow.mapSize.set(preset.shadowMap, preset.shadowMap);
   key.shadow.bias = -0.0003;
   scene.add(key, key.target);
   const fill = new THREE.PointLight(0x4fa8c6, 26, 12, 2);
@@ -333,18 +339,28 @@ export function createWorld(canvas, { transparent = false } = {}) {
   const hero = new THREE.Group();
   hero.position.y = 1.06;
   scene.add(hero);
-  const glassMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0x9fd7e2, transmission: 0.94, roughness: 0.06, thickness: 0.45,
-    ior: 1.46, metalness: 0.02, clearcoat: 1, clearcoatRoughness: 0.06,
-    envMapIntensity: 1.4, transparent: true,
-  });
+  const glassMaterial = preset.transmission
+    ? new THREE.MeshPhysicalMaterial({
+      color: 0x9fd7e2, transmission: 0.94, roughness: 0.06, thickness: 0.45,
+      ior: 1.46, metalness: 0.02, clearcoat: 1, clearcoatRoughness: 0.06,
+      envMapIntensity: 1.4, transparent: true,
+    })
+    : new THREE.MeshStandardMaterial({
+      color: 0x9fd7e2, roughness: 0.16, metalness: 0.18,
+      envMapIntensity: 1.2, transparent: true, opacity: 0.72,
+    });
   const body = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.95, 0.34, 5, 0.075), glassMaterial);
   body.castShadow = true;
   hero.add(body);
-  const liquidMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0x14566a, transmission: 0.35, roughness: 0.14, metalness: 0.05,
-    transparent: true, opacity: 0.92, envMapIntensity: 1.1,
-  });
+  const liquidMaterial = preset.transmission
+    ? new THREE.MeshPhysicalMaterial({
+      color: 0x14566a, transmission: 0.35, roughness: 0.14, metalness: 0.05,
+      transparent: true, opacity: 0.92, envMapIntensity: 1.1,
+    })
+    : new THREE.MeshStandardMaterial({
+      color: 0x14566a, roughness: 0.22, metalness: 0.08,
+      transparent: true, opacity: 0.94, envMapIntensity: 1,
+    });
   const liquid = new THREE.Mesh(new RoundedBoxGeometry(0.54, 0.68, 0.26, 4, 0.06), liquidMaterial);
   liquid.scale.y = 0.35;
   liquid.position.y = -0.38 + 0.34 * 0.35;
@@ -429,7 +445,7 @@ export function createWorld(canvas, { transparent = false } = {}) {
     nozzle.position.set(-0.36 + index * 0.36, 2.2, 0);
     mixer.add(nozzle);
   }
-  const dropCount = 48;
+  const dropCount = preset.drops;
   const drops = new THREE.InstancedMesh(
     new THREE.SphereGeometry(0.016, 8, 8),
     new THREE.MeshBasicMaterial({ color: 0xf1d39a, transparent: true, opacity: 0.85 }),
@@ -445,7 +461,7 @@ export function createWorld(canvas, { transparent = false } = {}) {
   const dummy = new THREE.Object3D();
 
   // Partikel aroma.
-  const particleCount = 260;
+  const particleCount = preset.particles;
   const positions = new Float32Array(particleCount * 3);
   for (let index = 0; index < particleCount; index += 1) {
     const angle = Math.random() * Math.PI * 2;
@@ -520,13 +536,22 @@ export function createWorld(canvas, { transparent = false } = {}) {
     scene.add(bracket);
   }
 
-  // HDRI studio untuk refleksi kaca & logam.
-  new RGBELoader().load(`${ASSETS}/hdri/studio_small_09_1k.hdr`, (hdr) => {
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromEquirectangular(hdr).texture;
-    hdr.dispose();
-    pmrem.dispose();
-  }, undefined, () => { /* tanpa HDRI pencahayaan lokal tetap berfungsi */ });
+  // Aset berat dimuat saat browser idle, tidak menghalangi frame pertama.
+  const defer = (task) => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(task, { timeout: 2500 });
+    else setTimeout(task, 600);
+  };
+
+  if (preset.hdri) {
+    defer(() => {
+      new RGBELoader().load(`${ASSETS}/hdri/studio_small_09_1k.hdr`, (hdr) => {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromEquirectangular(hdr).texture;
+        hdr.dispose();
+        pmrem.dispose();
+      }, undefined, () => { /* tanpa HDRI pencahayaan lokal tetap berfungsi */ });
+    });
+  }
 
   function fitModel(root, targetWidth, position, rotationY = 0) {
     root.rotation.y = rotationY;
@@ -547,16 +572,20 @@ export function createWorld(canvas, { transparent = false } = {}) {
     scene.add(root);
   }
 
-  const gltfLoader = new GLTFLoader();
-  gltfLoader.load(`${ASSETS}/models/wine_bottles_01/wine_bottles_01_1k.gltf`, ({ scene: root }) => {
-    fitModel(root, 2.5, { x: -3.0, y: 1.2, z: -2.8 }, 0.15);
-  }, undefined, () => {});
-  gltfLoader.load(`${ASSETS}/models/industrial_microscope/industrial_microscope_1k.gltf`, ({ scene: root }) => {
-    fitModel(root, 0.85, { x: 3.05, y: 0.98, z: -2.5 }, -0.45);
-  }, undefined, () => {});
-  gltfLoader.load(`${ASSETS}/models/modular_industrial_pipes_01/modular_industrial_pipes_01_1k.gltf`, ({ scene: root }) => {
-    fitModel(root, 7.2, { x: 0, y: 3.45, z: -4.0 }, 0);
-  }, undefined, () => {});
+  if (preset.models) {
+    defer(() => {
+      const gltfLoader = new GLTFLoader();
+      gltfLoader.load(`${ASSETS}/models/wine_bottles_01/wine_bottles_01_1k.gltf`, ({ scene: root }) => {
+        fitModel(root, 2.5, { x: -3.0, y: 1.2, z: -2.8 }, 0.15);
+      }, undefined, () => {});
+      gltfLoader.load(`${ASSETS}/models/industrial_microscope/industrial_microscope_1k.gltf`, ({ scene: root }) => {
+        fitModel(root, 0.85, { x: 3.05, y: 0.98, z: -2.5 }, -0.45);
+      }, undefined, () => {});
+      gltfLoader.load(`${ASSETS}/models/modular_industrial_pipes_01/modular_industrial_pipes_01_1k.gltf`, ({ scene: root }) => {
+        fitModel(root, 7.2, { x: 0, y: 3.45, z: -4.0 }, 0);
+      }, undefined, () => {});
+    });
+  }
 
   // State teater.
   let sceneName = 'boot';
@@ -664,8 +693,18 @@ export function createWorld(canvas, { transparent = false } = {}) {
   }
 
   const clock = new THREE.Clock();
+  const frameBudget = 1 / preset.fps;
+  const minRatio = Math.max(1, preset.pixelRatio - 0.5);
+  let pendingTime = 0;
+  let sampleTime = 0;
+  let sampleFrames = 0;
+  let measuredFps = preset.fps;
   function render() {
-    const dt = Math.min(clock.getDelta(), 0.05);
+    pendingTime += clock.getDelta();
+    if (pendingTime < frameBudget) return;
+    const frameTime = pendingTime;
+    const dt = Math.min(frameTime, 0.05);
+    pendingTime = 0;
     sceneTime += dt;
     const ease = 1 - Math.exp(-3.2 * dt);
     camera.position.lerp(goal.position, ease);
@@ -705,6 +744,20 @@ export function createWorld(canvas, { transparent = false } = {}) {
     if (sceneName === 'premium' && sceneTime > 3.5) setScene('result');
 
     renderer.render(scene, camera);
+
+    // Turunkan resolusi otomatis jika PC penonton tidak sanggup mempertahankan fps.
+    sampleTime += frameTime;
+    sampleFrames += 1;
+    if (sampleTime >= 2) {
+      measuredFps = sampleFrames / sampleTime;
+      sampleTime = 0;
+      sampleFrames = 0;
+      if (measuredFps < 22 && pixelRatio > minRatio) {
+        pixelRatio = Math.max(minRatio, Math.round((pixelRatio - 0.25) * 100) / 100);
+        renderer.setPixelRatio(pixelRatio);
+        resize();
+      }
+    }
   }
   renderer.setAnimationLoop(render);
   resize();
@@ -720,6 +773,15 @@ export function createWorld(canvas, { transparent = false } = {}) {
     setQuote,
     setGift,
     resize,
+    getStats() {
+      return {
+        quality: qualityName,
+        pixelRatio: Number(pixelRatio.toFixed(2)),
+        fps: Math.round(measuredFps),
+        particles: particleCount,
+        drops: dropCount,
+      };
+    },
     get scene() { return sceneName; },
     dispose() {
       renderer.setAnimationLoop(null);

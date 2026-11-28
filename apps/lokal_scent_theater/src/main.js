@@ -6,6 +6,8 @@ import { createBus } from './bus.js';
 import { findCoinTier } from './coin-tiers.js';
 import { matchProducts } from './matcher.js';
 import { completeMix, createStore, setVariant, submitChat } from './session.js';
+import { resolveQuality } from './quality.js';
+import { detectWebGL } from './webgl.js';
 import { createWorld } from './world.js';
 
 const params = new URLSearchParams(location.search);
@@ -18,7 +20,22 @@ const mode = params.get('mode') === 'split' ? 'split' : 'full';
 document.body.classList.toggle('split', mode === 'split');
 
 const canvas = document.querySelector('#stage');
-const world = createWorld(canvas, { transparent });
+const quality = resolveQuality(params.get('quality') || 'auto', navigator);
+const webglOk = detectWebGL();
+const world = webglOk
+  ? createWorld(canvas, { transparent, quality })
+  : {
+    // Fallback: alur teks tetap jalan walau browser tidak mendukung WebGL.
+    scene: 'boot',
+    setProduct() {}, setScene(name) { this.scene = name; }, showChat() {},
+    clearChat() {}, setQuote() {}, setGift() {}, resize() {},
+    getStats() { return { quality, webgl: false }; },
+  };
+if (!webglOk) {
+  document.body.classList.add('no-webgl');
+  const fallback = document.querySelector('#webgl-fallback');
+  if (fallback) fallback.hidden = false;
+}
 const bus = createBus({
   channel,
   api: params.get('api') || '/api',
@@ -44,6 +61,8 @@ const status = {
   quoteUrl: null,
   auto,
   channel,
+  quality,
+  webgl: webglOk,
 };
 
 function publish() {
@@ -240,6 +259,7 @@ function renderControls() {
   panel.querySelector('[data-cta]').textContent = status.cta ? `DM ${status.cta}` : '—';
   panel.querySelector('[data-link]').textContent = status.quoteUrl ?? '—';
   panel.querySelector('[data-offline]').textContent = bus.offline ? 'Api offline — mode lokal' : 'Bus terhubung';
+  panel.querySelector('[data-quality]').textContent = `${quality}${webglOk ? '' : ' · tanpa WebGL'}`;
 }
 
 function setupControls() {

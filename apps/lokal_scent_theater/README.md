@@ -67,6 +67,7 @@ lewat DM yang dimulai viewer.
 | `transparent` | `0` | `1` membuat background transparan untuk Browser Source OBS |
 | `api` | `/api` | Override URL API untuk pengujian |
 | `control` | `/control` | Override URL bus kontrol |
+| `quality` | `auto` | `low` / `medium` / `high` / `ultra`; `auto` memakai `high` pada PC mampu |
 
 Contoh:
 
@@ -76,6 +77,20 @@ https://scent.lokal.or.id/?channel=live&keyword=marbella
 https://scent.lokal.or.id/?mode=split&channel=live
 https://scent.lokal.or.id/console.html?channel=live
 ```
+
+### Kualitas & kompatibilitas browser
+
+Tampilan default tetap penuh (`high`: kaca transmisi, HDRI, bayangan 1024, 60 fps).
+Aset berat (HDRI + 3 model glTF) dimuat saat browser idle, sehingga frame pertama
+muncul lebih cepat tanpa mengubah tampilan. Jika GPU benar-benar lemah, pixel ratio
+diturunkan otomatis hanya sebagai pengaman; profil bisa dipaksa lewat `?quality=...`.
+Mode `ultra` tersedia untuk PC dengan GPU diskrit.
+
+Jika browser tidak menyediakan WebGL (mis. Opera dengan akselerasi hardware mati),
+halaman tidak blank: papan koin versi teks tampil dan alur konsol tetap berjalan.
+Aktifkan **Use hardware acceleration when available** di browser, atau pakai
+Chrome/Edge (Windows) / Chromium (Linux) untuk mesin LIVE. Android sebaiknya hanya
+jadi penonton, bukan mesin OBS.
 
 ## Menjalankan
 
