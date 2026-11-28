@@ -2,8 +2,9 @@
 # Build Flutter web Namlah untuk hostname app.lokal.or.id (same-origin API).
 set -euo pipefail
 
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FLUTTER=/home/mintbag/flutter-sdk/bin/flutter
-APP=/home/mintbag/Desktop/NUAMLAH/namlah-work/apps/namlah_app
+APP="$REPO_ROOT/apps/namlah_app"
 WWW=/home/mintbag/namlah-web/www
 ORIGIN=https://app.lokal.or.id
 

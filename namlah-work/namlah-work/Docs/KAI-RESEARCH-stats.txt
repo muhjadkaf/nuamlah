@@ -1,4 +1,0 @@
-Total KA penumpang unik (by code): 1826
-Per kelas: {'Eksekutif Komersial': 32, 'Ekonomi Komersial': 299, 'KRL / Komuter': 1435, 'KA Bandara': 60}
-Total stasiun: 465
-Total panjang rel (OSM): 5669.2 km

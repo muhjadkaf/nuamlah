@@ -1,5 +1,0 @@
-id,name,model_id,group_id/id,operation,domain
-namlah_cctv_site_user,x_namlah.cctv.site user crud,x_namlah.cctv.site,base.group_user,crud,
-namlah_cctv_camera_user,x_namlah.cctv.camera user crud,x_namlah.cctv.camera,base.group_user,crud,
-namlah_cctv_site_portal,x_namlah.cctv.site portal read,x_namlah.cctv.site,base.group_portal,r,"['|', ('x_koloni_code', '=', user.x_namlah_active_koloni_code), ('x_koloni_code', '=', False)]"
-namlah_cctv_camera_portal,x_namlah.cctv.camera portal read,x_namlah.cctv.camera,base.group_portal,r,"['|', ('x_koloni_code', '=', user.x_namlah_active_koloni_code), ('x_koloni_code', '=', False)]"

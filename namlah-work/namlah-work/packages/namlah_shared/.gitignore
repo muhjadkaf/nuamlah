@@ -1,7 +1,0 @@
-.dart_tool/
-.packages
-build/
-.pub-cache/
-pubspec.lock
-*.iml
-.idea/

@@ -6,7 +6,12 @@ from odoo import http
 from odoo.http import request, Response
 
 # Root build Flutter web (apps/namlah_app/build/namlah_web). Bisa di-override via env var.
-ROOT = pathlib.Path(os.environ.get('NAMLAH_WEB_ROOT', r'C:\Users\semua\Desktop\Lokalmart\apps\namlah_app\build\namlah_web')).resolve()
+# Default dihitung dari lokasi modul agar tidak bergantung pada path mesin tertentu.
+_REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
+ROOT = pathlib.Path(
+    os.environ.get('NAMLAH_WEB_ROOT')
+    or _REPO_ROOT / 'apps' / 'namlah_app' / 'build' / 'namlah_web'
+).resolve()
 
 # Hanya layani pada host ini — host lain mendapat 404.
 ALLOWED_HOSTS = frozenset({'namlah.lokal.or.id'})

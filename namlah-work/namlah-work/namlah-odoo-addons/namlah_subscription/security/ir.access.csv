@@ -1,3 +1,0 @@
-id,name,model_id,group_id/id,operation,domain
-namlah_subscription_user,x_namlah.subscription internal CRUD,x_namlah.subscription,base.group_user,crud,
-namlah_subscription_portal,x_namlah.subscription portal read own,x_namlah.subscription,base.group_portal,r,"[('x_partner_id', '=', user.partner_id.id)]"

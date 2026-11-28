@@ -61,8 +61,8 @@ melos.yaml               — orkestrasi monorepo (melos bootstrap / run analyze 
 ## Clone & setup
 
 ```bash
-git clone https://github.com/muhjadkaf/lokalmart.git
-cd lokalmart
+git clone https://github.com/muhjadkaf/nuamlah.git
+cd nuamlah
 # Bootstrap melos (opsional): dart pub global activate melos && melos bootstrap
 # Atau langsung:
 cd apps/namlah_app && flutter pub get && flutter analyze && flutter test

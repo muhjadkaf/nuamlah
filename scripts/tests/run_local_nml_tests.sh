@@ -4,9 +4,10 @@
 set -euo pipefail
 umask 077
 
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PY=/home/mintbag/odoo-dev/venv/bin/python
 ODOO_ROOT=/home/mintbag/odoo-dev/odoo-20.0.post20261114
-ADDONS=/home/mintbag/Desktop/NUAMLAH/namlah-work/namlah-odoo-addons
+ADDONS="$REPO_ROOT/namlah-odoo-addons"
 SRC_CONF=/home/mintbag/odoo-dev/odoo.conf
 PGBIN=/home/mintbag/odoo-dev/venv/lib/python3.12/site-packages/pgserver/pginstall/bin
 DB=nml

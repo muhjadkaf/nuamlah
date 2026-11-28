@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<odoo>
-
-    <menuitem id="namlah_menu_jastip" name="Jastip" parent="namlah_core.namlah_menu_root" sequence="90" groups="base.group_user"/>
-    <menuitem id="namlah_menu_jastip_config" name="Pengaturan Jastip" parent="namlah_menu_jastip" sequence="10" action="jastip_config_action" groups="namlah_security.group_namlah_admin"/>
-    <menuitem id="namlah_menu_jastip_stores" name="Toko Jastip (Toko Eksternal)" parent="namlah_menu_jastip" sequence="20" action="jastip_stores_action"/>
-    <menuitem id="namlah_menu_jastip_orders" name="Pesanan Jastip" parent="namlah_menu_jastip" sequence="30" action="jastip_orders_action"/>
-
-</odoo>

@@ -1,6 +1,0 @@
-id,name,model_id,group_id/id,operation,domain
-namlah_discuss_access_article_user,x_namlah.article crud,x_namlah.article,base.group_user,crud,
-namlah_discuss_access_article_like_user,x_namlah.article.like crud,x_namlah.article.like,base.group_user,crud,
-namlah_discuss_access_reaction_user,mail.message.reaction read (internal user),mail.message.reaction,base.group_user,r,
-namlah_discuss_access_slide_partner_user_read,slide.channel.partner read (internal user),slide.channel.partner,base.group_user,r,
-namlah_discuss_access_slide_partner_user_write,slide.channel.partner write (internal user),slide.channel.partner,base.group_user,cud,

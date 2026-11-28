@@ -1,6 +1,0 @@
-<odoo>
-    <record id="analytic_plan_koloni" model="account.analytic.plan">
-        <field name="name">Namlah Koloni</field>
-        <field name="description">Dimensi koloni Namlah — satu analytic account per x_namlah_koloni_code (Y-1 hybrid)</field>
-    </record>
-</odoo>
