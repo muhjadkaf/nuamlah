@@ -26,8 +26,23 @@ Teater: "DM KATA KUNCI COFFEE"
 ```
 
 State machine: `Idle → ProductShown → WaitingChoice → Mixing → QuoteReady → DMCaptured`,
-TTL 60 detik dan +15 detik per interaksi, satu sesi per `userId`. Gift hanya berupa efek
-visual (sparkle / mix / premium reveal) dan **tidak pernah menjadi syarat melihat harga**.
+TTL 60 detik dan +15 detik per interaksi, satu sesi per `userId`.
+
+### Papan paket koin (penonton baru)
+
+Papan fisik di sisi kiri teater tampil pada adegan `boot`/`scan`. Isinya:
+
+| Koin | Yang dijelaskan di papan | Efek di teater |
+|---:|---|---|
+| 1 | 1 botol parfum spray · merk `@username` | sparkle, kembali ke `boot` |
+| 2 | Foto `@username` jadi logo di dalam botol | sparkle, adegan `scan` |
+| 5 | Dilayani pilih bentuk botol · puluhan varian | adegan `scan` untuk memilih |
+| 10 | 100 tipe botol kostum · logo + nama custom | `premium reveal` |
+| 20 | Konsultasi & aroma khusus dari katalog + pengetahuan robot | adegan `analyze` |
+
+Ini adalah **simulasi bus kontrol**, bukan pembayaran dan bukan integrasi gift TikTok.
+Koin tidak pernah menjadi syarat melihat harga; harga dan transaksi tetap dikonfirmasi
+lewat DM yang dimulai viewer.
 
 ## Halaman
 

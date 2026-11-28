@@ -69,6 +69,7 @@ try {
   await check('console', `${base}/console.html`, async (page) => ({
     title: await page.title(),
     buttons: await page.$$eval('button', (nodes) => nodes.length),
+    coinButtons: await page.$$eval('#coin-tiers button', (nodes) => nodes.length),
     theaterUrl: await page.$eval('#theater-url', (el) => el.value),
   }));
 

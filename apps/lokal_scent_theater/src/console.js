@@ -1,6 +1,7 @@
 import './styles.css';
 
 import { createBus } from './bus.js';
+import { COIN_TIERS } from './coin-tiers.js';
 
 const params = new URLSearchParams(location.search);
 const channel = params.get('channel') || 'live';
@@ -17,6 +18,16 @@ function theaterUrl() {
 function setup() {
   document.querySelector('#status-channel').textContent = channel;
   document.querySelector('#theater-url').value = theaterUrl();
+
+  const coinHost = document.querySelector('#coin-tiers');
+  COIN_TIERS.forEach((tier) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.gift = String(tier.coins);
+    button.title = tier.detail;
+    button.textContent = `${tier.coins} koin`;
+    coinHost.append(button);
+  });
 
   const quick = document.querySelector('#quick-keywords');
   KEYWORDS.forEach((keyword) => {

@@ -3,6 +3,7 @@ import './styles.css';
 import products from '../data/products.json';
 import themes from '../data/themes.json';
 import { createBus } from './bus.js';
+import { findCoinTier } from './coin-tiers.js';
 import { matchProducts } from './matcher.js';
 import { completeMix, createStore, setVariant, submitChat } from './session.js';
 import { createWorld } from './world.js';
@@ -199,11 +200,14 @@ async function handleCommand(command) {
     case 'clearChat':
       world.clearChat();
       break;
-    case 'gift':
-      world.setGift(payload.tier ?? 'sparkle');
-      status.status = `gift-${payload.tier ?? 'sparkle'}`;
+    case 'gift': {
+      const tier = payload.tier ?? 'sparkle';
+      const tierInfo = findCoinTier(tier);
+      world.setGift(tier);
+      status.status = tierInfo ? `koin-${tierInfo.coins}` : `gift-${tier}`;
       publish();
       break;
+    }
     case 'variant': {
       const updated = setVariant(store, payload.userId || 'viewer_demo', payload.variant);
       if (updated.ok && currentProducts[0]) {

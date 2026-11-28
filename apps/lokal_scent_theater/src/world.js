@@ -9,6 +9,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
+import { COIN_TIERS } from './coin-tiers.js';
+
 const ASSETS = '/assets/polyhaven';
 const FONT = '"Plus Jakarta Sans", Arial, sans-serif';
 
@@ -99,6 +101,47 @@ function drawPlaque(ctx, w, h, subtitle) {
   ctx.font = `500 23px ${FONT}`;
   ctx.letterSpacing = '2px';
   ctx.fillText(subtitle, w / 2, 194);
+}
+
+function drawCoinBoard(ctx, w, h) {
+  const gradient = ctx.createLinearGradient(0, 0, 0, h);
+  gradient.addColorStop(0, '#1b2a30');
+  gradient.addColorStop(1, '#080f13');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#b89054';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(12, 12, w - 24, h - 24);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#e8c98a';
+  ctx.font = `800 46px ${FONT}`;
+  ctx.letterSpacing = '6px';
+  ctx.fillText('PAKET KOIN LOKAL', 48, 74);
+  ctx.fillStyle = '#8fb0b7';
+  ctx.font = `500 20px ${FONT}`;
+  ctx.letterSpacing = '2px';
+  ctx.fillText('Buat penonton baru · baca sebelum kirim koin', 48, 108);
+  ctx.letterSpacing = '0px';
+
+  const rowHeight = 104;
+  COIN_TIERS.forEach((tier, index) => {
+    const y = 150 + index * rowHeight;
+    ctx.fillStyle = index % 2 ? '#101c21' : '#14232a';
+    ctx.fillRect(42, y, w - 84, rowHeight - 12);
+    ctx.fillStyle = '#d8ae6a';
+    ctx.font = `800 34px ${FONT}`;
+    ctx.fillText(`${tier.coins} KOIN`, 62, y + 44);
+    ctx.fillStyle = '#f2f5f4';
+    ctx.font = `700 25px ${FONT}`;
+    ctx.fillText(tier.title, 230, y + 40);
+    ctx.fillStyle = '#a9c1c6';
+    ctx.font = `500 20px ${FONT}`;
+    ctx.fillText(tier.detail, 230, y + 72, w - 300);
+  });
+
+  ctx.fillStyle = '#c39a5d';
+  ctx.font = `600 17px ${FONT}`;
+  ctx.fillText('Simulasi LIVE · bukan alat pembayaran · harga & transaksi via DM', 48, h - 36);
 }
 
 function drawMonitor(ctx, w, h, lines) {
@@ -270,6 +313,21 @@ export function createWorld(canvas, { transparent = false } = {}) {
   );
   plaque.position.set(0, 2.85, -4.08);
   scene.add(plaque);
+
+  // Papan paket koin untuk penonton baru — teks menempel pada papan fisik.
+  const coinArt = makeTexture(1024, 768, (ctx, w, h) => drawCoinBoard(ctx, w, h));
+  const coinBoard = new THREE.Group();
+  coinBoard.position.set(-3.15, 1.95, 0.6);
+  coinBoard.rotation.y = 0.42;
+  const coinFrame = new THREE.Mesh(new THREE.BoxGeometry(2.35, 1.8, 0.07), brass);
+  coinBoard.add(coinFrame);
+  const coinFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.23, 1.68),
+    new THREE.MeshBasicMaterial({ map: coinArt.texture }),
+  );
+  coinFace.position.z = 0.041;
+  coinBoard.add(coinFace);
+  scene.add(coinBoard);
 
   // Botol hero berbahan kaca dengan cairan di dalamnya.
   const hero = new THREE.Group();
@@ -544,6 +602,7 @@ export function createWorld(canvas, { transparent = false } = {}) {
     candidates.visible = sceneName === 'scan';
     mixer.visible = sceneName === 'mix' || sceneName === 'premium';
     quotePanel.visible = sceneName === 'result' || sceneName === 'premium';
+    coinBoard.visible = sceneName === 'boot' || sceneName === 'scan';
     monitor.visible = ['scan', 'analyze', 'result', 'premium'].includes(sceneName);
     if (sceneName === 'mix' || sceneName === 'premium') targetFill = 1;
     if (payload.product && !currentProduct) setProduct(payload.product, payload.variant);
@@ -579,6 +638,13 @@ export function createWorld(canvas, { transparent = false } = {}) {
   }
 
   function setGift(tier) {
+    const coins = COIN_TIERS.find((item) => item.coins === Number(tier));
+    if (coins) {
+      premiumPulse = coins.coins >= 10 ? 1 : coins.coins === 2 ? 0.5 : 0.2;
+      const scene = coins.coins === 1 ? 'boot' : coins.effect;
+      setScene(scene);
+      return;
+    }
     if (tier === 'premium') {
       premiumPulse = 1;
       setScene('premium');
