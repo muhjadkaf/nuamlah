@@ -19,6 +19,8 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.woff2': 'font/woff2',
+  '.wasm': 'application/wasm',
+  '.pck': 'application/octet-stream',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
@@ -31,7 +33,9 @@ const MIME = {
 
 function resolveFile(pathname) {
   const clean = normalize(decodeURIComponent(pathname)).replace(/^([/\\]|\.\.[/\\])+/, '');
-  const candidate = join(root, clean);
+  let candidate = join(root, clean);
+  // Direktori (mis. /godot/) melayani index.html di dalamnya.
+  if (existsSync(candidate) && statSync(candidate).isDirectory()) candidate = join(candidate, 'index.html');
   if (candidate.startsWith(root) && existsSync(candidate) && statSync(candidate).isFile()) return candidate;
   if (pathname.startsWith('/quote/')) return join(root, 'quote.html');
   if (!extname(pathname)) return join(root, 'index.html');

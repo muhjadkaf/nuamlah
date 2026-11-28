@@ -92,6 +92,9 @@ Aktifkan **Use hardware acceleration when available** di browser, atau pakai
 Chrome/Edge (Windows) / Chromium (Linux) untuk mesin LIVE. Android sebaiknya hanya
 jadi penonton, bukan mesin OBS.
 
+Port Godot 4 (viewer native, web + APK) ada di `godot/`. Lihat
+`godot/README.md` untuk export web ke `/godot/` dan export APK Android.
+
 ## Menjalankan
 
 ```bash
