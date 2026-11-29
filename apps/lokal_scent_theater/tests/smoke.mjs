@@ -14,6 +14,7 @@ import puppeteer from 'puppeteer-core';
 
 const base = process.env.BASE_URL ?? 'http://localhost:8089';
 const brand = (process.env.BRAND ?? 'lokal').toLowerCase() === 'alkaff' ? 'alkaff' : 'lokal';
+const expectLiveQueue = brand === 'lokal'; // Alkaff sengaja tanpa connector/antrian gift TikTok.
 const keyword = process.env.KEYWORD ?? (brand === 'alkaff' ? 'kopi' : 'kopi dingin');
 const candidates = [
   process.env.CHROME_PATH,
@@ -75,6 +76,17 @@ async function check(name, url, verify) {
   if (result.theaterUrl && !result.theaterUrl.includes(`brand=${brand}`)) {
     failures.push(`${name}: theater URL tidak memakai brand=${brand}`);
   }
+  if (name === 'theater') {
+    if (expectLiveQueue && result.liveIndicator?.hidden) failures.push('theater: indikator LIVE tersembunyi');
+    if (!expectLiveQueue && !result.liveIndicator?.hidden) failures.push('theater: indikator LIVE harus disembunyikan');
+  }
+  if (name === 'console' && expectLiveQueue) {
+    if (result.eventCardHidden) failures.push('console: panel event LIVE tersembunyi');
+    if (!result.eventRows) failures.push('console: tidak ada baris event LIVE');
+  }
+  if (name === 'console' && !expectLiveQueue && !result.eventCardHidden) {
+    failures.push('console: panel event LIVE harus disembunyikan');
+  }
   if (errors.length) failures.push(`${name}: ${errors.join(' | ')}`);
   await page.close();
 }
@@ -87,11 +99,16 @@ try {
     theme: await page.$eval('[data-theme]', (el) => el.textContent),
     webgl: await page.$eval('#stage', (el) => Boolean(el.getContext('webgl2') || el.getContext('webgl'))),
     quality: await page.$eval('[data-quality]', (el) => el.textContent),
+    liveIndicator: await page.$eval('#live-indicator', (el) => ({
+      hidden: el.hidden,
+      state: el.dataset.state,
+      text: el.textContent.trim(),
+    })),
   }));
 
   const queueChannel = `smoke-${Date.now()}`;
   const apiBase = brand === 'alkaff' ? '/alkaff/api' : '/api';
-  const liveQueue = brand === 'lokal'; // Alkaff sengaja tanpa connector/antrian gift TikTok.
+  const liveQueue = expectLiveQueue;
   await check('console', pageUrl('/console.html', { channel: queueChannel }), async (page) => {
     if (liveQueue) {
       await page.evaluate(async ({ channel, api }) => {
@@ -124,6 +141,9 @@ try {
       queueUser: await page.$eval('#gift-queue-list .gift-info strong', (el) => el.textContent).catch(() => null),
       serveButtons: await page.$$eval('#gift-queue-list button', (nodes) => nodes.length),
       queueApi: before,
+      eventCardHidden: await page.$eval('#live-events-card', (el) => el.hidden),
+      eventRows: await page.$$eval('#live-event-list .event-row', (nodes) => nodes.length),
+      eventStats: await page.$eval('#live-event-stats', (el) => el.textContent.trim()),
     };
     if (liveQueue && before.status === 200 && result.serveButtons) {
       await page.click('#gift-queue-list button');

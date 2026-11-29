@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { getBrand, resolveBrandId } from '../src/brand.js';
 import { matchProducts } from '../src/matcher.js';
 import { createGiftQueueStore, DIAMONDS_FOR_COIN } from './gift-queue.js';
+import { createLiveEventFeed } from './live-events.js';
 import { getLiveStatus } from './tiktok-live.js';
 
 const CATALOGS = Object.freeze({
@@ -29,6 +30,7 @@ const startedAt = Date.now();
 const channels = new Map();
 const quotes = new Map();
 const giftQueues = createGiftQueueStore();
+const liveFeed = createLiveEventFeed();
 const AVATAR_HOSTS = ['.tiktokcdn.com', '.tiktokcdn-us.com', '.byteimg.com', '.bytedance.com', '.tiktok.com'];
 
 function loadCatalog(brandId) {
@@ -64,30 +66,30 @@ function pushCommand(channelName, command, payload = {}, source = 'lokal-console
 
 /** Dipanggil oleh server/index.js saat connector TikTok LIVE menerima event. */
 export function ingestLiveEvent(event = {}) {
-  const channel = event.channel ?? 'live';
-  if (event.type === 'chat') {
+  // Dedupe event replay/duplikat sebelum masuk antrian maupun log konsol.
+  const recorded = liveFeed.ingest({ ...event, source: event.source ?? 'tiktok-live' });
+  if (!recorded) return null;
+  const { channel, type } = recorded;
+  if (type === 'chat') {
     pushCommand(channel, 'chat', {
-      username: event.username ?? 'viewer',
-      nickname: event.nickname ?? '',
-      avatar: event.avatar ?? '',
-      comment: event.comment ?? '',
+      username: recorded.username,
+      nickname: recorded.nickname,
+      avatar: recorded.avatar,
+      comment: recorded.comment,
     }, 'tiktok-live');
     return null;
   }
-  if (event.type === 'gift') {
-    const item = giftQueues.enqueue(channel, event);
-    pushCommand(channel, 'gift', {
-      tier: item.tier,
-      username: item.username,
-      nickname: item.nickname,
-      avatar: item.avatar,
-      giftName: item.giftName,
-      diamonds: item.diamonds,
-      queueId: item.id,
-    }, 'tiktok-live');
-    return item;
-  }
-  return null;
+  const item = giftQueues.enqueue(channel, recorded);
+  pushCommand(channel, 'gift', {
+    tier: item.tier,
+    username: item.username,
+    nickname: item.nickname,
+    avatar: item.avatar,
+    giftName: item.giftName,
+    diamonds: item.diamonds,
+    queueId: item.id,
+  }, 'tiktok-live');
+  return item;
 }
 
 function send(res, status, payload) {
@@ -221,12 +223,22 @@ export async function handleApi(req, res, url) {
   if (path === '/control' && req.method === 'POST') {
     try {
       const body = await readBody(req);
+      const channelName = body.channel ?? 'live';
       const command = pushCommand(
-        body.channel ?? 'live',
+        channelName,
         body.command ?? 'chat',
         body.payload ?? {},
         body.source ?? brand.source,
       );
+      if (command.command === 'chat') {
+        liveFeed.ingest({
+          type: 'chat',
+          channel: channelName,
+          username: body.payload?.username,
+          comment: body.payload?.comment,
+          source: body.source ?? brand.source,
+        });
+      }
       send(res, 200, { ok: true, command });
     } catch {
       send(res, 400, { error: 'Body JSON tidak valid' });
@@ -267,6 +279,14 @@ export async function handleApi(req, res, url) {
     return true;
   }
 
+  if (path === '/api/live-events' && req.method === 'GET') {
+    send(res, 200, liveFeed.list(
+      url.searchParams.get('channel') ?? 'live',
+      Number(url.searchParams.get('since') ?? 0),
+    ));
+    return true;
+  }
+
   // Simulasi dari tombol koin konsol. Bukan pembayaran dan bukan event TikTok asli.
   if (path === '/api/gift-queue' && req.method === 'POST') {
     try {
@@ -289,6 +309,16 @@ export async function handleApi(req, res, url) {
         diamonds: item.diamonds,
         queueId: item.id,
       }, brand.source);
+      liveFeed.ingest({
+        type: 'gift',
+        channel: channelName,
+        username: item.username,
+        nickname: item.nickname,
+        avatar: item.avatar,
+        giftName: item.giftName,
+        diamonds: item.diamonds,
+        source: brand.source,
+      });
       send(res, 200, { ok: true, item });
     } catch {
       send(res, 400, { error: 'Body JSON tidak valid' });

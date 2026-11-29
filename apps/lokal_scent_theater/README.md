@@ -76,8 +76,16 @@ TIKTOK_LIVE_ENABLED=1 TIKTOK_USERNAME=lokal_official TIKTOK_SIGN_API_KEY=xxx npm
 Connector membaca event `CHAT` dan `GIFT`. Comment masuk ke monitor chat 3D bersama
 `@username` dan foto profil. Gift masuk ke papan antrian di sisi kanan teater **dan**
 konsol (`#gift-queue-list`); baris 3D bisa diklik, tombol **Layani** di konsol melakukan
-hal yang sama. Event streak `giftType: 1` hanya dihitung saat `repeatEnd` agar tidak
-double count.
+hal yang sama, lalu papan 3D menampilkan konfirmasi `DILAYANI` atau `GAGAL` beberapa detik.
+Event streak `giftType: 1` hanya dihitung saat `repeatEnd` agar tidak double count.
+
+Panel **Event LIVE terbaru** di konsol menampilkan chat/gift dari connector maupun
+simulasi, lengkap dengan sumber, username, foto, isi/gift, diamonds, dan statistik
+(`diterima`, `chat`, `gift`, `diamonds`, event terakhir). Endpoint `GET /api/live-events`
+mendukung `?channel=...&since=<cursor>` untuk polling inkremental. Event dengan `msgId`
+sama, atau chat/gift identik dari sumber yang sama dalam jendela 750 ms, dianggap
+duplikat dan tidak masuk antrian maupun log. Teater juga menampilkan indikator koneksi
+kecil (hijau = tersambung, emas = menunggu LIVE, abu = simulasi) yang aman untuk OBS.
 
 Pagar penting:
 
@@ -101,6 +109,7 @@ Pagar penting:
 | `/api/quote` (POST) | Membuat quotation LOKAL (`LOK-...`) |
 | `/api/gift-queue` (GET/POST) | Membaca antrian / menambah gift simulasi dari konsol (LOKAL) |
 | `/api/gift-queue/serve` (POST) | Menandai satu antrean sebagai `Layani` (LOKAL) |
+| `/api/live-events?channel=live&since=0` | Log chat/gift LIVE + statistik, dengan dedupe (LOKAL) |
 | `/api/avatar?url=...` | Proxy avatar dengan allowlist host TikTok/ByteDance (LOKAL) |
 | `/control`, `/control/state` | Bus kontrol LOKAL: theater ↔ konsol |
 | `/alkaff/api/quote` (POST) | Membuat quotation ALKAFF (`ALK-...`) di host `alkaf.*` |
@@ -205,6 +214,7 @@ src/bus.js        polling /control atau /alkaff/control; nested vs flat state
 server/api.js     bus in-memory, rekomendasi, quotation, antrian gift + alias /alkaff/*
 server/tiktok-live.js  jembatan opsional ke event CHAT/GIFT (LOKAL, pihak ketiga)
 server/gift-queue.js   mapping diamonds→koin + normalisasi user + store antrian (LOKAL)
+server/live-events.js  log chat/gift terbaru + dedupe event replay (LOKAL)
 deploy/serve.py   host statis `dist`, bus Alkaff, dan quotation Alkaff di port 8088
 tools/build_alkaff_catalog.py  generator katalog Alkaff dari CSV Odoo yang sudah ada
 data/*.json       katalog LOKAL; data/alkaff/*.json katalog ALKAFF (generated)

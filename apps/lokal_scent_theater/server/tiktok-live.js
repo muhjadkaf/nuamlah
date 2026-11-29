@@ -34,6 +34,7 @@ export function normalizeChatEvent(event = {}) {
   return {
     type: 'chat',
     channel: event.channel ?? 'live',
+    eventId: String(event.msgId ?? event.eventId ?? event.id ?? ''),
     ...asUser(event),
     comment,
   };
@@ -61,6 +62,7 @@ export function normalizeGiftEvent(event = {}) {
   return {
     type: 'gift',
     channel: event.channel ?? 'live',
+    eventId: String(event.msgId ?? event.eventId ?? event.id ?? ''),
     ...asUser(event),
     giftName,
     diamonds: perGift * count,

@@ -186,7 +186,7 @@ function drawCoinBoard(ctx, w, h, visual = DEFAULT_VISUAL) {
   ctx.fillText('Simulasi LIVE · bukan alat pembayaran · harga & transaksi via DM', 48, h - 36);
 }
 
-function drawGiftQueue(ctx, w, h, queue, avatarFor = () => null) {
+function drawGiftQueue(ctx, w, h, queue, avatarFor = () => null, feedback = null) {
   const gradient = ctx.createLinearGradient(0, 0, 0, h);
   gradient.addColorStop(0, '#16252b');
   gradient.addColorStop(1, '#080f13');
@@ -201,9 +201,11 @@ function drawGiftQueue(ctx, w, h, queue, avatarFor = () => null) {
   ctx.letterSpacing = '4px';
   ctx.fillText('ANTRIAN GIFT LIVE', 34, 66);
   ctx.letterSpacing = '0px';
-  ctx.fillStyle = '#8fb0b7';
-  ctx.font = `500 18px ${FONT}`;
-  ctx.fillText('Klik baris untuk layani · username & foto dari event LIVE', 34, 94);
+  ctx.fillStyle = feedback ? (feedback.ok ? '#78d6c5' : '#e0765c') : '#8fb0b7';
+  ctx.font = `600 18px ${FONT}`;
+  ctx.fillText(feedback
+    ? `${feedback.ok ? 'DILAYANI' : 'GAGAL MELAYANI'} · @${feedback.username || 'viewer'}`
+    : 'Klik baris untuk layani · username & foto dari event LIVE', 34, 94);
 
   const top = 112;
   const rowHeight = 90;
@@ -219,6 +221,14 @@ function drawGiftQueue(ctx, w, h, queue, avatarFor = () => null) {
     ctx.fillStyle = index % 2 ? '#101c21' : '#14232a';
     roundRect(ctx, 32, y, w - 64, rowHeight - 10, 10);
     ctx.fill();
+    if (feedback?.id === item.id) {
+      ctx.fillStyle = feedback.ok ? 'rgba(120, 214, 197, 0.18)' : 'rgba(224, 118, 92, 0.18)';
+      roundRect(ctx, 32, y, w - 64, rowHeight - 10, 10);
+      ctx.fill();
+      ctx.strokeStyle = feedback.ok ? '#78d6c5' : '#e0765c';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
     drawAvatar(ctx, avatarFor(item.avatar), 78, y + 38, 27, item.username);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#f2f5f4';
@@ -718,6 +728,7 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
   let lastQuote = {};
   let chatLines = [];
   let giftQueueRows = [];
+  let serveFeedback = null;
   const avatarCache = new Map();
 
   function getAvatar(url) {
@@ -752,12 +763,18 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
 
   function redrawGiftQueue() {
     queueArt.ctx.clearRect(0, 0, queueArt.canvas.width, queueArt.canvas.height);
-    drawGiftQueue(queueArt.ctx, queueArt.canvas.width, queueArt.canvas.height, giftQueueRows, getAvatar);
+    drawGiftQueue(queueArt.ctx, queueArt.canvas.width, queueArt.canvas.height, giftQueueRows, getAvatar, serveFeedback);
     queueArt.texture.needsUpdate = true;
   }
 
   function setGiftQueue(queue = []) {
     giftQueueRows = queue.slice(0, 4);
+    redrawGiftQueue();
+  }
+
+  /** Konfirmasi singkat di papan saat baris diklik / konsol menekan Layani. */
+  function flashServed(id, ok = true, username = '') {
+    serveFeedback = { id: Number(id), ok: Boolean(ok), username: String(username ?? ''), at: Date.now() };
     redrawGiftQueue();
   }
 
@@ -902,6 +919,10 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
     particles.rotation.y += dt * 0.06;
     particleMaterial.opacity = 0.45 + Math.sin(sceneTime * 1.6) * 0.12 + premiumPulse * 0.25;
     premiumPulse = Math.max(0, premiumPulse - dt * 0.35);
+    if (serveFeedback && Date.now() - serveFeedback.at > 2200) {
+      serveFeedback = null;
+      redrawGiftQueue();
+    }
     if (sceneName === 'premium' && sceneTime > 3.5) setScene('result');
 
     renderer.render(scene, camera);
@@ -954,6 +975,7 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
     setQuote,
     setGift,
     setGiftQueue,
+    flashServed,
     resize,
     getStats() {
       return {

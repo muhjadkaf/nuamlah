@@ -39,7 +39,7 @@ const world = webglOk
     // Fallback: alur teks tetap jalan walau browser tidak mendukung WebGL.
     scene: 'boot',
     setProduct() {}, setScene(name) { this.scene = name; }, showChat() {},
-    clearChat() {}, setQuote() {}, setGift() {}, setGiftQueue() {}, resize() {},
+    clearChat() {}, setQuote() {}, setGift() {}, setGiftQueue() {}, flashServed() {}, resize() {},
     getStats() { return { quality, webgl: false }; },
   };
 if (!webglOk) {
@@ -65,6 +65,7 @@ let currentProducts = [];
 let lastQuote = null;
 let mixTimer = null;
 let polling = false;
+let giftQueueCache = [];
 
 /** Fallback saat API quotation tidak tersedia: quote disimpan di perangkat ini. */
 function saveLocalQuote(detail) {
@@ -280,7 +281,10 @@ async function handleCommand(command) {
       break;
     }
     case 'serveGift':
-      if (brand.liveQueue) void refreshGiftQueue();
+      if (brand.liveQueue) {
+        world.flashServed?.(payload.id, true, payload.username);
+        void refreshGiftQueue();
+      }
       break;
     case 'variant': {
       const updated = setVariant(store, payload.userId || 'viewer_demo', payload.variant);
@@ -301,6 +305,7 @@ async function refreshGiftQueue() {
     if (!response.ok) return;
     const data = await response.json();
     const queue = data.queue ?? [];
+    giftQueueCache = queue;
     status.giftQueue = queue.length;
     world.setGiftQueue?.(queue);
   } catch {
@@ -309,15 +314,43 @@ async function refreshGiftQueue() {
 }
 
 async function serveGift(id) {
+  const username = giftQueueCache.find((item) => item.id === Number(id))?.username ?? '';
   try {
     const response = await fetch(`${apiBase}/gift-queue/serve`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ channel, id }),
     });
+    world.flashServed?.(id, response.ok, username);
     if (response.ok) await refreshGiftQueue();
   } catch {
+    world.flashServed?.(id, false, username);
     /* bus offline — antrian berikutnya tetap bisa dilayani dari konsol */
+  }
+}
+
+/** Indikator koneksi LIVE untuk OBS: hijau tersambung, emas menunggu, abu simulasi. */
+async function refreshLiveIndicator() {
+  const host = document.querySelector('#live-indicator');
+  if (!host) return;
+  if (!brand.liveQueue) {
+    host.hidden = true;
+    return;
+  }
+  host.hidden = false;
+  try {
+    const response = await fetch(`${apiBase}/health`);
+    const live = (await response.json()).live ?? {};
+    host.dataset.state = live.connected ? 'online' : live.enabled ? 'waiting' : 'offline';
+    host.querySelector('[data-live-text]').textContent = live.connected
+      ? `LIVE @${live.username ?? '?'} · tersambung`
+      : live.enabled
+        ? `Menunggu LIVE @${live.username ?? '?'}`
+        : 'Simulasi konsol';
+    host.title = live.connected ? 'Connector TikTok LIVE tersambung' : (live.reason ?? '');
+  } catch {
+    host.dataset.state = 'offline';
+    host.querySelector('[data-live-text]').textContent = 'Simulasi konsol (health offline)';
   }
 }
 
@@ -374,7 +407,10 @@ document.addEventListener('visibilitychange', () => {
 
 setupControls();
 applyKeyword(keyword, { goToScene: 'boot' });
-if (brand.liveQueue) void refreshGiftQueue();
+if (brand.liveQueue) {
+  void refreshGiftQueue();
+  void refreshLiveIndicator();
+}
 setInterval(() => {
   void poll();
 }, 350);
@@ -382,6 +418,9 @@ if (brand.liveQueue) {
   setInterval(() => {
     void refreshGiftQueue();
   }, 1500);
+  setInterval(() => {
+    void refreshLiveIndicator();
+  }, 5000);
 }
 setInterval(() => {
   if (!auto) return;
