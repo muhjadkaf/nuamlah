@@ -19,6 +19,13 @@
       <span data-live-text>Simulasi konsol</span>
     </div>
 
+    <div id="bottle-focus" class="bottle-focus" hidden aria-live="polite">
+      <span class="bottle-focus-tag">STIKER BOTOL · DIPERBESAR</span>
+      <strong data-bottle-user>@penonton</strong>
+      <span class="bottle-focus-hint">Foto + username penonton · klik botol / tombol untuk kembali</span>
+      <button type="button" data-bottle-close>Kembali ke adegan</button>
+    </div>
+
     <section id="webgl-fallback" hidden aria-live="polite">
       <h1>PAKET KOIN LOKAL</h1>
       <p>Browser ini tidak mendukung WebGL. Tampilan 3D diganti papan teks agar LIVE tetap bisa dijalankan.</p>
@@ -45,16 +52,20 @@
         <button data-scene="mix">mix</button>
         <button data-scene="analyze">analyze</button>
         <button data-scene="result">result</button>
+        <button data-scene="bottle">zoom botol</button>
       </div>
       <div class="scene-buttons">
         <button data-auto>Auto</button>
         <button data-reset>Reset</button>
+        <button data-bottle-back>Kembali dari zoom</button>
       </div>
       <dl>
         <dt>Status</dt><dd data-status>—</dd>
         <dt>Tema</dt><dd data-theme>—</dd>
         <dt>CTA</dt><dd data-cta>—</dd>
         <dt>Quote</dt><dd data-link>—</dd>
+        <dt>Isi botol</dt><dd data-fill>—</dd>
+        <dt>Label</dt><dd data-label>—</dd>
         <dt>Bus</dt><dd data-offline>—</dd>
         <dt>Kualitas</dt><dd data-quality>—</dd>
       </dl>

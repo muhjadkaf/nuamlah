@@ -17,7 +17,7 @@ const bus = createBus({
   source: brand.source,
 });
 
-const SCENES = ['boot', 'scan', 'mix', 'analyze', 'result'];
+const SCENES = ['boot', 'scan', 'mix', 'analyze', 'result', 'bottle'];
 let eventCursor = 0;
 const eventLog = [];
 
@@ -71,7 +71,7 @@ function setup() {
   SCENES.forEach((scene) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = scene;
+    button.textContent = scene === 'bottle' ? 'bottle · zoom' : scene;
     button.addEventListener('click', () => {
       void bus.sendCommand('scene', { scene }, brand.source);
     });
@@ -142,6 +142,8 @@ function renderState(state) {
   set('cta', state.cta ? `DM ${state.cta}` : '—');
   set('products', state.products ?? 0);
   set('quote', state.quoteUrl ?? '—');
+  set('fill', state.mixFill == null ? '—' : `${state.mixFill}%`);
+  set('label', state.labelUser ? `@${String(state.labelUser).replace(/^@/, '')}` : '—');
   set('updated', state.updatedAt ? new Date(state.updatedAt).toLocaleTimeString('id-ID') : '—');
 }
 
@@ -185,6 +187,11 @@ async function refreshGiftQueue() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ channel, id: item.id }),
         });
+        // Stiker botol mengikuti penerima gift yang baru dilayani.
+        void bus.sendCommand('viewer', {
+          username: item.username,
+          avatar: item.avatar ?? '',
+        }, brand.source);
         await refreshGiftQueue();
       });
       row.append(avatar, info, serve);

@@ -79,6 +79,14 @@ async function check(name, url, verify) {
   if (name === 'theater') {
     if (expectLiveQueue && result.liveIndicator?.hidden) failures.push('theater: indikator LIVE tersembunyi');
     if (!expectLiveQueue && !result.liveIndicator?.hidden) failures.push('theater: indikator LIVE harus disembunyikan');
+    if (!result.bottleButton) failures.push('theater: tombol zoom botol tidak ada');
+    if (result.bottleOverlay?.hidden) failures.push('theater: overlay zoom botol tidak aktif');
+    if (!result.bottleOverlay?.user?.includes('smoke_viewer')) {
+      failures.push('theater: label zoom tidak menampilkan username penonton');
+    }
+  }
+  if (name === 'console' && result.mechanismSteps < 5) {
+    failures.push('console: penjelasan mekanisme kurang lengkap');
   }
   if (name === 'console' && expectLiveQueue) {
     if (result.eventCardHidden) failures.push('console: panel event LIVE tersembunyi');
@@ -92,19 +100,39 @@ async function check(name, url, verify) {
 }
 
 try {
-  await check('theater', pageUrl('/', { controls: '1', quality: 'high', keyword }), async (page) => ({
-    brand: await readBrand(page),
-    canvas: await page.$eval('#stage', (el) => ({ width: el.width, height: el.height })),
-    status: await page.$eval('[data-status]', (el) => el.textContent),
-    theme: await page.$eval('[data-theme]', (el) => el.textContent),
-    webgl: await page.$eval('#stage', (el) => Boolean(el.getContext('webgl2') || el.getContext('webgl'))),
-    quality: await page.$eval('[data-quality]', (el) => el.textContent),
-    liveIndicator: await page.$eval('#live-indicator', (el) => ({
-      hidden: el.hidden,
-      state: el.dataset.state,
-      text: el.textContent.trim(),
-    })),
-  }));
+  const controlPath = brand === 'alkaff' ? '/alkaff/control' : '/control';
+  await check('theater', pageUrl('/', { controls: '1', quality: 'high', keyword }), async (page) => {
+    // Set identitas penonton lalu zoom: label dan overlay harus mengikuti perintah bus.
+    await page.evaluate(async (control) => {
+      const post = (command, payload) => fetch(control, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ channel: 'live', command, payload, source: 'smoke' }),
+      });
+      await post('viewer', { username: 'smoke_viewer', avatar: '' });
+      await post('bottle', {});
+    }, controlPath);
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    return {
+      brand: await readBrand(page),
+      canvas: await page.$eval('#stage', (el) => ({ width: el.width, height: el.height })),
+      status: await page.$eval('[data-status]', (el) => el.textContent),
+      theme: await page.$eval('[data-theme]', (el) => el.textContent),
+      webgl: await page.$eval('#stage', (el) => Boolean(el.getContext('webgl2') || el.getContext('webgl'))),
+      quality: await page.$eval('[data-quality]', (el) => el.textContent),
+      bottleButton: await page.$eval('[data-scene="bottle"]', (el) => Boolean(el)),
+      bottleOverlay: await page.$eval('#bottle-focus', (el) => ({
+        hidden: el.hidden,
+        user: el.querySelector('[data-bottle-user]').textContent.trim(),
+      })),
+      fill: await page.$eval('[data-fill]', (el) => el.textContent),
+      liveIndicator: await page.$eval('#live-indicator', (el) => ({
+        hidden: el.hidden,
+        state: el.dataset.state,
+        text: el.textContent.trim(),
+      })),
+    };
+  });
 
   const queueChannel = `smoke-${Date.now()}`;
   const apiBase = brand === 'alkaff' ? '/alkaff/api' : '/api';
@@ -144,9 +172,12 @@ try {
       eventCardHidden: await page.$eval('#live-events-card', (el) => el.hidden),
       eventRows: await page.$$eval('#live-event-list .event-row', (nodes) => nodes.length),
       eventStats: await page.$eval('#live-event-stats', (el) => el.textContent.trim()),
+      mechanismSteps: await page.$$eval('#mechanism-card li', (nodes) => nodes.length),
+      fillField: await page.$eval('#status-fill', (el) => Boolean(el)),
+      labelField: await page.$eval('#status-label', (el) => Boolean(el)),
     };
     if (liveQueue && before.status === 200 && result.serveButtons) {
-      await page.click('#gift-queue-list button');
+      await page.evaluate(() => document.querySelector('#gift-queue-list button')?.click());
       await new Promise((resolve) => setTimeout(resolve, 1800));
       result.servedApi = await page.evaluate(async ({ channel, api }) => {
         const response = await fetch(`${api}/gift-queue?channel=${encodeURIComponent(channel)}`);

@@ -28,7 +28,8 @@ Viewer: "kopi dingin"
   → teater: babak scan (tiga botol di podium)
 Viewer: "2"
   → state machine: WaitingChoice → Mixing
-  → teater: tetesan bahan → cincin mixer berputar → botol terisi
+  → teater: tetesan bahan → cincin mixer berputar → cairan naik rata + gelembung
+  → stiker botol: foto + @username penonton (bisa di-zoom untuk OBS)
   → quotation dibuat (/api/quote) → babak result
 Teater: "DM KATA KUNCI COFFEE"
   → viewer mengirim DM sendiri → DMCaptured
@@ -87,6 +88,26 @@ sama, atau chat/gift identik dari sumber yang sama dalam jendela 750 ms, diangga
 duplikat dan tidak masuk antrian maupun log. Teater juga menampilkan indikator koneksi
 kecil (hijau = tersambung, emas = menunggu LIVE, abu = simulasi) yang aman untuk OBS.
 
+### Stiker penonton, zoom botol, dan cairan mixing
+
+Stiker botol memakai kanvas 1024×768 yang dipetakan ke plane 0.50×0.375 di bagian depan
+kaca (body dibuat lebih datar supaya stiker tidak melayang di pinggiran lengkung). Foto
+profil dan `@username` penonton ditulis besar dengan font yang otomatis mengecil sampai
+muat, sehingga nama panjang tetap terbaca. Identitas diambil dari komentar yang masuk,
+dari perintah `viewer`, atau dari gift yang dilayani di antrian; foto lewat proxy
+same-origin `/api/avatar?url=...`.
+
+Adegan `bottle` (perintah `bottle`/`zoom`, tombol **Zoom botol**, atau klik langsung pada
+botol) membawa kamera ke jarak ~2.65, menghentikan putaran botol, dan menyembunyikan
+papan lain agar stiker memenuhi layar OBS. Klik botol lagi, tombol **Kembali**, tombol
+`bottleExit`/`zoomOut`, atau `Esc` kembali ke adegan sebelumnya. Status konsol menampilkan
+`Label` dan `Isi botol`.
+
+Saat `mix`, cairan tidak lagi diskalakan sebagai kotak: geometri penuh dipotong bidang
+datar (`localClippingEnabled`) sehingga permukaannya tetap rata saat volume naik dari
+35% ke 100%. Ada permukaan meniskus, gelembung yang naik, dan tetesan bahan dari nozzle;
+progressnya ikut dipublish ke konsol lewat field `mixFill`.
+
 Pagar penting:
 
 - Ini **bukan API TikTok resmi** dan bukan dukungan TikTok. Protokol bisa berubah kapan saja.
@@ -102,7 +123,7 @@ Pagar penting:
 | Path | Fungsi |
 |---|---|
 | `/` | Theater 3D untuk OBS / Live Studio |
-| `/console.html` | Konsol sutradara: chat, `1/2/3`, paket koin, variant, antrian saweran, pindah adegan, status |
+| `/console.html` | Konsol sutradara: chat, `1/2/3`, paket koin, variant, antrian saweran, zoom botol, status & cara kerja |
 | `/quote/<id>` | Halaman quotation publik (link dikirim manual oleh viewer/host) |
 | `/api/health` | Health check layanan (LOKAL; termasuk status connector) |
 | `/api/recommendations?keyword=...` | Rekomendasi dari katalog LOKAL |

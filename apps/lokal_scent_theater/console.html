@@ -50,6 +50,8 @@
           <button data-action="reset">Reset</button>
           <button data-action="clearChat">Hapus chat</button>
           <button data-action="split">Split / Full</button>
+          <button data-action="bottle">Zoom botol</button>
+          <button data-action="bottleExit">Kembali dari zoom</button>
         </div>
         <label>Variant quotation
           <select id="variant-select">
@@ -85,6 +87,8 @@
           <dt>CTA</dt><dd id="status-cta">—</dd>
           <dt>Produk</dt><dd id="status-products">—</dd>
           <dt>Quote</dt><dd id="status-quote">—</dd>
+          <dt>Isi botol</dt><dd id="status-fill">—</dd>
+          <dt>Label</dt><dd id="status-label">—</dd>
           <dt>Update</dt><dd id="status-updated">—</dd>
         </dl>
         <label>Channel bersama
@@ -95,6 +99,18 @@
           <input id="theater-url" readonly />
           <button id="open-theater">Buka theater</button>
         </div>
+      </section>
+
+      <section class="card" id="mechanism-card">
+        <h2>6 · Cara kerja LIVE (untuk host & penonton)</h2>
+        <ol class="mechanism-list">
+          <li><strong>Komentar / keyword</strong> → matcher memilih 3 kandidat parfum; foto + <code>@username</code> langsung menempel di stiker botol.</li>
+          <li><strong>Pilih <code>1</code>, <code>2</code>, atau <code>3</code></strong> → botol dipilih, cincin mixer berputar, tetesan bahan jatuh ke leher botol.</li>
+          <li><strong>Mixing</strong> → cairan naik perlahan di dalam kaca; permukaan tetap rata dan gelembung menunjukkan botol benar-benar terisi. Progressnya terlihat di “Isi botol”.</li>
+          <li><strong>Zoom botol</strong> → klik botol di teater, tombol “Zoom botol”, atau perintah <code>bottle</code>. Botol berhenti berputar, stiker membesar, lalu <code>bottleExit</code> / Esc kembali.</li>
+          <li><strong>Quotation</strong> → panel harga muncul; viewer membuka DM sendiri. Tidak ada auto-DM dan koin bukan pembayaran.</li>
+        </ol>
+        <p class="muted">Gift dari connector mengisi antrian. “Layani” mengganti stiker botol ke foto + username penerima gift, lalu tampilan bisa di-zoom untuk OBS.</p>
       </section>
     </main>
 

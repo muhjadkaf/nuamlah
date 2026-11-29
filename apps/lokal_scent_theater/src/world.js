@@ -39,6 +39,8 @@ const CAMERA_GOALS = {
   analyze: { position: [2.4, 1.75, 4.6], target: [0.3, 1.4, 0], fov: 37 },
   result:  { position: [0.9, 1.7, 5.9], target: [0.5, 1.4, 0], fov: 38 },
   premium: { position: [0.2, 1.65, 4.9], target: [0.2, 1.45, 0], fov: 36 },
+  // Adegan khusus OBS: botol menghadap kamera, stiker penonton memenuhi layar.
+  bottle:  { position: [0, 1.52, 2.65], target: [0, 1.27, 0], fov: 30 },
 };
 
 function makeTexture(width, height, draw) {
@@ -63,7 +65,7 @@ function roundRect(ctx, x, y, width, height, radius) {
   ctx.closePath();
 }
 
-function drawAvatar(ctx, entry, x, y, radius, label = '?') {
+function drawAvatar(ctx, entry, x, y, radius, label = '?', ringWidth = null) {
   ctx.save();
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -83,43 +85,87 @@ function drawAvatar(ctx, entry, x, y, radius, label = '?') {
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.strokeStyle = '#b89054';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = ringWidth ?? Math.max(2, radius * 0.045);
   ctx.stroke();
 }
 
-function drawLabel(ctx, w, h, product, variant, visual = DEFAULT_VISUAL) {
+/** Kecilkan font sampai benar-benar muat; username panjang tidak boleh terpotong. */
+function drawFitted(ctx, text, x, y, maxWidth, size, weight = 700, minSize = 20) {
+  const value = String(text ?? '');
+  let fontSize = size;
+  while (fontSize > minSize) {
+    ctx.font = `${weight} ${fontSize}px ${FONT}`;
+    if (ctx.measureText(value).width <= maxWidth) break;
+    fontSize -= 2;
+  }
+  ctx.fillText(value, x, y, maxWidth);
+}
+
+function drawLabel(ctx, w, h, product, variant, visual = DEFAULT_VISUAL, viewer = {}, avatarFor = () => null) {
   ctx.clearRect(0, 0, w, h);
   const gradient = ctx.createLinearGradient(0, 0, w, h);
-  gradient.addColorStop(0, '#f4efe3');
-  gradient.addColorStop(1, '#ded4bd');
+  gradient.addColorStop(0, '#fbf7ec');
+  gradient.addColorStop(1, '#ddd2b9');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = '#a4844d';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(12, 12, w - 24, h - 24);
-  ctx.fillStyle = '#6b542e';
-  ctx.font = `700 26px ${FONT}`;
-  ctx.letterSpacing = '5px';
-  ctx.textAlign = 'center';
-  ctx.fillText(visual.wordmark, w / 2, 64);
-  ctx.font = `600 15px ${FONT}`;
-  ctx.letterSpacing = '3px';
-  ctx.fillText(visual.subtitle, w / 2, 92);
-  ctx.strokeStyle = '#a4844d';
+
+  ctx.strokeStyle = '#9d7c42';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(14, 14, w - 28, h - 28);
+  ctx.strokeStyle = '#c5a870';
   ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(70, 112); ctx.lineTo(w - 70, 112); ctx.stroke();
-  ctx.fillStyle = '#1d2328';
-  ctx.font = `800 ${product.name.length > 18 ? 34 : 42}px ${FONT}`;
+  ctx.strokeRect(30, 30, w - 60, h - 60);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#5f4a27';
+  ctx.font = `800 ${Math.round(w * 0.062)}px ${FONT}`;
+  ctx.letterSpacing = '10px';
+  ctx.fillText(visual.wordmark, w / 2, h * 0.11);
+  ctx.font = `600 ${Math.round(w * 0.026)}px ${FONT}`;
+  ctx.letterSpacing = '6px';
+  ctx.fillText(visual.subtitle, w / 2, h * 0.16);
   ctx.letterSpacing = '0px';
-  const words = product.name.toUpperCase().split(' ');
-  const lines = words.length > 2 ? [words.slice(0, 2).join(' '), words.slice(2).join(' ')] : [words.join(' ')];
-  lines.forEach((line, index) => ctx.fillText(line, w / 2, 172 + index * 42));
+  ctx.strokeStyle = '#a4844d';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.09, h * 0.2); ctx.lineTo(w * 0.91, h * 0.2); ctx.stroke();
+
+  const username = `@${String(viewer.username ?? 'penonton').replace(/^@/, '')}`;
+  const rightX = w * 0.35;
+  const rightWidth = w * 0.58;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#8a7046';
+  ctx.font = `700 ${Math.round(w * 0.024)}px ${FONT}`;
+  ctx.fillText('DIBUAT UNTUK', rightX, h * 0.35);
+  ctx.fillStyle = '#142026';
+  drawFitted(ctx, username, rightX, h * 0.45, rightWidth, Math.round(w * 0.062), 800, 26);
+  drawAvatar(ctx, avatarFor(viewer.avatar), w * 0.19, h * 0.49, w * 0.125, username, 9);
+
+  ctx.fillStyle = '#8a7046';
+  ctx.font = `700 ${Math.round(w * 0.024)}px ${FONT}`;
+  ctx.fillText('AROMA PILIHAN', rightX, h * 0.56);
+  ctx.fillStyle = '#1d2328';
+  drawFitted(ctx, (product?.name ?? 'LOKAL').toUpperCase(), rightX, h * 0.65, rightWidth, Math.round(w * 0.045), 800, 24);
   ctx.fillStyle = '#6b542e';
-  ctx.font = `500 19px ${FONT}`;
-  ctx.fillText(Object.values(product.notes ?? {}).flat().slice(0, 3).join(' · '), w / 2, h - 58);
-  ctx.font = `700 18px ${FONT}`;
-  ctx.fillText(variant ?? product.variants?.[0] ?? 'EDP', w / 2, h - 28);
+  ctx.font = `600 ${Math.round(w * 0.024)}px ${FONT}`;
+  drawFitted(
+    ctx,
+    `${variant ?? product?.variants?.[0] ?? 'EDP'} · ${product?.family ?? 'Parfum'}`,
+    rightX, h * 0.72, rightWidth, Math.round(w * 0.024), 600, 18,
+  );
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#5f4a27';
+  ctx.font = `500 ${Math.round(w * 0.021)}px ${FONT}`;
+  drawFitted(
+    ctx,
+    Object.values(product?.notes ?? {}).flat().slice(0, 4).join(' · '),
+    w / 2, h * 0.87, w - 120, Math.round(w * 0.021), 500, 15,
+  );
+  ctx.fillStyle = '#947746';
+  ctx.font = `700 ${Math.round(w * 0.018)}px ${FONT}`;
+  ctx.fillText('SIMULASI LIVE · HARGA & TRANSAKSI VIA DM', w / 2, h * 0.94);
 }
 
 function drawPlaque(ctx, w, h, subtitle, visual = DEFAULT_VISUAL) {
@@ -318,7 +364,14 @@ function drawQuote(ctx, w, h, quote, visual = DEFAULT_VISUAL) {
   ctx.fillText('Harga contoh · wajib diverifikasi sebelum transaksi', 44, h - 32);
 }
 
-export function createWorld(canvas, { transparent = false, quality = 'medium', brand = null, apiBase = '/api', onGiftServe = null } = {}) {
+export function createWorld(canvas, {
+  transparent = false,
+  quality = 'medium',
+  brand = null,
+  apiBase = '/api',
+  onGiftServe = null,
+  onBottleZoom = null,
+} = {}) {
   const visual = visualFromBrand(brand);
   const qualityName = QUALITY_PRESETS[quality] ? quality : 'medium';
   const preset = QUALITY_PRESETS[qualityName];
@@ -332,6 +385,8 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = preset.shadows;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  // Cairan dipotong bidang datar agar permukaannya tetap rata saat volumenya naik.
+  renderer.localClippingEnabled = true;
   if (!transparent) {
     renderer.setClearColor(0x070c10, 1);
   } else {
@@ -480,22 +535,40 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
       color: 0x9fd7e2, roughness: 0.16, metalness: 0.18,
       envMapIntensity: 1.2, transparent: true, opacity: 0.72,
     });
-  const body = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.95, 0.34, 5, 0.075), glassMaterial);
+  // Radius kecil menyisakan-area datar yang cukup lebar untuk stiker 0.50.
+  const body = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.95, 0.34, 5, 0.045), glassMaterial);
   body.castShadow = true;
   hero.add(body);
+
+  const liquidClip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+  const LIQUID_BOTTOM = -0.38;
+  const LIQUID_HEIGHT = 0.68;
   const liquidMaterial = preset.transmission
     ? new THREE.MeshPhysicalMaterial({
       color: 0x14566a, transmission: 0.35, roughness: 0.14, metalness: 0.05,
       transparent: true, opacity: 0.92, envMapIntensity: 1.1,
+      clippingPlanes: [liquidClip],
     })
     : new THREE.MeshStandardMaterial({
       color: 0x14566a, roughness: 0.22, metalness: 0.08,
       transparent: true, opacity: 0.94, envMapIntensity: 1,
+      clippingPlanes: [liquidClip],
     });
-  const liquid = new THREE.Mesh(new RoundedBoxGeometry(0.54, 0.68, 0.26, 4, 0.06), liquidMaterial);
-  liquid.scale.y = 0.35;
-  liquid.position.y = -0.38 + 0.34 * 0.35;
+  // Geometri penuh dipotong bidang datar; hanya ketinggian bidang yang berubah.
+  const liquid = new THREE.Mesh(new RoundedBoxGeometry(0.54, LIQUID_HEIGHT, 0.26, 4, 0.05), liquidMaterial);
+  liquid.position.y = LIQUID_BOTTOM + LIQUID_HEIGHT / 2;
   hero.add(liquid);
+  const liquidSurface = new THREE.Mesh(
+    new RoundedBoxGeometry(0.535, 0.012, 0.255, 3, 0.005),
+    new THREE.MeshStandardMaterial({
+      color: 0x2f93a5, roughness: 0.08, metalness: 0.12,
+      emissive: new THREE.Color(0x14566a), emissiveIntensity: 0.18,
+      transparent: true, opacity: 0.95,
+    }),
+  );
+  liquidSurface.visible = false;
+  hero.add(liquidSurface);
+
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.115, 0.17, 32), glassMaterial);
   neck.position.y = 0.56;
   hero.add(neck);
@@ -515,14 +588,14 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
     groove.position.y = 0.71 + index * 0.04;
     hero.add(groove);
   }
-  const labelArt = makeTexture(512, 384, (ctx, w, h) => {
+  const labelArt = makeTexture(1024, 768, (ctx, w, h) => {
     ctx.fillStyle = '#eee7d7'; ctx.fillRect(0, 0, w, h);
   });
   const label = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.45, 0.34),
-    new THREE.MeshStandardMaterial({ map: labelArt.texture, roughness: 0.85, metalness: 0 }),
+    new THREE.PlaneGeometry(0.5, 0.375),
+    new THREE.MeshStandardMaterial({ map: labelArt.texture, roughness: 0.82, metalness: 0 }),
   );
-  label.position.set(0, -0.02, 0.176);
+  label.position.set(0, -0.02, 0.175);
   hero.add(label);
 
   // Tiga kandidat botol untuk babak scan.
@@ -542,6 +615,8 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
     mini.scale.setScalar(0.62);
     mini.add(new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.95, 0.34, 4, 0.07), glassMaterial.clone()));
     const miniLiquid = new THREE.Mesh(new RoundedBoxGeometry(0.54, 0.5, 0.26, 4, 0.05), liquidMaterial.clone());
+    // Botol mini punya posisi sendiri; jangan memakai bidang potong botol hero.
+    miniLiquid.material.clippingPlanes = [];
     miniLiquid.position.y = -0.2;
     mini.add(miniLiquid);
     const miniCap = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.2, 24), cap.material);
@@ -590,6 +665,23 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
     phase: Math.random(),
   }));
   const dummy = new THREE.Object3D();
+
+  // Gelembung halus menunjukkan cairan benar-benar bergerak saat mixing.
+  const bubbleCount = qualityName === 'low' ? 8 : qualityName === 'medium' ? 14 : 22;
+  const bubbleMaterial = new THREE.MeshBasicMaterial({
+    color: 0xa9edf5, transparent: true, opacity: 0.5, depthWrite: false,
+  });
+  const bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(0.012, 8, 6), bubbleMaterial, bubbleCount);
+  bubbles.visible = false;
+  bubbles.frustumCulled = false;
+  hero.add(bubbles);
+  const bubbleState = Array.from({ length: bubbleCount }, () => ({
+    x: (Math.random() - 0.5) * 0.42,
+    z: (Math.random() - 0.5) * 0.18,
+    speed: 0.16 + Math.random() * 0.32,
+    phase: Math.random(),
+    size: 0.45 + Math.random() * 0.9,
+  }));
 
   // Partikel aroma.
   const particleCount = preset.particles;
@@ -729,6 +821,8 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
   let chatLines = [];
   let giftQueueRows = [];
   let serveFeedback = null;
+  let viewerIdentity = { username: 'penonton', avatar: '' };
+  let previousScene = null;
   const avatarCache = new Map();
 
   function getAvatar(url) {
@@ -743,11 +837,13 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
         entry.ready = true;
         redrawMonitor();
         redrawGiftQueue();
+        redrawLabel();
       };
       entry.image.onerror = () => {
         entry.failed = true;
         redrawMonitor();
         redrawGiftQueue();
+        redrawLabel();
       };
       avatarCache.set(src, entry);
       entry.image.src = src;
@@ -781,16 +877,34 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
   function redrawLabel() {
     if (!currentProduct) return;
     labelArt.ctx.clearRect(0, 0, labelArt.canvas.width, labelArt.canvas.height);
-    drawLabel(labelArt.ctx, labelArt.canvas.width, labelArt.canvas.height, currentProduct, currentProduct.variant, visual);
+    drawLabel(
+      labelArt.ctx, labelArt.canvas.width, labelArt.canvas.height,
+      currentProduct, currentProduct.variant, visual, viewerIdentity, getAvatar,
+    );
     labelArt.texture.needsUpdate = true;
+  }
+
+  /** Identitas penonton yang tampil besar di stiker botol (foto + @username). */
+  function setViewer({ username = 'penonton', avatar = '' } = {}) {
+    viewerIdentity = {
+      username: String(username ?? 'penonton').replace(/^@/, ''),
+      avatar: String(avatar ?? ''),
+    };
+    if (viewerIdentity.avatar) getAvatar(viewerIdentity.avatar);
+    redrawLabel();
   }
 
   function setProduct(product, variant, candidates = []) {
     currentProduct = { ...product, variant: variant ?? product.variants?.[0] ?? 'EDP' };
+    const liquidColor = new THREE.Color(product.liquid ?? '#14566a');
+    const accentColor = new THREE.Color(product.accent ?? '#8adfec');
     glassMaterial.color.set(product.color ?? '#9fd7e2');
-    liquidMaterial.color.set(product.liquid ?? '#14566a');
-    particleMaterial.color.set(product.accent ?? '#8adfec');
-    drops.material.color.set(product.accent ?? '#f1d39a');
+    liquidMaterial.color.copy(liquidColor);
+    liquidSurface.material.color.copy(liquidColor.clone().lerp(new THREE.Color(0xffffff), 0.3));
+    liquidSurface.material.emissive.copy(liquidColor);
+    bubbleMaterial.color.copy(accentColor.clone().lerp(new THREE.Color(0xffffff), 0.35));
+    particleMaterial.color.copy(accentColor);
+    drops.material.color.copy(accentColor);
     mixProgress = 0.35;
     targetFill = 0.35;
     redrawLabel();
@@ -803,19 +917,25 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
   }
 
   function setScene(name, payload = {}) {
-    sceneName = CAMERA_GOALS[name] ? name : 'boot';
+    const nextScene = CAMERA_GOALS[name] ? name : 'boot';
+    const leavingZoom = sceneName === 'bottle' && nextScene !== 'bottle';
+    if (nextScene === 'bottle' && sceneName !== 'bottle') previousScene = sceneName;
+    sceneName = nextScene;
     sceneTime = 0;
     const cameraGoal = CAMERA_GOALS[sceneName];
     goal.position.set(...cameraGoal.position);
     goal.target.set(...cameraGoal.target);
     goal.fov = cameraGoal.fov;
+    // Stiker hanya terbaca kalau botol berhenti berputar dan menghadap kamera.
+    if (sceneName === 'bottle') hero.rotation.y = 0;
     candidates.visible = sceneName === 'scan';
     mixer.visible = sceneName === 'mix' || sceneName === 'premium';
     quotePanel.visible = sceneName === 'result' || sceneName === 'premium';
     coinBoard.visible = sceneName === 'boot' || sceneName === 'scan';
-    queueBoard.visible = !['result', 'premium'].includes(sceneName);
+    queueBoard.visible = !['result', 'premium', 'bottle'].includes(sceneName);
     monitor.visible = ['scan', 'analyze', 'result', 'premium'].includes(sceneName);
     if (sceneName === 'mix' || sceneName === 'premium') targetFill = 1;
+    if (leavingZoom) previousScene = null;
     if (payload.product && !currentProduct) setProduct(payload.product, payload.variant);
     if (payload.theme) {
       const subtitle = payload.theme.theme ?? payload.theme.family ?? `ATELIER AROMA · ${visual.wordmark}`;
@@ -824,6 +944,14 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
       drawPlaque(plaqueArt.ctx, plaqueArt.canvas.width, plaqueArt.canvas.height, plaqueSubtitle, visual);
       plaqueArt.texture.needsUpdate = true;
     }
+  }
+
+  /** Kembali dari zoom ke adegan sebelum botol diperbesar. */
+  function exitBottleZoom() {
+    if (sceneName !== 'bottle') return sceneName;
+    const back = previousScene && CAMERA_GOALS[previousScene] ? previousScene : 'result';
+    setScene(back);
+    return back;
   }
 
   function showChat({ username = 'viewer', comment = '', avatar = '' } = {}) {
@@ -891,16 +1019,32 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
     camera.fov += (goal.fov - camera.fov) * ease;
     camera.updateProjectionMatrix();
 
-    const spin = sceneName === 'mix' ? 0.55 : sceneName === 'premium' ? 0.4 : 0.2;
-    hero.rotation.y += dt * spin;
+    const spin = sceneName === 'bottle' ? 0 : sceneName === 'mix' ? 0.55 : sceneName === 'premium' ? 0.4 : 0.2;
+    if (spin) hero.rotation.y += dt * spin;
     hero.position.y = 1.06 + Math.sin(sceneTime * 1.1) * 0.012;
     mixerRing.rotation.z += dt * 1.1;
     mixerRing.position.y = 2.35 + Math.sin(sceneTime * 2.2) * 0.05;
     ring.material.color.setHSL(0.1, 0.65, 0.55 + Math.sin(sceneTime * 1.4) * 0.08);
 
-    mixProgress += (targetFill - mixProgress) * (1 - Math.exp(-1.4 * dt));
-    liquid.scale.y = mixProgress;
-    liquid.position.y = -0.38 + 0.34 * mixProgress;
+    // Cairan naik perlahan: bidang potong menentukan permukaan, bukan skala botol.
+    mixProgress += (targetFill - mixProgress) * (1 - Math.exp(-1.05 * dt));
+    const topLocal = LIQUID_BOTTOM + LIQUID_HEIGHT * mixProgress;
+    liquidClip.constant = hero.position.y + topLocal;
+    liquidSurface.position.y = topLocal - 0.004;
+    liquidSurface.visible = mixProgress > 0.02;
+    const filling = targetFill > mixProgress + 0.02;
+    bubbles.visible = filling && (mixer.visible || sceneName === 'bottle') && mixProgress > 0.08;
+    if (bubbles.visible) {
+      bubbleState.forEach((bubble, index) => {
+        const travel = (sceneTime * bubble.speed + bubble.phase) % 1;
+        const span = Math.max(0.04, topLocal - LIQUID_BOTTOM - 0.08);
+        dummy.position.set(bubble.x, LIQUID_BOTTOM + 0.04 + travel * span, bubble.z);
+        dummy.scale.setScalar(bubble.size * (0.75 + Math.sin(travel * Math.PI) * 0.35));
+        dummy.updateMatrix();
+        bubbles.setMatrixAt(index, dummy.matrix);
+      });
+      bubbles.instanceMatrix.needsUpdate = true;
+    }
     candidateMeshes.forEach(({ mini }, index) => {
       mini.rotation.y += dt * (0.3 + index * 0.08);
     });
@@ -941,17 +1085,25 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
       }
     }
   }
-  // Klik pada baris papan antrian 3D menandai gift sebagai "Layani".
+  // Klik botol untuk zoom; klik papan antrian 3D untuk menandai gift "Layani".
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  function handleQueueClick(event) {
-    if (typeof onGiftServe !== 'function' || !queueBoard.visible || !giftQueueRows.length) return;
+  function handleStageClick(event) {
     const rect = canvas.getBoundingClientRect();
     pointer.set(
       ((event.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1,
       -((event.clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1,
     );
     raycaster.setFromCamera(pointer, camera);
+    if (sceneName === 'bottle') {
+      if (typeof onBottleZoom === 'function') onBottleZoom(true);
+      return;
+    }
+    if (typeof onBottleZoom === 'function' && raycaster.intersectObjects([label, body], false).length) {
+      onBottleZoom(false);
+      return;
+    }
+    if (typeof onGiftServe !== 'function' || !queueBoard.visible || !giftQueueRows.length) return;
     const hit = raycaster.intersectObject(queueFace, false)[0];
     if (!hit?.uv) return;
     const y = (1 - hit.uv.y) * queueArt.canvas.height;
@@ -959,7 +1111,7 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
     const item = giftQueueRows[index];
     if (item) void onGiftServe(item.id);
   }
-  canvas.addEventListener('click', handleQueueClick);
+  canvas.addEventListener('click', handleStageClick);
 
   renderer.setAnimationLoop(render);
   resize();
@@ -970,12 +1122,14 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
   return {
     setProduct,
     setScene,
+    setViewer,
     showChat,
     clearChat,
     setQuote,
     setGift,
     setGiftQueue,
     flashServed,
+    exitBottleZoom,
     resize,
     getStats() {
       return {
@@ -984,11 +1138,14 @@ export function createWorld(canvas, { transparent = false, quality = 'medium', b
         fps: Math.round(measuredFps),
         particles: particleCount,
         drops: dropCount,
+        bubbles: bubbleCount,
+        fill: Math.round(mixProgress * 100),
+        viewer: viewerIdentity.username,
       };
     },
     get scene() { return sceneName; },
     dispose() {
-      canvas.removeEventListener('click', handleQueueClick);
+      canvas.removeEventListener('click', handleStageClick);
       renderer.setAnimationLoop(null);
       renderer.dispose();
     },

@@ -34,13 +34,24 @@ const canvas = document.querySelector('#stage');
 const quality = resolveQuality(params.get('quality') || 'auto', navigator);
 const webglOk = detectWebGL();
 const world = webglOk
-  ? createWorld(canvas, { transparent, quality, brand, apiBase, onGiftServe: serveGift })
+  ? createWorld(canvas, {
+    transparent,
+    quality,
+    brand,
+    apiBase,
+    onGiftServe: serveGift,
+    // Klik botol / layar saat zoom mengirim perintah balik ke bus bersama.
+    onBottleZoom: (exit) => {
+      void bus.sendCommand(exit ? 'bottleExit' : 'bottle', {}, brand.theaterSource);
+    },
+  })
   : {
     // Fallback: alur teks tetap jalan walau browser tidak mendukung WebGL.
     scene: 'boot',
-    setProduct() {}, setScene(name) { this.scene = name; }, showChat() {},
+    setProduct() {}, setScene(name) { this.scene = name; }, setViewer() {}, showChat() {},
     clearChat() {}, setQuote() {}, setGift() {}, setGiftQueue() {}, flashServed() {}, resize() {},
-    getStats() { return { quality, webgl: false }; },
+    exitBottleZoom() { return this.scene; },
+    getStats() { return { quality, webgl: false, fill: 0, viewer: '—' }; },
   };
 if (!webglOk) {
   document.body.classList.add('no-webgl');
@@ -94,6 +105,8 @@ const status = {
   products: 0,
   quoteUrl: null,
   giftQueue: 0,
+  mixFill: 35,
+  labelUser: 'penonton',
   auto,
   channel,
   quality,
@@ -102,10 +115,19 @@ const status = {
 };
 
 function publish() {
+  const stats = world.getStats?.() ?? {};
   status.scene = world.scene;
+  status.mixFill = stats.fill ?? 0;
+  status.labelUser = stats.viewer ?? 'penonton';
   status.auto = auto;
   status.channel = channel;
   status.brand = brand.id;
+  const focus = document.querySelector('#bottle-focus');
+  if (focus) {
+    focus.hidden = !(webglOk && status.scene === 'bottle');
+    const user = focus.querySelector('[data-bottle-user]');
+    if (user) user.textContent = `@${String(status.labelUser ?? 'penonton').replace(/^@/, '')}`;
+  }
   void bus.publishState(status);
   renderControls();
 }
@@ -204,6 +226,8 @@ async function handleCommand(command) {
     case 'chat': {
       const username = payload.username || 'viewer_demo';
       const comment = payload.comment || '';
+      // Stiker botol selalu memakai identitas penonton yang sedang berbicara.
+      world.setViewer?.({ username, avatar: payload.avatar ?? '' });
       world.showChat({ username, comment, avatar: payload.avatar ?? '' });
       const result = submitChat(store, { userId: username, comment, products, themes });
       if (result.kind === 'match') {
@@ -243,6 +267,31 @@ async function handleCommand(command) {
       status.status = payload.scene ?? 'boot';
       publish();
       break;
+    case 'viewer': {
+      world.setViewer?.({
+        username: payload.username ?? status.labelUser ?? 'penonton',
+        avatar: payload.avatar ?? '',
+      });
+      status.status = 'label-ready';
+      publish();
+      break;
+    }
+    case 'bottle':
+    case 'zoom': {
+      auto = false;
+      world.setScene('bottle', currentThemePayload());
+      status.status = 'bottle';
+      publish();
+      break;
+    }
+    case 'bottleExit':
+    case 'zoomOut': {
+      auto = false;
+      const back = world.exitBottleZoom?.() ?? 'result';
+      status.status = back;
+      publish();
+      break;
+    }
     case 'play':
       stopMixTimer();
       auto = true;
@@ -314,7 +363,9 @@ async function refreshGiftQueue() {
 }
 
 async function serveGift(id) {
-  const username = giftQueueCache.find((item) => item.id === Number(id))?.username ?? '';
+  const item = giftQueueCache.find((entry) => entry.id === Number(id));
+  const username = item?.username ?? '';
+  if (item) world.setViewer?.({ username, avatar: item.avatar ?? '' });
   try {
     const response = await fetch(`${apiBase}/gift-queue/serve`, {
       method: 'POST',
@@ -374,6 +425,10 @@ function renderControls() {
   panel.querySelector('[data-link]').textContent = status.quoteUrl ?? '—';
   panel.querySelector('[data-offline]').textContent = bus.offline ? 'Api offline — mode lokal' : 'Bus terhubung';
   panel.querySelector('[data-quality]').textContent = `${quality}${webglOk ? '' : ' · tanpa WebGL'}`;
+  const fill = panel.querySelector('[data-fill]');
+  if (fill) fill.textContent = `${status.mixFill ?? 0}%`;
+  const label = panel.querySelector('[data-label]');
+  if (label) label.textContent = `@${String(status.labelUser ?? 'penonton').replace(/^@/, '')}`;
 }
 
 function setupControls() {
@@ -398,7 +453,19 @@ function setupControls() {
   panel.querySelector('[data-reset]').addEventListener('click', () => {
     void bus.sendCommand('reset', {}, brand.theaterSource);
   });
+  panel.querySelector('[data-bottle-back]')?.addEventListener('click', () => {
+    void bus.sendCommand('bottleExit', {}, brand.theaterSource);
+  });
 }
+
+document.querySelector('#bottle-focus [data-bottle-close]')?.addEventListener('click', () => {
+  void bus.sendCommand('bottleExit', {}, brand.theaterSource);
+});
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && world.scene === 'bottle') {
+    void bus.sendCommand('bottleExit', {}, brand.theaterSource);
+  }
+});
 
 window.addEventListener('resize', () => world.resize());
 document.addEventListener('visibilitychange', () => {
