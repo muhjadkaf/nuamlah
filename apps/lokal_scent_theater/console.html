@@ -52,6 +52,8 @@
           <button data-action="split">Split / Full</button>
           <button data-action="bottle">Zoom botol</button>
           <button data-action="bottleExit">Kembali dari zoom</button>
+          <button data-action="cameraZoomIn">Perbesar +</button>
+          <button data-action="cameraZoomOut">Perkecil −</button>
         </div>
         <label>Variant quotation
           <select id="variant-select">
@@ -61,6 +63,14 @@
           </select>
         </label>
         <button id="variant-send">Terapkan variant</button>
+        <h3>Pilih bentuk botol (1–100)</h3>
+        <div class="chips">
+          <input id="bottle-number" type="number" min="1" max="100" value="12" aria-label="Nomor botol" />
+          <button id="bottle-preview">Preview botol</button>
+          <button id="bottle-fill">Isi botol</button>
+          <button data-action="bottleExit">Kembali dari zoom</button>
+        </div>
+        <p class="muted">Nomor <code>1–50</code> = desain di rak kosong; <code>51–100</code> = kostum custom. Koin 1 dengan nomor menampilkan botol yang dipilih penonton.</p>
       </section>
 
       <section class="card" id="gift-queue-card">
@@ -88,7 +98,10 @@
           <dt>Produk</dt><dd id="status-products">—</dd>
           <dt>Quote</dt><dd id="status-quote">—</dd>
           <dt>Isi botol</dt><dd id="status-fill">—</dd>
+          <dt>Bentuk botol</dt><dd id="status-shape">—</dd>
           <dt>Label</dt><dd id="status-label">—</dd>
+          <dt>Tata letak</dt><dd id="status-layout">—</dd>
+          <dt>Zoom</dt><dd id="status-zoom">—</dd>
           <dt>Update</dt><dd id="status-updated">—</dd>
         </dl>
         <label>Channel bersama
@@ -108,6 +121,10 @@
           <li><strong>Pilih <code>1</code>, <code>2</code>, atau <code>3</code></strong> → botol dipilih, cincin mixer berputar, tetesan bahan jatuh ke leher botol.</li>
           <li><strong>Mixing</strong> → cairan naik perlahan di dalam kaca; permukaan tetap rata dan gelembung menunjukkan botol benar-benar terisi. Progressnya terlihat di “Isi botol”.</li>
           <li><strong>Zoom botol</strong> → klik botol di teater, tombol “Zoom botol”, atau perintah <code>bottle</code>. Botol berhenti berputar, stiker membesar, lalu <code>bottleExit</code> / Esc kembali.</li>
+          <li><strong>Rak botol 1–50</strong> → nomor yang dikirim penonton menyorot desain di rak kosong; klik botol di rak juga bisa memilih.</li>
+          <li><strong>Semua botol</strong> → perintah <code>racks</code> / tombol “semua botol” merapikan dua rak dalam satu frame; scroll mouse, <code>+</code>/<code>−</code>, atau tombol Perbesar/Perkecil mengatur zoom. Klik salah satu botol langsung zoom ke stiker penonton.</li>
+          <li><strong>Koin 1 + nomor 1–100</strong> → botol desain itu langsung tampil besar (zoom) untuk OBS; stiker tetap memakai foto + username penonton.</li>
+          <li><strong>Botol terisi</strong> → setelah mixing selesai atau gift dilayani, botol beranimasi pindah dari rak kosong ke rak terisi.</li>
           <li><strong>Quotation</strong> → panel harga muncul; viewer membuka DM sendiri. Tidak ada auto-DM dan koin bukan pembayaran.</li>
         </ol>
         <p class="muted">Gift dari connector mengisi antrian. “Layani” mengganti stiker botol ke foto + username penerima gift, lalu tampilan bisa di-zoom untuk OBS.</p>

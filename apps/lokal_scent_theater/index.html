@@ -22,6 +22,7 @@
     <div id="bottle-focus" class="bottle-focus" hidden aria-live="polite">
       <span class="bottle-focus-tag">STIKER BOTOL · DIPERBESAR</span>
       <strong data-bottle-user>@penonton</strong>
+      <span class="bottle-focus-shape" data-bottle-shape>DESAIN #01/100</span>
       <span class="bottle-focus-hint">Foto + username penonton · klik botol / tombol untuk kembali</span>
       <button type="button" data-bottle-close>Kembali ke adegan</button>
     </div>
@@ -36,6 +37,7 @@
         <li><strong>10 koin</strong> — 100 tipe botol kostum, logo + nama custom</li>
         <li><strong>20 koin</strong> — konsultasi &amp; aroma khusus dari katalog + pengetahuan robot</li>
       </ol>
+      <p>Kirim angka <code>1–50</code> untuk memilih botol kosong di rak, atau <code>1–100</code> (1 koin) untuk preview desain botol. Botol pesanan pindah ke rak terisi dengan animasi.</p>
       <p class="muted">Simulasi LIVE, bukan pembayaran. Harga dan transaksi dikonfirmasi lewat DM yang dimulai viewer.</p>
     </section>
 
@@ -53,12 +55,19 @@
         <button data-scene="analyze">analyze</button>
         <button data-scene="result">result</button>
         <button data-scene="bottle">zoom botol</button>
+        <button data-scene="racks">semua botol</button>
       </div>
       <div class="scene-buttons">
         <button data-auto>Auto</button>
         <button data-reset>Reset</button>
         <button data-bottle-back>Kembali dari zoom</button>
+        <button data-action="cameraZoomIn">Perbesar +</button>
+        <button data-action="cameraZoomOut">Perkecil −</button>
       </div>
+      <form id="control-shape-form">
+        <input type="number" id="control-shape" min="1" max="100" value="1" placeholder="Nomor botol 1–100" />
+        <button type="submit">Preview</button>
+      </form>
       <dl>
         <dt>Status</dt><dd data-status>—</dd>
         <dt>Tema</dt><dd data-theme>—</dd>
@@ -66,6 +75,9 @@
         <dt>Quote</dt><dd data-link>—</dd>
         <dt>Isi botol</dt><dd data-fill>—</dd>
         <dt>Label</dt><dd data-label>—</dd>
+        <dt>Bentuk botol</dt><dd data-shape>—</dd>
+        <dt>Tata letak</dt><dd data-layout>—</dd>
+        <dt>Zoom</dt><dd data-zoom>—</dd>
         <dt>Bus</dt><dd data-offline>—</dd>
         <dt>Kualitas</dt><dd data-quality>—</dd>
       </dl>

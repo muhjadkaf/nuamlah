@@ -8,7 +8,8 @@ import { getBrand, resolveBrandId } from './brand.js';
 import { createBus } from './bus.js';
 import { findCoinTier } from './coin-tiers.js';
 import { matchProducts } from './matcher.js';
-import { completeMix, createStore, setVariant, submitChat } from './session.js';
+import { completeMix, createStore, getSession, setVariant, submitChat } from './session.js';
+import { normalizeShapeNumber, parseBottleNumber } from './bottle-shapes.js';
 import { resolveQuality } from './quality.js';
 import { detectWebGL } from './webgl.js';
 import { createWorld } from './world.js';
@@ -26,6 +27,10 @@ let keyword = params.get('keyword') || brand.defaultKeyword;
 const showControls = params.get('controls') === '1';
 const transparent = params.get('transparent') === '1';
 const mode = params.get('mode') === 'split' ? 'split' : 'full';
+const orientationParam = params.get('orientation');
+const orientation = orientationParam === 'vertical' || orientationParam === 'horizontal'
+  ? orientationParam
+  : 'auto';
 
 document.body.classList.toggle('split', mode === 'split');
 document.title = `${brand.wordmark} Scent Theater — TikTok LIVE`;
@@ -40,9 +45,20 @@ const world = webglOk
     brand,
     apiBase,
     onGiftServe: serveGift,
+    orientation,
     // Klik botol / layar saat zoom mengirim perintah balik ke bus bersama.
     onBottleZoom: (exit) => {
       void bus.sendCommand(exit ? 'bottleExit' : 'bottle', {}, brand.theaterSource);
+    },
+    // Klik botol di rak → pilih desain lewat bus yang sama dengan konsol.
+    // Dari adegan "semua botol", langsung zoom ke botol pilihan untuk OBS.
+    onShapeSelect: (number) => {
+      const overview = world.scene === 'racks';
+      void bus.sendCommand(
+        overview ? 'previewBottle' : 'shape',
+        { number, username: status.labelUser, zoom: overview },
+        brand.theaterSource,
+      );
     },
   })
   : {
@@ -51,7 +67,15 @@ const world = webglOk
     setProduct() {}, setScene(name) { this.scene = name; }, setViewer() {}, showChat() {},
     clearChat() {}, setQuote() {}, setGift() {}, setGiftQueue() {}, flashServed() {}, resize() {},
     exitBottleZoom() { return this.scene; },
-    getStats() { return { quality, webgl: false, fill: 0, viewer: '—' }; },
+    selectBottleShape(value) { return { number: normalizeShapeNumber(value) }; },
+    addFilledBottle() { return false; },
+    zoomCamera() { return 1; },
+    getStats() {
+      return {
+        quality, webgl: false, fill: 0, shape: 1, viewer: '—',
+        layout: orientation === 'vertical' ? 'vertical' : 'horizontal', zoom: 1,
+      };
+    },
   };
 if (!webglOk) {
   document.body.classList.add('no-webgl');
@@ -107,6 +131,9 @@ const status = {
   giftQueue: 0,
   mixFill: 35,
   labelUser: 'penonton',
+  bottleShape: 1,
+  layout: orientation === 'vertical' ? 'vertical' : 'horizontal',
+  cameraZoom: 1,
   auto,
   channel,
   quality,
@@ -119,6 +146,9 @@ function publish() {
   status.scene = world.scene;
   status.mixFill = stats.fill ?? 0;
   status.labelUser = stats.viewer ?? 'penonton';
+  status.bottleShape = stats.shape ?? status.bottleShape ?? 1;
+  status.layout = stats.layout ?? status.layout;
+  status.cameraZoom = stats.zoom ?? status.cameraZoom ?? 1;
   status.auto = auto;
   status.channel = channel;
   status.brand = brand.id;
@@ -127,6 +157,8 @@ function publish() {
     focus.hidden = !(webglOk && status.scene === 'bottle');
     const user = focus.querySelector('[data-bottle-user]');
     if (user) user.textContent = `@${String(status.labelUser ?? 'penonton').replace(/^@/, '')}`;
+    const shape = focus.querySelector('[data-bottle-shape]');
+    if (shape) shape.textContent = `DESAIN #${String(status.bottleShape ?? 1).padStart(2, '0')}/100`;
   }
   void bus.publishState(status);
   renderControls();
@@ -214,10 +246,34 @@ function startMix({ product, variant, userId, cta }) {
       url: quote?.url,
     });
     world.setScene('result', { ...currentThemePayload(), product: done.product });
+    // Pesanan selesai: satu botol pindah dari rak kosong ke rak terisi.
+    world.addFilledBottle?.({
+      username: userId,
+      number: status.bottleShape,
+      color: done.product.liquid,
+    });
     status.status = 'quote-ready';
     status.quoteUrl = quote?.url ?? null;
     publish();
   }, 6200);
+}
+
+/** Pilih/preview bentuk botol 1–100; zoom otomatis dipakai untuk gift 1 koin. */
+function previewBottle(value, { username, avatar, zoom = false, fill = false } = {}) {
+  const shape = world.selectBottleShape?.(value, { username, avatar, zoom }) ?? {
+    number: normalizeShapeNumber(value),
+  };
+  status.bottleShape = shape.number;
+  status.status = zoom ? 'bottle' : 'bottle-shape';
+  if (fill) {
+    world.addFilledBottle?.({
+      username: username ?? status.labelUser,
+      number: shape.number,
+      avatar: avatar ?? '',
+    });
+  }
+  publish();
+  return shape;
 }
 
 async function handleCommand(command) {
@@ -229,6 +285,19 @@ async function handleCommand(command) {
       // Stiker botol selalu memakai identitas penonton yang sedang berbicara.
       world.setViewer?.({ username, avatar: payload.avatar ?? '' });
       world.showChat({ username, comment, avatar: payload.avatar ?? '' });
+
+      // Angka 1–100 = nomor bentuk botol, kecuali 1/2/3 sedang dipakai sebagai
+      // pilihan kandidat di sesi CHOICE (alur lama tetap utuh).
+      const shapeNumber = parseBottleNumber(comment);
+      const session = getSession(store, username);
+      const validChoice = session?.state === 'choice'
+        && shapeNumber >= 1 && shapeNumber <= 3
+        && shapeNumber <= (session.candidates?.length ?? 0);
+      if (shapeNumber && !validChoice) {
+        previewBottle(shapeNumber, { username, avatar: payload.avatar ?? '' });
+        break;
+      }
+
       const result = submitChat(store, { userId: username, comment, products, themes });
       if (result.kind === 'match') {
         auto = false;
@@ -292,6 +361,35 @@ async function handleCommand(command) {
       publish();
       break;
     }
+    case 'racks': {
+      auto = false;
+      stopMixTimer();
+      world.setScene('racks', currentThemePayload());
+      status.status = 'racks';
+      publish();
+      break;
+    }
+    case 'cameraZoomIn':
+    case 'cameraZoomOut': {
+      auto = false;
+      const factor = command.command === 'cameraZoomIn' ? 0.82 : 1.22;
+      world.zoomCamera?.(factor);
+      status.status = command.command === 'cameraZoomIn' ? 'zoom-in' : 'zoom-out';
+      publish();
+      break;
+    }
+    case 'shape':
+    case 'previewBottle':
+    case 'fillBottle': {
+      auto = false;
+      previewBottle(payload.number ?? payload.shape ?? payload.value ?? 1, {
+        username: payload.username ?? status.labelUser,
+        avatar: payload.avatar ?? '',
+        zoom: command.command !== 'shape' || Boolean(payload.zoom),
+        fill: command.command === 'fillBottle' || Boolean(payload.fill),
+      });
+      break;
+    }
     case 'play':
       stopMixTimer();
       auto = true;
@@ -325,6 +423,14 @@ async function handleCommand(command) {
       const tierInfo = findCoinTier(tier);
       world.setGift(tier);
       status.status = tierInfo ? `koin-${tierInfo.coins}` : `gift-${tier}`;
+      // 1 koin + nomor = preview botol 1–100, langsung zoom untuk OBS.
+      if (tierInfo?.coins === 1 && payload.number != null) {
+        previewBottle(payload.number, {
+          username: payload.username ?? status.labelUser,
+          avatar: payload.avatar ?? '',
+          zoom: true,
+        });
+      }
       if (brand.liveQueue) void refreshGiftQueue();
       publish();
       break;
@@ -332,6 +438,10 @@ async function handleCommand(command) {
     case 'serveGift':
       if (brand.liveQueue) {
         world.flashServed?.(payload.id, true, payload.username);
+        world.addFilledBottle?.({
+          username: payload.username ?? status.labelUser,
+          number: payload.number ?? status.bottleShape,
+        });
         void refreshGiftQueue();
       }
       break;
@@ -365,7 +475,14 @@ async function refreshGiftQueue() {
 async function serveGift(id) {
   const item = giftQueueCache.find((entry) => entry.id === Number(id));
   const username = item?.username ?? '';
-  if (item) world.setViewer?.({ username, avatar: item.avatar ?? '' });
+  if (item) {
+    world.setViewer?.({ username, avatar: item.avatar ?? '' });
+    world.addFilledBottle?.({
+      username,
+      number: item.number ?? status.bottleShape,
+      avatar: item.avatar ?? '',
+    });
+  }
   try {
     const response = await fetch(`${apiBase}/gift-queue/serve`, {
       method: 'POST',
@@ -429,6 +546,12 @@ function renderControls() {
   if (fill) fill.textContent = `${status.mixFill ?? 0}%`;
   const label = panel.querySelector('[data-label]');
   if (label) label.textContent = `@${String(status.labelUser ?? 'penonton').replace(/^@/, '')}`;
+  const shape = panel.querySelector('[data-shape]');
+  if (shape) shape.textContent = `#${String(status.bottleShape ?? 1).padStart(2, '0')}`;
+  const layout = panel.querySelector('[data-layout]');
+  if (layout) layout.textContent = status.layout === 'vertical' ? 'vertikal · 9:16' : 'horizontal';
+  const zoom = panel.querySelector('[data-zoom]');
+  if (zoom) zoom.textContent = `${Number(status.cameraZoom ?? 1).toFixed(2)}×`;
 }
 
 function setupControls() {
@@ -456,14 +579,33 @@ function setupControls() {
   panel.querySelector('[data-bottle-back]')?.addEventListener('click', () => {
     void bus.sendCommand('bottleExit', {}, brand.theaterSource);
   });
+  panel.querySelector('#control-shape-form')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const number = Number(event.currentTarget.querySelector('input').value);
+    void bus.sendCommand('previewBottle', {
+      number,
+      username: status.labelUser,
+      zoom: true,
+    }, brand.theaterSource);
+  });
 }
 
 document.querySelector('#bottle-focus [data-bottle-close]')?.addEventListener('click', () => {
   void bus.sendCommand('bottleExit', {}, brand.theaterSource);
 });
 window.addEventListener('keydown', (event) => {
+  const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName);
   if (event.key === 'Escape' && world.scene === 'bottle') {
     void bus.sendCommand('bottleExit', {}, brand.theaterSource);
+    return;
+  }
+  if (typing || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === '+' || event.key === '=') {
+    void bus.sendCommand('cameraZoomIn', {}, brand.theaterSource);
+  } else if (event.key === '-' || event.key === '_') {
+    void bus.sendCommand('cameraZoomOut', {}, brand.theaterSource);
+  } else if (event.key.toLowerCase() === 'r') {
+    void bus.sendCommand('racks', {}, brand.theaterSource);
   }
 });
 

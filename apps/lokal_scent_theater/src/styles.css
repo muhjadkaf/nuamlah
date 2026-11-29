@@ -201,6 +201,7 @@ body.split #camera-zone { display: flex; }
 .bottle-focus[hidden] { display: none; }
 .bottle-focus-tag { color: var(--gold); font-size: 10px; letter-spacing: 0.22em; }
 .bottle-focus strong { color: #f2f5f4; font-size: 18px; }
+.bottle-focus-shape { color: var(--mint); font-size: 12px; letter-spacing: 0.12em; font-weight: 700; }
 .bottle-focus-hint { color: var(--muted); font-size: 11px; }
 .bottle-focus button { margin-top: 6px; padding: 6px 12px; font-size: 11px; }
 
@@ -312,6 +313,7 @@ body.console-page {
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .chips button { font-size: 12px; padding: 7px 11px; }
+.chips input[type='number'] { width: 86px; }
 
 .scene-grid {
   display: grid;

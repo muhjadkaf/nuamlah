@@ -58,9 +58,9 @@ async function readBrand(page) {
 }
 
 const failures = [];
-async function check(name, url, verify) {
+async function check(name, url, verify, viewport = { width: 1600, height: 900 }) {
   const page = await browser.newPage();
-  await page.setViewport({ width: 1600, height: 900 });
+  await page.setViewport(viewport);
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
   page.on('console', (message) => {
@@ -84,9 +84,23 @@ async function check(name, url, verify) {
     if (!result.bottleOverlay?.user?.includes('smoke_viewer')) {
       failures.push('theater: label zoom tidak menampilkan username penonton');
     }
+    if (result.shape !== '#12') failures.push(`theater: bentuk botol ${result.shape} ≠ #12`);
+    if (!result.bottleOverlayShape?.includes('12')) {
+      failures.push('theater: overlay zoom tidak menampilkan nomor desain 12');
+    }
+    if (!result.racksButton) failures.push('theater: tombol semua botol tidak ada');
+    if (!result.layout?.includes('vertikal')) failures.push(`theater: layout ${result.layout} ≠ vertikal`);
+    if (!result.sceneAfter?.includes('racks')) failures.push('theater: adegan racks tidak aktif');
+    if (!(Number.parseFloat(result.cameraZoom) > 1)) failures.push('theater: zoom out tidak berubah');
   }
-  if (name === 'console' && result.mechanismSteps < 5) {
+  if (name === 'console' && result.mechanismSteps < 8) {
     failures.push('console: penjelasan mekanisme kurang lengkap');
+  }
+  if (name === 'console' && (!result.shapeField || !result.bottlePreview || !result.bottleFill)) {
+    failures.push('console: kontrol nomor botol tidak lengkap');
+  }
+  if (name === 'console' && (!result.layoutField || !result.zoomField)) {
+    failures.push('console: status tata letak/zoom tidak ada');
   }
   if (name === 'console' && expectLiveQueue) {
     if (result.eventCardHidden) failures.push('console: panel event LIVE tersembunyi');
@@ -101,7 +115,9 @@ async function check(name, url, verify) {
 
 try {
   const controlPath = brand === 'alkaff' ? '/alkaff/control' : '/control';
-  await check('theater', pageUrl('/', { controls: '1', quality: 'high', keyword }), async (page) => {
+  await check('theater', pageUrl('/', {
+    controls: '1', quality: 'high', keyword, orientation: 'vertical',
+  }), async (page) => {
     // Set identitas penonton lalu zoom: label dan overlay harus mengikuti perintah bus.
     await page.evaluate(async (control) => {
       const post = (command, payload) => fetch(control, {
@@ -110,10 +126,11 @@ try {
         body: JSON.stringify({ channel: 'live', command, payload, source: 'smoke' }),
       });
       await post('viewer', { username: 'smoke_viewer', avatar: '' });
+      await post('shape', { number: 12, username: 'smoke_viewer' });
       await post('bottle', {});
     }, controlPath);
     await new Promise((resolve) => setTimeout(resolve, 1500));
-    return {
+    const before = {
       brand: await readBrand(page),
       canvas: await page.$eval('#stage', (el) => ({ width: el.width, height: el.height })),
       status: await page.$eval('[data-status]', (el) => el.textContent),
@@ -126,13 +143,33 @@ try {
         user: el.querySelector('[data-bottle-user]').textContent.trim(),
       })),
       fill: await page.$eval('[data-fill]', (el) => el.textContent),
+      shape: await page.$eval('[data-shape]', (el) => el.textContent.trim()),
+      bottleOverlayShape: await page.$eval('#bottle-focus [data-bottle-shape]', (el) => el.textContent.trim()),
       liveIndicator: await page.$eval('#live-indicator', (el) => ({
         hidden: el.hidden,
         state: el.dataset.state,
         text: el.textContent.trim(),
       })),
     };
-  });
+    // Layout vertikal + adegan semua botol + zoom dolly harus aktif di viewport HP.
+    await page.evaluate(async (control) => {
+      const post = (command, payload) => fetch(control, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ channel: 'live', command, payload, source: 'smoke' }),
+      });
+      await post('scene', { scene: 'racks' });
+      await post('cameraZoomOut', {});
+    }, controlPath);
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    return {
+      ...before,
+      layout: await page.$eval('[data-layout]', (el) => el.textContent.trim()),
+      sceneAfter: await page.$eval('[data-status]', (el) => el.textContent.trim()),
+      cameraZoom: await page.$eval('[data-zoom]', (el) => el.textContent.trim()),
+      racksButton: await page.$eval('[data-scene="racks"]', (el) => Boolean(el)),
+    };
+  }, { width: 390, height: 844 });
 
   const queueChannel = `smoke-${Date.now()}`;
   const apiBase = brand === 'alkaff' ? '/alkaff/api' : '/api';
@@ -174,7 +211,13 @@ try {
       eventStats: await page.$eval('#live-event-stats', (el) => el.textContent.trim()),
       mechanismSteps: await page.$$eval('#mechanism-card li', (nodes) => nodes.length),
       fillField: await page.$eval('#status-fill', (el) => Boolean(el)),
+      shapeField: await page.$eval('#status-shape', (el) => Boolean(el)),
+      bottleNumber: await page.$eval('#bottle-number', (el) => Number(el.value)),
+      bottlePreview: await page.$eval('#bottle-preview', (el) => Boolean(el)),
+      bottleFill: await page.$eval('#bottle-fill', (el) => Boolean(el)),
       labelField: await page.$eval('#status-label', (el) => Boolean(el)),
+      layoutField: await page.$eval('#status-layout', (el) => Boolean(el)),
+      zoomField: await page.$eval('#status-zoom', (el) => Boolean(el)),
     };
     if (liveQueue && before.status === 200 && result.serveButtons) {
       await page.evaluate(() => document.querySelector('#gift-queue-list button')?.click());

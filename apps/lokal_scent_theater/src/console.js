@@ -17,12 +17,15 @@ const bus = createBus({
   source: brand.source,
 });
 
-const SCENES = ['boot', 'scan', 'mix', 'analyze', 'result', 'bottle'];
+const SCENES = ['boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks'];
 let eventCursor = 0;
 const eventLog = [];
 
 function theaterUrl() {
-  const query = new URLSearchParams({ brand: brand.id, channel });
+  // Default mengikuti LIVE TikTok di HP (9:16). Buka manual dengan
+  // orientation=horizontal bila OBS memakai scene landscape.
+  const orientation = params.get('orientation') ?? 'vertical';
+  const query = new URLSearchParams({ brand: brand.id, channel, orientation });
   return `${location.origin}/?${query.toString()}`;
 }
 
@@ -71,7 +74,7 @@ function setup() {
   SCENES.forEach((scene) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = scene === 'bottle' ? 'bottle · zoom' : scene;
+    button.textContent = scene === 'bottle' ? 'bottle · zoom' : scene === 'racks' ? 'racks · semua botol' : scene;
     button.addEventListener('click', () => {
       void bus.sendCommand('scene', { scene }, brand.source);
     });
@@ -91,8 +94,10 @@ function setup() {
     button.addEventListener('click', async () => {
       const username = document.querySelector('#chat-user').value.trim() || 'viewer_demo';
       const tier = button.dataset.gift;
+      // 1 koin boleh membawa nomor botol 1–100 dari kolom pilih bentuk.
+      const number = tier === '1' ? Number(document.querySelector('#bottle-number').value) || null : null;
       // Dua jalur: efek teater lewat bus + antrean simulasi di papan gift.
-      void bus.sendCommand('gift', { tier, username }, brand.source);
+      void bus.sendCommand('gift', { tier, username, ...(number ? { number } : {}) }, brand.source);
       if (!brand.liveQueue || !/^\d+$/.test(tier)) return; // Alkaff: efek bus saja, tanpa antrian TikTok
       try {
         await fetch(`${apiBase}/gift-queue`, {
@@ -121,6 +126,14 @@ function setup() {
     }, brand.source);
   });
 
+  const sendBottle = (command, zoom) => {
+    const username = document.querySelector('#chat-user').value.trim() || 'viewer_demo';
+    const number = Number(document.querySelector('#bottle-number').value) || 1;
+    void bus.sendCommand(command, { number, username, zoom }, brand.source);
+  };
+  document.querySelector('#bottle-preview').addEventListener('click', () => sendBottle('previewBottle', true));
+  document.querySelector('#bottle-fill').addEventListener('click', () => sendBottle('fillBottle', false));
+
   document.querySelector('#channel-apply').addEventListener('click', () => {
     const next = document.querySelector('#channel-input').value.trim() || 'live';
     const query = new URLSearchParams({ brand: brand.id, channel: next });
@@ -143,7 +156,10 @@ function renderState(state) {
   set('products', state.products ?? 0);
   set('quote', state.quoteUrl ?? '—');
   set('fill', state.mixFill == null ? '—' : `${state.mixFill}%`);
+  set('shape', state.bottleShape == null ? '—' : `#${String(state.bottleShape).padStart(2, '0')}/100`);
   set('label', state.labelUser ? `@${String(state.labelUser).replace(/^@/, '')}` : '—');
+  set('layout', state.layout === 'vertical' ? 'vertikal · 9:16' : state.layout === 'horizontal' ? 'horizontal' : '—');
+  set('zoom', state.cameraZoom == null ? '—' : `${Number(state.cameraZoom).toFixed(2)}×`);
   set('updated', state.updatedAt ? new Date(state.updatedAt).toLocaleTimeString('id-ID') : '—');
 }
 

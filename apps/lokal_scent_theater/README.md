@@ -44,7 +44,7 @@ Papan fisik di sisi kiri teater tampil pada adegan `boot`/`scan`. Isinya:
 
 | Koin | Yang dijelaskan di papan | Efek di teater |
 |---:|---|---|
-| 1 | 1 botol parfum spray · merk `@username` | sparkle, kembali ke `boot` |
+| 1 | 1 botol parfum spray · merk `@username` | sparkle, kembali ke `boot`; jika ada `number` → preview botol 1–100 dengan zoom |
 | 2 | Foto `@username` jadi logo di dalam botol | sparkle, adegan `scan` |
 | 5 | Dilayani pilih bentuk botol · puluhan varian | adegan `scan` untuk memilih |
 | 10 | 100 tipe botol kostum · logo + nama custom | `premium reveal` |
@@ -103,10 +103,49 @@ papan lain agar stiker memenuhi layar OBS. Klik botol lagi, tombol **Kembali**, 
 `bottleExit`/`zoomOut`, atau `Esc` kembali ke adegan sebelumnya. Status konsol menampilkan
 `Label` dan `Isi botol`.
 
+Adegan `racks` (perintah `racks`, tombol **semua botol**, atau tombol `R`) menyembunyikan
+hero/papan lain dan menampilkan kedua rak penuh dalam satu frame. Di HP vertikal rak
+ditumpuk di tengah dan diskalai 0.78; di desktop tetap kiri/kanan. Mouse wheel,
+tombol **Perbesar/Perkecil**, atau `+`/`−` melakukan dolly halus (`cameraZoomIn` /
+`cameraZoomOut`) tanpa mengganti adegan. Klik botol di rak saat `racks` langsung memilih
+nomor itu dan zoom ke stiker penonton.
+
 Saat `mix`, cairan tidak lagi diskalakan sebagai kotak: geometri penuh dipotong bidang
 datar (`localClippingEnabled`) sehingga permukaannya tetap rata saat volume naik dari
 35% ke 100%. Ada permukaan meniskus, gelembung yang naik, dan tetesan bahan dari nozzle;
 progressnya ikut dipublish ke konsol lewat field `mixFill`.
+
+Botol hero kini berdiri di atas kaki berujung cincin kuningan dengan bayangan kontak di
+permukaan podium (`y≈1.065`), jadi bawahnya tidak tampak tajam terpotong. Geometri botol
+dibuat prosedural dari 10 keluarga bentuk × 10 varian (modul `src/bottle-shapes.js`),
+bukan 100 aset GLTF.
+
+### Rak botol kosong / terisi dan nomor 1–100
+
+Dua rak tampil di latar teater (disembunyikan hanya saat zoom `bottle`):
+
+- **Rak kosong — 50 botol bernomor 1–50.** Setiap botol bisa diklik atau dipilih lewat
+  komentar angka. Nomor yang dipilih berdenyut dan langsung mengganti bentuk botol hero
+  beserta label `@username` penonton.
+- **Rak terisi — botol pesanan.** Saat mixing selesai atau gift di antrian dilayani, satu
+  botol beranimasi terangkat dari rak kosong, berputar, lalu mendarat di rak terisi dan
+  namanya ditulis di papan rak. Animasi memakai posisi dan skala rak yang aktif, jadi
+  tetap pas saat layout vertikal.
+
+Model pipa industri besar sudah dihapus; satu mikroskop kecil saja yang tersisa sebagai
+prop. Adegan `racks` menumpuk kedua rak untuk frame 9:16 dan menyediakan zoom dolly agar
+nomor pada botol tetap terbaca.
+
+Precedence angka sengaja dijaga: `1`/`2`/`3` tetap memilih kandidat parfum **hanya jika**
+sesi viewer berada di `CHOICE` dan kandidatnya tersedia. Di luar konteks itu, angka
+`1–100` dibaca sebagai nomor desain botol. Koin `1` juga boleh membawa payload
+`number` (lewat `/control` atau tombol **Preview botol** di konsol) untuk langsung
+menampilkan botol itu dalam adegan zoom `bottle`. Konsol menampilkan nomor aktif di field
+**Bentuk botol**, dan overlay zoom menampilkan `DESAIN #NN/100`.
+
+Perintah bus baru: `shape`, `previewBottle`, `fillBottle` (payload `number`, `username`,
+`avatar`, `zoom`, `fill`). Semua tetap simulasi: bukan pembayaran, bukan API resmi,
+bukan auto-DM.
 
 Pagar penting:
 
@@ -150,6 +189,7 @@ Halaman quotation tanpa API juga punya fallback `localStorage` lewat `?local=1`.
 | `keyword` | `kopi dingin` (LOKAL) / `kopi` (ALKAFF) | Keyword awal saat halaman dibuka |
 | `controls` | `0` | `1` menampilkan panel kontrol host saat persiapan |
 | `mode` | `full` | `split` menyediakan 40% atas untuk kamera host |
+| `orientation` | `auto` | `vertical` memaksa layout 9:16 (rak ditumpuk) walau jendela OBS landscape; `horizontal` memaksa rak kiri/kanan |
 | `channel` | `live` | Channel bus; harus sama dengan konsol |
 | `transparent` | `0` | `1` membuat background transparan untuk Browser Source OBS |
 | `api` | `/api` | Override URL API untuk pengujian |
@@ -160,8 +200,8 @@ Contoh:
 
 ```text
 https://scent.lokal.or.id/?controls=1&keyword=kopi%20dingin
-https://scent.lokal.or.id/?channel=live&keyword=marbella
-https://scent.lokal.or.id/?mode=split&channel=live
+https://scent.lokal.or.id/?channel=live&keyword=marbella&orientation=vertical
+https://scent.lokal.or.id/?mode=split&channel=live&orientation=vertical
 https://scent.lokal.or.id/console.html?channel=live
 https://alkaf.lokal.or.id/?brand=alkaff&channel=live&keyword=kopi
 https://alkaf.lokal.or.id/console.html?brand=alkaff&channel=live
@@ -205,9 +245,10 @@ aset CC0 dari sumber aslinya: `npm run assets` (butuh Python 3).
 ## Pakai di OBS / TikTok Live Studio
 
 1. Buka theater brand yang dipakai di Chrome/Edge —
-   `https://scent.lokal.or.id/?channel=live&keyword=kopi%20dingin` atau
-   `https://alkaf.lokal.or.id/?brand=alkaff&channel=live&keyword=kopi` —
-   tekan `F11` untuk full-screen, lalu klik sekali halaman bila browser meminta gesture audio.
+   `https://scent.lokal.or.id/?channel=live&keyword=kopi%20dingin&orientation=vertical`
+   atau `https://alkaf.lokal.or.id/?brand=alkaff&channel=live&keyword=kopi&orientation=vertical`
+   untuk TikTok LIVE dari HP — tekan `F11` untuk full-screen, lalu klik sekali halaman
+   bila browser meminta gesture audio.
 2. Di OBS tambahkan **Window Capture** pada jendela browser tersebut. Alternatif:
    **Browser Source** dengan URL yang sama dan `transparent background` bila memakai
    `?transparent=1`.
@@ -227,8 +268,10 @@ ubah keyword untuk kembali ke urutan otomatis.
 ```text
 src/brand.js      konfigurasi dua brand: katalog, bus, prefix quote, label, keyword
 src/world.js      Three.js: podium, botol kaca, cairan, mixer, partikel,
-                  rak botol + mikroskop + pipa dari model CC0, panel teks diegetik,
-                  papan koin + papan antrian gift (avatar,username,tier) interaktif
+                  rak botol prosedural + mikroskop CC0 (tanpa pipa besar),
+                  panel teks diegetik, papan koin + papan antrian gift interaktif,
+                  adegan `racks` + zoom dolly + layout 9:16
+src/bottle-shapes.js  katalog 100 bentuk prosedural + parser nomor 1–100
 src/matcher.js    normalisasi → theme alias → product alias → fuzzy ringan
 src/session.js    state machine per viewer + TTL + variant
 src/bus.js        polling /control atau /alkaff/control; nested vs flat state
