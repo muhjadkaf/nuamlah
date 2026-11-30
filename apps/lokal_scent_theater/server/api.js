@@ -10,7 +10,9 @@
 import { readFileSync } from 'node:fs';
 
 import { getBrand, resolveBrandId } from '../src/brand.js';
-import { EMPTY_SHAPE_COUNT, SHAPE_COUNT } from '../src/bottle-shapes.js';
+import {
+  BOTTLE_MODELS, CAP_TYPES, DYE_PRESETS, EMPTY_SHAPE_COUNT, SHAPE_COUNT,
+} from '../src/bottle-shapes.js';
 import { COIN_TIERS } from '../src/coin-tiers.js';
 import { matchProducts } from '../src/matcher.js';
 import { QUALITY_PRESETS } from '../src/quality.js';
@@ -45,10 +47,20 @@ const CAPABILITY_COMMANDS = Object.freeze([
   'zoom', 'zoomOut', 'racks', 'cameraZoomIn', 'cameraZoomOut',
   'shape', 'previewBottle', 'fillBottle', 'play', 'reset',
   'split', 'clearChat', 'gift', 'serveGift', 'variant', 'engagement',
+  'inject', 'shake', 'dye', 'cap', 'aroma', 'showcase',
 ]);
 const CAPABILITY_SCENES = Object.freeze([
   'boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks',
+  'inject', 'shake',
 ]);
+const CAPABILITY_CAP_TYPES = Object.freeze(
+  Object.entries(CAP_TYPES).map(([id, { label, style, hint }]) => ({ id, label, style, hint })),
+);
+const CAPABILITY_DYE_PRESETS = Object.freeze(
+  DYE_PRESETS.map(({ id, label, hex }) => ({ id, label, hex })),
+);
+// Kontrak kapabilitas memakai 50 model rak; BOTTLE_MODELS adalah sumber katalog.
+const CAPABILITY_BOTTLE_MODEL_COUNT = Math.max(BOTTLE_MODELS.length, EMPTY_SHAPE_COUNT);
 const CAPABILITY_COIN_TIERS = Object.freeze(COIN_TIERS.map(({ coins }) => coins));
 const CAPABILITY_QUALITY = Object.freeze(['auto', ...Object.keys(QUALITY_PRESETS)]);
 const CAPABILITY_ORIENTATIONS = Object.freeze(['auto', 'vertical', 'horizontal']);
@@ -99,10 +111,19 @@ function buildCapabilities(brand) {
       catalog: true,
       batch: true,
       presets: true,
+      injection: true,
+      shaking: true,
+      dyeing: true,
+      aromaBoard: true,
+      capMechanisms: true,
+      bottleModels50: true,
     },
     commands: [...CAPABILITY_COMMANDS],
     scenes: [...CAPABILITY_SCENES],
     coinTiers: [...CAPABILITY_COIN_TIERS],
+    capTypes: CAPABILITY_CAP_TYPES.map((item) => ({ ...item })),
+    dyePresets: CAPABILITY_DYE_PRESETS.map((item) => ({ ...item })),
+    bottleModelCount: CAPABILITY_BOTTLE_MODEL_COUNT,
     shapeCount: SHAPE_COUNT,
     emptyRackCount: EMPTY_SHAPE_COUNT,
     quality: [...CAPABILITY_QUALITY],

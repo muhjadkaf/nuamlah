@@ -139,6 +139,40 @@ function setup() {
   document.querySelector('#bottle-preview').addEventListener('click', () => sendBottle('previewBottle', true));
   document.querySelector('#bottle-fill').addEventListener('click', () => sendBottle('fillBottle', false));
 
+  // Kontrol mekanisme baru: injeksi, kocok, ganti warna/tutup, dan showcase.
+  const bottleNumber = () => Number(document.querySelector('#bottle-number').value) || 1;
+
+  document.querySelector('#inject-button')?.addEventListener('click', () => {
+    void bus.sendCommand('inject', {
+      dye: document.querySelector('#dye-select')?.value ?? 'bening',
+      number: bottleNumber(),
+    }, brand.source);
+  });
+  document.querySelector('#shake-button')?.addEventListener('click', () => {
+    void bus.sendCommand('shake', {
+      dye: document.querySelector('#dye-select')?.value ?? 'bening',
+      number: bottleNumber(),
+    }, brand.source);
+  });
+  document.querySelector('#showcase-button')?.addEventListener('click', () => {
+    void bus.sendCommand('showcase', {
+      dye: document.querySelector('#dye-select')?.value ?? 'bening',
+      number: bottleNumber(),
+    }, brand.source);
+  });
+  document.querySelector('#dye-select')?.addEventListener('change', () => {
+    void bus.sendCommand('dye', {
+      dye: document.querySelector('#dye-select').value,
+      number: bottleNumber(),
+    }, brand.source);
+  });
+  document.querySelector('#cap-select')?.addEventListener('change', () => {
+    void bus.sendCommand('cap', {
+      cap: document.querySelector('#cap-select').value,
+      number: bottleNumber(),
+    }, brand.source);
+  });
+
   document.querySelector('#channel-apply').addEventListener('click', () => {
     const next = document.querySelector('#channel-input').value.trim() || 'live';
     const query = new URLSearchParams({ brand: brand.id, channel: next });
@@ -154,7 +188,8 @@ function setup() {
 
 function renderState(state) {
   const set = (id, value) => {
-    document.querySelector(`#status-${id}`).textContent = value ?? '—';
+    const node = document.querySelector(`#status-${id}`);
+    if (node) node.textContent = value ?? '—';
   };
   set('scene', state.scene);
   set('state', state.status);
@@ -167,6 +202,10 @@ function renderState(state) {
   set('label', state.labelUser ? `@${String(state.labelUser).replace(/^@/, '')}` : '—');
   set('layout', state.layout === 'vertical' ? 'vertikal · 9:16' : state.layout === 'horizontal' ? 'horizontal' : '—');
   set('zoom', state.cameraZoom == null ? '—' : `${Number(state.cameraZoom).toFixed(2)}×`);
+  set('cap', state.cap ?? state.capType ?? state.capLabel ?? '—');
+  set('dye', state.dye ?? state.dyeName ?? '—');
+  set('aroma', state.aroma ?? state.aromaName ?? '—');
+  set('mechanism', state.mechanism ?? state.mechanismLabel ?? state.mechanismName ?? '—');
   set('updated', state.updatedAt ? new Date(state.updatedAt).toLocaleTimeString('id-ID') : '—');
 }
 

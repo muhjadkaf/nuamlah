@@ -325,6 +325,8 @@ body.split #camera-zone { display: flex; }
 
 #controls .muted { color: var(--muted); margin: 0 0 12px; }
 
+#controls label { display: grid; gap: 6px; margin-top: 10px; color: var(--muted); font-size: 11px; }
+
 #control-keyword-form { display: flex; gap: 6px; }
 #control-keyword-form button { flex: 0 0 auto; }
 
@@ -412,6 +414,10 @@ body.console-page {
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .chips button { font-size: 12px; padding: 7px 11px; }
 .chips input[type='number'] { width: 86px; }
+
+.bottle-mechanism { display: grid; gap: 10px; margin-top: 14px; }
+.bottle-mechanism .chips { margin-top: 0; }
+.bottle-mechanism .status-list { margin-bottom: 0; }
 
 .scene-grid {
   display: grid;

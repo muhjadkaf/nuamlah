@@ -77,6 +77,8 @@
         <button data-scene="result">result</button>
         <button data-scene="bottle">zoom botol</button>
         <button data-scene="racks">semua botol</button>
+        <button data-scene="inject">injeksi</button>
+        <button data-scene="shake">kocok</button>
       </div>
       <div class="scene-buttons">
         <button data-auto>Auto</button>
@@ -89,6 +91,20 @@
         <input type="number" id="control-shape" min="1" max="100" value="1" placeholder="Nomor botol 1–100" />
         <button type="submit">Preview</button>
       </form>
+      <label for="control-dye">Pewarna cairan
+        <select id="control-dye">
+          <option value="bening">Bening Kristal</option>
+          <option value="amber">Amber Hangat</option>
+          <option value="rose">Rose Pink</option>
+          <option value="emerald">Emerald Hijau</option>
+          <option value="azure">Azure Biru</option>
+          <option value="violet">Violet Ungu</option>
+          <option value="gold">Emas Cair</option>
+          <option value="kopi">Kopi Tua</option>
+          <option value="smoky">Smoky Grey</option>
+          <option value="pearl">Pearl Glow</option>
+        </select>
+      </label>
       <dl>
         <dt>Status</dt><dd data-status>—</dd>
         <dt>Tema</dt><dd data-theme>—</dd>
@@ -99,6 +115,10 @@
         <dt>Bentuk botol</dt><dd data-shape>—</dd>
         <dt>Tata letak</dt><dd data-layout>—</dd>
         <dt>Zoom</dt><dd data-zoom>—</dd>
+        <dt>Mekanisme</dt><dd data-mechanism>—</dd>
+        <dt>Pewarna</dt><dd data-dye>—</dd>
+        <dt>Aroma</dt><dd data-aroma>—</dd>
+        <dt>Tutup</dt><dd data-cap>—</dd>
         <dt>Bus</dt><dd data-offline>—</dd>
         <dt>Kualitas</dt><dd data-quality>—</dd>
       </dl>

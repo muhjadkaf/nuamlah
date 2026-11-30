@@ -9,7 +9,7 @@ import { createBus } from './bus.js';
 import { findCoinTier } from './coin-tiers.js';
 import { matchProducts } from './matcher.js';
 import { completeMix, createStore, getSession, setVariant, submitChat } from './session.js';
-import { normalizeShapeNumber, parseBottleNumber } from './bottle-shapes.js';
+import { normalizeShapeNumber, parseBottleNumber, resolveDye, shapeForNumber } from './bottle-shapes.js';
 import { resolveQuality } from './quality.js';
 import { detectWebGL } from './webgl.js';
 import { createWorld } from './world.js';
@@ -67,12 +67,29 @@ const world = webglOk
     setProduct() {}, setScene(name) { this.scene = name; }, setViewer() {}, showChat() {},
     clearChat() {}, setQuote() {}, setGift() {}, setGiftQueue() {}, flashServed() {}, resize() {},
     exitBottleZoom() { return this.scene; },
-    selectBottleShape(value) { return { number: normalizeShapeNumber(value) }; },
+    selectBottleShape(value) {
+      const shape = shapeForNumber(value);
+      this._shape = shape.number;
+      return shape;
+    },
     addFilledBottle() { return false; },
+    setDye(value) { return resolveDye(value); },
+    setCap(type) { return { type }; },
+    setAroma(text) { return String(text ?? ''); },
+    inject(payload = {}) {
+      if (payload.dye) this.setDye(payload.dye);
+      this.scene = 'inject';
+      return { ok: true, dye: payload.dye ?? 'bening' };
+    },
+    shake() { this.scene = 'shake'; return { ok: true }; },
+    showcase(payload = {}) { return this.inject(payload); },
     zoomCamera() { return 1; },
     getStats() {
+      const shape = shapeForNumber(this._shape ?? 1);
       return {
-        quality, webgl: false, fill: 0, shape: 1, viewer: '—',
+        quality, webgl: false, fill: 0, shape: shape.number, shapeName: shape.name,
+        cap: shape.capType, capLabel: shape.capLabel, dye: shape.dye, dyeName: shape.dyeName,
+        liquid: shape.liquid, aroma: shape.aroma, bottleModels: 50, viewer: '—',
         layout: orientation === 'vertical' ? 'vertical' : 'horizontal', zoom: 1,
       };
     },
@@ -133,6 +150,13 @@ const status = {
   mixFill: 35,
   labelUser: 'penonton',
   bottleShape: 1,
+  cap: 'screw',
+  capLabel: 'Ulir',
+  dye: 'bening',
+  dyeName: 'Bening Kristal',
+  aroma: 'Fresh Citrus',
+  mechanism: 'ulir · diputar lalu diangkat',
+  bottleModels: 50,
   layout: orientation === 'vertical' ? 'vertical' : 'horizontal',
   cameraZoom: 1,
   auto,
@@ -148,6 +172,15 @@ function publish() {
   status.mixFill = stats.fill ?? 0;
   status.labelUser = stats.viewer ?? 'penonton';
   status.bottleShape = stats.shape ?? status.bottleShape ?? 1;
+  status.cap = stats.cap ?? status.cap;
+  status.capLabel = stats.capLabel ?? status.capLabel;
+  status.dye = stats.dye ?? status.dye;
+  status.dyeName = stats.dyeName ?? status.dyeName;
+  status.aroma = stats.aroma ?? status.aroma;
+  status.mechanism = status.capLabel
+    ? `${status.capLabel} · ${stats.capHint ?? 'diputar lalu diangkat'}`
+    : status.mechanism;
+  status.bottleModels = stats.bottleModels ?? status.bottleModels;
   status.layout = stats.layout ?? status.layout;
   status.cameraZoom = stats.zoom ?? status.cameraZoom ?? 1;
   status.auto = auto;
@@ -403,6 +436,65 @@ async function handleCommand(command) {
       });
       break;
     }
+    case 'dye': {
+      auto = false;
+      // Nomor dipilih dulu: previewBottle mengganti geometri/cairan dasar,
+      // lalu pewarna diterapkan di atas model tersebut.
+      if (payload.number != null) previewBottle(payload.number, { zoom: Boolean(payload.zoom) });
+      const preset = world.setDye?.(payload.dye ?? payload.color ?? payload.value);
+      status.dye = preset?.id ?? status.dye;
+      status.dyeName = preset?.label ?? status.dyeName;
+      status.status = `dye-${status.dye}`;
+      publish();
+      break;
+    }
+    case 'cap': {
+      auto = false;
+      if (payload.number != null) previewBottle(payload.number, { zoom: Boolean(payload.zoom) });
+      const cap = world.setCap?.(payload.cap ?? payload.type ?? payload.value);
+      status.cap = cap?.type ?? status.cap;
+      status.capLabel = cap?.label ?? status.capLabel;
+      status.status = `cap-${status.cap}`;
+      publish();
+      break;
+    }
+    case 'aroma': {
+      auto = false;
+      const aroma = world.setAroma?.(payload.text ?? payload.aroma ?? payload.value ?? '');
+      status.aroma = aroma || status.aroma;
+      status.status = 'aroma-board';
+      publish();
+      break;
+    }
+    case 'inject': {
+      auto = false;
+      stopMixTimer();
+      if (payload.username) {
+        world.setViewer?.({ username: payload.username, avatar: payload.avatar ?? '' });
+      }
+      const result = world.inject?.(payload) ?? { ok: true };
+      status.status = 'injecting';
+      status.dye = result.dye ?? status.dye;
+      publish();
+      break;
+    }
+    case 'shake': {
+      auto = false;
+      const result = world.shake?.(payload) ?? { ok: true };
+      status.status = 'shaking';
+      status.dye = result.dye ?? status.dye;
+      status.aroma = result.aroma ?? status.aroma;
+      publish();
+      break;
+    }
+    case 'showcase': {
+      auto = false;
+      const result = world.showcase?.(payload) ?? { ok: true };
+      status.bottleShape = result.number ?? status.bottleShape;
+      status.status = 'showcase';
+      publish();
+      break;
+    }
     case 'play':
       stopMixTimer();
       auto = true;
@@ -643,6 +735,14 @@ function renderControls() {
   if (layout) layout.textContent = status.layout === 'vertical' ? 'vertikal · 9:16' : 'horizontal';
   const zoom = panel.querySelector('[data-zoom]');
   if (zoom) zoom.textContent = `${Number(status.cameraZoom ?? 1).toFixed(2)}×`;
+  const mechanism = panel.querySelector('[data-mechanism]');
+  if (mechanism) mechanism.textContent = status.mechanism ?? '—';
+  const dye = panel.querySelector('[data-dye]');
+  if (dye) dye.textContent = status.dyeName ?? status.dye ?? '—';
+  const aroma = panel.querySelector('[data-aroma]');
+  if (aroma) aroma.textContent = status.aroma ?? '—';
+  const cap = panel.querySelector('[data-cap]');
+  if (cap) cap.textContent = status.capLabel ?? status.cap ?? '—';
 }
 
 function setupControls() {
@@ -658,8 +758,34 @@ function setupControls() {
   });
   panel.querySelectorAll('[data-scene]').forEach((button) => {
     button.addEventListener('click', () => {
-      void bus.sendCommand('scene', { scene: button.dataset.scene }, brand.theaterSource);
+      const scene = button.dataset.scene;
+      const number = Number(panel.querySelector('#control-shape')?.value) || 1;
+      if (scene === 'inject') {
+        void bus.sendCommand('inject', {
+          dye: panel.querySelector('#control-dye')?.value ?? 'bening',
+          number,
+          username: status.labelUser,
+        }, brand.theaterSource);
+        return;
+      }
+      if (scene === 'shake') {
+        void bus.sendCommand('shake', {
+          dye: panel.querySelector('#control-dye')?.value ?? 'bening',
+          number,
+          username: status.labelUser,
+        }, brand.theaterSource);
+        return;
+      }
+      void bus.sendCommand('scene', { scene }, brand.theaterSource);
     });
+  });
+  panel.querySelector('#control-dye')?.addEventListener('change', (event) => {
+    const number = Number(panel.querySelector('#control-shape')?.value) || 1;
+    void bus.sendCommand('dye', {
+      dye: event.currentTarget.value,
+      number,
+      username: status.labelUser,
+    }, brand.theaterSource);
   });
   panel.querySelector('[data-auto]').addEventListener('click', () => {
     void bus.sendCommand('play', { keyword }, brand.theaterSource);

@@ -74,8 +74,30 @@ Command yang **wajib** diterima bus ALKAFF (selain yang sudah ada):
 ```text
 viewer, bottle, zoom, bottleExit, zoomOut, racks,
 cameraZoomIn, cameraZoomOut, shape, previewBottle, fillBottle,
-serveGift, engagement
+serveGift, engagement, inject, shake, dye, cap, aroma, showcase
 ```
+
+Command mekanisme botol (`inject`, `shake`, `dye`, `cap`, `aroma`, `showcase`)
+dan adegan `inject`/`shake` diterima oleh kedua brand sebagai efek theater.
+Semua tetap simulasi; menerima command tidak mengaktifkan connector,
+`liveQueue`, atau pembayaran untuk ALKAFF.
+
+Payload yang dikenal theater (semua opsional bila memakai botol aktif):
+
+| Command | Payload | Efek |
+|---|---|---|
+| `dye` | `{dye, number?}` | Pilih salah satu `dyePresets`; warna cairan bertransisi. |
+| `cap` | `{cap, number?}` | Ganti salah satu `capTypes`; animasi buka tutup mengikuti `style`. |
+| `aroma` | `{text}` | Tulis kalimat aroma khusus ke papan LED. |
+| `inject` | `{dye?, number?, username?}` | Buka tutup, turunkan jarum, suntik pewarna. |
+| `shake` | `{dye?, number?}` | Kocok botol; `dye` opsional ikut mengubah warna saat diguncang, warna hasil injeksi tidak di-reset. |
+| `showcase` | `{dye?, number?}` | Ganti model, suntik, lalu kocok. |
+
+Katalog `capTypes` berisi delapan mekanisme (`screw`, `crown`, `cork`, `pump`,
+`dropper`, `magnetic`, `ball`, `flip`), `dyePresets` berisi sepuluh warna, dan
+`bottleModelCount=50` memetakan nomor `1–50` ke silhouette unik di rak kosong;
+`51–100` memakai kostum dari model yang sama. Papan LED di meja menampilkan
+nama model, aroma, warna, dan petunjuk membuka tutup.
 
 Command `engagement` hanya diterima supaya perintah yang dikirim tidak sengaja
 tidak ditolak. Penerimaan command ini **tidak** mengaktifkan `liveQueue`,
@@ -170,15 +192,26 @@ Response dinormalisasi:
     "liveConnector": true,
     "catalog": true,
     "batch": true,
-    "presets": true
+    "presets": true,
+    "injection": true,
+    "shaking": true,
+    "dyeing": true,
+    "aromaBoard": true,
+    "capMechanisms": true,
+    "bottleModels50": true
   },
   "commands": ["chat", "keyword", "scene", "viewer", "bottle", "bottleExit",
                "zoom", "zoomOut", "racks", "cameraZoomIn", "cameraZoomOut",
                "shape", "previewBottle", "fillBottle", "play", "reset",
                "split", "clearChat", "gift", "serveGift", "variant",
-               "engagement"],
-  "scenes": ["boot", "scan", "mix", "analyze", "result", "bottle", "racks"],
+               "engagement", "inject", "shake", "dye", "cap", "aroma",
+               "showcase"],
+  "scenes": ["boot", "scan", "mix", "analyze", "result", "bottle", "racks",
+             "inject", "shake"],
   "coinTiers": [1, 2, 5, 10, 20],
+  "capTypes": [{"id": "screw", "label": "Ulir", "style": "spinLift", "hint": "diputar lalu diangkat"}],
+  "dyePresets": [{"id": "bening", "label": "Bening Kristal", "hex": "#a9dbe4"}],
+  "bottleModelCount": 50,
   "shapeCount": 100,
   "emptyRackCount": 50,
   "quality": ["auto", "low", "medium", "high", "ultra"],

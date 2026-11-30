@@ -11,7 +11,16 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 import { COIN_TIERS } from './coin-tiers.js';
 import { QUALITY_PRESETS } from './quality.js';
-import { EMPTY_SHAPE_COUNT, SHAPE_COUNT, normalizeShapeNumber, shapeForNumber } from './bottle-shapes.js';
+import {
+  CAP_TYPES,
+  DYE_PRESETS,
+  EMPTY_SHAPE_COUNT,
+  SHAPE_COUNT,
+  describeBottle,
+  normalizeShapeNumber,
+  resolveDye,
+  shapeForNumber,
+} from './bottle-shapes.js';
 
 const ASSETS = '/assets/polyhaven';
 const FONT = '"Plus Jakarta Sans", Arial, sans-serif';
@@ -40,6 +49,8 @@ const CAMERA_WIDE = {
   boot:    { position: [0, 2.5, 7.6], target: [0, 1.78, 0], fov: 38 },
   scan:    { position: [0, 2.08, 6.1], target: [0, 1.7, 0], fov: 38 },
   mix:     { position: [0.15, 2.3, 4.5], target: [0, 1.95, 0], fov: 36 },
+  inject:  { position: [0.35, 2.62, 3.5], target: [0, 2.05, 0], fov: 35 },
+  shake:   { position: [0, 2.2, 3.9], target: [0, 1.75, 0], fov: 37 },
   analyze: { position: [2.4, 2.18, 4.6], target: [0.3, 1.85, 0], fov: 37 },
   result:  { position: [0.9, 2.13, 5.9], target: [0.5, 1.85, 0], fov: 38 },
   premium: { position: [0.2, 2.08, 4.9], target: [0.2, 1.88, 0], fov: 36 },
@@ -52,6 +63,8 @@ const CAMERA_TALL = {
   boot:    { position: [0, 2.35, 9.2], target: [0, 1.8, 0], fov: 42 },
   scan:    { position: [0, 2.2, 7.6], target: [0, 1.72, 0], fov: 42 },
   mix:     { position: [0.08, 2.45, 5.6], target: [0, 1.98, 0], fov: 40 },
+  inject:  { position: [0.22, 2.78, 4.7], target: [0, 2.08, 0], fov: 41 },
+  shake:   { position: [0, 2.42, 5.3], target: [0, 1.78, 0], fov: 42 },
   analyze: { position: [1.1, 2.3, 5.8], target: [0, 1.86, 0], fov: 40 },
   result:  { position: [0.45, 2.3, 7.2], target: [0.1, 1.86, 0], fov: 42 },
   premium: { position: [0.15, 2.25, 6.2], target: [0, 1.9, 0], fov: 40 },
@@ -82,67 +95,120 @@ function roundRect(ctx, x, y, width, height, radius) {
 }
 
 /**
- * Botol hero memakai penampang datar supaya stiker 0.50×0.375 menempel rata;
- * silhouette tetap berubah lewat lebar, tinggi, dan radius sudut per keluarga.
+ * Profil putaran untuk silhouette bulat. Tiap model punya profil berbeda;
+ * model kotak/prisma/hati ditangani terpisah dengan ekstrusi/box.
  */
-function makeHeroBottleGeometry(shape, inset = 0, heightOverride = null) {
-  const width = Math.max(0.32, shape.width - inset);
-  const height = heightOverride ?? Math.max(0.5, shape.height - inset);
-  const depth = Math.max(0.2, Math.min(0.34, shape.depth - inset));
-  const radiusByFamily = {
-    silinder: width * 0.24,
-    kotak: 0.025,
-    bulat: Math.min(width, height) * 0.48,
-    heksagon: width * 0.12,
-    kerucut: width * 0.08,
-    gelas: width * 0.18,
-    tekan: width * 0.06,
-    leher: width * 0.1,
-    punding: width * 0.3,
-    kapsul: width * 0.42,
-  };
-  const radius = Math.max(0.015, radiusByFamily[shape.family] ?? 0.03);
-  return new RoundedBoxGeometry(width, height, depth, 5, radius);
+function latheProfile(shape, height, inset) {
+  const w = Math.max(0.12, shape.width - inset * 1.3);
+  const h = height;
+  const half = h / 2;
+  const neck = Math.max(0.06, shape.neck - inset * 0.4);
+  const v = (r, y) => new THREE.Vector2(Math.max(0.02, r), y);
+  switch (shape.silhouette) {
+    case 'tapered':
+      return [v(w * 0.42, -half), v(w * 0.52, -half * 0.82), v(w * 0.36, 0), v(w * 0.25, half * 0.7), v(neck, half)];
+    case 'teardrop':
+      return [v(w * 0.16, -half), v(w * 0.48, -half * 0.72), v(w * 0.5, -half * 0.22), v(w * 0.32, half * 0.46), v(neck, half)];
+    case 'oval':
+      return [v(w * 0.18, -half), v(w * 0.44, -half * 0.72), v(w * 0.5, 0), v(w * 0.44, half * 0.7), v(neck, half)];
+    case 'sphere': {
+      const points = [];
+      for (let index = 0; index <= 12; index += 1) {
+        const angle = -Math.PI / 2 + (index / 12) * Math.PI;
+        points.push(v(w * (0.18 + 0.32 * Math.cos(angle)), half * Math.sin(angle)));
+      }
+      points.push(v(neck, half));
+      return points;
+    }
+    case 'crown':
+      return [v(w * 0.4, -half), v(w * 0.5, -half * 0.8), v(w * 0.5, half * 0.32), v(w * 0.58, half * 0.52), v(w * 0.42, half * 0.78), v(neck, half)];
+    case 'fluted': {
+      const points = [];
+      for (let index = 0; index <= 20; index += 1) {
+        const t = index / 20;
+        const y = -half + t * h * 0.82;
+        const rib = 1 + Math.sin(t * Math.PI * (shape.flutes ?? 10)) * 0.055;
+        points.push(v(w * 0.46 * rib, y));
+      }
+      points.push(v(w * 0.34, half * 0.88), v(neck, half));
+      return points;
+    }
+    case 'decanter':
+    case 'amphora':
+      return [v(w * 0.28, -half), v(w * 0.52, -half * 0.64), v(w * 0.46, -half * 0.08), v(w * 0.24, half * 0.46), v(w * 0.2, half * 0.72), v(w * 0.32, half * 0.88), v(neck, half)];
+    case 'gourd':
+      return [v(w * 0.2, -half), v(w * 0.46, -half * 0.68), v(w * 0.5, -half * 0.38), v(w * 0.3, -half * 0.04), v(w * 0.48, half * 0.34), v(w * 0.32, half * 0.72), v(neck, half)];
+    case 'sculptural':
+      return [v(w * 0.24, -half), v(w * 0.46, -half * 0.7), v(w * 0.32, -half * 0.18), v(w * 0.5, half * 0.28), v(w * 0.3, half * 0.72), v(neck, half)];
+    case 'cylindrical':
+    default:
+      return [v(w * 0.42, -half), v(w * 0.5, -half * 0.88), v(w * 0.5, half * 0.66), v(w * 0.44, half * 0.86), v(neck, half)];
+  }
 }
 
-/** Geometri prosedural untuk 10 keluarga bentuk botol (dipakai di rak). */
-function makeBottleGeometry(shape, inset = 0) {
-  const width = Math.max(0.12, shape.width - inset);
-  const height = Math.max(0.16, shape.height - inset);
-  const depth = Math.max(0.1, shape.depth - inset);
-  const radius = Math.max(0.015, shape.radius);
-  switch (shape.family) {
-    case 'silinder':
-      return new THREE.CylinderGeometry(width * 0.47, width * 0.5, height, 32);
-    case 'heksagon':
-      return new THREE.CylinderGeometry(width * 0.48, width * 0.5, height, 6);
-    case 'kerucut':
-      return new THREE.CylinderGeometry(width * 0.3, width * 0.52, height, 32);
-    case 'gelas':
-      return new THREE.CylinderGeometry(width * 0.52, width * 0.42, height, 32);
-    case 'leher':
-      return new THREE.CylinderGeometry(width * 0.36, width * 0.5, height, 24);
-    case 'punding':
-      return new THREE.LatheGeometry([
-        new THREE.Vector2(width * 0.2, -height / 2),
-        new THREE.Vector2(width * 0.46, -height * 0.36),
-        new THREE.Vector2(width * 0.52, 0),
-        new THREE.Vector2(width * 0.44, height * 0.34),
-        new THREE.Vector2(width * 0.28, height / 2),
-      ], 32);
-    case 'bulat': {
-      const geometry = new THREE.SphereGeometry(width / 2, 32, 20);
-      geometry.scale(1, height / width, depth / width);
+function heartGeometry(width, height, depth) {
+  const shape2d = new THREE.Shape();
+  shape2d.moveTo(0, -height * 0.42);
+  shape2d.bezierCurveTo(-width * 0.58, -height * 0.02, -width * 0.42, height * 0.48, 0, height * 0.26);
+  shape2d.bezierCurveTo(width * 0.42, height * 0.48, width * 0.58, -height * 0.02, 0, -height * 0.42);
+  const geometry = new THREE.ExtrudeGeometry(shape2d, {
+    depth: Math.max(0.08, depth), bevelEnabled: true, bevelSize: 0.018,
+    bevelThickness: 0.018, bevelSegments: 2, curveSegments: 12,
+  });
+  geometry.translate(0, 0, -depth / 2);
+  return geometry;
+}
+
+/** Geometri hero mengikuti 50 model: silhouette benar-benar berbeda, bukan satu box. */
+function makeHeroBottleGeometry(shape, inset = 0, heightOverride = null) {
+  const height = heightOverride ?? Math.max(0.5, shape.height - inset);
+  const width = Math.max(0.26, shape.width - inset * 0.7);
+  const depth = Math.max(0.12, shape.depth - inset * 0.6);
+  const radius = Math.max(0.012, shape.radius ?? 0.02);
+  switch (shape.silhouette) {
+    case 'square':
+      return new RoundedBoxGeometry(width, height, Math.max(width * 0.82, depth), 4, 0.012);
+    case 'rectangular':
+      return new RoundedBoxGeometry(width * 1.06, height * 0.96, depth, 4, radius);
+    case 'slim':
+      return new RoundedBoxGeometry(width * 0.82, height * 1.08, depth * 0.9, 4, radius * 0.8);
+    case 'prism': {
+      const geometry = new THREE.CylinderGeometry(width * 0.34, width * 0.5, height, 5, 1);
+      geometry.rotateY(Math.PI / 5);
       return geometry;
     }
-    case 'kapsul':
-      return new THREE.CapsuleGeometry(width * 0.42, Math.max(0.05, height - width * 0.84), 6, 24);
-    case 'tekan':
-      return new RoundedBoxGeometry(width * 1.12, height * 0.86, depth, 4, radius * 1.4);
-    case 'kotak':
+    case 'faceted':
+      return new THREE.CylinderGeometry(width * 0.46, width * 0.5, height, shape.facets ?? 6, 1);
+    case 'heart':
+      return heartGeometry(width, height, depth);
+    case 'capsule':
+      return new THREE.CapsuleGeometry(width * 0.42, Math.max(0.08, height - width * 0.84), 6, 24);
     default:
-      return new RoundedBoxGeometry(width, height, depth, 4, radius);
+      return new THREE.LatheGeometry(latheProfile(shape, height, inset), 32);
   }
+}
+
+/** Versi kecil untuk rak; tetap memakai silhouette model yang bersangkutan. */
+function makeBottleGeometry(shape, inset = 0) {
+  return makeHeroBottleGeometry({
+    ...shape,
+    width: shape.width * 0.33,
+    height: shape.height * 0.34,
+    depth: shape.depth * 0.36,
+    radius: shape.radius * 0.5,
+  }, inset * 0.35);
+}
+
+function makeCapGeometry(shape) {
+  const type = shape.capType;
+  if (type === 'cork') return new THREE.CylinderGeometry(0.085, 0.105, 0.17, 16);
+  if (type === 'pump') return new THREE.CylinderGeometry(0.105, 0.105, 0.13, 20);
+  if (type === 'dropper') return new THREE.CylinderGeometry(0.09, 0.1, 0.14, 20);
+  if (type === 'magnetic') return new THREE.CylinderGeometry(0.13, 0.13, 0.055, 24);
+  if (type === 'ball') return new THREE.SphereGeometry(0.11, 20, 14);
+  if (type === 'flip') return new THREE.CylinderGeometry(0.11, 0.11, 0.1, 20);
+  if (type === 'crown') return new THREE.CylinderGeometry(0.09, 0.12, 0.19, 24);
+  return new THREE.CylinderGeometry(0.11, 0.12, 0.18, 20);
 }
 
 function drawAvatar(ctx, entry, x, y, radius, label = '?', ringWidth = null) {
@@ -508,6 +574,102 @@ function drawQuote(ctx, w, h, quote, visual = DEFAULT_VISUAL) {
   ctx.fillText('Harga contoh · wajib diverifikasi sebelum transaksi', 44, h - 32);
 }
 
+export function drawWrapped(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+  const words = String(text ?? '').split(/\s+/).filter(Boolean);
+  const lines = [];
+  let current = '';
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (ctx.measureText(candidate).width > maxWidth && current) {
+      lines.push(current);
+      current = word;
+      if (lines.length === maxLines) break;
+    } else {
+      current = candidate;
+    }
+  }
+  if (current && lines.length < maxLines) lines.push(current);
+  lines.forEach((line, index) => ctx.fillText(line, x, y + index * lineHeight));
+  return lines.length;
+}
+
+/** Papan meja bergaya LED: penjelasan bau, pewarna, dan cara buka tutup. */
+function drawAromaBoard(ctx, w, h, info = {}) {
+  const gradient = ctx.createLinearGradient(0, 0, w, h);
+  gradient.addColorStop(0, '#04110f');
+  gradient.addColorStop(1, '#02090c');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = 'rgba(88, 255, 218, 0.035)';
+  for (let y = 0; y < h; y += 7) ctx.fillRect(0, y, w, 2);
+
+  ctx.shadowColor = '#37f3c8';
+  ctx.shadowBlur = 22;
+  ctx.strokeStyle = '#37f3c8';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(14, 14, w - 28, h - 28);
+  ctx.shadowBlur = 0;
+
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#7df6da';
+  ctx.font = `700 20px ${FONT}`;
+  ctx.letterSpacing = '5px';
+  ctx.fillText(`LED AROMA · MODEL #${String(info.number ?? 1).padStart(2, '0')}`, 42, 60);
+  ctx.letterSpacing = '0px';
+
+  ctx.shadowColor = '#ffd48a';
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = '#ffd48a';
+  ctx.font = `800 38px ${FONT}`;
+  ctx.fillText('AKAN BERBAU SEPERTI', 42, 116);
+  ctx.shadowBlur = 0;
+
+  ctx.shadowColor = '#37f3c8';
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = '#d6fff3';
+  ctx.font = `700 27px ${FONT}`;
+  const used = drawWrapped(ctx, info.smell ?? 'Aroma menunggu pilihan penonton.', 42, 164, w - 84, 36, 2);
+  ctx.shadowBlur = 0;
+
+  const notesTop = 164 + used * 36 + 16;
+  const notes = info.notes ?? {};
+  const rows = [
+    ['TOP', notes.top ?? '—'],
+    ['HEART', notes.heart ?? '—'],
+    ['BASE', notes.base ?? '—'],
+  ];
+  rows.forEach(([label, value], index) => {
+    const y = notesTop + index * 38;
+    ctx.fillStyle = '#123a35';
+    ctx.fillRect(42, y - 24, w - 84, 34);
+    ctx.fillStyle = '#7df6da';
+    ctx.font = `800 18px ${FONT}`;
+    ctx.fillText(label, 58, y);
+    ctx.fillStyle = '#e8fff8';
+    ctx.font = `600 21px ${FONT}`;
+    ctx.fillText(value, 158, y, w - 220);
+  });
+
+  const footY = h - 108;
+  ctx.fillStyle = new THREE.Color(info.liquid ?? '#37f3c8').getStyle();
+  ctx.beginPath();
+  ctx.arc(64, footY + 6, 20, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#d6fff3';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#d6fff3';
+  ctx.font = `700 20px ${FONT}`;
+  ctx.fillText(`PEWARNA: ${info.dyeName ?? 'Bening Kristal'}`, 98, footY - 2);
+  ctx.fillStyle = '#9fd8cb';
+  ctx.font = `500 17px ${FONT}`;
+  ctx.fillText(`TUTUP ${info.capLabel ?? 'Ulir'} · ${info.capHint ?? 'diputar lalu diangkat'}`, 98, footY + 26);
+  ctx.fillStyle = '#5e9c90';
+  ctx.font = `500 15px ${FONT}`;
+  ctx.fillText(`${info.model ?? 'Silinder Signature'} · ${info.aroma ?? 'Fresh Citrus'} · simulasi LIVE`, 42, h - 34);
+}
+
 export function createWorld(canvas, {
   transparent = false,
   quality = 'medium',
@@ -682,6 +844,10 @@ export function createWorld(canvas, {
 
   // Botol hero berbahan kaca dengan cairan di dalamnya.
   let currentShape = shapeForNumber(1);
+  // Pilihan manual konsol dipertahankan saat nomor botol berganti. Tanpa ini,
+  // suntik/kocok/showcase dengan nomor mengembalikan tutup & warna ke bawaan model.
+  let capOverride = null;
+  let dyeOverride = null;
   const hero = new THREE.Group();
   hero.position.y = HERO_Y;
   scene.add(hero);
@@ -755,24 +921,144 @@ export function createWorld(canvas, {
   liquidSurface.visible = false;
   hero.add(liquidSurface);
 
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.115, 0.17, 32), glassMaterial);
-  neck.position.y = 0.56;
-  hero.add(neck);
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.055, 32), brass);
-  collar.position.y = 0.66;
-  hero.add(collar);
-  const cap = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.155, 0.155, 0.22, 32),
-    new THREE.MeshStandardMaterial({ color: 0x1b2226, metalness: 0.9, roughness: 0.22 }),
-  );
-  cap.position.y = 0.8;
-  cap.castShadow = true;
-  hero.add(cap);
-  for (let index = 0; index < 5; index += 1) {
-    const groove = new THREE.Mesh(new THREE.TorusGeometry(0.156, 0.004, 6, 32), brass);
-    groove.rotation.x = Math.PI / 2;
-    groove.position.y = 0.71 + index * 0.04;
-    hero.add(groove);
+  // Rak tutup: delapan mekanisme berbeda (ulir, mahkota, gabus, pompa, pipet,
+  // magnet, bola, flip-top). Bagian yang bergerak dikumpulkan di capMoving.
+  const capGroup = new THREE.Group();
+  hero.add(capGroup);
+  const capMaterial = new THREE.MeshStandardMaterial({ color: 0x1b2226, metalness: 0.9, roughness: 0.22 });
+  const corkMaterial = new THREE.MeshStandardMaterial({ color: 0xb8905d, roughness: 0.85, metalness: 0.05 });
+  const pearlMaterial = new THREE.MeshStandardMaterial({
+    color: 0xd9eef0, metalness: 0.35, roughness: 0.12, transparent: true, opacity: 0.9,
+  });
+  let capMoving = new THREE.Group();
+  let capBaseY = 0.8;
+  let capNeckY = 0.56;
+  const capState = { style: 'spinLift', t: 0, target: 0, type: 'screw' };
+
+  function buildCapAssembly(shape) {
+    capGroup.traverse((child) => {
+      if (child.isMesh && child.geometry) child.geometry.dispose();
+    });
+    capGroup.clear();
+    capNeckY = shape.height / 2 + 0.11;
+    capBaseY = capNeckY + 0.24;
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.11, 0.18, 24), glassMaterial);
+    neck.position.y = capNeckY;
+    capGroup.add(neck);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.05, 24), brass);
+    collar.position.y = capNeckY + 0.095;
+    capGroup.add(collar);
+
+    capMoving = new THREE.Group();
+    capMoving.position.y = capBaseY;
+    const type = shape.capType ?? 'screw';
+    const material = type === 'cork' ? corkMaterial : type === 'ball' ? pearlMaterial : capMaterial;
+    const capBody = new THREE.Mesh(makeCapGeometry(shape), material);
+    capBody.castShadow = true;
+    capMoving.add(capBody);
+
+    if (type === 'screw') {
+      for (let index = 0; index < 5; index += 1) {
+        const groove = new THREE.Mesh(new THREE.TorusGeometry(0.113, 0.004, 6, 24), brass);
+        groove.rotation.x = Math.PI / 2;
+        groove.position.y = -0.06 + index * 0.03;
+        capMoving.add(groove);
+      }
+    } else if (type === 'crown') {
+      const jewel = new THREE.Mesh(new THREE.SphereGeometry(0.032, 16, 12), brass);
+      jewel.position.y = 0.115;
+      capMoving.add(jewel);
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.008, 8, 24), brass);
+      band.rotation.x = Math.PI / 2;
+      band.position.y = -0.065;
+      capMoving.add(band);
+    } else if (type === 'pump') {
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.055, 0.13), capMaterial);
+      head.position.y = 0.09;
+      capMoving.add(head);
+      const nozzle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.028, 0.045), brass);
+      nozzle.position.set(0.14, 0.085, 0);
+      capMoving.add(nozzle);
+    } else if (type === 'dropper') {
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), pearlMaterial);
+      bulb.position.y = 0.15;
+      capMoving.add(bulb);
+    } else if (type === 'magnetic') {
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.128, 0.01, 8, 32), brass);
+      rim.rotation.x = Math.PI / 2;
+      capMoving.add(rim);
+    } else if (type === 'flip') {
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.04, 0.16), capMaterial);
+      lid.position.y = 0.075;
+      capMoving.add(lid);
+    }
+    capGroup.add(capMoving);
+    capState.style = CAP_TYPES[type]?.style ?? 'lift';
+    capState.type = type;
+    capState.t = 0;
+    capState.target = 0;
+    capMoving.position.set(0, capBaseY, 0);
+    capMoving.rotation.set(0, 0, 0);
+  }
+  buildCapAssembly(currentShape);
+
+  let capTimer = null;
+  function openCap() {
+    if (capTimer) clearTimeout(capTimer);
+    capState.target = 1;
+  }
+  function closeCap() { capState.target = 0; }
+  function closeCapAfter(ms) {
+    if (capTimer) clearTimeout(capTimer);
+    capTimer = setTimeout(() => { closeCap(); capTimer = null; }, ms);
+  }
+
+  /**
+   * Delapan mekanisme tutup benar-benar bergerak berbeda: ulir diputar,
+   * mahkota diangkat, gabus dicabut, pompa ditekan, pipet ditarik, magnet
+   * meluncur, bola digulingkan, flip-top berengsel.
+   */
+  function animateCap(dt) {
+    const ease = 1 - Math.exp(-6 * dt);
+    capState.t += (capState.target - capState.t) * ease;
+    const t = THREE.MathUtils.clamp(capState.t, 0, 1);
+    const lift = t * t * (3 - 2 * t);
+    capMoving.position.set(0, capBaseY, 0);
+    capMoving.rotation.set(0, 0, 0);
+    switch (capState.style) {
+      case 'spinLift':
+        capMoving.rotation.y = lift * Math.PI * 2.4;
+        capMoving.position.y += lift * 0.44;
+        break;
+      case 'pop':
+        capMoving.position.y += Math.sin(lift * Math.PI * 0.5) * 0.58;
+        break;
+      case 'press':
+        capMoving.position.y -= Math.sin(t * Math.PI * 4) * 0.07 * (1 - t);
+        capMoving.position.y += lift * 0.12;
+        break;
+      case 'liftBulb':
+        capMoving.position.y += lift * 0.5;
+        capMoving.scale.setScalar(1 + lift * 0.12);
+        break;
+      case 'slide':
+        capMoving.position.x += lift * 0.42;
+        capMoving.position.y += lift * 0.08;
+        break;
+      case 'roll':
+        capMoving.rotation.z += t * Math.PI * 2.2;
+        capMoving.position.x += Math.sin(t * Math.PI * 2) * 0.1;
+        capMoving.position.y += lift * 0.36;
+        break;
+      case 'flip':
+        capMoving.rotation.z = -lift * 1.9;
+        capMoving.position.x += lift * 0.06;
+        break;
+      case 'lift':
+      default:
+        capMoving.position.y += lift * 0.5;
+        break;
+    }
   }
   const labelArt = makeTexture(1024, 768, (ctx, w, h) => {
     ctx.fillStyle = '#eee7d7'; ctx.fillRect(0, 0, w, h);
@@ -806,7 +1092,7 @@ export function createWorld(canvas, {
     miniLiquid.material.clippingPlanes = [];
     miniLiquid.position.y = -0.2;
     mini.add(miniLiquid);
-    const miniCap = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.2, 24), cap.material);
+    const miniCap = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.2, 24), capMaterial);
     miniCap.position.y = 0.59;
     mini.add(miniCap);
     const numberArt = makeTexture(128, 128, (ctx, w, h) => {
@@ -869,6 +1155,102 @@ export function createWorld(canvas, {
     phase: Math.random(),
     size: 0.45 + Math.random() * 0.9,
   }));
+
+  // Mesin suntik: rel atas, syringe dengan plunger + jarum, dan aliran cairan.
+  const injector = new THREE.Group();
+  injector.visible = false;
+  scene.add(injector);
+  const machineMetal = new THREE.MeshStandardMaterial({ color: 0xa8c6cc, metalness: 0.92, roughness: 0.2 });
+  const machineDark = new THREE.MeshStandardMaterial({ color: 0x16262c, metalness: 0.8, roughness: 0.3 });
+  for (const dx of [-0.66, 0.66]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.6, 16), machineDark);
+    post.position.set(dx, 2.25, 0);
+    injector.add(post);
+  }
+  const crossbar = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, 0.16), machineMetal);
+  crossbar.position.y = 3.0;
+  injector.add(crossbar);
+  const syringe = new THREE.Group();
+  syringe.position.y = 2.68;
+  injector.add(syringe);
+  const barrel = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.12, 0.12, 0.46, 20),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xcfe9ef, transmission: 0.55, roughness: 0.08, transparent: true,
+      opacity: 0.72, metalness: 0.05, thickness: 0.1,
+    }),
+  );
+  syringe.add(barrel);
+  const plunger = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.24, 16), machineMetal);
+  plunger.position.y = 0.32;
+  syringe.add(plunger);
+  const plungerHead = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.035, 0.26), machineMetal);
+  plungerHead.position.y = 0.45;
+  syringe.add(plungerHead);
+  const needle = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.014, 0.44, 10), machineMetal);
+  needle.position.y = -0.45;
+  syringe.add(needle);
+  const injectorRim = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.012, 8, 32), brass);
+  injectorRim.rotation.x = Math.PI / 2;
+  injectorRim.position.y = 2.92;
+  injector.add(injectorRim);
+  const injectStream = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.015, 0.008, 0.6, 10),
+    new THREE.MeshBasicMaterial({ color: 0x8adfec, transparent: true, opacity: 0.8 }),
+  );
+  injectStream.visible = false;
+  injector.add(injectStream);
+  const injectDropCount = 12;
+  const injectDrops = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.014, 8, 6),
+    new THREE.MeshBasicMaterial({ color: 0x8adfec, transparent: true, opacity: 0.9 }),
+    injectDropCount,
+  );
+  injector.add(injectDrops);
+  const injectState = { t: 0, active: false, duration: 3.2 };
+
+  // Mesin kocok: penjepit, cincin giroskop, dan percikan dramatis.
+  const shaker = new THREE.Group();
+  shaker.visible = false;
+  scene.add(shaker);
+  for (const dx of [-0.82, 0.82]) {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.62, 0.12), machineMetal);
+    arm.position.set(dx, 1.6, 0);
+    shaker.add(arm);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.2), machineDark);
+    pad.position.set(dx * 0.93, 1.6, 0);
+    shaker.add(pad);
+  }
+  const gyroA = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.014, 8, 48), brass);
+  gyroA.position.y = 1.62;
+  gyroA.rotation.x = 1.1;
+  shaker.add(gyroA);
+  const gyroB = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.014, 8, 48), machineMetal);
+  gyroB.position.y = 1.62;
+  gyroB.rotation.z = 0.9;
+  shaker.add(gyroB);
+  const sparkCount = preset.particles;
+  const sparks = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.012, 6, 5),
+    new THREE.MeshBasicMaterial({
+      color: 0xffd48a, transparent: true, opacity: 0.85,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    }),
+    sparkCount,
+  );
+  sparks.frustumCulled = false;
+  shaker.add(sparks);
+  const sparkState = Array.from({ length: sparkCount }, () => ({
+    angle: Math.random() * Math.PI * 2,
+    radius: 0.45 + Math.random() * 0.5,
+    speed: 1.6 + Math.random() * 3.4,
+    phase: Math.random(),
+  }));
+  const shakeState = { t: 0, active: false, duration: 4.4, intensity: 0 };
+  const colorTween = {
+    active: false, t: 0, duration: 2.8,
+    from: new THREE.Color(0x14566a), to: new THREE.Color(0x14566a),
+  };
 
   // Partikel aroma.
   const particleCount = preset.particles;
@@ -934,6 +1316,51 @@ export function createWorld(canvas, {
       leg.position.set(3.1 + dx, 0.45, -2.5 + dz);
       scene.add(leg);
     }
+  }
+
+  // Papan LED di meja: menjelaskan seperti apa bau akhirnya, warna pewarna,
+  // dan cara mekanisme tutup dibuka. Self-lit + lampu hijau sekitar papan.
+  const aromaArt = makeTexture(768, 512, (ctx, w, h) => drawAromaBoard(ctx, w, h, describeBottle(1)));
+  const aromaBoard = new THREE.Group();
+  aromaBoard.position.set(3.05, 1.43, -2.13);
+  aromaBoard.rotation.y = -0.34;
+  const aromaFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(1.94, 1.32, 0.06),
+    new THREE.MeshStandardMaterial({
+      color: 0x123a35, emissive: 0x1fa889, emissiveIntensity: 0.7,
+      metalness: 0.55, roughness: 0.32,
+    }),
+  );
+  aromaBoard.add(aromaFrame);
+  const aromaFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.82, 1.2),
+    new THREE.MeshBasicMaterial({ map: aromaArt.texture }),
+  );
+  aromaFace.position.z = 0.036;
+  aromaBoard.add(aromaFace);
+  const aromaGlow = new THREE.PointLight(0x37f3c8, 6, 3.4, 2);
+  aromaGlow.position.set(0, 0, 0.6);
+  aromaBoard.add(aromaGlow);
+  scene.add(aromaBoard);
+
+  let customAroma = '';
+  function aromaInfo() {
+    const base = describeBottle(currentShape.number);
+    return {
+      ...base,
+      model: currentShape.name,
+      capLabel: currentShape.capLabel ?? base.capLabel,
+      capHint: currentShape.capHint ?? base.capHint,
+      dyeName: currentShape.dyeName ?? base.dyeName,
+      liquid: currentShape.liquid ?? base.liquid,
+      smell: customAroma || base.smell,
+    };
+  }
+  function redrawAromaBoard() {
+    aromaArt.ctx.clearRect(0, 0, aromaArt.canvas.width, aromaArt.canvas.height);
+    drawAromaBoard(aromaArt.ctx, aromaArt.canvas.width, aromaArt.canvas.height, aromaInfo());
+    aromaArt.texture.needsUpdate = true;
+    aromaGlow.color.set(currentShape.liquid ?? '#37f3c8');
   }
 
   // Dua rak di latar: kiri 50 desain kosong bernomor, kanan botol pesanan yang terisi.
@@ -1032,50 +1459,69 @@ export function createWorld(canvas, {
   const filledBottleMaterial = new THREE.MeshStandardMaterial({
     color: 0xffffff, roughness: 0.24, metalness: 0.14, emissive: 0x0b1b20, emissiveIntensity: 0.2,
   });
-  const emptyBottles = new THREE.InstancedMesh(rackBodyGeometry, emptyBottleMaterial, EMPTY_SHAPE_COUNT);
-  const emptyCaps = new THREE.InstancedMesh(rackCapGeometry, brass, EMPTY_SHAPE_COUNT);
-  const filledBottles = new THREE.InstancedMesh(rackBodyGeometry, filledBottleMaterial, EMPTY_SHAPE_COUNT);
-  const filledCaps = new THREE.InstancedMesh(rackCapGeometry, brass, EMPTY_SHAPE_COUNT);
-  rackGroups.empty.add(emptyBottles, emptyCaps);
-  rackGroups.filled.add(filledBottles, filledCaps);
+  const emptyRackMeshes = [];
+  const filledRackMeshes = [];
+  const filledRackContainer = new THREE.Group();
+  rackGroups.filled.add(filledRackContainer);
 
-  function setRackMatrix(mesh, index, slot, shape, cap = false) {
-    dummy.position.set(slot.x, slot.y + (cap ? 0.15 : 0), slot.z);
-    dummy.scale.set(
-      shape.width / 0.62,
-      cap ? 1 : shape.height / 0.95,
-      shape.depth / 0.34,
+  /**
+   * Rak memakai 50 botol individual, bukan instance satu bentuk: tiap nomor
+   * benar-benar punya silhouette dan tutup sesuai katalog model.
+   */
+  function makeRackBottle(shape, { filled = false, color = '' } = {}) {
+    const group = new THREE.Group();
+    const body = new THREE.Mesh(
+      makeBottleGeometry(shape),
+      filled ? filledBottleMaterial.clone() : emptyBottleMaterial,
     );
-    dummy.rotation.set(0, 0, 0);
-    dummy.updateMatrix();
-    mesh.setMatrixAt(index, dummy.matrix);
+    if (filled) body.material.color.set(color || shape.liquid);
+    body.castShadow = true;
+    body.userData.shapeNumber = shape.number;
+    const cap = new THREE.Mesh(makeCapGeometry(shape), brass);
+    cap.scale.setScalar(0.42);
+    cap.position.y = shape.height * 0.34 / 2 + 0.045;
+    cap.castShadow = true;
+    cap.userData.shapeNumber = shape.number;
+    group.add(body, cap);
+    return { group, body, cap };
   }
+
   for (let index = 0; index < EMPTY_SHAPE_COUNT; index += 1) {
     const shape = shapeForNumber(index + 1);
     const slot = rackSlot(index, 'empty');
-    setRackMatrix(emptyBottles, index, slot, shape);
-    setRackMatrix(emptyCaps, index, slot, shape, true);
+    const bottle = makeRackBottle(shape);
+    bottle.group.position.set(slot.x, slot.y, slot.z);
+    rackGroups.empty.add(bottle.group);
+    emptyRackMeshes.push(bottle.body, bottle.cap);
   }
-  emptyBottles.instanceMatrix.needsUpdate = true;
-  emptyCaps.instanceMatrix.needsUpdate = true;
-  filledBottles.count = 0;
-  filledCaps.count = 0;
 
-  function renderFilledInstances() {
-    filledBottles.count = Math.min(EMPTY_SHAPE_COUNT, filledEntries.length);
-    filledCaps.count = filledBottles.count;
+  function clearRackContainer() {
+    for (const child of [...filledRackContainer.children]) {
+      child.traverse((node) => {
+        if (!node.isMesh) return;
+        node.geometry.dispose?.();
+        if (node.material !== brass && node.material !== filledBottleMaterial) {
+          node.material.dispose?.();
+        }
+      });
+      filledRackContainer.remove(child);
+    }
+    filledRackMeshes.length = 0;
+  }
+
+  function renderFilledRack() {
+    clearRackContainer();
     filledEntries.slice(0, EMPTY_SHAPE_COUNT).forEach((entry, index) => {
       const shape = shapeForNumber(entry.number);
       const slot = rackSlot(index, 'filled');
-      setRackMatrix(filledBottles, index, slot, shape);
-      setRackMatrix(filledCaps, index, slot, shape, true);
-      filledBottles.setColorAt(index, new THREE.Color(entry.color ?? shape.liquid));
+      const bottle = makeRackBottle(shape, { filled: true, color: entry.color });
+      bottle.group.position.set(slot.x, slot.y, slot.z);
+      filledRackContainer.add(bottle.group);
+      filledRackMeshes.push(bottle.body, bottle.cap);
     });
-    filledBottles.instanceMatrix.needsUpdate = true;
-    filledCaps.instanceMatrix.needsUpdate = true;
-    if (filledBottles.instanceColor) filledBottles.instanceColor.needsUpdate = true;
     redrawFilledBoard();
   }
+  renderFilledRack();
 
   const selectionHighlight = new THREE.Mesh(
     new THREE.PlaneGeometry(0.28, 0.35),
@@ -1128,7 +1574,7 @@ export function createWorld(canvas, {
   function commitFilledBottle(entry) {
     filledEntries.push(entry);
     if (filledEntries.length > EMPTY_SHAPE_COUNT) filledEntries.shift();
-    renderFilledInstances();
+    renderFilledRack();
   }
   [
     { username: 'viewer_01', number: 3 },
@@ -1300,14 +1746,36 @@ export function createWorld(canvas, {
     });
   }
 
+  /** Gabungkan pilihan manual konsol ke spesifikasi model bawaan. */
+  function withOverrides(shape) {
+    const cap = capOverride && Object.hasOwn(CAP_TYPES, capOverride)
+      ? {
+        capType: capOverride,
+        capLabel: CAP_TYPES[capOverride].label,
+        capHint: CAP_TYPES[capOverride].hint,
+      }
+      : {};
+    const dye = dyeOverride
+      ? {
+        dye: dyeOverride.id,
+        dyeName: dyeOverride.label,
+        liquid: dyeOverride.hex,
+        color: dyeOverride.hex,
+      }
+      : {};
+    return { ...shape, ...cap, ...dye };
+  }
+
   /** Ganti geometri botol hero sesuai nomor 1–100. */
-  function applyBottleShape(shape) {
+  function applyBottleShape(baseShape) {
+    const shape = withOverrides(baseShape);
     currentShape = shape;
     body.geometry.dispose();
     body.geometry = makeHeroBottleGeometry(shape);
     liquid.geometry.dispose();
     liquid.geometry = makeHeroBottleGeometry(shape, 0.08, LIQUID_HEIGHT);
-    label.position.z = HERO_LABEL_Z;
+    label.position.z = shape.labelZ ?? HERO_LABEL_Z;
+    buildCapAssembly(shape);
     foot.scale.set(shape.width / 0.62, 1, shape.depth / 0.34);
     // Torus sudah diputar 90°: sumbu lokal y menjadi kedalaman dunia.
     footRim.scale.set(shape.width / 0.62, shape.depth / 0.34, 1);
@@ -1320,9 +1788,12 @@ export function createWorld(canvas, {
     liquidSurface.material.color.set(new THREE.Color(shape.liquid).lerp(new THREE.Color(0xffffff), 0.3));
     liquidSurface.material.emissive.set(shape.liquid);
     bubbleMaterial.color.set(new THREE.Color(shape.accent).lerp(new THREE.Color(0xffffff), 0.35));
+    injectStream.material.color.set(shape.liquid);
+    injectDrops.material.color.set(shape.liquid);
     viewerIdentity.shape = shape.number;
     moveSelectionHighlight(shape.number);
     redrawLabel();
+    redrawAromaBoard();
   }
 
   function selectBottleShape(value, { username, avatar, zoom = false } = {}) {
@@ -1340,6 +1811,89 @@ export function createWorld(canvas, {
     applyBottleShape(shape);
     if (zoom) setScene('bottle');
     return shape;
+  }
+
+  /** Ubah warna cairan secara bertahap, lalu tuliskan ulang papan LED. */
+  function setDye(value) {
+    const preset = resolveDye(value);
+    if (!preset) return null;
+    dyeOverride = preset;
+    colorTween.from.copy(liquidMaterial.color);
+    colorTween.to.set(preset.hex);
+    colorTween.t = 0;
+    colorTween.active = true;
+    currentShape = withOverrides(currentShape);
+    redrawAromaBoard();
+    return preset;
+  }
+
+  /** Ganti mekanisme tutup hero tanpa mengubah model botolnya. */
+  function setCap(type) {
+    const key = String(type ?? '').toLowerCase();
+    if (!Object.hasOwn(CAP_TYPES, key)) return null;
+    capOverride = key;
+    currentShape = withOverrides(currentShape);
+    buildCapAssembly(currentShape);
+    redrawAromaBoard();
+    return { type: key, ...CAP_TYPES[key] };
+  }
+
+  /** Kalimat aroma.custom dipakai papan LED; kosongkan untuk kembali ke deskripsi model. */
+  function setAroma(text) {
+    customAroma = String(text ?? '').trim().slice(0, 180);
+    redrawAromaBoard();
+    return customAroma;
+  }
+
+  /** Suntik pewarna: tutup dibuka, jarum turun, cairan berubah warna. */
+  function inject({ dye, number } = {}) {
+    if (number != null) selectBottleShape(number);
+    const preset = dye ? setDye(dye) : null;
+    openCap();
+    closeCapAfter(3600);
+    injector.visible = true;
+    shaker.visible = false;
+    injectState.t = 0;
+    injectState.active = true;
+    const color = preset?.hex ?? currentShape.liquid;
+    injectStream.material.color.set(color);
+    injectDrops.material.color.set(color);
+    targetFill = 1;
+    setScene('inject');
+    return { ok: true, dye: preset?.id ?? currentShape.dye, cap: currentShape.capType };
+  }
+
+  /** Kocok dramatis: giroskop berputar, botol bergoyang, percikan meledak. */
+  function shake({ dye, number } = {}) {
+    // Jangan membangun ulang botol yang sama: itu akan mengembalikan cairan
+    // ke warna bawaan dan membatalkan pewarna yang baru disuntikkan.
+    if (number != null && normalizeShapeNumber(number) !== currentShape.number) {
+      selectBottleShape(number);
+    }
+    // Pewarna boleh diminta langsung saat mengocok: warna ikut berubah saat
+    // botol diguncang, bukan hanya saat jarum suntik turun.
+    const preset = dye ? setDye(dye) : null;
+    closeCap();
+    injector.visible = false;
+    shaker.visible = true;
+    shakeState.t = 0;
+    shakeState.active = true;
+    sparks.visible = true;
+    setScene('shake');
+    return {
+      ok: true,
+      dye: preset?.id ?? currentShape.dye,
+      aroma: customAroma || currentShape.aroma,
+    };
+  }
+
+  /** Rangkaian singkat: pilih model, suntik warna, lalu kocok. */
+  function showcase({ dye, number } = {}) {
+    const next = number != null ? normalizeShapeNumber(number) : (currentShape.number % EMPTY_SHAPE_COUNT) + 1;
+    selectBottleShape(next);
+    const result = inject({ dye, number: next });
+    setTimeout(() => shake({ number: next }), 3600);
+    return { ...result, number: next };
   }
 
   /** Animasi satu botol pindah dari rak kosong ke rak terisi. */
@@ -1423,6 +1977,9 @@ export function createWorld(canvas, {
     rackGroups.filled.visible = sceneName !== 'bottle';
     candidates.visible = sceneName === 'scan';
     mixer.visible = sceneName === 'mix' || sceneName === 'premium';
+    injector.visible = injectState.active || sceneName === 'inject';
+    shaker.visible = shakeState.active || sceneName === 'shake';
+    aromaBoard.visible = !overview;
     quotePanel.visible = !overview && (sceneName === 'result' || sceneName === 'premium');
     coinBoard.visible = !overview && (sceneName === 'boot' || sceneName === 'scan');
     queueBoard.visible = !overview && !['result', 'premium', 'bottle'].includes(sceneName);
@@ -1522,6 +2079,86 @@ export function createWorld(canvas, {
     if (spin) hero.rotation.y += dt * spin;
     // Botol "mengapung" 12 mm; kaki tetap menyentuh podium secara visual.
     hero.position.y = HERO_Y + Math.sin(sceneTime * 1.1) * 0.012;
+    animateCap(dt);
+
+    if (injectState.active) {
+      injectState.t += dt;
+      const t = Math.min(1, injectState.t / injectState.duration);
+      const dip = Math.sin(Math.min(1, t * 1.25) * Math.PI);
+      syringe.position.y = 2.72 - dip * 0.3;
+      plunger.position.y = 0.32 - t * 0.2;
+      injectStream.visible = t > 0.16 && t < 0.88;
+      injectStream.position.set(0, 1.92, 0);
+      injectStream.scale.setScalar(1 + Math.sin(sceneTime * 24) * 0.14);
+      for (let index = 0; index < injectDropCount; index += 1) {
+        const travel = (sceneTime * 1.9 + index / injectDropCount) % 1;
+        dummy.position.set(
+          Math.sin(index * 2.7) * 0.03,
+          2.05 - travel * 0.38,
+          Math.cos(index * 2.7) * 0.03,
+        );
+        dummy.scale.setScalar(0.7 + Math.sin(travel * Math.PI) * 0.7);
+        dummy.updateMatrix();
+        injectDrops.setMatrixAt(index, dummy.matrix);
+      }
+      injectDrops.instanceMatrix.needsUpdate = true;
+      if (t >= 1) {
+        injectState.active = false;
+        injectStream.visible = false;
+        closeCapAfter(300);
+      }
+    } else {
+      syringe.position.y = 2.72;
+      plunger.position.y = 0.32;
+      injectStream.visible = false;
+    }
+
+    if (shakeState.active) {
+      shakeState.t += dt;
+      const t = Math.min(1, shakeState.t / shakeState.duration);
+      const burst = Math.sin(Math.PI * t);
+      hero.rotation.z = Math.sin(t * 44) * 0.1 * burst;
+      hero.position.x = Math.sin(t * 38) * 0.08 * burst;
+      hero.position.y += Math.abs(Math.sin(t * 26)) * 0.055 * burst;
+      gyroA.rotation.y += dt * 9 * burst;
+      gyroB.rotation.x += dt * 11 * burst;
+      for (let index = 0; index < sparkCount; index += 1) {
+        const spark = sparkState[index];
+        const angle = spark.angle + sceneTime * spark.speed;
+        const radius = spark.radius * (0.35 + burst * 0.65);
+        dummy.position.set(
+          Math.cos(angle) * radius,
+          1.62 + Math.sin(angle * 1.7 + spark.phase) * 0.36 * burst,
+          Math.sin(angle) * radius * 0.55,
+        );
+        dummy.scale.setScalar(0.6 + burst * 1.4);
+        dummy.updateMatrix();
+        sparks.setMatrixAt(index, dummy.matrix);
+      }
+      sparks.instanceMatrix.needsUpdate = true;
+      if (t >= 1) {
+        shakeState.active = false;
+        hero.rotation.z = 0;
+        hero.position.x = 0;
+      }
+    } else {
+      sparks.visible = false;
+    }
+
+    if (colorTween.active) {
+      colorTween.t = Math.min(1, colorTween.t + dt / colorTween.duration);
+      const t = colorTween.t;
+      const eased = t * t * (3 - 2 * t);
+      const mixed = colorTween.from.clone().lerp(colorTween.to, eased);
+      liquidMaterial.color.copy(mixed);
+      liquidSurface.material.color.copy(mixed.clone().lerp(new THREE.Color(0xffffff), 0.3));
+      liquidSurface.material.emissive.copy(mixed);
+      bubbleMaterial.color.copy(mixed.clone().lerp(new THREE.Color(0xffffff), 0.35));
+      injectStream.material.color.copy(mixed);
+      injectDrops.material.color.copy(mixed);
+      if (t >= 1) colorTween.active = false;
+    }
+
     mixerRing.rotation.z += dt * 1.1;
     mixerRing.position.y = 2.95 + Math.sin(sceneTime * 2.2) * 0.05;
     ring.material.color.setHSL(0.1, 0.65, 0.55 + Math.sin(sceneTime * 1.4) * 0.08);
@@ -1627,15 +2264,10 @@ export function createWorld(canvas, {
     }
     // Klik botol di rak mana pun → pilih nomor desain; papan kosong juga bisa diklik.
     if (typeof onShapeSelect === 'function' && !['result', 'premium', 'bottle'].includes(sceneName)) {
-      const bottleHit = raycaster.intersectObjects([emptyBottles, filledBottles], false)[0];
-      if (bottleHit && bottleHit.instanceId != null) {
-        const number = bottleHit.object === emptyBottles
-          ? bottleHit.instanceId + 1
-          : filledEntries[bottleHit.instanceId]?.number;
-        if (number) {
-          onShapeSelect(number);
-          return;
-        }
+      const bottleHit = raycaster.intersectObjects([...emptyRackMeshes, ...filledRackMeshes], false)[0];
+      if (bottleHit?.object?.userData?.shapeNumber) {
+        onShapeSelect(bottleHit.object.userData.shapeNumber);
+        return;
       }
       const boardHit = raycaster.intersectObject(emptyBoard, false)[0];
       if (boardHit?.uv) {
@@ -1683,6 +2315,12 @@ export function createWorld(canvas, {
     exitBottleZoom,
     selectBottleShape,
     addFilledBottle,
+    setDye,
+    setCap,
+    setAroma,
+    inject,
+    shake,
+    showcase,
     zoomCamera,
     resize,
     getStats() {
@@ -1696,6 +2334,15 @@ export function createWorld(canvas, {
         fill: Math.round(mixProgress * 100),
         shape: currentShape.number,
         shapeName: currentShape.name,
+        cap: currentShape.capType,
+        capLabel: currentShape.capLabel,
+        capHint: currentShape.capHint,
+        capStyle: capState.style,
+        dye: currentShape.dye,
+        dyeName: currentShape.dyeName,
+        liquid: currentShape.liquid,
+        aroma: customAroma || currentShape.aroma,
+        bottleModels: EMPTY_SHAPE_COUNT,
         viewer: viewerIdentity.username,
         layout: portrait ? 'vertical' : 'horizontal',
         zoom: Number(zoomFactor.toFixed(2)),

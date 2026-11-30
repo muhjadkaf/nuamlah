@@ -87,6 +87,7 @@ _CONTROL_COMMANDS = frozenset({
     "viewer", "bottle", "zoom", "bottleExit", "zoomOut", "racks",
     "cameraZoomIn", "cameraZoomOut", "shape", "previewBottle", "fillBottle",
     "serveGift",
+    "inject", "shake", "dye", "cap", "aroma", "showcase",
     # Diterima supaya command tidak ditolak bila dikirim tidak sengaja, tetapi
     # TIDAK mengaktifkan liveQueue/connector/antrian gift untuk Alkaff.
     "engagement",
@@ -409,9 +410,11 @@ _CAPABILITY_COMMANDS = (
     "zoom", "zoomOut", "racks", "cameraZoomIn", "cameraZoomOut",
     "shape", "previewBottle", "fillBottle", "play", "reset",
     "split", "clearChat", "gift", "serveGift", "variant",
+    "inject", "shake", "dye", "cap", "aroma", "showcase",
 )
 _CAPABILITY_SCENES = (
     "boot", "scan", "mix", "analyze", "result", "bottle", "racks",
+    "inject", "shake",
 )
 _CAPABILITY_LIMITS = {
     "commandsPerChannel": 200,
@@ -460,6 +463,12 @@ def alkaff_capabilities():
             "catalog": True,
             "batch": True,
             "presets": True,
+            "injection": True,
+            "shaking": True,
+            "dyeing": True,
+            "aromaBoard": True,
+            "capMechanisms": True,
+            "bottleModels50": True,
         },
         "commands": commands,
         "scenes": list(_CAPABILITY_SCENES),

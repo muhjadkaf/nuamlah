@@ -66,15 +66,30 @@ test('GET /api/capabilities menggambarkan brand Lokal dengan kontrak nested', as
 
   for (const key of LIVE_ONLY_FEATURES) assert.equal(json.features[key], true, key);
   for (const key of ['chat', 'scene', 'coinTiers', 'bottleShapes', 'bottlePreview',
-    'racks', 'zoom', 'quote', 'variant', 'catalog', 'batch', 'presets']) {
+    'racks', 'zoom', 'quote', 'variant', 'catalog', 'batch', 'presets',
+    'injection', 'shaking', 'dyeing', 'aromaBoard', 'capMechanisms', 'bottleModels50']) {
     assert.equal(json.features[key], true, key);
   }
 
   for (const command of THEATER_COMMANDS) assert.ok(json.commands.includes(command), command);
-  assert.deepEqual(json.scenes, ['boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks']);
+  for (const command of ['inject', 'shake', 'dye', 'cap', 'aroma', 'showcase']) {
+    assert.ok(json.commands.includes(command), command);
+  }
+  assert.deepEqual(json.scenes, [
+    'boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks', 'inject', 'shake',
+  ]);
   assert.deepEqual(json.coinTiers, [1, 2, 5, 10, 20]);
   assert.equal(json.shapeCount, 100);
   assert.equal(json.emptyRackCount, 50);
+  assert.equal(json.bottleModelCount, 50);
+  assert.equal(json.capTypes.length, 8);
+  assert.equal(json.dyePresets.length, 10);
+  for (const { id, label, style, hint } of json.capTypes) {
+    assert.ok(id && label && style && hint, `cap ${id}`);
+  }
+  for (const { id, label, hex } of json.dyePresets) {
+    assert.ok(id && label && /^#[0-9a-f]{6}$/i.test(hex), `dye ${id}`);
+  }
   assert.deepEqual(json.quality, ['auto', 'low', 'medium', 'high', 'ultra']);
   assert.deepEqual(json.orientations, ['auto', 'vertical', 'horizontal']);
   assert.deepEqual(json.limits, {

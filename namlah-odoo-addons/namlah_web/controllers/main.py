@@ -55,8 +55,12 @@ _SCENT_COMMANDS = (
     'zoomOut', 'racks', 'cameraZoomIn', 'cameraZoomOut', 'shape',
     'previewBottle', 'fillBottle', 'play', 'reset', 'split', 'clearChat',
     'gift', 'serveGift', 'variant', 'engagement',
+    'inject', 'shake', 'dye', 'cap', 'aroma', 'showcase',
 )
-_SCENT_SCENES = ('boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks')
+_SCENT_SCENES = (
+    'boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks',
+    'inject', 'shake',
+)
 _SCENT_COIN_TIERS = (1, 2, 5, 10, 20)
 _SCENT_PROMPT_KINDS = frozenset({
     'welcome', 'coinPrompt', 'thankYou', 'goal',
@@ -332,6 +336,8 @@ def _scent_static_capabilities(target_id):
         'chat', 'scene', 'coinTiers', 'bottleShapes', 'bottlePreview', 'racks',
         'zoom', 'quote', 'variant', 'giftQueue', 'liveEvents', 'avatarProxy',
         'liveConnector', 'catalog', 'batch', 'presets',
+        'injection', 'shaking', 'dyeing', 'aromaBoard', 'capMechanisms',
+        'bottleModels50',
     )}
     if target_id == 'alkaff':
         for key in _SCENT_LOKAL_ONLY_FEATURES:
