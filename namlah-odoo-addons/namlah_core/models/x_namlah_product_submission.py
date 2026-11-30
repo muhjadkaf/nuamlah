@@ -1,4 +1,9 @@
+import logging
+import uuid
+
 from odoo import _, api, fields, models
+
+_logger = logging.getLogger(__name__)
 
 
 class XNamlahProductSubmission(models.Model):
@@ -93,6 +98,19 @@ class XNamlahProductSubmission(models.Model):
                 vals['x_category_id'] = self._category_id_from_text(vals['x_category']) or False
         return super().create(vals_list)
 
+    _NAMLAH_AUDIT_FIELDS = (
+        'x_name', 'x_status', 'x_kind', 'x_koloni_code', 'x_product_id',
+        'x_store_partner_id', 'x_price', 'x_sell_on_lokalmart', 'x_reviewed_by_partner_id',
+    )
+
+    @staticmethod
+    def _namlah_audit_val(v):
+        if hasattr(v, 'ids'):
+            return v.ids
+        if hasattr(v, 'id'):
+            return v.id
+        return v
+
     def write(self, vals):
         vals = dict(vals)
         if vals.get('x_category_id'):
@@ -104,4 +122,33 @@ class XNamlahProductSubmission(models.Model):
             match = self._category_id_from_text(vals['x_category'])
             if match:
                 vals['x_category_id'] = match
-        return super().write(vals)
+        tracked = [f for f in self._NAMLAH_AUDIT_FIELDS if f in vals and f in self._fields]
+        old = {}
+        if tracked:
+            for rec in self:
+                old[rec.id] = {f: self._namlah_audit_val(rec[f]) for f in tracked}
+        res = super().write(vals)
+        Event = self.env.get('x_namlah.event')
+        if tracked and Event is not None:
+            for rec in self:
+                before = old.get(rec.id, {})
+                after = {f: self._namlah_audit_val(rec[f]) for f in tracked}
+                changes = {f: {'before': before.get(f), 'after': after.get(f)}
+                           for f in tracked if before.get(f) != after.get(f)}
+                if not changes:
+                    continue
+                try:
+                    event_id = f'evt-{uuid.uuid4().hex[:16]}'
+                    Event.sudo().create({
+                        'x_event_id': event_id,
+                        'x_type': 'product_submission.audit.write',
+                        'x_waktu': fields.Datetime.now(),
+                        'x_asal': 'namlah_core',
+                        'x_aktor': self.env.user.login or str(self.env.uid),
+                        'x_koloni': (rec.x_koloni_code or 'GLOBAL').strip() or 'GLOBAL',
+                        'x_kunci_idempoten': f'product_submission.audit.write:{rec.id}:{event_id}',
+                        'x_payload': {'submission_id': rec.id, 'name': rec.x_name, 'changes': changes},
+                    })
+                except Exception:
+                    _logger.exception('product_submission audit write failed for %s', rec.id)
+        return res
