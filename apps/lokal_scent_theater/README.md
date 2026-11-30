@@ -5,13 +5,16 @@
 | Brand | Host | Brand dipilih dari |
 | --- | --- | --- |
 | LOKAL | **https://scent.lokal.or.id/** | default (tanpa `?brand`) |
-| ALKAFF | **https://alkaf.lokal.or.id/** | hostname `alkaf.*` atau `?brand=alkaff` |
+| ALKAFF | **https://alkaff.lokal.or.id/** (alias lama **https://alkaf.lokal.or.id/**) | hostname `alkaff.*`/`alkaf.*` atau `?brand=alkaff` |
 
 Alur interaksinya sama persis untuk kedua brand: komentar viewer → rekomendasi →
 pilih `1/2/3` → animasi mixing → quotation → CTA DM. Teater ini ditujukan untuk
 **OBS / TikTok Live Studio**. Konsol sutradaranya tersedia di `/console.html` pada host
-masing-masing **dan** di menu Sarang Semut **Beranda → Alkaff Live Console**
-(`https://namlah.lokal.or.id/app/`).
+masing-masing **dan** di menu Sarang Semut **Beranda → Scent Live Console**
+(`https://namlah.lokal.or.id/app/`). Menu universal ini menggantikan label lama
+**Alkaff Live Console** dan bisa memilih target **LOKAL** atau **ALKAFF**; konsol
+Flutter tidak memanggil kedua host theater secara langsung, melainkan memakai gateway
+same-origin `/scent/console/v1/` di host `namlah.lokal.or.id`. Detail ada di bawah.
 
 Tidak ada **API TikTok resmi** dan **tidak ada auto-DM**. Secara opsional, brand LOKAL bisa
 membaca event LIVE lewat paket pihak ketiga `tiktok-live-connector` (tidak resmi,
@@ -165,6 +168,7 @@ Pagar penting:
 | `/console.html` | Konsol sutradara: chat, `1/2/3`, paket koin, variant, antrian saweran, zoom botol, status & cara kerja |
 | `/quote/<id>` | Halaman quotation publik (link dikirim manual oleh viewer/host) |
 | `/api/health` | Health check layanan (LOKAL; termasuk status connector) |
+| `GET /api/capabilities` | Deskripsi statis feature/command/limit theater LOKAL (dipakai gateway konsol) |
 | `/api/recommendations?keyword=...` | Rekomendasi dari katalog LOKAL |
 | `/api/quote` (POST) | Membuat quotation LOKAL (`LOK-...`) |
 | `/api/gift-queue` (GET/POST) | Membaca antrian / menambah gift simulasi dari konsol (LOKAL) |
@@ -172,14 +176,60 @@ Pagar penting:
 | `/api/live-events?channel=live&since=0` | Log chat/gift LIVE + statistik, dengan dedupe (LOKAL) |
 | `/api/avatar?url=...` | Proxy avatar dengan allowlist host TikTok/ByteDance (LOKAL) |
 | `/control`, `/control/state` | Bus kontrol LOKAL: theater ↔ konsol |
-| `/alkaff/api/quote` (POST) | Membuat quotation ALKAFF (`ALK-...`) di host `alkaf.*` |
+| `/alkaff/api/quote` (POST) | Membuat quotation ALKAFF (`ALK-...`) di host `alkaff.lokal.or.id` (alias `alkaf.*`) |
 | `/alkaff/api/quote/<id>` | Membaca quotation ALKAFF |
-| `/alkaff/control`, `/alkaff/control/state` | Bus kontrol ALKAFF; dipakai menu Sarang Semut dan theater |
+| `/alkaff/control`, `/alkaff/control/state` | Bus kontrol ALKAFF; dipakai theater (dulu juga dipanggil langsung oleh menu Sarang Semut; sekarang konsol universal lewat gateway di bawah) |
+| `GET /alkaff/api/capabilities` | Deskripsi statis feature/command/limit theater ALKAFF (dipakai gateway konsol) |
 
 Semua path di atas melayani halaman yang sama; `?brand=alkaff` mengubah katalog,
 label, prefix quote, dan kontrak bus. Endpoint gift queue/avatar hanya tersedia di
 lapisan Node untuk LOKAL; host ALKAFF memakai `deploy/serve.py` dan konsol simulasi.
 Halaman quotation tanpa API juga punya fallback `localStorage` lewat `?local=1`.
+
+### Endpoint `/api/capabilities` dan konsol universal di `/app`
+
+`GET /api/capabilities` (LOKAL) dan `GET /alkaff/api/capabilities` (ALKAFF)
+mengembalikan deskripsi statis: `service`, `brand`, `features`, `commands`, `scenes`,
+`coinTiers`, `shapeCount`, `limits`, dan kontrak state. Konsol memakainya untuk
+menampilkan fitur yang tersedia; fitur yang tidak didukung tetap tampil sebagai
+kartu abu-abu, bukan error. Contoh ringkas untuk LOKAL:
+
+```json
+{
+  "ok": true,
+  "service": "lokal-scent-theater",
+  "contract": {"state": "nested", "cursorStart": 0, "controlPath": "/control", "statePath": "/control/state"},
+  "features": {"giftQueue": true, "liveEvents": true, "avatarProxy": true, "liveConnector": true},
+  "commands": ["chat", "racks", "previewBottle", "cameraZoomIn", "serveGift", "variant"]
+}
+```
+
+Untuk ALKAFF, `contract.state="flat"`, `cursorStart=-1`, dan
+`giftQueue/liveEvents/avatarProxy/liveConnector` bernilai `false` (sesuai keputusan
+`brand.liveQueue=false`). Nama command theater tetap sama di kedua target.
+
+Di Sarang Semut, menu **Scent Live Console** di `https://namlah.lokal.or.id/app/`
+memiliki segmented control `LOKAL` / `ALKAFF`. Flutter **hanya** memanggil gateway
+same-origin berikut (host lain `404`):
+
+```text
+GET  /scent/console/v1/targets
+GET  /scent/console/v1/capabilities?target=lokal|alkaff
+GET  /scent/console/v1/control?target=&channel=&since=&limit=
+POST /scent/console/v1/control?target=&channel=
+POST /scent/console/v1/control/batch?target=&channel=
+GET  /scent/console/v1/state?target=&channel=
+GET  /scent/console/v1/gift-queue?target=&channel=   → supported:false untuk ALKAFF
+GET  /scent/console/v1/presets
+POST /scent/console/v1/presets/<id>/apply?target=&channel=
+GET  /scent/console/v1/theater-url?target=&channel=&orientation=&quality=
+```
+
+Gateway `namlah_web` menerjemahkan `/scent/console/v1/...` ke
+`SCENT_CONSOLE_LOKAL_UPSTREAM=http://127.0.0.1:8089` (`/control`) atau
+`SCENT_CONSOLE_ALKAFF_UPSTREAM=http://127.0.0.1:8088` (`/alkaff/control`).
+Kontrak lengkap gateway ada di
+[`Docs/menus/scent-live-console-api.md`](../../Docs/menus/scent-live-console-api.md).
 
 ## Query string theater
 
@@ -254,10 +304,11 @@ aset CC0 dari sumber aslinya: `npm run assets` (butuh Python 3).
    `?transparent=1`.
 3. Untuk mode `split`, isi 40% atas dengan kamera host lewat overlay OBS.
 4. Buka konsol di perangkat/host lain: `/console.html?channel=live` pada host brand yang
-   sama, atau menu **Beranda → Alkaff Live Console** di Sarang Semut untuk Alkaff.
-   Kirim komentar simulasi, `1/2/3`, paket koin, variant, atau tekan tombol adegan;
-   theater akan mengikuti bus yang sama. Untuk LOKAL dengan connector aktif, antrian
-   saweran tampil di papan kanan teater dan di konsol.
+   sama, atau menu **Beranda → Scent Live Console** di Sarang Semut (pilih target
+   LOKAL atau ALKAFF). Kirim komentar simulasi, `1/2/3`, paket koin, variant, atau
+   tekan tombol adegan; theater akan mengikuti bus yang sama. Untuk LOKAL dengan
+   connector aktif, antrian saweran tampil di papan kanan teater dan di konsol;
+   pada ALKAFF kartu antrian ditampilkan sebagai tidak tersedia.
 5. Saat quotation muncul, salin link `/quote/<id>` dan bagikan manual/DM sesuai jalur resmi.
 
 Perintah manual menghentikan auto-sequence, seperti perilaku Alkaff. Tekan **Auto** atau
@@ -337,10 +388,13 @@ Build yang sama dipakai di sini; tidak ada engine Flutter/web terpisah untuk the
        service: http://127.0.0.1:8088
    ```
 
-4. Menu Sarang Semut **Alkaff Live Console** memanggil `/alkaff/control` same-origin;
-   modul `namlah_web` mem-proxy path tersebut ke port `8088` hanya untuk host `namlah.lokal.or.id`.
-   Buka `https://namlah.lokal.or.id/app/` → Beranda → **Alkaff Live Console**, lalu samakan
-   `channel` dengan theater.
+4. Menu Sarang Semut **Scent Live Console** memanggil gateway same-origin
+   `/scent/console/v1/...` dengan `?target=alkaff`; modul `namlah_web` mem-proxy ke
+   port `8088` hanya untuk host `namlah.lokal.or.id` (target `lokal` ke port `8089`).
+   Buka `https://namlah.lokal.or.id/app/` → Beranda → **Scent Live Console**, pilih
+   target ALKAFF, lalu samakan `channel` dengan theater. Jalur lama
+   `/alkaff/control` langsung tetap didokumentasikan untuk host Alkaff, tetapi bukan
+   jalur yang dipakai Flutter universal.
 5. Uji cepat: `npm run smoke` dengan `BASE_URL=https://alkaf.lokal.or.id` dan `BRAND=alkaff`,
    lalu pastikan panel konsol menampilkan `quoteUrl` dan tombol **Pilih 1/2/3**, **koin**,
    serta **variant**.

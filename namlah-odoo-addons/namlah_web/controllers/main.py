@@ -1,7 +1,9 @@
+import copy
 import json
 import mimetypes
 import os
 import pathlib
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -26,6 +28,153 @@ ALLOWED_HOSTS = frozenset({'namlah.lokal.or.id'})
 ALKAFF_CONTROL_UPSTREAM = os.environ.get(
     'ALKAFF_CONTROL_UPSTREAM', 'http://127.0.0.1:8088'
 ).rstrip('/')
+
+# Gateway konsol universal: dua upstream, satu origin (namlah.lokal.or.id).
+# Environment dibaca saat request (bukan saat import) agar deployment bisa
+# mengganti alamat tanpa me-reload worker Python.
+SCENT_CONSOLE_UPSTREAMS = {
+    'lokal': {
+        'env': 'SCENT_CONSOLE_LOKAL_UPSTREAM',
+        'default': 'http://127.0.0.1:8089',
+    },
+    'alkaff': {
+        'env': 'SCENT_CONSOLE_ALKAFF_UPSTREAM',
+        'default': 'http://127.0.0.1:8088',
+    },
+}
+
+_SCENT_CHANNEL_RE = re.compile(r'^[A-Za-z0-9_.-]{1,64}$')
+_SCENT_QUOTE_ID_RE = re.compile(r'^[A-Za-z0-9_-]{1,64}$')
+_SCENT_BODY_BYTES = 256 * 1024
+_SCENT_BATCH_MAX = 20
+_SCENT_TIMEOUT = 15
+
+_SCENT_COMMANDS = (
+    'chat', 'keyword', 'scene', 'viewer', 'bottle', 'bottleExit', 'zoom',
+    'zoomOut', 'racks', 'cameraZoomIn', 'cameraZoomOut', 'shape',
+    'previewBottle', 'fillBottle', 'play', 'reset', 'split', 'clearChat',
+    'gift', 'serveGift', 'variant',
+)
+_SCENT_SCENES = ('boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks')
+_SCENT_COIN_TIERS = (1, 2, 5, 10, 20)
+_SCENT_QUALITY = ('auto', 'low', 'medium', 'high', 'ultra')
+_SCENT_ORIENTATIONS = ('auto', 'vertical', 'horizontal')
+_SCENT_LIMITS = {
+    'commandsPerChannel': 200,
+    'liveEventsPerChannel': 80,
+    'giftQueue': 100,
+    'avatarBytes': 2000000,
+    'bodyBytes': _SCENT_BODY_BYTES,
+}
+
+# Fitur yang memang hanya ada di bus LOKAL. Untuk ALKAFF gateway tetap
+# menyediakan endpoint-nya dengan supported:false, bukan error.
+_SCENT_LOKAL_ONLY_FEATURES = (
+    'giftQueue', 'liveEvents', 'avatarProxy', 'liveConnector',
+)
+
+# Field state yang diizinkan saat POST universal {state:{...}} diterjemahkan
+# ke kontrak flat ALKAFF. Mengikuti _DEFAULT_STATE di deploy/serve.py plus
+# field theater yang wajib ditambahkan sesuai kontrak konsol.
+_SCENT_ALKAFF_STATE_FIELDS = frozenset({
+    'scene', 'status', 'theme', 'cta', 'products', 'quoteUrl', 'brand',
+    'split', 'presenterMode', 'robotAction', 'speaking', 'chat', 'rewardId',
+    'rewardTier', 'rewardDelivery', 'rewardPoints', 'rewardName',
+    'rewardRecipe', 'rewardStatus', 'rewardDecision', 'draftRef',
+    'draftNoticeVisible', 'qrVisible', 'qrCodeMasked', 'qrWindowMs',
+    'qrStartedAt', 'qrEndedAt', 'bottleType', 'bottlePhoto', 'bottleName',
+    'mixFill', 'labelUser', 'bottleShape', 'layout', 'cameraZoom', 'auto',
+    'quality', 'webgl', 'giftQueue',
+})
+
+_SCENT_TARGETS = {
+    'lokal': {
+        'id': 'lokal',
+        'label': 'LOKAL · scent.lokal.or.id',
+        'brand': 'lokal',
+        'theaterUrl': 'https://scent.lokal.or.id/',
+        'defaultChannel': 'live',
+        'service': 'lokal-scent-theater',
+        'capabilitiesPath': '/api/capabilities',
+        'controlPath': '/control',
+        'statePath': '/control/state',
+        'healthPath': '/api/health',
+        'giftQueuePath': '/api/gift-queue',
+        'giftServePath': '/api/gift-queue/serve',
+        'liveEventsPath': '/api/live-events',
+        'quotePath': '/api/quote',
+        'catalogPath': '/api/recommendations',
+        'contract': {
+            'state': 'nested',
+            'cursorStart': 0,
+            'controlPath': '/control',
+            'statePath': '/control/state',
+        },
+    },
+    'alkaff': {
+        'id': 'alkaff',
+        'label': 'ALKAFF · alkaff.lokal.or.id',
+        'brand': 'alkaff',
+        'theaterUrl': 'https://alkaff.lokal.or.id/',
+        'defaultChannel': 'live',
+        'service': 'alkaff-scent-theater',
+        # Capability ALKAFF harus diambil dari service Python ALKAFF, bukan
+        # alias /alkaff/api/* di Node LOKAL.
+        'capabilitiesPath': '/alkaff/api/capabilities',
+        'controlPath': '/alkaff/control',
+        'statePath': '/alkaff/control/state',
+        'healthPath': None,
+        'giftQueuePath': None,
+        'giftServePath': None,
+        'liveEventsPath': None,
+        'quotePath': '/alkaff/api/quote',
+        'catalogPath': '/alkaff/api/recommendations',
+        'contract': {
+            'state': 'flat',
+            'cursorStart': -1,
+            'controlPath': '/alkaff/control',
+            'statePath': '/alkaff/control/state',
+        },
+    },
+}
+
+_SCENT_PRESETS = (
+    {
+        'id': 'obs-vertical',
+        'label': 'OBS vertikal',
+        'commands': (
+            {'command': 'reset', 'payload': {}},
+            {'command': 'scene', 'payload': {'scene': 'racks'}},
+            {'command': 'scene', 'payload': {'scene': 'bottle'}},
+        ),
+    },
+    {
+        'id': 'showcase-12',
+        'label': 'Showcase #12',
+        'commands': (
+            {'command': 'reset', 'payload': {}},
+            {'command': 'previewBottle', 'payload': {'number': 12}},
+            {'command': 'cameraZoomOut', 'payload': {}},
+        ),
+    },
+    {
+        'id': 'quote-mode',
+        'label': 'Mode quotation',
+        'commands': (
+            {'command': 'scene', 'payload': {'scene': 'result'}},
+            {'command': 'variant', 'payload': {'variant': 'EDP'}},
+        ),
+    },
+    {
+        'id': 'clean-start',
+        'label': 'Mulai bersih',
+        'commands': (
+            {'command': 'reset', 'payload': {}},
+            {'command': 'clearChat', 'payload': {}},
+        ),
+    },
+)
+_SCENT_PRESET_MAP = {preset['id']: preset for preset in _SCENT_PRESETS}
 
 _HOP_HEADERS = {
     'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
@@ -76,6 +225,148 @@ def _json_response(payload, status=200):
     return response
 
 
+# --------------------------------------------------------------------------
+# Helper gateway konsol (semua path upstream berasal dari whitelist statis).
+# --------------------------------------------------------------------------
+
+def _scent_error(code, message, target=None, status=400):
+    return _json_response({
+        'ok': False,
+        'error': {'code': code, 'message': message},
+        'target': target,
+    }, status=status)
+
+
+def _scent_params():
+    raw = request.httprequest.query_string or b''
+    if isinstance(raw, bytes):
+        raw = raw.decode('utf-8', 'replace')
+    return urllib.parse.parse_qs(raw.lstrip('?'), keep_blank_values=True)
+
+
+def _scent_first(params, key, default=''):
+    values = params.get(key)
+    if not values:
+        return default
+    return values[0]
+
+
+def _scent_target(params):
+    raw = _scent_first(params, 'target', 'lokal') or 'lokal'
+    if raw not in _SCENT_TARGETS:
+        return None, raw
+    return raw, None
+
+
+def _scent_channel(params, target):
+    default = _SCENT_TARGETS[target]['defaultChannel']
+    channel = _scent_first(params, 'channel', default) or default
+    if not _SCENT_CHANNEL_RE.fullmatch(channel):
+        return None, channel
+    return channel, None
+
+
+def _scent_int(params, key, default, minimum, maximum, target):
+    raw = _scent_first(params, key, str(default))
+    try:
+        value = int(str(raw))
+    except (TypeError, ValueError):
+        return None, _scent_error(
+            'INVALID_BODY', '%s harus berupa bilangan bulat' % key, target)
+    if value < minimum:
+        return None, _scent_error('INVALID_BODY', '%s di luar rentang' % key, target)
+    return min(value, maximum), None
+
+
+def _scent_upstream(target):
+    setting = SCENT_CONSOLE_UPSTREAMS[target]
+    upstream = (os.environ.get(setting['env']) or setting['default']).rstrip('/')
+    parts = urllib.parse.urlsplit(upstream)
+    if parts.scheme not in ('http', 'https') or not parts.netloc:
+        return None
+    return upstream
+
+
+def _scent_query(items):
+    """Query dibangun ulang dari whitelist, bukan diteruskan mentah-mentah."""
+    return [(key, str(value)) for key, value in items if value is not None]
+
+
+def _scent_method(expected, target_id=None):
+    actual = (request.httprequest.method or 'GET').upper()
+    if actual not in expected:
+        return _scent_error(
+            'METHOD_NOT_ALLOWED',
+            'Method %s tidak diizinkan pada endpoint ini' % actual,
+            target_id, status=405,
+        )
+    return None
+
+
+def _scent_public_target(target_id):
+    info = _SCENT_TARGETS[target_id]
+    return {key: info[key] for key in (
+        'id', 'label', 'brand', 'theaterUrl', 'defaultChannel'
+    )}
+
+
+def _scent_static_capabilities(target_id):
+    info = _SCENT_TARGETS[target_id]
+    features = {key: True for key in (
+        'chat', 'scene', 'coinTiers', 'bottleShapes', 'bottlePreview', 'racks',
+        'zoom', 'quote', 'variant', 'giftQueue', 'liveEvents', 'avatarProxy',
+        'liveConnector', 'catalog', 'batch', 'presets',
+    )}
+    if target_id == 'alkaff':
+        for key in _SCENT_LOKAL_ONLY_FEATURES:
+            features[key] = False
+    return {
+        'ok': True,
+        'target': target_id,
+        'brand': info['brand'],
+        'service': info['service'],
+        'contract': copy.deepcopy(info['contract']),
+        'features': features,
+        'commands': list(_SCENT_COMMANDS),
+        'scenes': list(_SCENT_SCENES),
+        'coinTiers': list(_SCENT_COIN_TIERS),
+        'shapeCount': 100,
+        'emptyRackCount': 50,
+        'quality': list(_SCENT_QUALITY),
+        'orientations': list(_SCENT_ORIENTATIONS),
+        'limits': copy.deepcopy(_SCENT_LIMITS),
+    }
+
+
+def _scent_unsupported(target_id, channel=None, **extra):
+    payload = {
+        'ok': True,
+        'supported': False,
+        'target': target_id,
+        'reason': 'brand.liveQueue=false',
+    }
+    if channel is not None:
+        payload['channel'] = channel
+    payload.update(extra)
+    return payload
+
+
+def _scent_with_target(payload, target_id):
+    result = dict(payload) if isinstance(payload, dict) else {'data': payload}
+    result['ok'] = True
+    result['target'] = target_id
+    return result
+
+
+def _scent_upstream_message(payload, fallback='Upstream tidak merespons'):
+    error = payload.get('error') if isinstance(payload, dict) else None
+    if isinstance(error, dict):
+        return str(error.get('message') or fallback)
+    if error:
+        return str(error)
+    return fallback
+
+
 class NamlahWebController(http.Controller):
 
     @http.route(['/app', '/app/', '/app/<path:path>'], type='http', auth='public', methods=['GET'], sitemap=False)
@@ -119,45 +410,711 @@ class NamlahWebController(http.Controller):
             return request.not_found()
         return self._proxy_to(request.httprequest.path, ALKAFF_CONTROL_UPSTREAM)
 
-    def _proxy_to(self, path, upstream):
-        query = request.httprequest.query_string
-        target = upstream + path
+    # ------------------------------------------------------------------
+    # Proxy dasar. Dipakai oleh jembatan lama dan gateway konsol; helper
+    # `_scent_fetch` di bawah memakai as_response=False untuk membaca JSON.
+    # ------------------------------------------------------------------
+    def _proxy_to(self, path, upstream, method=None, query=None, body=None,
+                  forward_headers=False, as_response=True):
+        method = method or (request.httprequest.method or 'GET').upper()
+        url = upstream.rstrip('/') + path
+        if query is None and forward_headers:
+            query = request.httprequest.query_string
         if query:
-            target += '?' + query.decode('latin-1')
+            if isinstance(query, bytes):
+                query = query.decode('latin-1')
+            elif isinstance(query, (list, tuple)):
+                query = urllib.parse.urlencode(query)
+            url += '?' + str(query).lstrip('?')
 
-        length = int(request.httprequest.headers.get('Content-Length', 0) or 0)
-        body = request.httprequest.get_data(cache=False) if length else None
-        headers = {}
-        original_host = request.httprequest.headers.get('Host', '')
-        for key, value in request.httprequest.headers.items():
-            if key.lower() not in _HOP_HEADERS:
-                headers[key] = value
-        headers['Host'] = urllib.parse.urlsplit(upstream).netloc
-        headers['X-Forwarded-Proto'] = request.httprequest.headers.get(
-            'X-Forwarded-Proto', 'https'
-        )
-        headers['X-Forwarded-Host'] = original_host
+        data = body
+        if data is None and forward_headers:
+            length = int(request.httprequest.headers.get('Content-Length', 0) or 0)
+            data = request.httprequest.get_data(cache=False) if length else None
+        if data is not None and not isinstance(data, bytes):
+            data = json.dumps(data, ensure_ascii=False).encode('utf-8')
 
-        req = urllib.request.Request(
-            target, data=body, headers=headers, method=request.httprequest.method
-        )
+        headers = {'Accept': 'application/json'}
+        if data is not None:
+            headers['Content-Type'] = 'application/json'
+        if forward_headers:
+            original_host = request.httprequest.headers.get('Host', '')
+            for key, value in request.httprequest.headers.items():
+                if key.lower() not in _HOP_HEADERS:
+                    headers[key] = value
+            headers['Host'] = urllib.parse.urlsplit(upstream).netloc
+            headers['X-Forwarded-Proto'] = request.httprequest.headers.get(
+                'X-Forwarded-Proto', 'https'
+            )
+            headers['X-Forwarded-Host'] = original_host
+        else:
+            headers['Host'] = urllib.parse.urlsplit(upstream).netloc
+
+        req = urllib.request.Request(url, data=data, headers=headers, method=method)
+        result = {
+            'ok': True, 'status': 200, 'data': b'', 'error': None,
+            'content_type': 'application/json; charset=utf-8',
+        }
         try:
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                data = resp.read()
-                status = resp.status
-                content_type = resp.headers.get(
+            with urllib.request.urlopen(req, timeout=_SCENT_TIMEOUT) as resp:
+                result['data'] = resp.read()
+                result['status'] = getattr(resp, 'status', 200)
+                result['content_type'] = resp.headers.get(
                     'Content-Type', 'application/json; charset=utf-8'
                 )
         except urllib.error.HTTPError as exc:
-            data = exc.read()
-            status = exc.code
-            content_type = exc.headers.get(
+            result['data'] = exc.read()
+            result['status'] = exc.code
+            result['content_type'] = exc.headers.get(
                 'Content-Type', 'application/json; charset=utf-8'
             )
-        except Exception:
-            return _json_response({'error': 'Alkaff control bus tidak tersedia'}, 502)
+        except Exception as exc:
+            result['ok'] = False
+            result['status'] = 502
+            result['error'] = str(exc) or 'Upstream tidak tersedia'
 
-        response = Response(data, status=status, content_type=content_type)
-        response.headers['Cache-Control'] = 'no-store'
-        response.headers['X-Content-Type-Options'] = 'nosniff'
-        return response
+        if as_response:
+            response = Response(
+                result['data'], status=result['status'],
+                content_type=result['content_type'],
+            )
+            response.headers['Cache-Control'] = 'no-store'
+            response.headers['X-Content-Type-Options'] = 'nosniff'
+            return response
+        return result
+
+    def _scent_fetch(self, target_id, path, method='GET', query=None, body=None):
+        upstream = _scent_upstream(target_id)
+        if not upstream:
+            return None, 'Upstream %s tidak dikonfigurasi' % target_id
+        result = self._proxy_to(
+            path, upstream, method=method, query=query, body=body,
+            forward_headers=False, as_response=False,
+        )
+        if not result['ok']:
+            return None, result['error']
+        try:
+            payload = json.loads(result['data'].decode('utf-8')) if result['data'] else {}
+        except (UnicodeDecodeError, ValueError):
+            return None, 'Upstream mengembalikan JSON tidak valid'
+        if result['status'] >= 400:
+            return None, _scent_upstream_message(payload, 'Upstream menolak request')
+        if isinstance(payload, dict) and payload.get('ok') is False:
+            return None, _scent_upstream_message(payload, 'Upstream gagal')
+        return payload, None
+
+    def _scent_body(self, target_id):
+        try:
+            length = int(request.httprequest.headers.get('Content-Length', 0) or 0)
+        except (TypeError, ValueError):
+            return None, _scent_error('INVALID_BODY', 'Content-Length tidak valid', target_id)
+        if length > _SCENT_BODY_BYTES:
+            return None, _scent_error(
+                'INVALID_BODY', 'Body melebihi 256 KiB', target_id, 413)
+        raw = request.httprequest.get_data(cache=False) or b''
+        if not isinstance(raw, bytes):
+            raw = str(raw).encode('utf-8')
+        if len(raw) > _SCENT_BODY_BYTES:
+            return None, _scent_error(
+                'INVALID_BODY', 'Body melebihi 256 KiB', target_id, 413)
+        try:
+            body = json.loads(raw.decode('utf-8')) if raw else {}
+        except (UnicodeDecodeError, ValueError):
+            return None, _scent_error('INVALID_BODY', 'Body harus JSON valid', target_id)
+        if not isinstance(body, dict):
+            return None, _scent_error('INVALID_BODY', 'Body harus objek JSON', target_id)
+        return body, None
+
+    def _scent_source(self, body):
+        source = body.get('source', 'namlah-scent-console')
+        return str(source)[:128] or 'namlah-scent-console'
+
+    def _scent_command_body(self, target_id, channel, command, payload, source):
+        return {
+            'channel': channel,
+            'source': source,
+            'command': command,
+            'payload': payload if isinstance(payload, dict) else {},
+        }
+
+    def _scent_send_command(self, target_id, channel, command, payload, source):
+        return self._scent_fetch(
+            target_id, _SCENT_TARGETS[target_id]['controlPath'], method='POST',
+            body=self._scent_command_body(target_id, channel, command, payload, source),
+        )
+
+    def _scent_command_id(self, target_id, payload, command, head=None):
+        item = payload.get('command') if isinstance(payload, dict) else None
+        if isinstance(item, dict):
+            value = item.get('id', item.get('seq'))
+            if value is not None:
+                return value
+        if head is not None:
+            return head
+        return None
+
+    def _scent_validate_commands(self, commands, target_id):
+        if not isinstance(commands, list) or not commands:
+            return None, _scent_error(
+                'INVALID_BODY', 'commands harus berisi minimal satu perintah', target_id)
+        if len(commands) > _SCENT_BATCH_MAX:
+            return None, _scent_error(
+                'INVALID_BODY', 'Maksimal 20 command per batch', target_id, 413)
+        cleaned = []
+        for item in commands:
+            if not isinstance(item, dict):
+                return None, _scent_error('INVALID_BODY', 'Command harus objek', target_id)
+            command = item.get('command')
+            if not isinstance(command, str) or command not in _SCENT_COMMANDS:
+                return None, _scent_error(
+                    'INVALID_BODY', 'Command tidak dikenal', target_id)
+            payload = item.get('payload', {})
+            if payload is None:
+                payload = {}
+            if not isinstance(payload, dict):
+                return None, _scent_error(
+                    'INVALID_BODY', 'Payload harus objek', target_id)
+            cleaned.append({'command': command, 'payload': payload})
+        return cleaned, None
+
+    def _scent_run_batch(self, target_id, channel, commands, source):
+        cursor = _SCENT_TARGETS[target_id]['contract']['cursorStart']
+        results = []
+        for index, item in enumerate(commands):
+            payload, error = self._scent_send_command(
+                target_id, channel, item['command'], item['payload'], source)
+            if error:
+                results.append({
+                    'index': index,
+                    'command': item['command'],
+                    'ok': False,
+                    'error': error,
+                })
+                continue
+            command_id = self._scent_command_id(
+                target_id, payload, item['command'],
+                payload.get('head') if isinstance(payload, dict) else None)
+            if isinstance(command_id, int) and command_id > cursor:
+                cursor = command_id
+            results.append({
+                'index': index,
+                'command': item['command'],
+                'ok': True,
+                'id': command_id,
+            })
+        return {
+            'ok': True,
+            'target': target_id,
+            'channel': channel,
+            'results': results,
+            'cursor': cursor,
+        }
+
+    # ------------------------------------------------------------------
+    # Endpoint gateway /scent/console/v1/
+    # ------------------------------------------------------------------
+
+    @http.route(
+        '/scent/console/v1/targets', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_targets(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        error = _scent_method({'GET'})
+        if error:
+            return error
+        return _json_response({
+            'ok': True,
+            'targets': [_scent_public_target(key) for key in ('lokal', 'alkaff')],
+        })
+
+    @http.route(
+        '/scent/console/v1/capabilities', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_capabilities(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        error = _scent_method({'GET'}, target_id)
+        if error:
+            return error
+
+        payload = _scent_static_capabilities(target_id)
+        upstream, error = self._scent_fetch(
+            target_id, _SCENT_TARGETS[target_id]['capabilitiesPath'])
+        if error:
+            payload['upstream'] = {'ok': False, 'error': error}
+            return _json_response(payload)
+
+        upstream_features = upstream.get('features') if isinstance(upstream, dict) else None
+        if isinstance(upstream_features, dict):
+            payload['features'].update(upstream_features)
+        if target_id == 'alkaff':
+            # Kontrak brand.liveQueue=false tidak boleh tertimpa alias Node.
+            for key in _SCENT_LOKAL_ONLY_FEATURES:
+                payload['features'][key] = False
+            for command in ('viewer', 'bottle', 'zoom', 'bottleExit', 'zoomOut',
+                            'racks', 'cameraZoomIn', 'cameraZoomOut', 'shape',
+                            'previewBottle', 'fillBottle', 'serveGift'):
+                if command not in payload['commands']:
+                    payload['commands'].append(command)
+        health = upstream.get('health') if isinstance(upstream, dict) else None
+        payload['upstream'] = {
+            'ok': True,
+            'health': health if isinstance(health, dict) else {},
+        }
+        return _json_response(payload)
+
+    @http.route(
+        '/scent/console/v1/control', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_control(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        channel, bad_channel = _scent_channel(params, target_id)
+        if bad_channel is not None:
+            return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id, 400)
+        method = (request.httprequest.method or 'GET').upper()
+
+        if method == 'GET':
+            start = _SCENT_TARGETS[target_id]['contract']['cursorStart']
+            since, error = _scent_int(params, 'since', start, start, 2 ** 31 - 1, target_id)
+            if error:
+                return error
+            limit, error = _scent_int(params, 'limit', 40, 1, 200, target_id)
+            if error:
+                return error
+            payload, error = self._scent_fetch(
+                target_id, _SCENT_TARGETS[target_id]['controlPath'],
+                query=_scent_query((('channel', channel), ('since', since), ('limit', limit))),
+            )
+            if error:
+                return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+            result = _scent_with_target(payload, target_id)
+            result['channel'] = channel
+            result.setdefault('commands', [])
+            result.setdefault('cursor', since)
+            return _json_response(result)
+
+        if method != 'POST':
+            return _scent_error('METHOD_NOT_ALLOWED', 'Method tidak diizinkan', target_id, 405)
+
+        body, error = self._scent_body(target_id)
+        if error:
+            return error
+        command = body.get('command')
+        if not isinstance(command, str) or command not in _SCENT_COMMANDS:
+            return _scent_error('INVALID_BODY', 'Command tidak dikenal', target_id)
+        payload, error = self._scent_send_command(
+            target_id, channel, command, body.get('payload', {}),
+            self._scent_source(body),
+        )
+        if error:
+            return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+        command_id = self._scent_command_id(
+            target_id, payload, command,
+            payload.get('head') if isinstance(payload, dict) else None)
+        return _json_response({
+            'ok': True,
+            'target': target_id,
+            'channel': channel,
+            'command': {'id': command_id} if command_id is not None else {},
+        })
+
+    @http.route(
+        '/scent/console/v1/control/batch', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_control_batch(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        error = _scent_method({'POST'}, target_id)
+        if error:
+            return error
+        channel, bad_channel = _scent_channel(params, target_id)
+        if bad_channel is not None:
+            return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id)
+        body, error = self._scent_body(target_id)
+        if error:
+            return error
+        commands, error = self._scent_validate_commands(body.get('commands'), target_id)
+        if error:
+            return error
+        return _json_response(
+            self._scent_run_batch(target_id, channel, commands, self._scent_source(body)))
+
+    @http.route(
+        '/scent/console/v1/state', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_state(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        channel, bad_channel = _scent_channel(params, target_id)
+        if bad_channel is not None:
+            return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id)
+        contract = _SCENT_TARGETS[target_id]['contract']['state']
+        method = (request.httprequest.method or 'GET').upper()
+        path = _SCENT_TARGETS[target_id]['statePath']
+
+        if method == 'GET':
+            payload, error = self._scent_fetch(
+                target_id, path, query=_scent_query((('channel', channel),)))
+            if error:
+                return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+            state = payload.get('state') if isinstance(payload, dict) and 'state' in payload else payload
+            return _json_response({
+                'ok': True, 'target': target_id, 'channel': channel,
+                'contract': contract, 'state': state,
+            })
+
+        if method != 'POST':
+            return _scent_error('METHOD_NOT_ALLOWED', 'Method tidak diizinkan', target_id, 405)
+
+        body, error = self._scent_body(target_id)
+        if error:
+            return error
+        state = body.get('state')
+        if not isinstance(state, dict):
+            return _scent_error(
+                'INVALID_BODY', 'Body harus berisi objek state', target_id)
+        if target_id == 'lokal':
+            upstream_body = {'channel': channel, 'state': state}
+        else:
+            upstream_body = {'channel': channel}
+            for key, value in state.items():
+                if key in _SCENT_ALKAFF_STATE_FIELDS:
+                    upstream_body[key] = value
+        payload, error = self._scent_fetch(
+            target_id, path, method='POST', body=upstream_body)
+        if error:
+            return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+        result_state = payload.get('state') if isinstance(payload, dict) and 'state' in payload else state
+        return _json_response({
+            'ok': True, 'target': target_id, 'channel': channel,
+            'contract': contract, 'state': result_state,
+        })
+
+    @http.route(
+        '/scent/console/v1/gift-queue', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_gift_queue(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        channel, bad_channel = _scent_channel(params, target_id)
+        if bad_channel is not None:
+            return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id)
+        if target_id == 'alkaff':
+            return _json_response(_scent_unsupported(target_id, channel, queue=[], served=[]))
+
+        method = (request.httprequest.method or 'GET').upper()
+        path = _SCENT_TARGETS[target_id]['giftQueuePath']
+        if method == 'GET':
+            payload, error = self._scent_fetch(
+                target_id, path, query=_scent_query((('channel', channel),)))
+            if error:
+                return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+            result = _scent_with_target(payload, target_id)
+            result.setdefault('channel', channel)
+            return _json_response(result)
+        if method != 'POST':
+            return _scent_error('METHOD_NOT_ALLOWED', 'Method tidak diizinkan', target_id, 405)
+        body, error = self._scent_body(target_id)
+        if error:
+            return error
+        body['channel'] = channel
+        payload, error = self._scent_fetch(target_id, path, method='POST', body=body)
+        if error:
+            return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+        result = _scent_with_target(payload, target_id)
+        result.setdefault('channel', channel)
+        return _json_response(result)
+
+    @http.route(
+        '/scent/console/v1/gift-queue/serve', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_gift_serve(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        error = _scent_method({'POST'}, target_id)
+        if error:
+            return error
+        channel, bad_channel = _scent_channel(params, target_id)
+        if bad_channel is not None:
+            return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id)
+        if target_id == 'alkaff':
+            return _json_response(_scent_unsupported(target_id, channel, served=[]))
+
+        body, error = self._scent_body(target_id)
+        if error:
+            return error
+        if not body.get('id'):
+            return _scent_error('INVALID_BODY', 'id antrian wajib diisi', target_id)
+        body['channel'] = channel
+        payload, error = self._scent_fetch(
+            target_id, _SCENT_TARGETS[target_id]['giftServePath'],
+            method='POST', body=body,
+        )
+        if error:
+            return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+        result = _scent_with_target(payload, target_id)
+        result.setdefault('channel', channel)
+        return _json_response(result)
+
+    @http.route(
+        '/scent/console/v1/live-events', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_live_events(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        error = _scent_method({'GET'}, target_id)
+        if error:
+            return error
+        channel, bad_channel = _scent_channel(params, target_id)
+        if bad_channel is not None:
+            return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id)
+        if target_id == 'alkaff':
+            return _json_response(_scent_unsupported(target_id, channel, events=[]))
+
+        since, error = _scent_int(params, 'since', 0, 0, 2 ** 31 - 1, target_id)
+        if error:
+            return error
+        payload, error = self._scent_fetch(
+            target_id, _SCENT_TARGETS[target_id]['liveEventsPath'],
+            query=_scent_query((('channel', channel), ('since', since))),
+        )
+        if error:
+            return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+        result = _scent_with_target(payload, target_id)
+        result['channel'] = channel
+        return _json_response(result)
+
+    @http.route(
+        '/scent/console/v1/health', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_health(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        error = _scent_method({'GET'}, target_id)
+        if error:
+            return error
+        if target_id == 'alkaff':
+            return _json_response(_scent_unsupported(target_id, health={}))
+        payload, error = self._scent_fetch(
+            target_id, _SCENT_TARGETS[target_id]['healthPath'])
+        if error:
+            return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+        return _json_response(_scent_with_target(payload, target_id))
+
+    @http.route(
+        '/scent/console/v1/quote', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_quote(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        method = (request.httprequest.method or 'GET').upper()
+        path = _SCENT_TARGETS[target_id]['quotePath']
+        body = None
+        if method == 'POST':
+            body, error = self._scent_body(target_id)
+            if error:
+                return error
+        elif method != 'GET':
+            return _scent_error('METHOD_NOT_ALLOWED', 'Method tidak diizinkan', target_id, 405)
+        payload, error = self._scent_fetch(target_id, path, method=method, body=body)
+        if error:
+            return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+        return _json_response(_scent_with_target(payload, target_id))
+
+    @http.route(
+        '/scent/console/v1/quote/<path:quote_id>', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_quote_detail(self, quote_id=None, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        error = _scent_method({'GET'}, target_id)
+        if error:
+            return error
+        if not _SCENT_QUOTE_ID_RE.fullmatch(quote_id or ''):
+            return _scent_error('INVALID_BODY', 'ID quotation tidak valid', target_id)
+        path = '%s/%s' % (_SCENT_TARGETS[target_id]['quotePath'], quote_id)
+        payload, error = self._scent_fetch(target_id, path)
+        if error:
+            return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+        return _json_response(_scent_with_target(payload, target_id))
+
+    @http.route(
+        '/scent/console/v1/catalog', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_catalog(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        error = _scent_method({'GET'}, target_id)
+        if error:
+            return error
+        keyword = _scent_first(params, 'keyword', '')
+        limit, error = _scent_int(params, 'limit', 20, 1, 100, target_id)
+        if error:
+            return error
+        payload, error = self._scent_fetch(
+            target_id, _SCENT_TARGETS[target_id]['catalogPath'],
+            query=_scent_query((('keyword', keyword), ('limit', limit))),
+        )
+        if error:
+            return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+        products = payload.get('products', []) if isinstance(payload, dict) else []
+        theme = payload.get('theme') if isinstance(payload, dict) else None
+        return _json_response({
+            'ok': True,
+            'target': target_id,
+            'keyword': payload.get('keyword', keyword) if isinstance(payload, dict) else keyword,
+            'theme': theme if isinstance(theme, dict) else {},
+            'products': products if isinstance(products, list) else [],
+            'limit': limit,
+        })
+
+    @http.route(
+        '/scent/console/v1/presets', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_presets(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        error = _scent_method({'GET'})
+        if error:
+            return error
+        return _json_response({
+            'ok': True,
+            'presets': [
+                {
+                    'id': preset['id'],
+                    'label': preset['label'],
+                    'commands': [copy.deepcopy(command) for command in preset['commands']],
+                }
+                for preset in _SCENT_PRESETS
+            ],
+        })
+
+    @http.route(
+        '/scent/console/v1/presets/<path:preset_id>/apply', type='http',
+        auth='public', methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_preset_apply(self, preset_id=None, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        error = _scent_method({'POST'}, target_id)
+        if error:
+            return error
+        channel, bad_channel = _scent_channel(params, target_id)
+        if bad_channel is not None:
+            return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id)
+        preset = _SCENT_PRESET_MAP.get(preset_id or '')
+        if preset is None:
+            return _scent_error('UNSUPPORTED', 'Preset tidak dikenal', target_id, 404)
+        body, error = self._scent_body(target_id)
+        if error:
+            return error
+        commands = [copy.deepcopy(command) for command in preset['commands']]
+        result = self._scent_run_batch(
+            target_id, channel, commands, self._scent_source(body))
+        result['preset'] = preset['id']
+        return _json_response(result)
+
+    @http.route(
+        '/scent/console/v1/theater-url', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_theater_url(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        error = _scent_method({'GET'}, target_id)
+        if error:
+            return error
+        channel, bad_channel = _scent_channel(params, target_id)
+        if bad_channel is not None:
+            return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id)
+        info = _SCENT_TARGETS[target_id]
+        orientation = _scent_first(params, 'orientation', 'vertical') or 'vertical'
+        quality = _scent_first(params, 'quality', 'auto') or 'auto'
+        if orientation not in _SCENT_ORIENTATIONS:
+            return _scent_error('INVALID_BODY', 'Orientasi tidak valid', target_id)
+        if quality not in _SCENT_QUALITY:
+            return _scent_error('INVALID_BODY', 'Quality tidak valid', target_id)
+        query = urllib.parse.urlencode(_scent_query((
+            ('brand', info['brand']),
+            ('channel', channel),
+            ('orientation', orientation),
+            ('quality', quality),
+        )))
+        url = info['theaterUrl'].rstrip('/') + '/?' + query
+        return _json_response({
+            'ok': True,
+            'target': target_id,
+            'brand': info['brand'],
+            'channel': channel,
+            'orientation': orientation,
+            'quality': quality,
+            'url': url,
+            'theaterUrl': url,
+        })

@@ -9,9 +9,14 @@ password DB, atau token admin di repo.
 | Host | Tujuan | Upstream |
 | --- | --- | --- |
 | `nml.lokal.or.id` | Odoo DB `nml` (web + API) | `127.0.0.1:8071` |
-| `namlah.lokal.or.id` | Webapp superapp Namlah di `/app` (modul `namlah_web`, host-gated) + console Alkaff di root path | `127.0.0.1:8071` |
+| `namlah.lokal.or.id` | Webapp superapp Namlah di `/app` (modul `namlah_web`, host-gated) + **gateway konsol universal** `/scent/console/v1/` | `127.0.0.1:8071` |
 | `app.lokal.or.id` | Flutter web superapp Namlah (statis + proxy `/api/`) | `127.0.0.1:8085` → `8071` |
-| `alkaff.lokal.or.id`, `alkaf.lokal.or.id` | Theater Alkaff 3D (build bersama `apps/lokal_scent_theater/dist`), quote, proxy `/alkaff/api/` + bus kontrol | `127.0.0.1:8088` → `8071` |
+| `scent.lokal.or.id` | Theater LOKAL 3D (build bersama `apps/lokal_scent_theater/dist`), API + bus LOKAL | `127.0.0.1:8089` |
+| `alkaff.lokal.or.id`, `alkaf.lokal.or.id` | Theater ALKAFF 3D (build bersama `apps/lokal_scent_theater/dist`), quote, proxy `/alkaff/api/` + bus kontrol | `127.0.0.1:8088` → `8071` |
+
+Flutter di `/app` tidak memanggil `scent.lokal.or.id` / `alkaff.lokal.or.id` secara langsung.
+Semua perintah konsol melewati gateway same-origin `/scent/console/v1/` pada host
+`namlah.lokal.or.id`; gateway yang memilih upstream sesuai `?target=lokal|alkaff`.
 
 `nml`/`app`/`namlah`/`alkaff` sebaiknya memakai satu tunnel Cloudflare yang
 sama di server target. Unit contoh ada di `deploy/cloudflared-nml.service`;
@@ -79,7 +84,43 @@ systemctl --user enable --now namlah-web.service alkaff-web.service
 bus (`ALKAFF_CONTROL_ENABLED=0`); `alkaff-web.service` mengaktifkannya.
 
 Untuk host `namlah.lokal.or.id`, webapp disajikan langsung oleh Odoo lewat
-`namlah_web`, jadi tidak perlu service port 8085 untuk host itu.
+`namlah_web`, jadi tidak perlu service port 8085 untuk host itu. Modul yang sama
+menyajikan gateway konsol di prefix `/scent/console/v1/` (host-gated: host lain `404`).
+
+## Gateway konsol universal `/scent/console/v1/`
+
+Menu **Scent Live Console** di `/app` memakai satu UI dengan pemilih target
+`LOKAL` / `ALKAFF`. Kontrak sumber kebenaran ada di
+[`Docs/menus/scent-live-console-api.md`](../Docs/menus/scent-live-console-api.md).
+
+| Target | Host publik | Env gateway | Upstream internal | Kontrak bus |
+| --- | --- | --- | --- | --- |
+| `lokal` | `https://scent.lokal.or.id` | `SCENT_CONSOLE_LOKAL_UPSTREAM` | `http://127.0.0.1:8089` | nested, cursor awal `0`, prefix quote `LOK` |
+| `alkaff` | `https://alkaff.lokal.or.id` (alias `alkaf.`) | `SCENT_CONSOLE_ALKAFF_UPSTREAM` | `http://127.0.0.1:8088` | flat, cursor awal `-1`, prefix quote `ALK` |
+
+Kedua env tercantum dengan komentar di `deploy/namlah-web.service` sebagai rujukan
+operator; sajikan nilai yang sama pada unit Odoo (`deploy/odoo-nml.service`) yang
+menjalankan `namlah_web`. Jangan mengarahkan kedua env ke port yang sama.
+
+Endpoint utama gateway:
+
+| Method | Path | Fungsi |
+| --- | --- | --- |
+| `GET` | `/scent/console/v1/targets` | Daftar dua target + `theaterUrl` |
+| `GET` | `/scent/console/v1/capabilities?target=...` | Feature/command/limit upstream yang dinormalkan |
+| `GET/POST` | `/scent/console/v1/control?target=&channel=...` | Bus command (mapping `/control` atau `/alkaff/control`) |
+| `POST` | `/scent/console/v1/control/batch?target=&channel=...` | Maks. 20 command, `results` + `cursor` |
+| `GET/POST` | `/scent/console/v1/state?target=&channel=...` | State nested/flat; POST selalu `{state:{...}}` |
+| `GET/POST` | `/scent/console/v1/gift-queue?target=&channel=...` | `supported:false` untuk `alkaff` |
+| `POST` | `/scent/console/v1/gift-queue/serve?target=&channel=...` | `supported:false` untuk `alkaff` |
+| `GET` | `/scent/console/v1/live-events?target=&channel=&since=...` | `supported:false` untuk `alkaff` |
+| `GET` | `/scent/console/v1/health?target=...` | `supported:false` untuk `alkaff` |
+| `GET/POST` | `/scent/console/v1/quote[...]?target=...`, `/catalog?target=...` | Quote + katalog Odoo |
+| `GET` | `/scent/console/v1/presets` | Daftar preset bawaan |
+| `POST` | `/scent/console/v1/presets/<id>/apply?target=&channel=...` | Jalankan preset via batch |
+| `GET` | `/scent/console/v1/theater-url?target=&channel=&orientation=&quality=` | URL theater siap pakai |
+
+Response gateway selalu `Cache-Control: no-store` dan `X-Content-Type-Options: nosniff`.
 
 ## Odoo
 
@@ -107,27 +148,34 @@ namlah.web_base_url             = https://namlah.lokal.or.id
 
 Keduanya adalah `ir.config_parameter` di DB `nml` (bukan file di repo).
 
-## Bus kontrol Alkaff
+## Bus kontrol Alkaff dan LOKAL
 
-Konsol Namlah (`/app`) dan theater (`alkaff/...`) memakai endpoint yang sama:
+Theater memakai endpoint upstream masing-masing; konsol Namlah (`/app`) memakai
+gateway `/scent/console/v1/control` dan gateway yang menerjemahkan ke path di bawah.
+Untuk target `lokal` upstreamnya `{SCENT_CONSOLE_LOKAL_UPSTREAM}/control`; untuk
+`alkaff`, `{SCENT_CONSOLE_ALKAFF_UPSTREAM}/alkaff/control`. Endpoints upstream:
 
 | Metode | Path | Fungsi |
 | --- | --- | --- |
-| `POST` | `/alkaff/control` | antrekan perintah |
-| `GET` | `/alkaff/control?channel=...&since=...&limit=40` | theater mengambil perintah baru |
-| `POST` | `/alkaff/control/state?channel=...` | theater mempublikasikan state |
-| `GET` | `/alkaff/control/state?channel=...` | konsol membaca state |
+| `GET` | `/api/capabilities` (LOKAL) / `/alkaff/api/capabilities` (ALKAFF) | deskripsi feature/command/limit theater |
+| `GET/POST` | `/control` (LOKAL) / `/alkaff/control` (ALKAFF) | baca/antrekan perintah |
+| `GET` | `/control?channel=...&since=0` / `/alkaff/control?channel=...&since=-1` | theater mengambil perintah baru |
+| `GET/POST` | `/control/state?channel=...` / `/alkaff/control/state?channel=...` | state nested (LOKAL) / flat (ALKAFF) |
 
-Pada host `namlah.lokal.or.id`, `namlah_web` mem-proxy endpoint ini ke
-`http://127.0.0.1:8088`. Pada host `alkaff`/`alkaf`, `serve.py` menyajikannya
-langsung. State disimpan bersama di `ALKAFF_CONTROL_STATE` (default
-`deploy/runtime/alkaff-control.json`; di service contoh memakai
-`/path/to/odoo-data/alkaff-control.json`) dengan lock file. `since=-1` berarti
-bootstrap tanpa replay.
+Pada host `namlah.lokal.or.id`, `namlah_web` mem-proxy endpoint ini lewat gateway
+`/scent/console/v1/` dengan `?target=` (bukan path `/alkaff/control` langsung).
+Pada host `alkaff`/`alkaf`, `serve.py` menyajikan path `/alkaff/control*` langsung;
+pada host `scent`, server Node menyajikan `/control*`. State ALKAFF disimpan bersama
+di `ALKAFF_CONTROL_STATE` (default `deploy/runtime/alkaff-control.json`; di service
+contoh memakai `/path/to/odoo-data/alkaff-control.json`) dengan lock file. `since=-1`
+berarti bootstrap tanpa replay untuk ALKAFF; LOKAL memakai cursor awal `0`.
 
 Perintah yang diterima bus: `keyword`, `scene`, `play`, `reset`, `split`,
 `chat`, `clearChat`, `gift`, `variant`, `presenter`, `speak`, `robot`, `reward`,
-`rewardReplay`, `rewardClear`, `rewardRevoke`, `customDraft`.
+`rewardReplay`, `rewardClear`, `rewardRevoke`, `customDraft`. Perintah teater yang
+wajib diterima **kedua** target: `viewer`, `bottle`, `zoom`, `bottleExit`, `zoomOut`,
+`racks`, `cameraZoomIn`, `cameraZoomOut`, `shape`, `previewBottle`, `fillBottle`,
+`serveGift`. Nama command tidak berubah antar target.
 
 Catatan: `gift` dan `variant` dipakai alur baru (paket koin + varian quotation).
 Perintah `presenter`/`speak`/`robot`/`reward*` masih diterima dan disimpan di
@@ -155,11 +203,79 @@ curl -fsS -H 'Host: namlah.lokal.or.id' -o /dev/null -w '%{http_code}\n' \
 curl -fsS http://127.0.0.1:8088/alkaff/api/health
 curl -fsS 'http://127.0.0.1:8088/alkaff/control/state?channel=live'
 curl -fsS -o /dev/null -w '%{http_code}\n' 'http://127.0.0.1:8088/quote/ALK-TEST?brand=alkaff'
+curl -fsS http://127.0.0.1:8089/api/health
+curl -fsS http://127.0.0.1:8089/api/capabilities
+curl -fsS http://127.0.0.1:8088/alkaff/api/capabilities
 ```
 
-Setelah tunnel dipindah, ulangi lewat HTTPS untuk keempat host dan uji:
-`/app/` 200 hanya di host `namlah`, host lain 404, bus control berbalas,
-theater menerima perintah, dan login Flutter lolos allowlist origin.
+### Smoke konsol universal (gateway)
+
+Jalankan dari server dengan `Host: namlah.lokal.or.id`. Ini adalah **langkah
+verifikasi**; belum dijalankan pada sesi dokumentasi, jangan menganggapnya sudah lulus.
+
+```bash
+# Daftar target (harus dua: lokal + alkaff)
+curl -fsS -H 'Host: namlah.lokal.or.id' \
+  'http://127.0.0.1:8071/scent/console/v1/targets'
+
+# Capabilities dari kedua upstream (gateway menormalkan contract/features/commands)
+curl -fsS -H 'Host: namlah.lokal.or.id' \
+  'http://127.0.0.1:8071/scent/console/v1/capabilities?target=lokal'
+curl -fsS -H 'Host: namlah.lokal.or.id' \
+  'http://127.0.0.1:8071/scent/console/v1/capabilities?target=alkaff'
+
+# Bus control: baca riwayat dan kirim command yang sama ke dua target
+curl -fsS -H 'Host: namlah.lokal.or.id' \
+  'http://127.0.0.1:8071/scent/console/v1/control?target=alkaff&channel=live&since=-1&limit=40'
+curl -fsS -H 'Host: namlah.lokal.or.id' -H 'Content-Type: application/json' -X POST \
+  -d '{"source":"namlah-scent-console","command":"racks","payload":{}}' \
+  'http://127.0.0.1:8071/scent/console/v1/control?target=lokal&channel=live'
+curl -fsS -H 'Host: namlah.lokal.or.id' -H 'Content-Type: application/json' -X POST \
+  -d '{"source":"namlah-scent-console","command":"cameraZoomIn","payload":{}}' \
+  'http://127.0.0.1:8071/scent/console/v1/control?target=alkaff&channel=live'
+
+# State: GET selalu menyertakan "contract"; POST universal memakai {state:{...}}
+curl -fsS -H 'Host: namlah.lokal.or.id' \
+  'http://127.0.0.1:8071/scent/console/v1/state?target=lokal&channel=live'
+curl -fsS -H 'Host: namlah.lokal.or.id' \
+  'http://127.0.0.1:8071/scent/console/v1/state?target=alkaff&channel=live'
+curl -fsS -H 'Host: namlah.lokal.or.id' -H 'Content-Type: application/json' -X POST \
+  -d '{"state":{"scene":"boot"}}' \
+  'http://127.0.0.1:8071/scent/console/v1/state?target=alkaff&channel=live'
+
+# Batch (maks. 20 command; hasil ada di "results")
+curl -fsS -H 'Host: namlah.lokal.or.id' -H 'Content-Type: application/json' -X POST \
+  -d '{"channel":"live","source":"namlah-scent-console","commands":[{"command":"reset","payload":{}},{"command":"scene","payload":{"scene":"racks"}},{"command":"previewBottle","payload":{"number":12,"zoom":true}}]}' \
+  'http://127.0.0.1:8071/scent/console/v1/control/batch?target=lokal&channel=live'
+
+# Fitur LOKAL-only pada ALKAFF: HTTP 200 dengan "supported":false (bukan error)
+curl -fsS -H 'Host: namlah.lokal.or.id' \
+  'http://127.0.0.1:8071/scent/console/v1/gift-queue?target=alkaff&channel=live'
+curl -fsS -H 'Host: namlah.lokal.or.id' -H 'Content-Type: application/json' -X POST \
+  -d '{}' \
+  'http://127.0.0.1:8071/scent/console/v1/gift-queue?target=alkaff&channel=live'
+curl -fsS -H 'Host: namlah.lokal.or.id' \
+  'http://127.0.0.1:8071/scent/console/v1/live-events?target=alkaff&channel=live&since=-1'
+
+# Preset dan URL theater
+curl -fsS -H 'Host: namlah.lokal.or.id' \
+  'http://127.0.0.1:8071/scent/console/v1/presets'
+curl -fsS -H 'Host: namlah.lokal.or.id' -H 'Content-Type: application/json' -X POST \
+  -d '{}' \
+  'http://127.0.0.1:8071/scent/console/v1/presets/clean-start/apply?target=alkaff&channel=live'
+curl -fsS -H 'Host: namlah.lokal.or.id' \
+  'http://127.0.0.1:8071/scent/console/v1/theater-url?target=alkaff&channel=live&orientation=vertical&quality=auto'
+```
+
+Yang diharapkan: `targets` memuat dua entri; `capabilities.lokal` memakai
+`contract.state="nested"` dengan gift queue aktif, `capabilities.alkaff` memakai
+`"flat"` dengan `giftQueue/liveEvents/avatarProxy/liveConnector=false`; command
+teater diterima kedua target; state ALKAFF memuat `bottleShape`, `layout`,
+`cameraZoom`, `labelUser`, dll.; `gift-queue` ALKAFF mengembalikan
+`{"ok":true,"supported":false,...}`; preset dan `theater-url` berbalas `200`.
+Host selain `namlah.lokal.or.id` wajib `404`. Setelah tunnel dipindah, ulangi lewat
+HTTPS untuk keempat host dan uji: `/app/` 200 hanya di host `namlah`, bus control
+berbalas, theater menerima perintah, dan login Flutter lolos allowlist origin.
 
 > Jangan simpan token Cloudflare/GitHub di repo. Token aktif tersimpan di luar
 > working copy dengan izin `600`.

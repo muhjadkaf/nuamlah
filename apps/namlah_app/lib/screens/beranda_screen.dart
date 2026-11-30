@@ -443,9 +443,9 @@ class _BerandaScreenState extends State<BerandaScreen> {
         roles: {'ratu', 'admin'},
       ),
       const _AppAction(
-        'Alkaff Live Console',
+        'Scent Live Console',
         Icons.movie_filter_rounded,
-        'Kontrol theater & chat simulasi',
+        'Kontrol theater LOKAL & ALKAFF',
         'Kurasi',
       ),
       const _AppAction(
@@ -679,7 +679,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
       case 'CCTV Kios':
         Navigator.of(context).push(_push(const IotScreen()));
         break;
-      case 'Alkaff Live Console':
+      case 'Scent Live Console':
         Navigator.of(context).push(_push(const AlkaffLiveConsoleScreen()));
         break;
     }

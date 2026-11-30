@@ -3,6 +3,10 @@
 > Review awal: 2026-11-27. Sumber daftar menu: `apps/namlah_app/lib/screens/beranda_screen.dart`
 > → `_allActions()`, ditambah `Beranda`, `Kurasi Mega`, dan submenu `Akun Saya`.
 > Template per menu: [`menus/_TEMPLATE.md`](menus/_TEMPLATE.md).
+> **Penyesuaian 2026-11-30:** label menu nomor 29 berubah menjadi **Scent Live Console**
+> (konsol satu UI untuk target LOKAL dan ALKAFF). `x_menu_code` tetap
+> `alkaff-live-console` agar guard template/metadata klien lama tidak putus. Kontrak
+> sumber kebenaran: [`menus/scent-live-console-api.md`](menus/scent-live-console-api.md).
 > Hasil smoke test: [`MENU-SMOKE-2026-11-27.md`](MENU-SMOKE-2026-11-27.md) (read-only) dan
 > [`MENU-WRITE-2026-11-27.md`](MENU-WRITE-2026-11-27.md) (alur write per role).
 
@@ -82,7 +86,7 @@ Audit statis 2026-11-27: 53 file di `lib/screens`, 51 di antaranya memanggil `Ap
 | 26 | Membership | Koloni | semua | [`membership.md`](menus/membership.md) | Alias menu lain | Membuka `AkunScreen` |
 | 27 | Pustaka | Komunitas | semua | [`pustaka.md`](menus/pustaka.md) | Bergantung data/role | 12 API; buku perlu entitlement/akses |
 | 28 | CCTV Kios | Koloni | ratu, admin | [`cctv-kios.md`](menus/cctv-kios.md) | Bergantung data/role | 10 API IoT; snapshot via `/api/iot/*` |
-| 29 | Alkaff Live Console | Kurasi | semua | [`alkaff-live-console.md`](menus/alkaff-live-console.md) | Statis/simulasi | Engine 3D bersama LOKAL+ALKAFF; bus `/alkaff/control`, quote `/alkaff/api/quote`, paritas `1/2/3`, koin, variant; tanpa API TikTok/auto-DM |
+| 29 | Scent Live Console | Kurasi | semua | [`alkaff-live-console.md`](menus/alkaff-live-console.md) | Statis/simulasi | Satu UI, pilih target **LOKAL** (`scent.lokal.or.id`) atau **ALKAFF** (`alkaff.lokal.or.id`); lewat gateway same-origin `/scent/console/v1/` di `namlah.lokal.or.id`; engine 3D bersama, `capabilities`, batch/preset, `supported:false` untuk fitur LOKAL-only; tanpa API TikTok/auto-DM |
 | 30 | Akun Saya | Akun | semua | [`akun-saya.md`](menus/akun-saya.md) | teruji sebagian | ~13 submenu termasuk `Kurasi Mega` bersyarat; smoke 2026-11-27 read-only pada `auth/session`, `auth/identity`, `roles` OK |
 | 31 | Kurasi Mega | (submenu Akun) | semua, koloni `mega_lokalkaryabakti` | [`kurasi-mega.md`](menus/kurasi-mega.md) | Bergantung data/role | `fetchMegaCandidates`, `toggleMegaPick` |
 
@@ -131,9 +135,14 @@ dokumen menu induknya masing-masing.
 7. Dokumen `FULL-FEATURE-PLAN-2026-11-16.md` dan `WEBAPP-AUDIT-20261116.md` sudah menyatakan
    beberapa fitur ❌ padahal kode saat ini memiliki API-nya — sudah diberi addendum status
    terbaru tanpa mengubah narasi historis.
-8. `Peta Trip` dan `Alkaff Live Console` sebelumnya tidak memiliki dokumentasi sama sekali;
-   kini keduanya punya doc per menu. `Alkaff Live Console` juga sudah memakai engine Three.js
+8. `Peta Trip` dan menu yang kini bernama `Scent Live Console` sebelumnya tidak memiliki
+   dokumentasi sama sekali; kini keduanya punya doc per menu. Menu ini memakai engine Three.js
    yang sama dengan Lokal Scent (satu build, brand dari `?brand=alkaff`/hostname), bukan iframe.
+   Sejak 2026-11-30 labelnya **Scent Live Console** dengan pemilih target LOKAL/ALKAFF;
+   nama lama `Alkaff Live Console` dipertahankan sebagai alias pada doc/file dan `x_menu_code`.
+   Flutter tidak memanggil kedua host publik secara langsung: semua lewat gateway
+   `/scent/console/v1/` pada host `namlah.lokal.or.id`. Langkah verifikasi gateway dan
+   kedua target **akan dijalankan**; belum ada angka uji baru di matriks ini.
 9. **`GET /api/identity/card` — RESOLVED 2026-11-27.** `GET /api/identity/card` sempat 500
    karena field `mobile` tidak ada di Odoo 20 — sudah diperbaiki 2026-11-27 dan diverifikasi
    smoke 200 (guard `_fields` di `identity_shared.py`, `misc.py`, `jastip_config.py`).
@@ -146,6 +155,8 @@ Rujuk bukti uji live di [`MENU-SMOKE-2026-11-27.md`](MENU-SMOKE-2026-11-27.md) d
 
 - [`MENU-SMOKE-2026-11-27.md`](MENU-SMOKE-2026-11-27.md) — bukti smoke read-only 46/46 (admin saja).
 - [`MENU-WRITE-2026-11-27.md`](MENU-WRITE-2026-11-27.md) — bukti smoke write 16/16 (4 akun uji per role).
+- [`menus/scent-live-console-api.md`](menus/scent-live-console-api.md) — kontrak API konsol
+  universal (sumber kebenaran label, target, gateway, capabilities, dan bus).
 - [`TRANSPORTASI-TIKET-OODO-DESIGN.md`](TRANSPORTASI-TIKET-OODO-DESIGN.md) — desain pemindahan Transportasi & Tiket Kereta ke Odoo; Fase 1 read + seed, booking ditunda.
 - [`QRIS-COST-RESEARCH-2026-11-27.md`](QRIS-COST-RESEARCH-2026-11-27.md) — riset biaya & jalur integrasi QRIS; keputusan Fase 1/Fase 2 tercatat di [`menus/kasir.md`](menus/kasir.md).
 - [`LAYAR-INDEX.md`](LAYAR-INDEX.md) — indeks layar (dibuat terpisah).

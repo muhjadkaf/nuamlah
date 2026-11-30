@@ -9,6 +9,12 @@ Environment=NAMLAH_WEB_PORT=8085
 Environment=NAMLAH_WEB_WWW=/path/to/nuamlah/deploy/www
 Environment=NAMLAH_WEB_UPSTREAM=http://127.0.0.1:8071
 Environment=ALKAFF_CONTROL_ENABLED=0
+# Gateway konsol universal /scent/console/v1/ di host namlah.lokal.or.id
+# (dilayani namlah_web pada Odoo 8071). Dua nilai ini adalah rujukan operator;
+# samakan dengan Environment= pada unit Odoo yang menjalankan gateway.
+# 8089 = upstream LOKAL (scent.lokal.or.id), 8088 = upstream ALKAFF (alkaff.lokal.or.id).
+Environment=SCENT_CONSOLE_LOKAL_UPSTREAM=http://127.0.0.1:8089
+Environment=SCENT_CONSOLE_ALKAFF_UPSTREAM=http://127.0.0.1:8088
 ExecStart=/usr/bin/python3 /path/to/nuamlah/deploy/serve.py
 Restart=on-failure
 RestartSec=3

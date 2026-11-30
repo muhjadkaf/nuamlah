@@ -450,15 +450,17 @@
         <field name="x_sequence">100</field>
     </record>
 
+    <!-- Label launcher diganti "Scent Live Console"; kode menu/kode template dipertahankan
+         supaya guard template dan metadata klien lama tetap kompatibel. -->
     <record id="menu_alkaff-live-console" model="x_namlah.work.template">
         <field name="x_code">MENU-ALKAFF-LIVE-CONSOLE-01</field>
-        <field name="x_name">Konsol live Alkaff</field>
+        <field name="x_name">Scent Live Console</field>
         <field name="x_kind">aktivitas</field>
         <field name="x_menu_code">alkaff-live-console</field>
         <field name="x_role_code"></field>
         <field name="x_step_codes">pantau,lapor</field>
         <field name="x_required_proof">none</field>
-        <field name="x_sop">Gunakan konsol untuk monitoring simulasi live.</field>
+        <field name="x_sop">Pilih target LOKAL (scent.lokal.or.id) atau ALKAFF (alkaff.lokal.or.id), lalu jalankan simulasi live lewat gateway: keyword → 1/2/3 → mixing → quotation → DM oleh viewer.</field>
         <field name="x_metadata">{"sopVersion": "1.0", "menuCode": "alkaff-live-console", "kind": "aktivitas", "roleCodes": []}</field>
         <field name="x_require_active_task" eval="False"/>
         <field name="x_sequence">100</field>

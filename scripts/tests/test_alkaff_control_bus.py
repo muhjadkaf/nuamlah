@@ -78,6 +78,63 @@ class AlkaffControlBusTest(unittest.TestCase):
         self.assertEqual(state["rewardId"], "R-1")
         self.assertEqual(state["theme"], "—")  # default tetap lolos ke konsol
 
+    def test_theater_commands_are_accepted(self):
+        theater_commands = (
+            "viewer", "bottle", "zoom", "bottleExit", "zoomOut", "racks",
+            "cameraZoomIn", "cameraZoomOut", "shape", "previewBottle",
+            "fillBottle", "serveGift",
+        )
+        for command in theater_commands:
+            result = serve.control_append("live", {
+                "source": "namlah-scent-console",
+                "command": command,
+                "payload": {},
+            })
+            self.assertTrue(result["ok"], command)
+
+        polled = serve.control_poll("live", "0", str(len(theater_commands)))
+        self.assertEqual(
+            [item["command"] for item in polled["commands"]],
+            list(theater_commands),
+        )
+
+    def test_theater_state_fields_are_persisted(self):
+        initial = serve.control_read("live")["state"]
+        self.assertEqual(initial["mixFill"], 0)
+        self.assertEqual(initial["labelUser"], "penonton")
+        self.assertEqual(initial["bottleShape"], 1)
+        self.assertEqual(initial["layout"], "horizontal")
+        self.assertEqual(initial["cameraZoom"], 1.0)
+        self.assertIs(initial["auto"], False)
+        self.assertEqual(initial["quality"], "auto")
+        self.assertIs(initial["webgl"], False)
+        self.assertEqual(initial["giftQueue"], 0)
+
+        serve.control_publish("live", {
+            "source": "alkaff-app",
+            "mixFill": 64,
+            "labelUser": "viewer_demo",
+            "bottleShape": 17,
+            "layout": "vertical",
+            "cameraZoom": 1.75,
+            "auto": True,
+            "quality": "high",
+            "webgl": True,
+            "giftQueue": 3,
+            "tidakDikenal": "diabaikan",
+        })
+        state = serve.control_read("live")["state"]
+        self.assertEqual(state["mixFill"], 64)
+        self.assertEqual(state["labelUser"], "viewer_demo")
+        self.assertEqual(state["bottleShape"], 17)
+        self.assertEqual(state["layout"], "vertical")
+        self.assertEqual(state["cameraZoom"], 1.75)
+        self.assertIs(state["auto"], True)
+        self.assertEqual(state["quality"], "high")
+        self.assertIs(state["webgl"], True)
+        self.assertEqual(state["giftQueue"], 3)
+        self.assertNotIn("tidakDikenal", state)
+
     def test_validation(self):
         with self.assertRaises(serve.ControlError) as bad_channel:
             serve.control_append("bad/channel", {"command": "scene"})
@@ -144,6 +201,54 @@ class AlkaffControlHttpTest(unittest.TestCase):
         self.assertEqual(len(polled["commands"]), 1)
         self.assertEqual(polled["commands"][0]["payload"]["scene"], "mix")
         self.assertEqual(polled["cursor"], 1)
+
+    def test_capabilities_over_http(self):
+        status, payload = self._request("GET", "/alkaff/api/capabilities")
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["ok"])
+        self.assertEqual(payload["brand"], "alkaff")
+        self.assertEqual(payload["service"], "alkaff-scent-theater")
+        self.assertFalse(payload["liveQueue"])
+        self.assertEqual(payload["contract"], {
+            "state": "flat",
+            "cursorStart": -1,
+            "controlPath": "/alkaff/control",
+            "statePath": "/alkaff/control/state",
+        })
+        self.assertEqual(payload["contractState"], "flat")
+        self.assertEqual(payload["stateMode"], "flat")
+        self.assertEqual(payload["cursorStart"], -1)
+        for key in ("giftQueue", "liveEvents", "avatarProxy", "liveConnector", "liveQueue"):
+            self.assertIs(payload["features"][key], False, key)
+        self.assertTrue(payload["features"]["catalog"])
+        self.assertTrue(payload["features"]["batch"])
+        self.assertTrue(payload["features"]["presets"])
+        for command in ("viewer", "bottle", "racks", "previewBottle", "cameraZoomIn", "serveGift"):
+            self.assertIn(command, payload["commands"], command)
+        self.assertEqual(payload["coinTiers"], [1, 2, 5, 10, 20])
+        self.assertEqual(payload["shapeCount"], 100)
+        self.assertEqual(payload["emptyRackCount"], 50)
+        self.assertEqual(payload["quality"], ["auto", "low", "medium", "high", "ultra"])
+        self.assertEqual(payload["orientations"], ["auto", "vertical", "horizontal"])
+        self.assertEqual(payload["limits"]["bodyBytes"], 262144)
+
+        status, rejected = self._request("POST", "/alkaff/api/capabilities", {})
+        self.assertEqual(status, 405)
+
+    def test_theater_command_over_http(self):
+        status, posted = self._request("POST", "/alkaff/control", {
+            "source": "namlah-scent-console",
+            "channel": "live",
+            "command": "previewBottle",
+            "payload": {"number": 12, "zoom": True},
+        })
+        self.assertEqual(status, 200)
+        self.assertEqual(posted["head"], 1)
+
+        status, polled = self._request("GET", "/alkaff/control?channel=live&since=0")
+        self.assertEqual(status, 200)
+        self.assertEqual(polled["commands"][0]["command"], "previewBottle")
+        self.assertEqual(polled["commands"][0]["payload"]["number"], 12)
 
     def test_quote_roundtrip_over_http(self):
         status, created = self._request("POST", "/alkaff/api/quote", {

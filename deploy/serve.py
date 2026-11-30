@@ -84,7 +84,12 @@ _CONTROL_COMMANDS = frozenset({
     "keyword", "scene", "play", "reset", "split", "chat", "clearChat",
     "presenter", "speak", "robot", "reward", "rewardReplay", "rewardClear",
     "rewardRevoke", "customDraft", "gift", "variant",
+    "viewer", "bottle", "zoom", "bottleExit", "zoomOut", "racks",
+    "cameraZoomIn", "cameraZoomOut", "shape", "previewBottle", "fillBottle",
+    "serveGift",
 })
+# Nama pendek dipakai sebagian skrip; keduanya menunjuk whitelist yang sama.
+_COMMANDS = _CONTROL_COMMANDS
 _DEFAULT_STATE = {
     "scene": "boot",
     "status": "MENYIAPKAN",
@@ -116,6 +121,16 @@ _DEFAULT_STATE = {
     "bottleType": "",
     "bottlePhoto": "",
     "bottleName": "",
+    # Field theater konsol universal (flat mengikuti kontrak bus Alkaff).
+    "mixFill": 0,
+    "labelUser": "penonton",
+    "bottleShape": 1,
+    "layout": "horizontal",
+    "cameraZoom": 1.0,
+    "auto": False,
+    "quality": "auto",
+    "webgl": False,
+    "giftQueue": 0,
 }
 MAX_BODY = 256 * 1024
 MAX_COMMANDS = 500
@@ -386,6 +401,74 @@ def control_read(channel):
     return {"ok": True, "channel": channel, "state": state}
 
 
+_CAPABILITY_COMMANDS = (
+    "chat", "keyword", "scene", "viewer", "bottle", "bottleExit",
+    "zoom", "zoomOut", "racks", "cameraZoomIn", "cameraZoomOut",
+    "shape", "previewBottle", "fillBottle", "play", "reset",
+    "split", "clearChat", "gift", "serveGift", "variant",
+)
+_CAPABILITY_SCENES = (
+    "boot", "scan", "mix", "analyze", "result", "bottle", "racks",
+)
+_CAPABILITY_LIMITS = {
+    "commandsPerChannel": 200,
+    "liveEventsPerChannel": 80,
+    "giftQueue": 100,
+    "avatarBytes": 2_000_000,
+    "bodyBytes": 262_144,
+}
+
+
+def alkaff_capabilities():
+    """Kapabilitas statis Alkaff: kontrak flat, tanpa connector/antrian LIVE."""
+    contract = {
+        "state": "flat",
+        "cursorStart": -1,
+        "controlPath": "/alkaff/control",
+        "statePath": "/alkaff/control/state",
+    }
+    commands = list(_CAPABILITY_COMMANDS)
+    commands.extend(sorted(_CONTROL_COMMANDS - set(commands)))
+    return {
+        "ok": True,
+        "brand": "alkaff",
+        "service": "alkaff-scent-theater",
+        "liveQueue": False,
+        # `contract` nested dipakai gateway; field flat memudahkan client lama.
+        "contract": contract,
+        "contractState": "flat",
+        "stateMode": "flat",
+        "cursorStart": -1,
+        "features": {
+            "chat": True,
+            "scene": True,
+            "coinTiers": True,
+            "bottleShapes": True,
+            "bottlePreview": True,
+            "racks": True,
+            "zoom": True,
+            "quote": True,
+            "variant": True,
+            "giftQueue": False,
+            "liveEvents": False,
+            "avatarProxy": False,
+            "liveConnector": False,
+            "liveQueue": False,
+            "catalog": True,
+            "batch": True,
+            "presets": True,
+        },
+        "commands": commands,
+        "scenes": list(_CAPABILITY_SCENES),
+        "coinTiers": [1, 2, 5, 10, 20],
+        "shapeCount": 100,
+        "emptyRackCount": 50,
+        "quality": ["auto", "low", "medium", "high", "ultra"],
+        "orientations": ["auto", "vertical", "horizontal"],
+        "limits": dict(_CAPABILITY_LIMITS),
+    }
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     server_version = "NamlahWeb/1.0"
     protocol_version = "HTTP/1.1"
@@ -541,6 +624,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         path = parsed.path.rstrip("/") or "/"
         if ALKAFF_CONTROL_ENABLED and path in ("/alkaff/control", "/alkaff/control/state"):
             self._handle_control(path, parsed)
+            return
+        if path == "/alkaff/api/capabilities":
+            # Statis: tidak boleh jatuh ke _proxy() (/alkaff/api/*) atau aktifkan
+            # connector/antrian LIVE untuk Alkaff.
+            if self.command in ("GET", "HEAD"):
+                self._send_json(alkaff_capabilities())
+            else:
+                self._send_json({"error": "method tidak diizinkan"}, status=405)
             return
         if path == "/alkaff/api/quote" or _QUOTE_ID_RE.match(path):
             self._handle_quote(path)

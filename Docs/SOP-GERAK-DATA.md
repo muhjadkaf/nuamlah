@@ -88,9 +88,19 @@ lapangan). SOP inti ringkas dari `x_sop` di katalog pusat.
 | 26 | Membership / `membership` | `MENU-MEMBERSHIP-01` | Lihat status keanggotaan sebelum memperbarui profil. | `none` | tidak | Alias → `Akun Saya` |
 | 27 | Pustaka / `pustaka` | `MENU-PUSTAKA-01` | Pinjam dan kembalikan buku sesuai entitlement. | `none` | tidak | `/api/pustaka/books/<id>/file?format=pdf\|epub` |
 | 28 | CCTV Kios / `cctv-kios` | `MENU-CCTV-KIOS-01` | Pantau snapshot CCTV dan tindak lanjuti temuan. | `none` | tidak | Prefix `/api/iot/` |
-| 29 | Alkaff Live Console / `alkaff-live-console` | `MENU-ALKAFF-LIVE-CONSOLE-01` | Gunakan konsol untuk simulasi live: keyword → `1/2/3` → mixing → quotation → DM oleh viewer. | `none` | tidak | Engine 3D bersama; bus `/alkaff/control`, quote `/alkaff/api/quote`; tanpa API TikTok/auto-DM |
+| 29 | Scent Live Console / `alkaff-live-console` | `MENU-ALKAFF-LIVE-CONSOLE-01` | Pilih target LOKAL atau ALKAFF, lalu jalankan simulasi live: keyword → `1/2/3` → mixing → quotation → DM oleh viewer. | `none` | tidak | Satu UI lewat gateway `/scent/console/v1/`; `x_menu_code` lama dipertahankan; fitur LOKAL-only tampil `supported:false` di ALKAFF; tanpa API TikTok/auto-DM |
 | 30 | Akun Saya / `akun-saya` | `MENU-AKUN-SAYA-01` | Perbarui profil dan keamanan akun sesuai SOP. | `none` | tidak | Submenu termasuk **Kurasi Mega** bersyarat |
 | 31 | Kurasi Mega / `kurasi-mega` | `MENU-KURASI-MEGA-01` | Review kandidat koloni MEGA sebelum memilih. | `required` | tidak | Koloni `mega_lokalkaryabakti` + Ratu/admin |
+
+> **Label vs kode (2026-11-30).** Menu nomor 29 kini bernama **Scent Live Console**,
+> memilih target **LOKAL** (`scent.lokal.or.id`) atau **ALKAFF** (`alkaff.lokal.or.id`).
+> Template, `x_code`, dan `x_menu_code` sengaja tidak diganti (`alkaff-live-console`,
+> `MENU-ALKAFF-LIVE-CONSOLE-01`) agar level 1 guard dan metadata klien lama tetap cocok.
+> Semua perintah Flutter melewati gateway same-origin `/scent/console/v1/` pada host
+> `namlah.lokal.or.id`, bukan memanggil dua host theater secara langsung. Kontrak lengkap:
+> [`menus/scent-live-console-api.md`](menus/scent-live-console-api.md). Langkah verifikasi
+> untuk capabilities/batch/preset kedua target **akan dijalankan**; angka uji lama tidak
+> diubah dan tidak dianggap mencakup gateway baru.
 
 Template alur tambahan di luar 31 menu (total 39): `AKT-PENDATAAN-01`,
 `AKT-GOTONG-ROYONG-01`, `MIS-KURIR-01`, `MIS-SURVEY-01`, `AKT-SEMUT-BARU-01`,
@@ -216,6 +226,8 @@ berlaku memakai perbandingan `x_expires_at > now()`.
 - [`GATE-MATRIX.md`](GATE-MATRIX.md) — matriks auth, role/scope/CSRF, eLearning,
   template, proof, akses record, dan gate khusus.
 - [`MENU-MATRIX.md`](MENU-MATRIX.md) — daftar 31 menu dan status docs.
+- [`menus/scent-live-console-api.md`](menus/scent-live-console-api.md) — kontrak konsol
+  universal: target, gateway, capabilities, bus, state, dan fitur LOKAL-only.
 - [`menus/aktivitas.md`](menus/aktivitas.md),
   [`menus/misi-namlah.md`](menus/misi-namlah.md).
 - [`ARSITEKTUR-NAMLAH-PROJECT.md`](ARSITEKTUR-NAMLAH-PROJECT.md),

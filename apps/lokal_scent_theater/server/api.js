@@ -10,7 +10,10 @@
 import { readFileSync } from 'node:fs';
 
 import { getBrand, resolveBrandId } from '../src/brand.js';
+import { EMPTY_SHAPE_COUNT, SHAPE_COUNT } from '../src/bottle-shapes.js';
+import { COIN_TIERS } from '../src/coin-tiers.js';
 import { matchProducts } from '../src/matcher.js';
+import { QUALITY_PRESETS } from '../src/quality.js';
 import { createGiftQueueStore, DIAMONDS_FOR_COIN } from './gift-queue.js';
 import { createLiveEventFeed } from './live-events.js';
 import { getLiveStatus } from './tiktok-live.js';
@@ -32,6 +35,79 @@ const quotes = new Map();
 const giftQueues = createGiftQueueStore();
 const liveFeed = createLiveEventFeed();
 const AVATAR_HOSTS = ['.tiktokcdn.com', '.tiktokcdn-us.com', '.byteimg.com', '.bytedance.com', '.tiktok.com'];
+
+// Deskripsi statis untuk gateway konsol. Angka/daftar ini mengikuti konstanta
+// engine yang sama dengan UI, supaya konsol tidak perlu menekan jumlah aset.
+const CAPABILITY_COMMANDS = Object.freeze([
+  'chat', 'keyword', 'scene', 'viewer', 'bottle', 'bottleExit',
+  'zoom', 'zoomOut', 'racks', 'cameraZoomIn', 'cameraZoomOut',
+  'shape', 'previewBottle', 'fillBottle', 'play', 'reset',
+  'split', 'clearChat', 'gift', 'serveGift', 'variant',
+]);
+const CAPABILITY_SCENES = Object.freeze([
+  'boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks',
+]);
+const CAPABILITY_COIN_TIERS = Object.freeze(COIN_TIERS.map(({ coins }) => coins));
+const CAPABILITY_QUALITY = Object.freeze(['auto', ...Object.keys(QUALITY_PRESETS)]);
+const CAPABILITY_ORIENTATIONS = Object.freeze(['auto', 'vertical', 'horizontal']);
+const CAPABILITY_LIMITS = Object.freeze({
+  commandsPerChannel: 200,
+  liveEventsPerChannel: 80,
+  giftQueue: 100,
+  avatarBytes: 2_000_000,
+  bodyBytes: 262_144,
+});
+
+function buildCapabilities(brand) {
+  const state = brand.stateMode; // 'nested' untuk Lokal, 'flat' untuk Alkaff.
+  const contract = {
+    state,
+    cursorStart: brand.cursorStart,
+    controlPath: brand.control,
+    statePath: `${brand.control}/state`,
+  };
+  // Satu-satunya sumber keputusan fitur LOKAL-only adalah brand: alias
+  // /alkaff/* tetap false walaupun env connector TikTok aktif di proses ini.
+  const liveOnly = brand.liveQueue === true;
+  return {
+    ok: true,
+    brand: brand.id,
+    service: `${brand.id}-scent-theater`,
+    liveQueue: liveOnly,
+    // `contract` nested dipakai gateway; dua field flat memudahkan client lama.
+    contract,
+    contractState: state,
+    stateMode: state,
+    cursorStart: brand.cursorStart,
+    features: {
+      chat: true,
+      scene: true,
+      coinTiers: true,
+      bottleShapes: true,
+      bottlePreview: true,
+      racks: true,
+      zoom: true,
+      quote: true,
+      variant: true,
+      giftQueue: liveOnly,
+      liveEvents: liveOnly,
+      avatarProxy: liveOnly,
+      liveConnector: liveOnly,
+      liveQueue: liveOnly,
+      catalog: true,
+      batch: true,
+      presets: true,
+    },
+    commands: [...CAPABILITY_COMMANDS],
+    scenes: [...CAPABILITY_SCENES],
+    coinTiers: [...CAPABILITY_COIN_TIERS],
+    shapeCount: SHAPE_COUNT,
+    emptyRackCount: EMPTY_SHAPE_COUNT,
+    quality: [...CAPABILITY_QUALITY],
+    orientations: [...CAPABILITY_ORIENTATIONS],
+    limits: { ...CAPABILITY_LIMITS },
+  };
+}
 
 function loadCatalog(brandId) {
   const id = CATALOGS[brandId] ? brandId : 'lokal';
@@ -177,6 +253,11 @@ export async function handleApi(req, res, url) {
       uptimeMs: Date.now() - startedAt,
       live: brand.id === 'lokal' ? getLiveStatus() : { enabled: false, connected: false },
     });
+    return true;
+  }
+
+  if (path === '/api/capabilities' && req.method === 'GET') {
+    send(res, 200, buildCapabilities(brand));
     return true;
   }
 

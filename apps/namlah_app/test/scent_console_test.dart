@@ -1,0 +1,233 @@
+// Unit test helper kontrak Scent Live Console — tanpa network/widget.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:namlah/scent_console/contracts.dart';
+
+void main() {
+  group('parseScentTargets', () {
+    test('membaca dua target dari envelop gateway', () {
+      final targets = parseScentTargets({
+        'ok': true,
+        'targets': [
+          {
+            'id': 'lokal',
+            'label': 'LOKAL · scent.lokal.or.id',
+            'brand': 'lokal',
+            'theaterUrl': 'https://scent.lokal.or.id/',
+            'defaultChannel': 'live',
+          },
+          {
+            'id': 'alkaff',
+            'label': 'ALKAFF · alkaff.lokal.or.id',
+            'brand': 'alkaff',
+            'theaterUrl': 'https://alkaff.lokal.or.id/',
+          },
+        ],
+      });
+
+      expect(targets.map((target) => target.id), ['lokal', 'alkaff']);
+      expect(targets.last.brand, 'alkaff');
+      expect(targets.last.defaultChannel, 'live');
+      expect(targets.last.theaterUrl, 'https://alkaff.lokal.or.id/');
+    });
+
+    test('mengabaikan entri tanpa id dan duplikat', () {
+      final targets = parseScentTargets([
+        {'brand': 'lokal'},
+        {'id': 'lokal', 'brand': 'lokal'},
+        {'id': 'lokal', 'brand': 'duplikat'},
+        {'id': 'alkaff', 'brand': 'alkaff'},
+      ]);
+      expect(targets.length, 2);
+      expect(targets.first.brand, 'lokal');
+    });
+  });
+
+  group('capabilities', () {
+    test('parse kontrak, fitur, command, dan limit', () {
+      final caps = ScentCapabilities.fromJson({
+        'ok': true,
+        'target': 'lokal',
+        'brand': 'lokal',
+        'contract': {
+          'state': 'nested',
+          'cursorStart': 0,
+          'controlPath': '/control',
+          'statePath': '/control/state',
+        },
+        'features': {'chat': true, 'giftQueue': true, 'batch': false},
+        'commands': ['scene', 'racks', 'previewBottle'],
+        'scenes': ['boot', 'racks'],
+        'coinTiers': [1, 2, 5],
+        'shapeCount': 100,
+        'limits': {'commandsPerChannel': 200, 'giftQueue': 100},
+        'upstream': {'ok': true, 'health': {'ok': true}},
+      });
+
+      expect(caps.contractState, 'nested');
+      expect(caps.cursorStart, 0);
+      expect(caps.statePath, '/control/state');
+      expect(featureEnabled(caps, 'chat'), isTrue);
+      expect(featureEnabled(caps, 'batch'), isFalse);
+      expect(caps.commands, contains('previewBottle'));
+      expect(caps.limits['giftQueue'], 100);
+      expect(caps.upstreamOk, isTrue);
+    });
+
+    test('gating memakai default aman untuk ALKAFF', () {
+      final caps = ScentCapabilities.fallback('alkaff');
+      expect(caps.contractState, 'flat');
+      expect(caps.cursorStart, -1);
+      expect(featureEnabled(caps, 'racks'), isTrue);
+      expect(featureEnabled(caps, 'giftQueue'), isFalse);
+      expect(featureEnabled(caps, 'liveEvents'), isFalse);
+      expect(featureEnabled(null, 'chat'), isFalse);
+    });
+  });
+
+  group('normalisasi state', () {
+    test('state nested (LOKAL) diratakan dengan field default', () {
+      final state = ScentStateSnapshot.fromJson({
+        'ok': true,
+        'target': 'lokal',
+        'contract': 'nested',
+        'state': {
+          'theater': {
+            'scene': 'racks',
+            'status': 'ready',
+            'cameraZoom': 1.35,
+            'bottleShape': 42,
+            'mixFill': 70,
+          },
+          'reward': {'rewardId': 'RW-9', 'rewardStatus': 'active'},
+        },
+      });
+
+      expect(state.contract, 'nested');
+      expect(state.scene, 'racks');
+      expect(state.cameraZoom, 1.35);
+      expect(state.bottleShape, 42);
+      expect(state.mixFill, 70);
+      expect(state.rewardId, 'RW-9');
+      expect(state.variant, 'EDT');
+      expect(state.labelUser, 'penonton');
+      expect(state.webgl, isTrue);
+      expect(state.split, isFalse);
+    });
+
+    test('state flat (ALKAFF) membaca field theater tambahan', () {
+      final state = ScentStateSnapshot.fromJson({
+        'ok': true,
+        'target': 'alkaff',
+        'contract': 'flat',
+        'state': {
+          'scene': 'bottle',
+          'split': true,
+          'speaking': true,
+          'layout': 'split',
+          'auto': true,
+          'quality': 'high',
+          'giftQueue': 3,
+          'products': '4',
+          'presenterMode': 'robot',
+        },
+      });
+
+      expect(state.contract, 'flat');
+      expect(state.scene, 'bottle');
+      expect(state.split, isTrue);
+      expect(state.speaking, isTrue);
+      expect(state.layout, 'split');
+      expect(state.auto, isTrue);
+      expect(state.quality, 'high');
+      expect(state.giftQueue, 3);
+      expect(state.products, 4);
+      expect(state.presenterMode, 'robot');
+    });
+  });
+
+  group('preset', () {
+    test('ekspansi command batch sesuai empat preset bawaan', () {
+      final vertical = expandScentPreset('obs-vertical');
+      expect(vertical.map((item) => item['command']),
+          ['reset', 'scene', 'scene']);
+      expect(vertical[1]['payload'], {'scene': 'racks'});
+      expect(vertical[2]['payload'], {'scene': 'bottle'});
+
+      final showcase = expandScentPreset('showcase-12');
+      expect(showcase[1]['command'], 'previewBottle');
+      expect(showcase[1]['payload'], {'number': 12, 'zoom': true});
+      expect(showcase.last['command'], 'cameraZoomOut');
+
+      expect(expandScentPreset('quote-mode').map((item) => item['command']),
+          ['scene', 'variant']);
+      expect(expandScentPreset('clean-start').map((item) => item['command']),
+          ['reset', 'clearChat']);
+    });
+
+    test('body batch memakai source konsol dan membatasi 20 command', () {
+      final commands = List<Map<String, dynamic>>.generate(
+        25,
+        (index) => {'command': 'chat', 'payload': {'comment': '$index'}},
+      );
+      final body = scentBatchBody(channel: 'live', commands: commands);
+      expect(body['channel'], 'live');
+      expect(body['source'], scentConsoleSource);
+      expect((body['commands'] as List).length, scentBatchLimit);
+    });
+
+    test('preset tidak dikenal menimbulkan error', () {
+      expect(() => expandScentPreset('tidak-ada'), throwsArgumentError);
+    });
+  });
+
+  group('teater URL', () {
+    test('menambahkan skema dan query minimal', () {
+      final url = normalizeTheaterUrl(
+        'scent.lokal.or.id/',
+        channel: 'demo',
+      );
+      final uri = Uri.parse(url);
+      expect(uri.scheme, 'https');
+      expect(uri.host, 'scent.lokal.or.id');
+      expect(uri.queryParameters['channel'], 'demo');
+      expect(uri.queryParameters['orientation'], 'vertical');
+      expect(uri.queryParameters['quality'], 'auto');
+    });
+
+    test('mempertahankan query yang sudah ada', () {
+      final url = normalizeTheaterUrl(
+        'https://alkaff.lokal.or.id/?channel=live&orientation=horizontal',
+      );
+      final params = Uri.parse(url).queryParameters;
+      expect(params['orientation'], 'horizontal');
+      expect(params['channel'], 'live');
+      expect(params['quality'], 'auto');
+    });
+
+    test('input rusak jatuh ke fallback', () {
+      expect(
+        normalizeTheaterUrl('not a url', fallback: defaultAlkaffTheaterUrl),
+        startsWith('https://alkaff.lokal.or.id/'),
+      );
+    });
+  });
+
+  group('gating fitur tidak didukung', () {
+    test('kartu ALKAFF memakai alasan brand.liveQueue=false', () {
+      final caps = ScentCapabilities.fallback('alkaff');
+      expect(unsupportedFeatureReason(caps, 'giftQueue'),
+          'Tidak tersedia di target ini · brand.liveQueue=false');
+      expect(unsupportedFeatureReason(caps, 'liveEvents'),
+          'Tidak tersedia di target ini · brand.liveQueue=false');
+      expect(unsupportedFeatureReason(caps, 'scene'), isNull);
+    });
+
+    test('fitur yang mati di LOKAL tetap diberi alasan generik', () {
+      final caps = ScentCapabilities.fallback('lokal');
+      expect(unsupportedFeatureReason(caps, 'giftQueue'), isNull);
+      expect(unsupportedFeatureReason(null, 'batch'),
+          'Fitur batch tidak tersedia di target lokal');
+    });
+  });
+}

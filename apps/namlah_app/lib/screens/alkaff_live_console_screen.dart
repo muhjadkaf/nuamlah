@@ -1,19 +1,22 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../scent_console/api.dart';
+import '../scent_console/contracts.dart';
 import '../theme.dart';
 
-/// Konsol manual sutradara untuk Alkaff Scent Theater.
+/// Konsol manual sutradara Scent Theater (LOKAL / ALKAFF).
 ///
-/// TIDAK memakai iframe/pratinjau. Perintah dikirim ke bus kontrol bersama
-/// lewat `/alkaff/control`, lalu theater yang dibuka di perangkat lain
-/// (mis. `https://alkaf.lokal.or.id/?channel=live`) melakukan polling.
+/// Semua perintah theater lewat gateway same-origin `/scent/console/v1/`;
+/// host publik theater tidak pernah dipanggil langsung dari Flutter.
+/// Theater dibuka dari perangkat lain memakai URL `/theater-url`.
 ///
 /// Ini SIMULASI: bukan API TikTok, tidak ada auto-DM, dan CTA tetap
-/// dimulai dari penonton.
+/// dimulai dari penonton. Alur reward/QR/custom-draft Alkaff lama tetap
+/// ada, tetapi hanya aktif saat target ALKAFF.
 class AlkaffLiveConsoleScreen extends StatefulWidget {
   const AlkaffLiveConsoleScreen({super.key});
 
@@ -22,23 +25,18 @@ class AlkaffLiveConsoleScreen extends StatefulWidget {
 }
 
 class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
-  static const String _source = 'namlah-alkaff-console';
-  static const String _theaterBase = 'https://alkaf.lokal.or.id';
-  static const List<String> _scenes = ['boot', 'scan', 'mix', 'analyze', 'result'];
-  static const List<int> _coinTiers = [1, 2, 5, 10, 20];
-  static const List<String> _scentKeywords = [
-    'kopi', 'vanilla', 'marbella', 'office', 'attar', 'floral', 'gift', 'oud',
-  ];
+  static const Duration _pollInterval = Duration(milliseconds: 1500);
 
-  late final Dio _dio;
+  late final ScentConsoleApi _api;
   Timer? _stateTimer;
+  bool _polling = false;
 
   final _channelController = TextEditingController(text: 'live');
   final _username = TextEditingController(text: 'viewer_demo');
   final _comment = TextEditingController(text: 'kopi dingin');
   final _speakText = TextEditingController();
 
-  // Panel reward + decision engine.
+  // Panel reward + decision engine (Alkaff-only).
   final _rewardAlias = TextEditingController(text: 'viewer_demo');
   final _rewardKeyword = TextEditingController(text: 'kopi dingin');
   final _rewardNotes = TextEditingController();
@@ -46,6 +44,11 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   final _adminToken = TextEditingController();
 
   final List<_ChatLine> _chat = [];
+  String _target = 'lokal';
+  List<ScentTarget> _targets = fallbackScentTargets;
+  ScentCapabilities _capabilities = ScentCapabilities.fallback('lokal');
+  ScentStateSnapshot _state = const ScentStateSnapshot();
+  String _theaterUrl = defaultLokalTheaterUrl;
   String _channel = 'live';
   String _scene = 'boot';
   String _status = 'MENYIAPKAN';
@@ -58,6 +61,11 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   String _presenterMode = 'autopilot';
   String _robotAction = 'idle';
   bool _speaking = false;
+  int _bottleNumber = 12;
+  List<dynamic> _giftQueue = const [];
+  List<dynamic> _liveEvents = const [];
+  int _eventCursor = 0;
+  String? _queueError;
   String? _error;
 
   Map<String, dynamic> _allowlist = {'products': {}, 'themes': []};
@@ -81,17 +89,9 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   @override
   void initState() {
     super.initState();
-    _dio = Dio(BaseOptions(
-      baseUrl: '',
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 15),
-    ));
-    _stateTimer = Timer.periodic(
-      const Duration(milliseconds: 1500),
-      (_) => _pollState(),
-    );
-    _pollState();
-    _loadAllowlist();
+    _api = ScentConsoleApi();
+    _stateTimer = Timer.periodic(_pollInterval, (_) => _pollState());
+    _initialize();
   }
 
   @override
@@ -106,60 +106,326 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     _rewardNotes.dispose();
     _rewardLabel.dispose();
     _adminToken.dispose();
-    _dio.close();
+    _api.close();
     super.dispose();
   }
 
-  Future<void> _pollState() async {
+  String get _busSource => _target == 'alkaff'
+      ? alkaffLegacySource
+      : scentConsoleSource;
+
+  String get _targetLabel {
+    for (final target in _targets) {
+      if (target.id == _target) return target.label;
+    }
+    return _target == 'alkaff'
+        ? 'ALKAFF · alkaff.lokal.or.id'
+        : 'LOKAL · scent.lokal.or.id';
+  }
+
+  String get _brand => _capabilities.brand.isEmpty
+      ? _target
+      : _capabilities.brand;
+
+  List<String> get _quickKeywords => _target == 'alkaff'
+      ? const [
+          'kopi dingin', 'vanilla', 'marbella', 'attar', 'floral', 'gift',
+          'oud', 'kopi',
+        ]
+      : const [
+          'kopi', 'vanilla', 'marbella', 'office', 'attar', 'floral', 'gift',
+          'oud',
+        ];
+
+  int get _shapeMax =>
+      _capabilities.shapeCount > 1 ? _capabilities.shapeCount : 100;
+
+  List<String> get _scenes {
+    if (_capabilities.scenes.isNotEmpty) return _capabilities.scenes;
+    return defaultScenes;
+  }
+
+  List<int> get _coinTiers {
+    if (_capabilities.coinTiers.isNotEmpty) return _capabilities.coinTiers;
+    return defaultCoinTiers;
+  }
+
+  Future<void> _initialize() async {
     try {
-      final response = await _dio.get(
-        '/alkaff/control/state',
-        queryParameters: {'channel': _channel},
-      );
+      final targets = await _api.fetchTargets();
       if (!mounted) return;
-      final data = response.data;
-      if (data is! Map) return;
-      final state = data['state'];
-      if (state is! Map) return;
-      setState(() {
-        _scene = '${state['scene'] ?? 'boot'}';
-        _status = '${state['status'] ?? ''}';
-        _theme = '${state['theme'] ?? '—'}';
-        _cta = '${state['cta'] ?? '—'}';
-        _products = state['products'] is int ? state['products'] as int : 0;
-        _quoteUrl = '${state['quoteUrl'] ?? ''}';
-        _split = state['split'] is bool ? state['split'] as bool : false;
-        final mode = '${state['presenterMode'] ?? 'autopilot'}';
-        if (['host', 'robot', 'autopilot'].contains(mode)) _presenterMode = mode;
-        _robotAction = '${state['robotAction'] ?? 'idle'}';
-        _speaking = state['speaking'] is bool ? state['speaking'] as bool : false;
-        _rewardId = '${state['rewardId'] ?? ''}';
-        _rewardStatus = '${state['rewardStatus'] ?? ''}';
-        _rewardDecision = '${state['rewardDecision'] ?? ''}';
-        _draftRef = '${state['draftRef'] ?? ''}';
-      });
+      setState(() => _targets = targets);
     } catch (_) {
-      // Bus belum aktif — panel tetap menampilkan status terakhir.
+      // Fallback statis sudah terpasang; konsol tetap dapat dipakai.
+    }
+    await _loadTargetData();
+    await _loadAllowlist();
+  }
+
+  /// Ganti target tanpa reload aplikasi: reset status, muat capabilities,
+  /// polling state, perbarui theater URL, dan ganti profil keyword/source.
+  Future<void> _changeTarget(String next) async {
+    if (next == _target) return;
+    setState(() {
+      _target = next;
+      _resetForTarget(next);
+    });
+    await _loadTargetData();
+  }
+
+  void _resetForTarget(String target) {
+    _channel = 'live';
+    _channelController.text = 'live';
+    _scene = 'boot';
+    _status = 'MENYIAPKAN';
+    _theme = '—';
+    _cta = '—';
+    _products = 0;
+    _quoteUrl = '';
+    _variant = 'EDT';
+    _split = false;
+    _presenterMode = 'autopilot';
+    _robotAction = 'idle';
+    _speaking = false;
+    _state = const ScentStateSnapshot();
+    _capabilities = ScentCapabilities.fallback(target);
+    _chat.clear();
+    _giftQueue = const [];
+    _liveEvents = const [];
+    _eventCursor = 0;
+    _queueError = null;
+    _error = null;
+    _decision = null;
+    _decisionError = null;
+    _theaterUrl = target == 'alkaff'
+        ? defaultAlkaffTheaterUrl
+        : defaultLokalTheaterUrl;
+  }
+
+  Future<void> _loadTargetData() async {
+    try {
+      final capabilities = await _api.fetchCapabilities(_target);
+      if (mounted) setState(() => _capabilities = capabilities);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _error = 'Capabilities belum dimuat: ${_errorFrom(error)}');
+      }
+    }
+    await _refreshTheaterUrl();
+    await _refreshGiftQueue();
+    await _refreshLiveEvents();
+    unawaited(_pollState());
+  }
+
+  Future<void> _refreshTheaterUrl() async {
+    try {
+      final url = await _api.fetchTheaterUrl(
+        target: _target,
+        channel: _channel,
+        fallback: _theaterUrl,
+      );
+      if (mounted) setState(() => _theaterUrl = url);
+    } catch (_) {
+      // URL fallback dari target tetap ditampilkan.
     }
   }
 
-  Future<void> _send(String command, [Map<String, dynamic> payload = const {}]) async {
+  Future<void> _pollState() async {
+    if (_polling) return;
+    _polling = true;
     try {
-      await _dio.post(
-        '/alkaff/control',
-        data: {
-          'source': _source,
-          'channel': _channel,
-          'command': command,
-          'payload': payload,
-        },
-        options: Options(contentType: Headers.jsonContentType),
+      final snapshot = await _api.fetchState(
+        target: _target,
+        channel: _channel,
       );
       if (!mounted) return;
-      setState(() => _error = null);
-    } on DioException catch (error) {
+      setState(() {
+        _state = snapshot;
+        _scene = snapshot.scene;
+        _status = snapshot.status;
+        _theme = snapshot.theme;
+        _cta = snapshot.cta;
+        _products = snapshot.products;
+        _quoteUrl = snapshot.quoteUrl;
+        _variant = snapshot.variant;
+        _split = snapshot.split;
+        _presenterMode = snapshot.presenterMode;
+        _robotAction = snapshot.robotAction;
+        _speaking = snapshot.speaking;
+        final shape = snapshot.bottleShape;
+        if (shape >= 1 && shape <= _shapeMax) _bottleNumber = shape;
+        _rewardId = snapshot.rewardId;
+        _rewardStatus = snapshot.rewardStatus;
+        _rewardDecision = snapshot.rewardDecision;
+        _draftRef = snapshot.draftRef;
+      });
+    } catch (_) {
+      // Bus belum aktif — panel tetap menampilkan status terakhir.
+    } finally {
+      _polling = false;
+    }
+  }
+
+  Future<void> _send(
+    String command, [
+    Map<String, dynamic> payload = const <String, dynamic>{},
+  ]) async {
+    try {
+      if (isGatewayScentCommand(command)) {
+        await _api.sendControl(
+          target: _target,
+          channel: _channel,
+          command: command,
+          payload: payload,
+          source: _busSource,
+        );
+      } else if (_target == 'alkaff') {
+        // Command lama Alkaff di luar allowlist gateway (reward, presenter…).
+        await _api.legacyControl(
+          channel: _channel,
+          command: command,
+          payload: payload,
+        );
+      } else {
+        if (!mounted) return;
+        setState(() => _error = 'Perintah $command hanya tersedia di target ALKAFF.');
+        return;
+      }
       if (!mounted) return;
-      setState(() => _error = 'Gagal mengirim perintah: ${error.message}');
+      setState(() => _error = null);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = 'Gagal mengirim perintah: ${_errorFrom(error)}');
+    }
+  }
+
+  Future<void> _applyPreset(String id) async {
+    try {
+      if (featureEnabled(_capabilities, 'presets')) {
+        // Endpoint gateway menjalankan preset sebagai satu batch atomik per target.
+        await _api.applyPreset(
+          target: _target,
+          channel: _channel,
+          presetId: id,
+        );
+      } else if (featureEnabled(_capabilities, 'batch')) {
+        // Gateway lama belum punya /presets/<id>/apply: kirim ekspansi lokal.
+        await _api.sendBatch(
+          target: _target,
+          channel: _channel,
+          commands: expandScentPreset(id),
+          source: _busSource,
+        );
+      } else {
+        for (final command in expandScentPreset(id)) {
+          await _send(
+            '${command['command']}',
+            Map<String, dynamic>.from(command['payload'] as Map),
+          );
+        }
+      }
+      if (!mounted) return;
+      setState(() => _error = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Preset $id diterapkan ke $_target')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = 'Preset gagal: ${_errorFrom(error)}');
+    }
+  }
+
+  Future<void> _refreshGiftQueue() async {
+    if (!featureEnabled(_capabilities, 'giftQueue')) {
+      if (mounted) {
+        setState(() {
+          _giftQueue = const [];
+          _queueError = unsupportedFeatureReason(_capabilities, 'giftQueue');
+        });
+      }
+      return;
+    }
+    try {
+      final payload = await _api.fetchGiftQueue(
+        target: _target,
+        channel: _channel,
+      );
+      if (!mounted) return;
+      if (payload['supported'] == false) {
+        setState(() {
+          _giftQueue = const [];
+          _queueError = queueUnavailableReason;
+        });
+        return;
+      }
+      final queue = payload['queue'] ?? payload['items'];
+      setState(() {
+        _giftQueue = queue is List ? queue : const [];
+        _queueError = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _queueError = _errorFrom(error));
+    }
+  }
+
+  Future<void> _serveGift(Object id) async {
+    try {
+      await _api.serveGift(target: _target, channel: _channel, id: id);
+      await _refreshGiftQueue();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _queueError = _errorFrom(error));
+    }
+  }
+
+  Future<void> _refreshLiveEvents() async {
+    if (!featureEnabled(_capabilities, 'liveEvents')) {
+      if (mounted) setState(() => _liveEvents = const []);
+      return;
+    }
+    try {
+      final payload = await _api.fetchLiveEvents(
+        target: _target,
+        channel: _channel,
+        since: _eventCursor,
+      );
+      if (!mounted) return;
+      if (payload['supported'] == false) {
+        setState(() => _liveEvents = const []);
+        return;
+      }
+      final events = payload['events'] ?? payload['items'];
+      final cursor = payload['cursor'];
+      setState(() {
+        _liveEvents = events is List ? events : const [];
+        if (cursor is num) _eventCursor = cursor.round();
+      });
+    } catch (_) {
+      // Feed kosong belum mengganggu alur lain.
+    }
+  }
+
+  Future<void> _openTheater() async {
+    try {
+      final url = await _api.fetchTheaterUrl(
+        target: _target,
+        channel: _channel,
+        fallback: _theaterUrl,
+      );
+      if (!mounted) return;
+      setState(() => _theaterUrl = url);
+      final uri = Uri.tryParse(url);
+      if (uri == null) throw const FormatException('URL theater tidak valid');
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Browser tidak dapat membuka theater.')),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = 'Gagal membuka theater: ${_errorFrom(error)}');
     }
   }
 
@@ -174,6 +440,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     });
     _send('chat', {'username': user, 'comment': text});
     _comment.clear();
+    unawaited(_refreshLiveEvents());
   }
 
   void _quickKeyword(String keyword) {
@@ -206,14 +473,17 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     setState(() {
       _channel = next;
       _channelController.text = next;
+      _eventCursor = 0;
     });
-    _pollState();
+    unawaited(_pollState());
+    unawaited(_refreshTheaterUrl());
+    unawaited(_refreshGiftQueue());
+    unawaited(_refreshLiveEvents());
   }
 
   Future<void> _loadAllowlist() async {
     try {
-      final response = await _dio.get('/alkaff/reward/allowlist');
-      final data = response.data;
+      final data = await _api.legacyGet('/alkaff/reward/allowlist');
       if (data is! Map) return;
       final products = data['products'];
       final themes = data['themes'];
@@ -233,11 +503,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   }
 
   String _errorFrom(Object error) {
-    if (error is DioException) {
-      final data = error.response?.data;
-      if (data is Map && data['error'] != null) return '${data['error']}';
-      return '${error.message}';
-    }
+    if (error is ScentConsoleException) return error.message;
     return '$error';
   }
 
@@ -249,8 +515,8 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
       _odooSync = 'Draft lokal tersimpan. Sinkron Odoo opsional (perlu sesi login).';
     });
     try {
-      final response = await _dio.post('/alkaff/reward/decide', data: {
-        'source': _source,
+      final data = await _api.legacyPost('/alkaff/reward/decide', data: {
+        'source': alkaffLegacySource,
         'channel': _channel,
         'alias': _rewardAlias.text.trim(),
         'keyword': _rewardKeyword.text.trim(),
@@ -261,7 +527,6 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
         'labelName': _consentOptIn ? _rewardLabel.text.trim() : '',
         'notesAman': _rewardNotes.text.trim(),
       });
-      final data = response.data;
       if (!mounted) return;
       if (data is Map && data['ok'] == true) {
         setState(() => _decision = Map<String, dynamic>.from(data));
@@ -281,7 +546,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
 
   Future<void> _syncDraftToOdoo(Map<String, dynamic> draft) async {
     try {
-      final response = await _dio.post('/alkaff/api/custom-request', data: {
+      final payload = await _api.legacyPost('/alkaff/api/custom-request', data: {
         'jsonrpc': '2.0',
         'method': 'call',
         'id': 1,
@@ -296,7 +561,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           'reason': draft['reason'] ?? '',
         },
       });
-      final payload = response.data;
+      if (!mounted) return;
       final result = payload is Map ? payload['result'] : null;
       if (result is Map && result['ok'] == true) {
         final saved = result['draft'];
@@ -345,11 +610,10 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
       return;
     }
     try {
-      final response = await _dio.get(
+      final data = await _api.legacyGet(
         '/alkaff/reward/drafts',
-        options: Options(headers: {'X-Admin-Token': token}),
+        headers: {'X-Admin-Token': token},
       );
-      final data = response.data;
       final rows = data is Map && data['drafts'] is List ? data['drafts'] as List : const [];
       if (!mounted) return;
       setState(() {
@@ -366,9 +630,13 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     final token = _adminToken.text.trim();
     if (token.isEmpty) return;
     try {
-      await _dio.post(
+      await _api.legacyPost(
         '/alkaff/reward/drafts/$ref/$action',
-        data: {'source': 'alkaff-admin', 'adminToken': token, 'approvedBy': 'konsol'},
+        data: {
+          'source': 'alkaff-admin',
+          'adminToken': token,
+          'approvedBy': 'konsol',
+        },
       );
       await _loadAdminDrafts();
     } catch (error) {
@@ -391,13 +659,10 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     return themes.map((item) => '$item').toList();
   }
 
-  String get _theaterUrl =>
-      '$_theaterBase/?brand=alkaff&controls=0&channel=${Uri.encodeComponent(_channel)}';
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Alkaff Live Console')),
+      appBar: AppBar(title: const Text('Scent Live Console')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(18),
         child: Center(
@@ -406,6 +671,33 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                _sectionTitle('TARGET THEATER'),
+                const SizedBox(height: 8),
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(
+                      value: 'lokal',
+                      label: Text('LOKAL', style: TextStyle(fontSize: 11)),
+                      icon: Icon(Icons.bolt_outlined, size: 16),
+                    ),
+                    ButtonSegment(
+                      value: 'alkaff',
+                      label: Text('ALKAFF', style: TextStyle(fontSize: 11)),
+                      icon: Icon(Icons.science_outlined, size: 16),
+                    ),
+                  ],
+                  selected: <String>{_target},
+                  onSelectionChanged: (selection) {
+                    if (selection.isNotEmpty) _changeTarget(selection.first);
+                  },
+                ),
+                const SizedBox(height: 8),
+                _targetHeaderCard(),
+                const SizedBox(height: 12),
+                _sectionTitle('KEMAMPUAN TARGET'),
+                const SizedBox(height: 8),
+                _capabilitiesCard(),
+                const SizedBox(height: 16),
                 _sectionTitle('KANAL BERSAMA'),
                 const SizedBox(height: 8),
                 TextField(
@@ -428,13 +720,19 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Buka URL ini di HP/browser lain untuk mengecek theater:',
+                        'URL theater (dari /theater-url gateway):',
                         style: TextStyle(color: kMuted, fontSize: 11),
                       ),
                       const SizedBox(height: 4),
                       SelectableText(
                         _theaterUrl,
                         style: const TextStyle(color: kGreen, fontSize: 12),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: _openTheater,
+                        icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                        label: const Text('Buka theater'),
                       ),
                     ],
                   ),
@@ -444,104 +742,132 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                 const SizedBox(height: 8),
                 _statusCard(),
                 const SizedBox(height: 16),
-                _sectionTitle('ALUR 3D · FITUR LOKAL SCENT'),
+                _sectionTitle('ALUR 3D · SCENT THEATER'),
                 const SizedBox(height: 8),
                 _scentFlowPanel(),
                 const SizedBox(height: 16),
+                _sectionTitle('SUTRADARA ADEGAN'),
+                const SizedBox(height: 8),
+                _scenePanel(),
+                const SizedBox(height: 16),
+                _sectionTitle('BOTOL 1–100'),
+                const SizedBox(height: 8),
+                _bottlePanel(),
+                const SizedBox(height: 16),
+                _sectionTitle('PRESET THEATER'),
+                const SizedBox(height: 8),
+                _presetPanel(),
+                const SizedBox(height: 16),
                 _sectionTitle('REWARD → PRODUK / DRAFT CUSTOM'),
                 const SizedBox(height: 8),
-                _rewardPanel(),
+                if (_target == 'alkaff')
+                  _rewardPanel()
+                else
+                  _unsupportedCard(
+                    'Reward, QR, dan custom draft hanya tersedia di target ALKAFF.',
+                  ),
+                const SizedBox(height: 16),
+                _sectionTitle('ANTRIAN GIFT & LIVE EVENT'),
+                const SizedBox(height: 8),
+                _giftPanel(),
+                const SizedBox(height: 12),
+                _liveEventsPanel(),
                 const SizedBox(height: 16),
                 _sectionTitle('MODE PRESENTER'),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  children: [
-                    for (final mode in const [
-                      {'key': 'host', 'label': 'Host 100%'},
-                      {'key': 'robot', 'label': 'Robot manual'},
-                      {'key': 'autopilot', 'label': 'Autopilot'},
-                    ])
-                      ChoiceChip(
-                        label: Text(mode['label']!, style: const TextStyle(fontSize: 11)),
-                        selected: _presenterMode == mode['key'],
-                        onSelected: (_) =>
-                            _send('presenter', {'mode': mode['key']!}),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                if (_presenterMode == 'host')
-                  _infoCard(
-                    'Host mengambil alih audio dari mic OBS. CG pabrik tetap '
-                    'jadi latar; robot dan narasi theater dimatikan.',
-                  ),
-                if (_presenterMode == 'autopilot')
-                  _infoCard(
-                    'Robot mengikuti script lima adegan otomatis. Tombol '
-                    'Auto/Reset dan keyword tetap berfungsi.',
-                  ),
-                if (_presenterMode == 'robot') ...[
-                  _infoCard(
-                    'Operator mengendalikan robot. Teks kosong memakai narasi '
-                    'scene; teks diucapkan lewat Web Speech id-ID.',
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: _speakText,
-                    decoration: const InputDecoration(
-                      labelText: 'Teks untuk robot dibacakan',
-                      hintText: 'Kosongkan untuk narasi scene',
-                      isDense: true,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
+                if (_target == 'alkaff') ...[
+                  Wrap(
+                    spacing: 6,
                     children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () => _send('speak', {'text': _speakText.text.trim()}),
-                          icon: const Icon(Icons.record_voice_over_outlined, size: 18),
-                          label: Text(_speaking ? 'Bicara…' : 'Bicara'),
+                      for (final mode in const [
+                        {'key': 'host', 'label': 'Host 100%'},
+                        {'key': 'robot', 'label': 'Robot manual'},
+                        {'key': 'autopilot', 'label': 'Autopilot'},
+                      ])
+                        ChoiceChip(
+                          label: Text(mode['label']!, style: const TextStyle(fontSize: 11)),
+                          selected: _presenterMode == mode['key'],
+                          onSelected: (_) =>
+                              _send('presenter', {'mode': mode['key']!}),
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          key: ValueKey(_robotAction),
-                          initialValue: [
-                            'idle', 'scan', 'mix', 'qc', 'pour', 'point',
-                          ].contains(_robotAction)
-                              ? _robotAction
-                              : 'idle',
-                          isDense: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Gerak robot',
-                            isDense: true,
-                          ),
-                          items: const [
-                            DropdownMenuItem(value: 'idle', child: Text('Idle')),
-                            DropdownMenuItem(value: 'scan', child: Text('Scan')),
-                            DropdownMenuItem(value: 'mix', child: Text('Mix')),
-                            DropdownMenuItem(value: 'qc', child: Text('QC')),
-                            DropdownMenuItem(value: 'pour', child: Text('Pour')),
-                            DropdownMenuItem(value: 'point', child: Text('Point')),
-                          ],
-                          onChanged: (value) {
-                            if (value != null) _send('robot', {'action': value});
-                          },
-                        ),
-                      ),
                     ],
                   ),
-                ],
+                  const SizedBox(height: 8),
+                  if (_presenterMode == 'host')
+                    _infoCard(
+                      'Host mengambil alih audio dari mic OBS. CG pabrik tetap '
+                      'jadi latar; robot dan narasi theater dimatikan.',
+                    ),
+                  if (_presenterMode == 'autopilot')
+                    _infoCard(
+                      'Robot mengikuti script lima adegan otomatis. Tombol '
+                      'Auto/Reset dan keyword tetap berfungsi.',
+                    ),
+                  if (_presenterMode == 'robot') ...[
+                    _infoCard(
+                      'Operator mengendalikan robot. Teks kosong memakai narasi '
+                      'scene; teks diucapkan lewat Web Speech id-ID.',
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _speakText,
+                      decoration: const InputDecoration(
+                        labelText: 'Teks untuk robot dibacakan',
+                        hintText: 'Kosongkan untuk narasi scene',
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => _send('speak', {'text': _speakText.text.trim()}),
+                            icon: const Icon(Icons.record_voice_over_outlined, size: 18),
+                            label: Text(_speaking ? 'Bicara…' : 'Bicara'),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            key: ValueKey(_robotAction),
+                            initialValue: [
+                              'idle', 'scan', 'mix', 'qc', 'pour', 'point',
+                            ].contains(_robotAction)
+                                ? _robotAction
+                                : 'idle',
+                            isDense: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Gerak robot',
+                              isDense: true,
+                            ),
+                            items: const [
+                              DropdownMenuItem(value: 'idle', child: Text('Idle')),
+                              DropdownMenuItem(value: 'scan', child: Text('Scan')),
+                              DropdownMenuItem(value: 'mix', child: Text('Mix')),
+                              DropdownMenuItem(value: 'qc', child: Text('QC')),
+                              DropdownMenuItem(value: 'pour', child: Text('Pour')),
+                              DropdownMenuItem(value: 'point', child: Text('Point')),
+                            ],
+                            onChanged: (value) {
+                              if (value != null) _send('robot', {'action': value});
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ] else
+                  _unsupportedCard(
+                    'Mode presenter/robot hanya tersedia di target ALKAFF.',
+                  ),
                 const SizedBox(height: 16),
                 _sectionTitle('KOMEN LIVE (SIMULASI)'),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _username,
                   decoration: const InputDecoration(
-                    labelText: 'Username TikTok',
+                    labelText: 'Username',
                     prefixText: '@',
                     isDense: true,
                   ),
@@ -565,66 +891,11 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                 Wrap(
                   spacing: 6,
                   children: [
-                    for (final keyword in _scentKeywords)
+                    for (final keyword in _quickKeywords)
                       ActionChip(
                         label: Text(keyword, style: const TextStyle(fontSize: 11)),
                         onPressed: () => _quickKeyword(keyword),
                       ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _sectionTitle('SUTRADARA ADEGAN'),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final scene in _scenes)
-                      ChoiceChip(
-                        label: Text(scene.toUpperCase(), style: const TextStyle(fontSize: 11)),
-                        selected: _scene == scene,
-                        onSelected: (_) => _send('scene', {'scene': scene}),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _send('play'),
-                        icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                        label: const Text('Auto'),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _send('reset'),
-                        icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                        label: const Text('Reset'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _send('split', {'enabled': !_split}),
-                        icon: const Icon(Icons.camera_alt_outlined, size: 18),
-                        label: Text(_split ? 'Full' : 'Split'),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _send('clearChat'),
-                        icon: const Icon(Icons.clear_all_rounded, size: 18),
-                        label: const Text('Hapus chat'),
-                      ),
-                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -685,9 +956,10 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Text(
-                    'SIMULASI MANUAL. Tidak terhubung ke API TikTok, tidak ada auto-DM. '
-                    'CTA tetap dimulai dari penonton. Harga dan supplier tidak ditampilkan. '
-                    'Konsol ini tidak memuat pratinjau/iframe; cek theater dari perangkat lain.',
+                    'SIMULASI MANUAL. Bukan pembayaran dan bukan API TikTok resmi. '
+                    'Koin/diamonds/gift queue hanya label simulasi. Tidak ada auto-DM; '
+                    'CTA dan pembelian tetap dimulai dari penonton. Harga dan supplier '
+                    'tidak ditampilkan. Cek theater dari perangkat lain lewat URL di atas.',
                     style: TextStyle(color: kMuted, fontSize: 11, height: 1.4),
                   ),
                 ),
@@ -703,7 +975,147 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     );
   }
 
-  /// Panel alur penuh Lokal Scent di dalam menu Sarang Semut:
+  Widget _targetHeaderCard() {
+    final upstream = _capabilities.upstreamOk ? 'aktif' : 'tidak aktif';
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0A1712), Color(0xFF10261C)],
+        ),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.track_changes_outlined, color: kGold, size: 16),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _targetLabel,
+                  style: const TextStyle(
+                    color: Color(0xFFE8F3EE),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: _capabilities.upstreamOk
+                      ? const Color(0xFF1D4A34)
+                      : const Color(0xFF303430),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  upstream.toUpperCase(),
+                  style: const TextStyle(color: Color(0xFFBCE5D1), fontSize: 9),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Target aktif: ${_target.toUpperCase()} · brand: $_brand · '
+            'bus: ${_capabilities.contractState} · cursor awal: '
+            '${_capabilities.cursorStart}',
+            style: const TextStyle(color: Color(0xFF9CB4A9), fontSize: 11),
+          ),
+          Text(
+            'Sumber: $_busSource · ${_capabilities.service.isEmpty ? 'gateway' : _capabilities.service}',
+            style: const TextStyle(color: Color(0xFF7ED5B2), fontSize: 10),
+          ),
+          if (_capabilities.upstreamError.isNotEmpty)
+            Text(
+              _capabilities.upstreamError,
+              style: const TextStyle(color: kMuted, fontSize: 10),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _capabilitiesCard() {
+    final active = <String>[];
+    final inactive = <String>[];
+    for (final feature in scentKnownFeatures) {
+      if (featureEnabled(_capabilities, feature)) {
+        active.add(feature);
+      } else {
+        inactive.add(feature);
+      }
+    }
+    final limits = _capabilities.limits.entries
+        .map((entry) => '${entry.key}=${entry.value}')
+        .join(' · ');
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: kSurface3,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Brand ${_capabilities.brand} · kontrak ${_capabilities.contractState} '
+            '· cursorStart ${_capabilities.cursorStart} · '
+            '${_capabilities.commands.length} command',
+            style: const TextStyle(color: kInk, fontSize: 11, height: 1.4),
+          ),
+          const SizedBox(height: 8),
+          const Text('Fitur aktif', style: TextStyle(color: kGreen, fontSize: 10)),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (final feature in active)
+                Chip(
+                  label: Text(feature, style: const TextStyle(fontSize: 9)),
+                  backgroundColor: const Color(0xFF1D4A34),
+                  labelStyle: const TextStyle(color: Color(0xFFDCEBE4)),
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  padding: EdgeInsets.zero,
+                ),
+            ],
+          ),
+          if (inactive.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            const Text('Tidak aktif', style: TextStyle(color: kMuted, fontSize: 10)),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 4,
+              runSpacing: 4,
+              children: [
+                for (final feature in inactive)
+                  Chip(
+                    label: Text(feature, style: const TextStyle(fontSize: 9)),
+                    backgroundColor: const Color(0xFF303430),
+                    labelStyle: const TextStyle(color: kMuted),
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: EdgeInsets.zero,
+                  ),
+              ],
+            ),
+          ],
+          if (limits.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text('Limits: $limits',
+                style: const TextStyle(color: kMuted, fontSize: 10, height: 1.4)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Panel alur penuh Scent theater:
   /// keyword → rekomendasi → pilih 1/2/3 → mixing → quotation → DM viewer.
   Widget _scentFlowPanel() {
     final waitingChoice = _status == 'waiting-choice';
@@ -790,7 +1202,303 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           OutlinedButton.icon(
             onPressed: _quoteUrl.isEmpty ? null : _copyQuoteKeyword,
             icon: const Icon(Icons.copy_all_outlined, size: 18),
-            label: const Text('Salin keyword DM'),
+            label: const Text('Salin DM manual'),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Tidak ada auto-DM. Viewer yang memulai DM dengan keyword di atas.',
+            style: TextStyle(color: kMuted, fontSize: 10),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _scenePanel() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: kSurface3,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final scene in _scenes)
+                ChoiceChip(
+                  label: Text(scene.toUpperCase(), style: const TextStyle(fontSize: 11)),
+                  selected: _scene == scene,
+                  onSelected: (_) => _send('scene', {'scene': scene}),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _send('play'),
+                  icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                  label: const Text('Auto'),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _send('reset'),
+                  icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                  label: const Text('Reset'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _send('split', {'enabled': !_split}),
+                  icon: const Icon(Icons.camera_alt_outlined, size: 18),
+                  label: Text(_split ? 'Full' : 'Split'),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _send('clearChat'),
+                  icon: const Icon(Icons.clear_all_rounded, size: 18),
+                  label: const Text('Hapus chat'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _send('cameraZoomIn'),
+                  icon: const Icon(Icons.zoom_in_rounded, size: 18),
+                  label: const Text('Perbesar +'),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _send('cameraZoomOut'),
+                  icon: const Icon(Icons.zoom_out_rounded, size: 18),
+                  label: const Text('Perkecil −'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bottlePanel() {
+    final max = _shapeMax;
+    final number = _bottleNumber < 1 ? 1 : (_bottleNumber > max ? max : _bottleNumber);
+    final user = _username.text.trim().isEmpty ? 'viewer_demo' : _username.text.trim();
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: kSurface3,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Pilih desain #$number dari $_state.bottleShape/$max bentuk '
+            '· isi ${_state.mixFill}%',
+            style: const TextStyle(color: kMuted, fontSize: 11),
+          ),
+          Slider(
+            value: number.toDouble(),
+            min: 1,
+            max: max.toDouble(),
+            divisions: max > 1 ? max - 1 : null,
+            label: '#$number',
+            onChanged: (value) =>
+                setState(() => _bottleNumber = value.round()),
+          ),
+          Wrap(
+            spacing: 6,
+            children: [
+              ActionChip(
+                label: Text('Tampilkan #$number', style: const TextStyle(fontSize: 11)),
+                onPressed: () => _send('bottle', {
+                  'number': number,
+                  'username': user,
+                }),
+              ),
+              ActionChip(
+                label: Text('Preview #$number', style: const TextStyle(fontSize: 11)),
+                onPressed: () => _send('previewBottle', {
+                  'number': number,
+                  'zoom': true,
+                }),
+              ),
+              ActionChip(
+                label: const Text('Isi botol', style: TextStyle(fontSize: 11)),
+                onPressed: () => _send('fillBottle', {'number': number}),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _presetPanel() {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: kSurface3,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Preset dijalankan gateway lewat /presets/<id>/apply (batch).',
+            style: TextStyle(color: kMuted, fontSize: 11),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final preset in builtInScentPresets)
+                ActionChip(
+                  label: Text(preset.label, style: const TextStyle(fontSize: 11)),
+                  onPressed: () => _applyPreset(preset.id),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _giftPanel() {
+    final reason = unsupportedFeatureReason(_capabilities, 'giftQueue');
+    if (reason != null) return _unsupportedCard(reason);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: kSurface3,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Antrean gift — simulasi, bukan pembayaran.',
+            style: TextStyle(color: kMuted, fontSize: 11),
+          ),
+          const SizedBox(height: 8),
+          if (_queueError != null)
+            Text(_queueError!,
+                style: const TextStyle(color: Colors.red, fontSize: 11)),
+          if (_giftQueue.isEmpty)
+            const Text('Belum ada gift masuk.',
+                style: TextStyle(color: kMuted, fontSize: 11)),
+          for (final row in _giftQueue.take(5))
+            if (row is Map)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '@${row['username'] ?? 'viewer'} · '
+                        '${row['giftName'] ?? 'gift'} · ${row['tier'] ?? row['coins'] ?? ''} koin',
+                        style: const TextStyle(color: kInk, fontSize: 11),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: row['id'] == null
+                          ? null
+                          : () => _serveGift(row['id'] as Object),
+                      child: const Text('Layani'),
+                    ),
+                  ],
+                ),
+              ),
+          const SizedBox(height: 4),
+          OutlinedButton.icon(
+            onPressed: _refreshGiftQueue,
+            icon: const Icon(Icons.refresh_rounded, size: 18),
+            label: const Text('Muat ulang antrean'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _liveEventsPanel() {
+    final reason = unsupportedFeatureReason(_capabilities, 'liveEvents');
+    if (reason != null) return _unsupportedCard(reason);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: kSurface3,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('Live event terbaru (chat/gift simulasi)',
+              style: TextStyle(color: kMuted, fontSize: 11)),
+          const SizedBox(height: 8),
+          if (_liveEvents.isEmpty)
+            const Text('Belum ada event.',
+                style: TextStyle(color: kMuted, fontSize: 11)),
+          for (final row in _liveEvents.take(6))
+            if (row is Map)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  '${row['type'] ?? 'event'} · @${row['username'] ?? '-'} · '
+                  '${row['comment'] ?? row['giftName'] ?? ''}',
+                  style: const TextStyle(color: kInk, fontSize: 11),
+                ),
+              ),
+          const SizedBox(height: 4),
+          OutlinedButton.icon(
+            onPressed: _refreshLiveEvents,
+            icon: const Icon(Icons.refresh_rounded, size: 18),
+            label: const Text('Muat ulang event'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _unsupportedCard(String reason) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF303430),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.block_outlined, color: kMuted, size: 16),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              reason,
+              style: const TextStyle(color: kMuted, fontSize: 11, height: 1.4),
+            ),
           ),
         ],
       ),
@@ -1128,6 +1836,18 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           Text(
             'CTA: $_cta · $_products produk · channel $_channel',
             style: const TextStyle(color: Color(0xFF9CB4A9), fontSize: 11),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Fill ${_state.mixFill}% · bentuk #${_state.bottleShape} '
+            '· label @${_state.labelUser} · zoom ${_state.cameraZoom.toStringAsFixed(2)}× '
+            '· layout ${_state.layout} · split $_split',
+            style: const TextStyle(color: Color(0xFF9CB4A9), fontSize: 10),
+          ),
+          Text(
+            'Auto $_state.auto · quality $_state.quality · webgl $_state.webgl '
+            '· giftQueue $_state.giftQueue · presenter $_presenterMode',
+            style: const TextStyle(color: Color(0xFF7ED5B2), fontSize: 10),
           ),
         ],
       ),
