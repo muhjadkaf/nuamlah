@@ -44,7 +44,7 @@ API: `GET /api/jastip/config`, `GET /api/jastip/stores`, `POST /api/jastip/order
     ],
     'post_init_hook': '_namlah_jastip_post_install',
     'license': 'LGPL-3',
-    'author': 'Lokalmart',
+    'author': 'Namlah',
     'website': 'https://namlah.lokal.or.id',
     'installable': True,
     'application': False,

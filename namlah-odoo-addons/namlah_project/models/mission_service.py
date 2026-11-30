@@ -11,6 +11,7 @@ event ``misi.*`` tepat satu kali. Satu-satunya pengecualian adalah event audit
 paksa harus tercatat terpisah dari event ``misi.selesai`` bawaan ``write()``.
 """
 
+import json
 from uuid import uuid4
 
 from odoo import _, api, models
@@ -241,22 +242,59 @@ class ProjectTaskMissionService(models.Model):
         return self
 
     def namlah_submit_proof(self, status, note=None, actor=None,
-                            mobile_status=None, extra_vals=None):
+                            mobile_status=None, extra_vals=None, proof_payload=None):
         """Perbarui status proof misi + catatan chatter. Tidak mengubah stage.
 
         ``mobile_status`` hanya ditulis bila diberikan; field lain di luar
         domain boleh lewat ``extra_vals`` (filter ``stage_id``/proof berlaku).
+        ``proof_payload`` (dict/list/JSON string) disimpan ke x_namlah_proof_payload.
+        Bila template punya proof_schema, payload divalidasi dan event audit
+        template.proof_submitted diterbitkan (backward compatible).
         """
+        from .template_application import normalize_proof_payload, proof_types_satisfied
+
         status = self._namlah_validate_proof(status)
-        vals = {'x_namlah_proof_status': status, **self._namlah_actor_vals(actor)}
-        if mobile_status is not None:
-            vals['x_namlah_mobile_status'] = mobile_status
-        vals.update(self._namlah_safe_extra_vals(extra_vals))
-        self.write(vals)
-        self.message_post(
-            body=note or _('Proof status → %s (lewat Service API Namlah).') % status,
-            subtype_xmlid='mail.mt_note',
-        )
+        for task in self:
+            vals = {'x_namlah_proof_status': status, **self._namlah_actor_vals(actor)}
+            if mobile_status is not None:
+                vals['x_namlah_mobile_status'] = mobile_status
+            normalized = None
+            missing = []
+            errs = []
+            template = task._namlah_resolve_work_template()
+            if proof_payload is not None:
+                try:
+                    normalized = normalize_proof_payload(proof_payload)
+                except Exception as exc:
+                    raise UserError(_('Proof payload tidak valid: %s') % exc)
+                vals['x_namlah_proof_payload'] = json.dumps(normalized, ensure_ascii=False)
+                if template and template.x_proof_schema:
+                    _ok, missing, errs = proof_types_satisfied(template.x_proof_schema, normalized)
+            vals.update(self._namlah_safe_extra_vals(extra_vals))
+            task.write(vals)
+            body = note or _('Proof status → %s (lewat Service API Namlah).') % status
+            if missing or errs:
+                body += _('\nTemplate proof check: missing=%(missing)s errors=%(errs)s') % {
+                    'missing': ', '.join(missing) if missing else '-',
+                    'errs': ', '.join(errs) if errs else '-',
+                }
+            task.message_post(body=body, subtype_xmlid='mail.mt_note')
+            if proof_payload is not None and template:
+                aktor = vals.get('x_namlah_semut_id') or f'uid={self.env.uid}'
+                task._namlah_publish_event(
+                    'template.proof_submitted',
+                    task,
+                    aktor,
+                    task.x_namlah_koloni_code or '',
+                    f'tpl_proof_submit_{task.id}_{uuid4().hex[:8]}',
+                    {
+                        'task_id': task.id,
+                        'template_code': template.x_code or '',
+                        'status': status,
+                        'missing_proof_types': missing,
+                        'errors': errs,
+                    },
+                )
         return self
 
     def namlah_decide_proof(self, approve, actor=None,
@@ -293,3 +331,46 @@ class ProjectTaskMissionService(models.Model):
             if resolved and task.stage_id != resolved:
                 task.write({'stage_id': resolved.id})
         return self
+
+    def namlah_submit_template_proof(self, proof_payload, actor=None, mobile_status='submitted'):
+        """Simpan proof payload JSON dan validasi terhadap template proof_schema.
+
+        Tidak memaksa pindah stage. Mengembalikan hasil validasi per task.
+        """
+        from .template_application import proof_types_satisfied, normalize_proof_payload
+
+        results = []
+        for task in self:
+            try:
+                normalized = normalize_proof_payload(proof_payload)
+            except Exception as exc:
+                raise UserError(_('Proof payload tidak valid: %s') % exc)
+            vals = {
+                'x_namlah_proof_payload': json.dumps(normalized, ensure_ascii=False),
+                'x_namlah_mobile_status': mobile_status,
+                **self._namlah_actor_vals(actor),
+            }
+            # If payload satisfies required schema, mark submitted (not approved).
+            template = task._namlah_resolve_work_template()
+            ok, missing, errs = (True, [], [])
+            if template and template.x_proof_schema:
+                ok, missing, errs = proof_types_satisfied(template.x_proof_schema, normalized)
+            if ok and template and template.x_proof_schema:
+                vals['x_namlah_proof_status'] = 'submitted'
+            task.write(vals)
+            task._namlah_publish_event(
+                'template.proof_submitted',
+                task,
+                vals.get('x_namlah_semut_id') or f'uid={self.env.uid}',
+                task.x_namlah_koloni_code or '',
+                f'tpl_proof_submit_{task.id}_{uuid4().hex[:8]}',
+                {
+                    'task_id': task.id,
+                    'template_code': template.x_code if template else '',
+                    'ok': ok,
+                    'missing_proof_types': missing,
+                    'errors': errs,
+                },
+            )
+            results.append({'task_id': task.id, 'ok': ok, 'missing': missing, 'errors': errs})
+        return results

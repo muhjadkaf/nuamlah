@@ -26,11 +26,20 @@ from odoo.addons.namlah_api.controllers.helpers import (
     service_env,
 )
 
+from ..models.x_namlah_qr import membership_role_access, role_payload
+
 _logger = logging.getLogger(__name__)
 
 _VERIFIER_ROLES = ('kasir', 'agen', 'ratu', 'admin')
 _TRANSACTION_TIERS = frozenset(('ops', 'owner', 'admin'))
-_IDENTITY_TYPES = ('semut', 'product', 'serial', 'activity', 'custom')
+_IDENTITY_TYPES = ('semut', 'product', 'serial', 'activity', 'custom', 'role')
+# QR role tidak pernah mengirim field pribadi, berapapun tier pemindainya.
+# Identitas lengkap tetap lewat /api/identity/card & /api/identity/scan/<code>.
+_ROLE_PRIVATE_KEYS = frozenset((
+    'semutId', 'ownerSemutId', 'partnerId', 'ownerPartnerId', 'nama',
+    'namaSapaan', 'phone', 'email', 'address', 'avatar', 'subscription',
+    'wallet', 'transactions',
+))
 
 _ROLE_LABELS = {
     'admin': 'Administrator',
@@ -60,6 +69,19 @@ def field(rec, name, default=None):
     if rec is None or name not in getattr(rec, '_fields', {}):
         return default
     return getattr(rec, name, default)
+
+
+def is_role_qr(rec):
+    """QR role = identityType `role` ATAU varian tampilan `identity_role`."""
+    return (field(rec, 'x_identity_type', '') == 'role'
+            or field(rec, 'x_kind', '') == 'identity_role')
+
+
+def role_access(rec):
+    """Gate akses role dari membership saat scan (allowed, reason)."""
+    if not is_role_qr(rec):
+        return True, 'active'
+    return membership_role_access(field(rec, 'x_membership_id', False))
 
 
 def rupiah_text(value):
@@ -132,10 +154,18 @@ def access_tier(actor, rec):
     if is_admin(actor):
         return 'admin'
     # QR non-identitas memakai owner; kartu identitas memakai x_partner_id.
-    partner = field(rec, 'x_partner_id', False) or field(rec, 'x_owner_partner_id', False)
+    # QR role sengaja TIDAK menyimpan partner/Semut-ID: pemilik dibaca dari
+    # membership (tanpa pernah dikirim dalam payload peran).
+    membership = field(rec, 'x_membership_id', False)
+    if is_role_qr(rec):
+        partner = field(membership, 'x_partner_id', False)
+    else:
+        partner = field(rec, 'x_partner_id', False) or field(rec, 'x_owner_partner_id', False)
     if partner and actor.get('partnerId') == partner.id:
         return 'owner'
     card_koloni = (partner.x_namlah_koloni_code or '').strip() if partner else ''
+    if not card_koloni and membership:
+        card_koloni = str(field(membership, 'x_koloni_code', '') or '').strip()
     actor_koloni = (actor.get('koloniCode') or '').strip()
     if card_koloni and actor_koloni and card_koloni == actor_koloni:
         if has_active_role(actor, _VERIFIER_ROLES):
@@ -227,6 +257,15 @@ def _minimal_snapshot(rec):
         'images': images,
         'landingBlocks': field(rec, 'x_landing_blocks', '') or '',
     }
+    if is_role_qr(rec):
+        minimal.update({
+            'kind': 'identity_role',
+            'semutId': '',
+            'ownerSemutId': '',
+            'partnerId': 0,
+            'ownerPartnerId': 0,
+        })
+    return minimal
 
 
 def landing_blocks(value):
@@ -447,6 +486,14 @@ def identity_payload(env, rec, tier, include_transactions=False, transaction_lim
     Default `include_transactions=False` mencegah kebocoran karena pemanggil
     lupa meminta izin secara eksplisit.
     """
+    # QR role (ADR-002 D7): payload publik hanya role/koloni/status.
+    # Tidak pernah memuat Semut-ID maupun data pribadi, berapapun tiernya.
+    if is_role_qr(rec):
+        payload = role_payload(rec, field(rec, 'x_membership_id', False), tier=tier)
+        for private_key in _ROLE_PRIVATE_KEYS:
+            payload.pop(private_key, None)
+        return payload
+
     # Odoo 20: `sudo()` ada pada recordset, bukan Environment.
     env = env(su=True)
     partner = rec.x_partner_id.sudo() if rec.x_partner_id else rec.x_partner_id

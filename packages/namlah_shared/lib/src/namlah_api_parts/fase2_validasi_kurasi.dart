@@ -452,6 +452,8 @@ mixin NamlahApiFase2Validasi on NamlahApiContract {
   }
 
   /// Buat koloni baru — `POST /api/koloni/create` (founder → Ratu otomatis).
+  /// ADR-002 D5: `POST /api/koloni/create` mengembalikan status pengajuan.
+  /// Tidak ada auto-login/auto-approve; role Ratu aktif setelah validasi admin.
   Future<
     ({
       bool ok,
@@ -459,6 +461,11 @@ mixin NamlahApiFase2Validasi on NamlahApiContract {
       String? portalLogin,
       String? semutId,
       String? koloniCode,
+      String? status,
+      bool approvalRequired,
+      int? membershipId,
+      int? departmentId,
+      String? message,
     })
   >
   createKoloni({
@@ -491,6 +498,11 @@ mixin NamlahApiFase2Validasi on NamlahApiContract {
                 as String?,
         semutId: data['semutId'] as String?,
         koloniCode: data['koloniCode'] as String?,
+        status: data['status'] as String?,
+        approvalRequired: data['approvalRequired'] == true,
+        membershipId: (data['membershipId'] as num?)?.toInt(),
+        departmentId: (data['departmentId'] as num?)?.toInt(),
+        message: data['message'] as String?,
       );
     } on DioException catch (e) {
       return (
@@ -499,6 +511,11 @@ mixin NamlahApiFase2Validasi on NamlahApiContract {
         portalLogin: null,
         semutId: null,
         koloniCode: null,
+        status: null,
+        approvalRequired: false,
+        membershipId: null,
+        departmentId: null,
+        message: null,
       );
     }
   }

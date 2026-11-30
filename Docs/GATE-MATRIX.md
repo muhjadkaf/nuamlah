@@ -109,3 +109,19 @@ dan [`SOP-GERAK-DATA.md#kontrak-apiactivityaccess`](SOP-GERAK-DATA.md#kontrak-ap
 - Belum ada cron yang mengubah `x_state='expired'` otomatis; guard memakai
   perbandingan `x_expires_at > now()`.
 - Login belum memakai 2FA meskipun enam API TOTP tersedia.
+
+## 7. Catatan membership activation (ADR-002, modul `namlah_membership`)
+
+Gate baru untuk `x_namlah.membership` (`_gates_status()` → `fee/course/approval/ready`):
+
+| Gate | Syarat | Kegagalan |
+| --- | --- | --- |
+| `fee` | `free` atau invoice lunas di **satu ledger** dengan `analytic_distribution` koloni (`account.move._namlah_analytic_distribution`). | `x_status` tetap `pending`; `action_activate()` tidak menulis `active`. |
+| `course` | `slide.channel.partner.member_status='completed'` pada channel sesuai `ROLE_COURSE_MAP`/`x_course_code`. | Sama seperti di atas. |
+| `approval` | Mode `none` lolos; koloni baru wajib `admin`; `ratu`/`ratu_or_admin` butuh `x_approved_by_id` + `x_approved_at`. | `403`/`AccessError` lewat `action_approve()`, audit tidak ditulis. |
+
+Koloni baru = `hr.department` `draft` + partner koloni + membership `pending`;
+department/role/QR hanya aktif setelah approval admin. ACL memakai
+`x_namlah_koloni_code` (bukan `company_ids`); cron harian menandai
+`valid|due|expired` dan mencabut role saat expired, cron bulanan mengirim
+pengingat WA/Telegram secara best-effort.

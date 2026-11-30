@@ -24,7 +24,7 @@ Data di-seed sekali (`noupdate="1"`) agar edit pengguna tidak ditimpa saat updat
         'data/prokercab_data.xml',
     ],
     'license': 'LGPL-3',
-    'author': 'Lokalmart',
+    'author': 'Namlah',
     'website': 'https://lokal.or.id',
     'application': False,
     'installable': True,

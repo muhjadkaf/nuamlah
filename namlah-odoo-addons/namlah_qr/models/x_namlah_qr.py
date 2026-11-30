@@ -1,5 +1,6 @@
 import re
 import secrets
+from datetime import date, datetime
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
@@ -7,6 +8,130 @@ from odoo.exceptions import ValidationError
 # Alfabet tanpa karakter yang gampang tertukar (0/O, 1/l/I) —
 # aman untuk diketik ulang manual kalau stiker rusak.
 _CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
+
+# ADR-002 D7 / §11.3 — kunci kanonik role: <ROLECODE>@<KOLONICODE> uppercase.
+_ROLE_KEY_RE = re.compile(r'^[A-Z0-9][A-Z0-9_-]*@[A-Z0-9][A-Z0-9_-]*$')
+_ROLE_ACCESS_MESSAGES = {
+    'membership_missing': 'Data keanggotaan tidak ditemukan.',
+    'membership_inactive': 'Keanggotaan tidak aktif.',
+    'membership_expired': 'Masa berlaku keanggotaan telah habis.',
+    'membership_validity_ended': 'Masa berlaku role telah berakhir.',
+}
+
+
+def _code_part(value):
+    """Bersihkan bagian kunci role/koloni menjadi token kanonik uppercase."""
+    return re.sub(r'[^A-Z0-9_-]', '', str(value or '').strip().upper())
+
+
+def role_identity_key(role_code, koloni_code):
+    """Kunci role kanonik; kosong bila role/koloni tidak lengkap."""
+    key = f'{_code_part(role_code)}@{_code_part(koloni_code)}'
+    return key if _ROLE_KEY_RE.match(key) else ''
+
+
+def get_record_value(rec, name, default=None):
+    """Baca field recordset dengan aman (field belum ada → default)."""
+    if rec is None:
+        return default
+    if hasattr(rec, '_fields') and name not in rec._fields:
+        return default
+    return getattr(rec, name, default)
+
+
+def _as_date(value):
+    """Terima date/datetime/ISO string; return date atau None."""
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    text = str(value or '').strip()
+    if not text:
+        return None
+    try:
+        return date.fromisoformat(text[:10])
+    except (TypeError, ValueError):
+        return None
+
+
+def membership_role_access(membership, today=None):
+    """Gate akses role dari membership (Odoo source of truth, ADR-002 D3/D7).
+
+    Return `(allowed, reason)`. Gagal ditutup (deny) bila data tidak lengkap.
+    """
+    if not membership:
+        return False, 'membership_missing'
+    status = str(get_record_value(membership, 'x_status', '') or '').strip().lower()
+    if status and status != 'active':
+        return False, 'membership_inactive'
+    if get_record_value(membership, 'x_active', True) is False:
+        return False, 'membership_inactive'
+    renewal = str(get_record_value(membership, 'x_renewal_state', '') or '').strip().lower()
+    if renewal == 'expired':
+        return False, 'membership_expired'
+    valid_until = _as_date(get_record_value(membership, 'x_valid_until', False))
+    if valid_until and valid_until < (today or date.today()):
+        return False, 'membership_validity_ended'
+    return True, 'active'
+
+
+def role_payload(rec=None, membership=None, tier='public', access=None, today=None):
+    """Payload QR role — TANPA Semut-ID / data pribadi (ADR-002 D7).
+
+    Tier rendah hanya menerima role, koloni, status, dan keberlakuannya.
+    Detail membership hanya untuk `owner|ops|admin` DAN membership masih aktif.
+    """
+    membership = membership or get_record_value(rec, 'x_membership_id', False)
+    allowed, reason = access if access is not None else membership_role_access(membership, today=today)
+    role_code = str(get_record_value(rec, 'x_role_code', '')
+                    or get_record_value(membership, 'x_role_code', '') or '').strip().upper()
+    koloni_code = str(get_record_value(membership, 'x_koloni_code', '') or '').strip().upper()
+    identity_key = str(get_record_value(rec, 'x_identity_key', '') or '').strip()
+    if identity_key:
+        parts = identity_key.split('@', 1)
+        role_code = role_code or parts[0]
+        koloni_code = koloni_code or (parts[1] if len(parts) > 1 else '')
+    code = str(get_record_value(rec, 'x_code', '') or '').strip()
+    valid_until = _as_date(get_record_value(membership, 'x_valid_until', False))
+    payload = {
+        'kind': 'identity_role',
+        'identityType': 'role',
+        'identityKey': identity_key,
+        'code': code,
+        'url': f'/q/{code}' if code else '',
+        'status': get_record_value(rec, 'x_status', 'draft') or 'draft',
+        'tier': tier,
+        'roleCode': role_code,
+        'koloniCode': koloni_code,
+        'memberActive': allowed,
+        'accessActive': allowed,
+        'accessReason': reason,
+        'accessMessage': '' if allowed else _ROLE_ACCESS_MESSAGES.get(reason, 'Akses role tidak aktif.'),
+        'validUntil': valid_until.isoformat() if valid_until else '',
+        'renewalState': str(get_record_value(membership, 'x_renewal_state', '') or '').strip().lower(),
+        'membershipStatus': str(get_record_value(membership, 'x_status', '') or '').strip().lower(),
+        'detailAccess': False,
+    }
+    if allowed and tier in ('owner', 'ops', 'admin'):
+        payload['detailAccess'] = True
+        payload['membershipId'] = membership.id if membership else 0
+    return payload
+
+
+def role_qr_decision(existing_by_membership, resolved, revoked, key):
+    """Tabel keputusan idempoten `_ensure_role_qr` (murni, tanpa DB).
+
+    QR yang sudah dicabut TIDAK pernah dipakai ulang (revoke permanen).
+    """
+    if not key:
+        return 'blocked', None
+    if existing_by_membership:
+        return 'existing', existing_by_membership
+    if revoked:
+        return 'blocked', None
+    if resolved:
+        return 'existing', resolved
+    return 'create', None
 
 
 def _generate_code(length=10):
@@ -34,6 +159,10 @@ def normalize_identity_key(value, identity_type, fallback_id=None):
     text = str(value or '').strip()
     if identity_type == 'semut':
         return re.sub(r'[^A-Z0-9-]', '', text.upper())
+    if identity_type == 'role':
+        # Terima spasi di sekitar '@' (hasil scan/ketikan manual), lalu validasi.
+        cleaned = re.sub(r'\s*@\s*', '@', text.upper())
+        return cleaned if _ROLE_KEY_RE.match(cleaned) else ''
     if identity_type == 'product' and not text and fallback_id:
         return f'product:{fallback_id}'
     return text.upper()
@@ -76,7 +205,8 @@ class XNamlahQr(models.Model):
                                     ondelete='set null', index=True)
     x_kind = fields.Selection(
         [('product', 'Produk'), ('activity', 'Aktivitas'), ('custom', 'Kustom'),
-         ('identity', 'Kartu Identitas Semut')],
+         ('identity', 'Kartu Identitas Semut'),
+         ('identity_role', 'Role ID (Akses)')],
         string='Jenis', default='product', required=True, index=True,
     )
     x_product_id = fields.Many2one('product.template', string='Produk Terkait',
@@ -94,16 +224,22 @@ class XNamlahQr(models.Model):
     # diisi dari field lama bila belum diisi eksplisit (lihat _sync_identity_ref).
     x_identity_type = fields.Selection(
         [('semut', 'Semut-ID'), ('product', 'Produk'), ('serial', 'Serial'),
-         ('activity', 'Aktivitas'), ('custom', 'Kustom')],
+         ('activity', 'Aktivitas'), ('custom', 'Kustom'), ('role', 'Role ID')],
         string='Jenis Identitas', index=True,
         help='Entitas yang dipetakan; x_kind tetap dipakai untuk tampilan/landing.',
     )
     x_identity_key = fields.Char(string='Kunci Identitas', index=True,
-                                 help='Kunci kanonik uppercase, unik per jenis identitas.')
+                                 help='Kunci kanonik uppercase, unik per jenis identitas. '
+                                      'Role: <ROLECODE>@<KOLONICODE>.')
+    # ADR-002 D7/§11.3 — QR role terikat membership; TIDAK menyimpan Semut-ID.
+    x_role_code = fields.Char(string='Kode Role', index=True,
+                              help='Diisi dari membership; dipakai untuk tampilan & tier akses.')
+    x_membership_id = fields.Many2one('x_namlah.membership', string='Membership',
+                                      ondelete='set null', index=True)
     x_ref = fields.Reference(
         selection=[('res.partner', 'Partner'), ('product.product', 'Produk (variant)'),
                    ('product.template', 'Produk'), ('x_namlah.qr.unit', 'Unit Trace'),
-                   ('project.task', 'Aktivitas')],
+                   ('project.task', 'Aktivitas'), ('x_namlah.membership', 'Membership')],
         string='Record Sumber',
     )
     x_owner_partner_id = fields.Many2one('res.partner', string='Pemilik QR (registry)',
@@ -152,6 +288,7 @@ class XNamlahQr(models.Model):
             'x_kind', 'x_semut_id', 'x_partner_id', 'x_product_id', 'x_task_id',
             'x_code', 'x_identity_type', 'x_identity_key', 'x_ref',
             'x_owner_partner_id', 'x_owner_semut_id',
+            'x_membership_id', 'x_role_code',
         }
         if any(key in vals for key in sync_sources):
             vals = dict(vals)
@@ -232,6 +369,58 @@ class XNamlahQr(models.Model):
             'x_code': code,
         })
 
+    @api.model
+    def _ensure_role_qr(self, membership):
+        """Satu QR role aktif per membership (ADR-002 D7 / §11.3).
+
+        Kontrak:
+        - kunci kanonik `<ROLECODE>@<KOLONICODE>` uppercase dari membership;
+        - idempoten: QR non-revoked yang sudah terikat membership dipakai ulang;
+        - QR revoked tidak pernah dipakai ulang (revoke permanen) → empty recordset;
+        - hanya diterbitkan bila membership aktif & belum kedaluwarsa;
+        - QR role tidak menyimpan Semut-ID/partner pribadi (privacy by design).
+        """
+        model = self.sudo()
+        if not membership:
+            return model.browse()
+        allowed, _reason = membership_role_access(membership)
+        if not allowed:
+            return model.browse()
+        role_code = str(get_record_value(membership, 'x_role_code', '') or '').strip()
+        koloni_code = str(get_record_value(membership, 'x_koloni_code', '') or '').strip()
+        key = role_identity_key(role_code, koloni_code)
+        if not key:
+            return model.browse()
+
+        existing = model.search([
+            ('x_membership_id', '=', membership.id),
+            ('x_status', '!=', 'revoked'),
+        ], limit=1)
+        resolved = model.resolve_identity('role', key)
+        revoked = model.search([
+            ('x_identity_type', '=', 'role'),
+            ('x_identity_key', '=', key),
+            ('x_status', '=', 'revoked'),
+        ], limit=1)
+        decision, chosen = role_qr_decision(existing, resolved, revoked, key)
+        if decision == 'existing':
+            return chosen[:1]
+        if decision == 'blocked':
+            return model.browse()
+
+        return model.create({
+            'x_name': f'Role {role_code.upper()} · {koloni_code.upper()}',
+            'x_kind': 'identity_role',
+            'x_identity_type': 'role',
+            'x_identity_key': key,
+            'x_role_code': role_code.upper(),
+            'x_membership_id': membership.id,
+            'x_ref': f'x_namlah.membership,{membership.id}',
+            'x_title': 'Role ID Namlah',
+            'x_status': 'active',
+            'x_code': model._unique_code(),
+        })
+
     def _unique_code(self):
         for _attempt in range(20):
             code = _generate_code(10)
@@ -270,6 +459,7 @@ class XNamlahQr(models.Model):
         partner = _resolve_record(self.env, value('x_partner_id'), 'res.partner')
         product = _resolve_record(self.env, value('x_product_id'), 'product.template')
         task = _resolve_record(self.env, value('x_task_id'), 'project.task')
+        membership = _resolve_record(self.env, value('x_membership_id'), 'x_namlah.membership')
         # Semut-ID eksplisit > Semut-ID partner (terutama saat partner berganti)
         # > nilai lama di record.
         semut = ''
@@ -281,12 +471,32 @@ class XNamlahQr(models.Model):
             semut = (value('x_semut_id') or '').strip()
         identity_type = source.get('x_identity_type') or {
             'identity': 'semut',
+            'identity_role': 'role',
             'product': 'product',
             'activity': 'activity',
             'custom': 'custom',
         }.get(kind)
 
         result = {}
+        if identity_type == 'role':
+            # QR role: kunci eksplisit tidak boleh ditimpa; jika kosong, hitung
+            # dari membership. Data pribadi sengaja dikosongkan (privacy).
+            role_code = str(source.get('x_role_code')
+                            or get_record_value(membership, 'x_role_code', '') or '').strip().upper()
+            if 'x_role_code' not in source:
+                result['x_role_code'] = role_code
+            if 'x_identity_key' not in source:
+                key = role_identity_key(role_code,
+                                        get_record_value(membership, 'x_koloni_code', ''))
+                if key:
+                    result['x_identity_key'] = key
+            if 'x_ref' not in source and membership:
+                result['x_ref'] = f'x_namlah.membership,{membership.id}'
+            result['x_semut_id'] = False
+            result['x_owner_semut_id'] = False
+            result['x_owner_partner_id'] = False
+            result['x_partner_id'] = False
+            return result
         if identity_type and 'x_identity_type' not in source:
             result['x_identity_type'] = identity_type
         if identity_type and 'x_identity_key' not in source:
@@ -329,6 +539,11 @@ class XNamlahQr(models.Model):
             elif any(key in source for key in ('x_kind', 'x_partner_id',
                                                'x_product_id', 'x_task_id')):
                 result['x_ref'] = False
+        if (identity_type != 'role' and 'x_identity_type' in source
+                and source.get('x_identity_type') != 'role'):
+            # Konversi keluar dari role: buang jejak role/membership lama.
+            result['x_role_code'] = False
+            result['x_membership_id'] = False
         return result
 
     @api.model
@@ -376,7 +591,7 @@ class XNamlahQr(models.Model):
         product_name = product.name if product else ''
         if not product_name and rec.x_ref and rec.x_ref._name in ('product.product', 'product.template'):
             product_name = rec.x_ref.display_name or ''
-        return {
+        snapshot = {
             'id': rec.id,
             'code': rec.x_code or '',
             'url': rec._public_url(),
@@ -405,3 +620,20 @@ class XNamlahQr(models.Model):
             'landingBlocks': rec.x_landing_blocks or '',
             'images': images,
         }
+        if rec.x_identity_type == 'role' or rec.x_kind == 'identity_role':
+            # Pertahanan kedua: snapshot role TIDAK boleh membawa data pribadi.
+            snapshot.update({
+                'kind': 'identity_role',
+                'semutId': '',
+                'ownerSemutId': '',
+                'partnerId': 0,
+                'ownerPartnerId': 0,
+                'showTransactions': False,
+            })
+            membership = get_record_value(rec, 'x_membership_id', False)
+            snapshot.update({
+                'roleCode': (rec.x_role_code or '').upper(),
+                'membershipId': membership.id if membership else 0,
+                'koloniCode': str(get_record_value(membership, 'x_koloni_code', '') or '').upper(),
+            })
+        return snapshot

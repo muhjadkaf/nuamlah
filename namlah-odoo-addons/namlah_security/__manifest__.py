@@ -1,5 +1,5 @@
 {
-    'name': 'Namlah Security — Lokalmart',
+    'name': 'Namlah Security',
     'version': '20.0.1.4.0',
     'category': 'Localization/Other',
     'summary': 'Grup peran Namlah + ACL model custom per SaaS edu-lokalmart',
@@ -29,7 +29,7 @@ Superapp (service account + domain di bridge), sama seperti instance SaaS.
         'security/rate_limit_cron.xml',
     ],
     'license': 'LGPL-3',
-    'author': 'Lokalmart',
+    'author': 'Namlah',
     'application': False,
     'installable': True,
 }

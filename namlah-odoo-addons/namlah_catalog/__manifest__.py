@@ -1,6 +1,6 @@
 {
     'name': 'Namlah Katalog Ã¢â‚¬â€ Lokalmart',
-    'version': '20.0.4.0.0',
+    'version': '20.0.5.0.0',
     'category': 'Sales/Localization',
     'summary': 'Katalog & kurasi produk/jasa Namlah: usulan Ã¢â€ â€™ task kurasi per koloni Ã¢â€ â€™ terbit master otomatis',
     'description': """
@@ -43,7 +43,7 @@ Namlah Katalog mengimplementasikan alur *asal-usul produk* Namlah:
 Project per koloni satu-satunya sumber kebenaran progress kurasi; Institute tidak perlu
 tombol approval Ã¢â‚¬â€ cukup dashboard.
 """,
-    'depends': ['namlah_core', 'namlah_security', 'namlah_project', 'namlah_whatsapp', 'namlah_theme', 'sale', 'stock'],
+    'depends': ['namlah_core', 'namlah_security', 'namlah_project', 'namlah_whatsapp', 'namlah_theme', 'namlah_hr', 'sale', 'stock'],
     'data': [
         'security/ir.access.csv',
         'data/jasa_templates.xml',
@@ -59,7 +59,7 @@ tombol approval Ã¢â‚¬â€ cukup dashboard.
         'views/menu_views.xml',
     ],
     'license': 'LGPL-3',
-    'author': 'Lokalmart',
+    'author': 'Namlah',
     'website': 'https://lokal.or.id',
     'application': False,
     'installable': True,

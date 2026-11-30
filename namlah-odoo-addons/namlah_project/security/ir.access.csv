@@ -7,3 +7,7 @@ namlah_data_access_portal,Pengajuan akses data (baca portal),x_namlah.data_acces
 namlah_data_access_user,Pengajuan akses data (baca/ajukan anggota),x_namlah.data_access,base.group_user,cr,
 namlah_data_access_ratu,Pengajuan akses data (putuskan Ratu),x_namlah.data_access,namlah_security.group_namlah_ratu,crud,
 namlah_data_access_admin,Pengajuan akses data (kelola platform),x_namlah.data_access,base.group_system,crud,
+namlah_template_application_portal,Penerapan template (baca portal),x_namlah.template.application,base.group_portal,r,
+namlah_template_application_user,Penerapan template (baca anggota),x_namlah.template.application,base.group_user,r,
+namlah_template_application_ratu,Penerapan template (kelola Ratu),x_namlah.template.application,namlah_security.group_namlah_ratu,crud,
+namlah_template_application_admin,Penerapan template (kelola platform),x_namlah.template.application,base.group_system,crud,

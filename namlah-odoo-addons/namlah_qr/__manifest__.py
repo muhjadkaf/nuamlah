@@ -1,8 +1,8 @@
 {
     'name': 'Namlah QR — Manajemen & Engineering QR Code',
-    'version': '20.0.1.3.0',
+    'version': '20.0.1.4.0',
     'category': 'Website/Website',
-    'summary': 'Registry QR Namlah: identity key unik, scan lintas peran, revoke permanen — kelola di /app/, landing /q/<kode>',
+    'summary': 'Registry QR Namlah: Semut-ID + Role ID (ADR-002), identity key unik, scan lintas peran, revoke permanen — kelola di /app/, landing /q/<kode>',
     'description': """
 Namlah QR membawa manajemen QR code Namlah ke web app (`/app/`):
 
@@ -28,9 +28,14 @@ Namlah QR membawa manajemen QR code Namlah ke web app (`/app/`):
 * Status langganan diambil dari addon Community `namlah_subscription`
   (`x_namlah.subscription`) — tidak bergantung modul Enterprise.
 * **Registry identitas terpadu**: `x_identity_type` + `x_identity_key` unik
-  (semut/product/serial/activity/custom), pointer `x_ref`, pemilik QR, galeri
-  foto, blok landing, dan log scan lintas peran (`x_namlah.qr.scan`).
+  (semut/product/serial/activity/custom/role), pointer `x_ref`, pemilik QR,
+  galeri foto, blok landing, dan log scan lintas peran (`x_namlah.qr.scan`).
   Pencabutan via `action_revoke()` bersifat permanen — tidak ada reaktivasi.
+* **QR Role ID (ADR-002 D7 / §11.3)**: `identity_type='role'` dengan kunci
+  kanonik `<ROLECODE>@<KOLONICODE>` uppercase, terikat `x_namlah.membership`.
+  `_ensure_role_qr()` idempoten (satu QR role aktif per membership; QR dicabut
+  tidak dipakai ulang). Scan memeriksa status/berlaku membership saat itu;
+  payload publik hanya role + koloni + status — tanpa Semut-ID/data pribadi.
 """,
     'depends': ['namlah_api', 'website', 'namlah_subscription'],
     'data': [

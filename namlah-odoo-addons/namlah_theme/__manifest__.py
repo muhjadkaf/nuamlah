@@ -24,7 +24,7 @@ Tema backend Odoo Lokalmart bergaya Namlah (Sarang Semut), palet seragam dengan 
         "data/home_action.xml",
     ],
     "license": "LGPL-3",
-    "author": "Lokalmart",
+    "author": "Namlah",
     "application": True,
     "installable": True,
 }

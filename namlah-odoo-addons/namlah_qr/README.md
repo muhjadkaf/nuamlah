@@ -1,6 +1,7 @@
 # Namlah QR — Manajemen & Engineering QR Code
 
-Versi modul: `20.0.1.3.0` — sudah sinkron dengan `__manifest__.py` dan `Docs/VERSIONS.md`.
+Versi modul: `20.0.1.4.0` — sudah sinkron dengan `__manifest__.py` (tambahan QR Role ID
+ADR-002; `Docs/VERSIONS.md` belum diperbarui oleh agen ini).
 
 Stiker QR unik bertema Namlah untuk produk/aktivitas Namlah. Sejak 28 Nov 2026,
 `x_namlah.qr` juga menjadi **registry identitas terpadu** (Semut-ID, produk,
@@ -52,6 +53,18 @@ Sinkronkan folder `namlah_qr` ke path tersebut sebelum menjalankan `-u namlah_qr
 * **Transaksi** — semua `sale.order` pemilik QR dengan `amount_total` penuh,
   diurutkan terbaru, dibatasi `x_transaction_limit`; tidak dikirim sama sekali
   ke `public`/`same_colony`/surveyor/anonim.
+* **QR Role ID (ADR-002 D7 / §11.3)** — `x_identity_type='role'`, varian tampilan
+  `x_kind='identity_role'`, kunci kanonik `<ROLECODE>@<KOLONICODE>` uppercase,
+  terikat `x_membership_id` / `x_ref='x_namlah.membership,<id>'`. Kontrak model
+  `_ensure_role_qr(membership)` idempoten: satu QR role aktif per membership,
+  tidak memakai ulang QR yang sudah `revoked`. Scan/mematuhi landing memeriksa
+  `x_status='active'`, `x_renewal_state!='expired'`, dan `x_valid_until`; bila
+  tidak aktif, tier diturunkan dan halaman menampilkan pemberitahuan.
+  Payload role **tidak pernah** memuat `semutId`/`ownerSemutId`/nama/kontak/
+  saldo/transaksi; detail membership hanya untuk `owner|ops|admin` dengan syarat
+  membership aktif. Admin Institute dapat mengelola via `identityType='role'` +
+  `membershipId` pada `GET/POST/PATCH /api/qr` (validasi kunci wajib
+  `<role>@<koloni>`). Uji: `python -m unittest discover -s namlah_qr/tests`.
 * Desain & export PNG/PDF (batch, label di bawah QR diatur admin) ada di
   Flutter: `apps/namlah_app/lib/services/qr_exporter.dart`.
   Kartu: krem `#FFFDF7` + bingkai emas `#F0B848`, wordmark NAMLAH, QR hitam-hijau

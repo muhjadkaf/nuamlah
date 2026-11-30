@@ -1,5 +1,5 @@
 {
-    'name': 'Namlah WhatsApp — Lokalmart',
+    'name': 'Namlah WhatsApp',
     'version': '20.0.1.0.0',
     'category': 'Sales/CRM',
     'summary': 'Konektor Meta WhatsApp Cloud API: laporkan status pesanan & aktivitas koloni ke pelanggan/semut',
@@ -33,7 +33,7 @@ parameter template. Tanpa template, teks bebas hanya sampai selama jendela 24 ja
         'views/project_task_views.xml',
     ],
     'license': 'LGPL-3',
-    'author': 'Lokalmart',
+    'author': 'Namlah',
     'website': 'https://lokal.or.id',
     'application': False,
     'installable': True,

@@ -3,10 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../api_client.dart';
 import '../theme.dart';
-import 'home_shell.dart';
 import '../widgets/hero_banner.dart';
 
-/// Buat Koloni Baru — founder otomatis menjadi Ratu (`POST /api/koloni/create`).
+/// Buat Koloni Baru — pengajuan menunggu validasi admin Namlah
+/// (`POST /api/koloni/create`, ADR-002 D5).
 class CreateKoloniScreen extends StatefulWidget {
   /// Dipakai dropdown koloni: setelah berhasil, pop dengan `koloniCode` agar
   /// langsung terpilih di form asal (tanpa mengganti sesi login).
@@ -60,27 +60,34 @@ class _CreateKoloniScreenState extends State<CreateKoloniScreen> {
     if (!mounted) return;
     if (!result.ok) {
       setState(() {
-        _error = result.error ?? 'Pembuatan koloni gagal.';
+        _error = result.error ?? 'Pengajuan koloni gagal.';
         _busy = false;
       });
       return;
     }
+
+    final code = (result.koloniCode ?? '').trim();
+    final status = (result.status ?? '').trim().toLowerCase();
+    final pending = result.approvalRequired || status == 'pending';
+    final message = pending
+        ? (result.message?.trim().isNotEmpty ?? false
+            ? result.message!.trim()
+            : 'Pengajuan koloni ${_koloni.text.trim()} berhasil. Admin Namlah akan memvalidasi; akses Ratu aktif setelah persetujuan.')
+        : 'Pengajuan koloni ${_koloni.text.trim()} berhasil.';
+
     if (widget.selectionMode) {
-      final code = (result.koloniCode ?? '').trim();
-      if (mounted) Navigator.of(context).pop(code.isEmpty ? null : code);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+        Navigator.of(context).pop(code.isEmpty ? null : code);
+      }
       return;
     }
-    final loginError = await api.login(result.portalLogin ?? result.semutId ?? '', _password.text);
+
+    // Tidak ada auto-login: membership masih pending dan group founder = member.
+    setState(() => _busy = false);
     if (!mounted) return;
-    if (loginError != null) {
-      setState(() {
-        _error = 'Koloni dibuat (${result.koloniCode ?? ''}) tapi login awal gagal: $loginError';
-        _busy = false;
-      });
-      return;
-    }
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Koloni ${_koloni.text.trim()} dibuat — Anda adalah Ratu Semutnya.')));
-    await Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const HomeShell()));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    await Navigator.of(context).maybePop();
   }
 
   @override
@@ -100,7 +107,7 @@ class _CreateKoloniScreenState extends State<CreateKoloniScreen> {
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
         children: [
           const Text('Buat koloni baru', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: kDeep)),
-          const Text('Langkah 1 dari 1 · disetujui otomatis. Anda menjadi Ratu Semut koloni baru.', style: TextStyle(fontSize: 11, color: kMuted)),
+          const Text('Langkah 1 dari 1 · menunggu validasi admin Namlah. Akses Ratu aktif setelah persetujuan.', style: TextStyle(fontSize: 11, color: kMuted)),
           const SizedBox(height: 16),
           Form(
             key: _formKey,
@@ -155,7 +162,7 @@ class _CreateKoloniScreenState extends State<CreateKoloniScreen> {
             onPressed: _busy ? null : _submit,
             style: FilledButton.styleFrom(backgroundColor: kGreen, minimumSize: const Size.fromHeight(50)),
             icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white)) : const Icon(Icons.flag_outlined),
-            label: Text(_busy ? 'Membuat…' : 'Buat Koloni →', style: const TextStyle(fontWeight: FontWeight.w800)),
+            label: Text(_busy ? 'Mengajukan…' : 'Ajukan Koloni →', style: const TextStyle(fontWeight: FontWeight.w800)),
           ),
         ],
       ),

@@ -323,16 +323,41 @@ class NamlahSemut(http.Controller):
                 _logger.warning('kirim OTP reset PIN fallback gagal', exc_info=True)
                 pin_fallback = False
 
-        membership = env['x_namlah.membership'].create({
-            'x_partner_id': partner.id,
-            'x_user_id': user.id,
-            'x_koloni_partner_id': koloni.id,
-            'x_semut_id': semut_id,
-            'x_koloni_code': koloni_code,
-            'x_role_code': 'member',
-            'x_status': 'active',
-            'x_active': True,
-        })
+        # ADR-002 D3: pendaftaran Semut juga lewat activation gate membership.
+        # Bila modul namlah_membership terpasang, request_semut + action_activate
+        # menentukan status (free/course/approval). Fallback menjaga kompatibilitas
+        # saat modul tersebut belum di-install.
+        Membership = env['x_namlah.membership']
+        request_semut = getattr(Membership, 'request_semut', None)
+        membership = None
+        if request_semut:
+            try:
+                membership = request_semut({
+                    'x_partner_id': partner.id,
+                    'x_user_id': user.id,
+                    'x_koloni_partner_id': koloni.id,
+                    'x_semut_id': semut_id,
+                    'x_koloni_code': koloni_code,
+                    'x_role_code': 'member',
+                    'x_fee_mode': 'free',
+                })
+                action_activate = getattr(membership, 'action_activate', None)
+                if action_activate:
+                    action_activate()
+            except Exception:
+                _logger.warning('request_semut gagal; pakai membership fallback', exc_info=True)
+                membership = None
+        if not membership:
+            membership = Membership.create({
+                'x_partner_id': partner.id,
+                'x_user_id': user.id,
+                'x_koloni_partner_id': koloni.id,
+                'x_semut_id': semut_id,
+                'x_koloni_code': koloni_code,
+                'x_role_code': 'member',
+                'x_status': 'active',
+                'x_active': True,
+            })
 
         email_sent = False
         if email:
@@ -370,6 +395,11 @@ class NamlahSemut(http.Controller):
     @namlah_route('/api/koloni/create', type='http', auth='none', methods=['POST'], csrf=False,
                       peran=['ratu', 'admin'], scope=['koloni'])
     def koloni_create(self):
+        """ADR-002 D5: pengajuan koloni menunggu validasi admin Namlah.
+
+        Tidak ada auto-approve: department draft, user member, membership pending.
+        Role Ratu/QR hanya diterbitkan setelah admin menyetujui pengajuan.
+        """
         if not _registration_allowed('koloni_create', 2, 3600):
             return json_error(429, 'Terlalu banyak percobaan pendaftaran. Coba lagi nanti.')
         _registration_record('koloni_create')
@@ -423,7 +453,7 @@ class NamlahSemut(http.Controller):
             'email': founder_email or False,
             'street': f'{kecamatan}, Jember',
             'x_namlah_semut_id': f'{koloni_code}-ROOT',
-            'x_namlah_role_code': 'ratu',
+            'x_namlah_role_code': 'koloni',
             'x_namlah_koloni_code': koloni_code,
             'x_namlah_partner_kind': 'koloni',
             'x_namlah_is_koloni': True,
@@ -442,28 +472,81 @@ class NamlahSemut(http.Controller):
             'email': founder_email or False,
             'customer_rank': 1,
             'x_namlah_semut_id': founder_semut,
-            'x_namlah_role_code': 'ratu',
+            'x_namlah_role_code': 'member',
             'x_namlah_koloni_code': koloni_code,
-            'x_namlah_partner_kind': 'ratu',
+            'x_namlah_partner_kind': 'member',
             'x_namlah_is_koloni': False,
         })
         ensure_external_id('namlah_partner', f'founder_{founder_semut}'.lower(), 'res.partner', founder_partner.id)
 
+        # ADR-002 D5: unit koloni ada sebagai hr.department draft sejak pengajuan.
+        # Field baru hanya ditulis bila tersedia agar tidak menambah depend modul.
+        department_id = False
+        try:
+            Department = env['hr.department']
+            dept_vals = {'name': koloni_name}
+            if 'x_namlah_koloni_code' in Department._fields:
+                dept_vals['x_namlah_koloni_code'] = koloni_code
+            if 'x_namlah_status' in Department._fields:
+                dept_vals['x_namlah_status'] = 'draft'
+            department_id = Department.create(dept_vals).id
+        except Exception:
+            _logger.warning('gagal membuat hr.department draft untuk %s', koloni_code, exc_info=True)
+
+        # Portal user terbatas: member saja. Password disimpan untuk login dasar.
         identity = _portal_identity(founder_semut)
-        user = _create_portal_user(env, founder_name, identity['login'], founder_partner.id, password, ['namlah_security.group_namlah_ratu'])
+        user = _create_portal_user(env, founder_name, identity['login'], founder_partner.id, password, ['namlah_security.group_namlah_member'])
         user.write({'x_namlah_active_koloni_code': koloni_code})
         ensure_external_id('namlah_portal', identity['user_external'], 'res.users', user.id)
 
-        membership = env['x_namlah.membership'].create({
+        # Panggil request_koloni bila modul membership menyediakannya; jika tidak,
+        # tetap buat membership pending dengan field yang sudah ada.
+        Membership = env['x_namlah.membership']
+        request_vals = {
+            'founderName': founder_name,
+            'founderPhone': founder_phone,
+            'founderEmail': founder_email,
+            'koloniName': koloni_name,
+            'kecamatan': kecamatan,
+            'latitude': latitude,
+            'longitude': longitude,
+            'password': password,
+            'partnerId': founder_partner.id,
+            'userId': user.id,
+            'koloniPartnerId': koloni_partner.id,
+            'koloniCode': koloni_code,
+            'semutId': founder_semut,
+            'departmentId': department_id,
+            'x_kind': 'koloni',
+            'x_approval_mode': 'admin',
+            # Kontrak kanonik modul namlah_membership (request_koloni).
+            'x_koloni_code': koloni_code,
+            'x_koloni_name': koloni_name,
+            'x_partner_id': founder_partner.id,
+            'x_user_id': user.id,
+            'x_koloni_partner_id': koloni_partner.id,
+            'x_semut_id': founder_semut,
+            'x_department_id': department_id,
+            'email': founder_email,
+            'phone': founder_phone,
+        }
+        pending_vals = {
             'x_partner_id': founder_partner.id,
             'x_user_id': user.id,
             'x_koloni_partner_id': koloni_partner.id,
             'x_semut_id': founder_semut,
             'x_koloni_code': koloni_code,
-            'x_role_code': 'ratu',
-            'x_status': 'active',
-            'x_active': True,
-        })
+            'x_role_code': 'member',
+            'x_status': 'pending',
+            'x_active': False,
+        }
+        fn = getattr(Membership, 'request_koloni', None)
+        membership = fn(request_vals) if fn else None
+        if not membership:
+            membership = Membership.create(pending_vals)
+        membership_id = getattr(membership, 'id', False)
+        if not membership_id and isinstance(membership, dict):
+            membership_id = membership.get('id') or membership.get('membershipId') or False
 
         email_sent = False
         if founder_email:
@@ -473,12 +556,16 @@ class NamlahSemut(http.Controller):
                 _logger.warning('kirim OTP verifikasi gagal', exc_info=True)
 
         return json_ok({
+            'status': 'pending',
+            'approvalRequired': True,
+            'message': 'Pengajuan koloni diterima. Admin Namlah akan memvalidasi; koloni aktif dan role diterbitkan setelah persetujuan.',
             'semutId': founder_semut,
             'portalLogin': identity['login'],
             'partnerId': founder_partner.id,
             'userId': user.id,
             'koloniCode': koloni_code,
             'koloniPartnerId': koloni_partner.id,
-            'membershipId': membership.id,
+            'departmentId': department_id,
+            'membershipId': membership_id,
             'emailSent': email_sent,
         })

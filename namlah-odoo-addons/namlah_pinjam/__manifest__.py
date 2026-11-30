@@ -9,7 +9,7 @@ Pintu masuknya adalah menu **Barang Bekas**: submission dengan koin
 untuk dua alur barang milik koloni:
 
 * **Dipinjam** — aset koloni dipinjamkan ke anggota (atau anggota koloni beraliansi /
-  customer LokalMart yang punya Semut-ID), wajib bukti foto saat ambil, jatuh tempo,
+  customer portal yang punya Semut-ID), wajib bukti foto saat ambil, jatuh tempo,
   follow-up, dan bukti foto saat kembali.
 * **Gratis** — mainan/barang koloni diberikan (milik penerima), keluar sekali dengan
   bukti foto dan jaminan opsional.
@@ -47,7 +47,7 @@ Keputusan implementasi (21 Nov 2026):
         'views/menu_views.xml',
     ],
     'license': 'LGPL-3',
-    'author': 'Lokalmart',
+    'author': 'Namlah',
     'website': 'https://lokal.or.id',
     'application': False,
     'installable': True,

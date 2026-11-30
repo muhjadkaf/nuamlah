@@ -120,3 +120,13 @@ UI submenu "Kurasi Mega" (hanya koloni Mega) di layar tujuan
 - [`../DASHBOARD-RATU.md`](../DASHBOARD-RATU.md)
 - [`../VERSIONS.md`](../VERSIONS.md)
 - `namlah-odoo-addons/README.md`
+
+## 10. Catatan aktivasi membership (ADR-002)
+
+Menu backend `Aktivasi Membership` (modul `namlah_membership`) melengkapi alias
+`Akun Saya`: `x_status='active'` kini hanya ditulis lewat `action_activate()`
+bila gate fee (satu ledger + analytic koloni), course (`member_status='completed'`),
+dan approval terpenuhi. Pendaftaran koloni baru menunggu approval admin Namlah
+sebelum department, role `ratu`, dan QR role aktif. Status `due`/`expired`
+dihitung cron harian; pengingat bulanan dikirim via WA/Telegram bila terpasang.
+Rincian gate: [`../GATE-MATRIX.md#7-catatan-membership-activation-adr-002`](../GATE-MATRIX.md).

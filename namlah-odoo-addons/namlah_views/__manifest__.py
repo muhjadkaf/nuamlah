@@ -1,5 +1,5 @@
 {
-    'name': 'Namlah Views — Lokalmart',
+    'name': 'Namlah Views',
     'version': '20.0.2.0.0',
     'category': 'Localization/Other',
     'summary': 'Inherit view native Odoo non-Project: tampilkan field x_namlah_*',
@@ -23,7 +23,7 @@ dipindah ke `namlah_project` sebagai owner domain project.*.
         'views/res_company_views.xml',
     ],
     'license': 'LGPL-3',
-    'author': 'Lokalmart',
+    'author': 'Namlah',
     'application': False,
     'installable': True,
 }

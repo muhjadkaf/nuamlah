@@ -16,6 +16,7 @@
             <field name="portal_point_name">Rp</field>
         </record>
         <!-- Rule top-up: beli produk "Top-up eWallet" -> 1 poin = 1 IDR masuk kartu -->
+<!-- disabled: missing loyalty.ewallet_product_50
         <record id="ewallet_program_rule" model="loyalty.rule">
             <field name="program_id" ref="ewallet_program"/>
             <field name="reward_point_mode">money</field>
@@ -23,6 +24,7 @@
             <field name="reward_point_split" eval="False"/>
             <field name="product_ids" eval="[(6, 0, [ref('loyalty.ewallet_product_50')])]"/>
         </record>
+-->
         <!-- Reward pembayaran: 1 poin = Rp 1 potongan total order -->
         <record id="ewallet_program_reward" model="loyalty.reward">
             <field name="program_id" ref="ewallet_program"/>

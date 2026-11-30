@@ -1,6 +1,6 @@
 # `namlah_project` — Pemilik Domain Project Namlah
 
-> Versi manifest aktual: `20.0.2.0.0` · License LGPL-3 · Author Lokalmart
+> Versi manifest aktual: `20.0.5.0.0` · License LGPL-3 · Author Lokalmart
 > Depends: `namlah_core`, `project`
 
 Modul ini mengubah aplikasi **Project Odoo** menjadi *mission workflow layer*
@@ -28,6 +28,24 @@ dan [`ADR-001`](../../Docs/ADR-001-pemilik-modul-project.md).
 | Field Project pindah dari `namlah_core` | ✅ Aktif (Fase 3, 25 Nov 2026) |
 | View Project pindah dari `namlah_views` | ✅ Aktif (Fase 3, 25 Nov 2026) |
 | Record rule Project pindah dari `namlah_web_backend` | ✅ Aktif (Fase 4, 25 Nov 2026) |
+| Konfigurasi membership template (ADR-002) | ✅ Aktif (20.0.5.0.0, 30 Nov 2026) |
+
+---
+
+## ADR-002 — katalog template sebagai konfigurasi membership
+
+`x_namlah.work.template` (katalog pusat Sarang Semut, ADR-001) kini menentukan
+alur aktivasi anggota/koloni lewat `x_membership_required`,
+`x_membership_fee_mode`, `x_course_code`, `x_approval_mode`,
+`x_membership_months` (default 12), `x_creates_department`, dan
+`x_koloni_role_code` (default `ratu`). Empat template alur keanggotaan
+(`AKT-SEMUT-BARU-01`, `MIS-SEMUT-BARU-01`, `MIS-KASIR-ID-01`,
+`MIS-AGEN-ID-01`) sudah diisi nilainya tanpa mengubah kode lama.
+
+Relasi `x_namlah.membership.x_template_id` didefinisikan di modul ini
+(`models/x_namlah_membership.py`) supaya `namlah_core` tidak bergantung pada
+modul project. Migration `20.0.5.0.0` mengisi nilai template yang sudah ada
+dan bisa dijalankan ulang dengan aman.
 
 ---
 
@@ -179,14 +197,19 @@ namlah_project/
 ├── __manifest__.py
 ├── __init__.py
 ├── migrations/
-│   └── 20.0.4.0.0/post-migration.py  # hapus rule lama namlah_web_backend (Fase 4)
+│   ├── 20.0.4.0.0/post-migration.py  # hapus rule lama namlah_web_backend (Fase 4)
+│   └── 20.0.5.0.0/post-migration.py  # backfill konfigurasi membership template (ADR-002)
 ├── models/
 │   ├── __init__.py
 │   ├── project_task.py          # guard, compute, event publish + hook call (aktif)
 │   ├── project_project.py       # field x_namlah_* / x_lokal_wilayah_code (Fase 3)
 │   ├── project_task_type.py     # field SOP/checklist stage (Fase 3)
 │   ├── project_milestone.py     # field x_namlah_* milestone (Fase 3)
-│   └── mission_service.py       # Service API Fase 1 + hook default
+│   ├── mission_service.py       # Service API Fase 1 + hook default
+│   ├── work_template.py         # katalog + konfigurasi membership (ADR-002)
+│   └── x_namlah_membership.py   # x_template_id tanpa circular dependency
+├── data/
+│   └── work_templates.xml       # seed katalog + view/action Template Membership
 ├── security/
 │   └── project_rules.xml        # rule multi-company project.* (Fase 4)
 └── views/

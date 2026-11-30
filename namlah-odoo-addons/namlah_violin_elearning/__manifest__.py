@@ -23,7 +23,7 @@ sehingga sanitizer website_slides bisa menerimanya Ã¢â‚¬â€ tampilan t
     'category': 'Website/eLearning',
     'version': '20.0.6.0.1',
     'license': 'LGPL-3',
-    'author': 'Lokalmart',
+    'author': 'Namlah',
     'website': 'https://lokal.or.id',
     'depends': ['website_slides', 'website'],
     'assets': {

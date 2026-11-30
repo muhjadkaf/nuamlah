@@ -24,7 +24,7 @@ Fitur:
         'security/ir.access.csv',
     ],
     'license': 'LGPL-3',
-    'author': 'Lokalmart',
+    'author': 'Namlah',
     'application': False,
     'installable': True,
 }

@@ -344,3 +344,54 @@ Form `qr_form_screen.dart` perlu: widget galeri upload dengan reorder, toggle "T
 - [`QR-TRACE.md`](QR-TRACE.md) — serial per unit & ledger.
 - [`ARSITEKTUR-NAMLAH-PROJECT.md`](ARSITEKTUR-NAMLAH-PROJECT.md), [`NAMLAH-FIELDS-AUDIT-2026-11-17.md`](NAMLAH-FIELDS-AUDIT-2026-11-17.md) — Semut-ID sebagai identitas aktor.
 - `namlah-odoo-addons/namlah_qr/`, `apps/namlah_app/lib/screens/qr_manager_screen.dart`, `qr_form_screen.dart`, `trace_screen.dart`.
+
+---
+
+## 13. Addendum — QR Role ID (ADR-002, 30 Nov 2026)
+
+Menindaklanjuti ADR-002 §4 D7, §5 (`x_namlah.qr`) dan §11.3. Modul `namlah_qr`
+naik ke **`20.0.1.4.0`**. Isi §1–§12 di atas tetap berlaku untuk QR Semut-ID,
+produk, serial, aktivitas, dan kustom.
+
+**Kontrak model**
+
+- `x_identity_type` bertambah `('role', 'Role ID')`; `x_kind` bertambah varian
+  tampilan `identity_role`; field baru `x_role_code` (Char) dan `x_membership_id`
+  (Many2one `x_namlah.membership`); `x_ref` bertambah
+  `('x_namlah.membership', 'Membership')`. Constraint unik
+  `(x_identity_type, x_identity_key)` yang sudah ada **tidak diganti**.
+- Kunci kanonik role = `<ROLECODE>@<KOLONICODE>` uppercase, divalidasi regex
+  `[A-Z0-9][A-Z0-9_-]*@[A-Z0-9][A-Z0-9_-]*`. `normalize_identity_key()` menerima
+  spasi di sekitar `@`; `_sync_identity_ref()` mengisi kunci dari membership
+  hanya bila kunci eksplisit kosong (kunci eksplisit tidak ditimpa).
+- `@api.model _ensure_role_qr(membership)` → recordset QR role (bisa kosong):
+  1. Return kosong bila membership kosong, tidak aktif, kedaluwarsa, atau
+     role/koloni tidak lengkap.
+  2. Kunci dihitung dari `membership.x_role_code` + `membership.x_koloni_code`.
+  3. Idempoten — QR non-`revoked` yang sudah terikat `x_membership_id` dipakai
+     ulang; bila kunci sudah dipakai QR aktif lain, QR itu dipakai (tidak ada
+     duplikat kunci).
+  4. QR `revoked` **tidak pernah** dipakai ulang → return kosong (revoke permanen).
+  5. QR baru dibuat dengan `x_kind='identity_role'`, `x_status='active'`,
+     `x_ref='x_namlah.membership,<id>'`, **tanpa** `x_semut_id` / `x_partner_id`
+     / `x_owner_*` (privacy by design).
+
+**Scan & privasi**
+
+- `qr_resolve.py`, `identity_shared.py`, `q_landing.py` memeriksa
+  `membership.x_status == 'active'`, `x_renewal_state != 'expired'`, dan
+  `x_valid_until` masih berlaku. Bila tidak, tier diturunkan ke `public`, aksi
+  dibatasi `open_landing`, dan landing menampilkan "AKSES TIDAK AKTIF".
+- Payload role hanya: role, koloni, status/berlaku, dan (untuk
+  `owner|ops|admin` dengan membership aktif) `membershipId`/`detailAccess`.
+  `semutId`, `ownerSemutId`, nama, kontak, saldo, dan transaksi **tidak pernah**
+  dikirim — juga tidak lewat `qr_snapshot()` / fallback snapshot.
+- `qr_admin.py` tetap admin-only: `GET/POST/PATCH /api/qr` menerima
+  `identityType='role'`; POST/PATCH mewajibkan `membershipId` yang valid dan
+  `identityKey` harus sama dengan `<role>@<koloni>` dari membership (atau
+  diisi otomatis bila kosong). `GET /api/qr/<id>/transactions` menolak QR role.
+
+**Uji tanpa DB live**: `python -m py_compile` semua file yang berubah dan
+`python -m unittest discover -s namlah-odoo-addons/namlah_qr/tests -p 'test_*.py'`
+(normalisasi kunci, tabel keputusan idempotensi, privacy payload, dan pemeriksaan
+statis controller). Belum ada perubahan live Odoo/DB dalam addendum ini.

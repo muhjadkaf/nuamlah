@@ -1,6 +1,6 @@
 {
     'name': 'Namlah Discuss',
-    'version': '20.0.5.5.0',
+    'version': '20.0.5.6.0',
     'category': 'Discuss',
     'summary': 'Komunitas Namlah di atas Odoo Discuss (channel koloni, Kabar, Forum Q&A, CS Namlah (AI)) + Komunitas tabbed: Kabar | Artikel | Channel | Pesan',
     'description': """
@@ -45,6 +45,7 @@ Namlah Discuss — forum & obrolan komunitas Namlah di atas Odoo Discuss (mail).
         'security/ir.access.csv',
         'views/assets.xml',
         'views/komunitas_action.xml',
+        'views/livekit_invite_views.xml',
     ],
     'installable': True,
     'application': False,

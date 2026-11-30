@@ -25,10 +25,13 @@ from odoo.addons.namlah_api.controllers.helpers import (
 from .identity_shared import (
     access_tier,
     field,
+    is_role_qr,
     log_scan,
     normalize_identity_key,
     qr_snapshot,
 )
+
+from ..models.x_namlah_qr import role_payload
 
 _logger = logging.getLogger(__name__)
 
@@ -36,7 +39,8 @@ _CODE_RE = re.compile(r'^[a-z0-9]{6,32}$')
 _SERIAL_RE = re.compile(r'^NAM-[a-z0-9-]{4,40}$', re.IGNORECASE)
 _TASK_RE = re.compile(r'^task:(\d+)$', re.IGNORECASE)
 _SEMUT_RE = re.compile(r'^SMT-[a-z0-9-]{2,40}$', re.IGNORECASE)
-_TYPES = ('semut', 'product', 'serial', 'activity', 'custom')
+_ROLE_RE = re.compile(r'^[A-Z0-9][A-Z0-9_-]*\s*@\s*[A-Z0-9][A-Z0-9_-]*$', re.IGNORECASE)
+_TYPES = ('semut', 'product', 'serial', 'activity', 'custom', 'role')
 _OPS_ROLES = ('ratu', 'agen', 'kasir')
 
 
@@ -63,6 +67,9 @@ def _parse_input(raw):
             return segment.lower(), '', ''
         return '', '', ''
 
+    if _ROLE_RE.match(text):
+        # Kunci role kanonik bukan URL: `<roleCode>@<koloniCode>`.
+        return '', 'role', text
     if _SEMUT_RE.match(text):
         return '', 'semut', text
     if _SERIAL_RE.match(text):
@@ -137,8 +144,11 @@ def _find_record(env, code_candidate, identity_type, key):
     return empty
 
 
-def _actions(actor, tier):
+def _actions(actor, tier, role_inactive=False):
     """Aksi scan sesuai peran; backend yang memutuskan, bukan frontend."""
+    if role_inactive:
+        # Membership tidak aktif → jangan beri tier/aksi penuh.
+        return ['open_landing']
     if is_admin(actor) or tier == 'admin':
         return ['edit', 'open_landing', 'transactions', 'revoke', 'export']
     if tier == 'ops' or has_active_role(actor, _OPS_ROLES):
@@ -175,6 +185,12 @@ class NamlahQrResolve(http.Controller):
             })
 
         tier = access_tier(actor, rec)
+        role_qr = is_role_qr(rec)
+        role_info = role_payload(rec, field(rec, 'x_membership_id', False), tier=tier) if role_qr else {}
+        role_inactive = role_qr and not role_info.get('accessActive')
+        if role_inactive:
+            # Akses tidak aktif → tier penuh tidak diberikan, walau sesi admin.
+            tier = 'public'
         # Audit scan: append-only, TIDAK menaikkan x_scan_count.
         log_scan(env, rec, actor, tier, 'app_scan')
 
@@ -194,16 +210,28 @@ class NamlahQrResolve(http.Controller):
             })
 
         partner = field(rec, 'x_owner_partner_id', False) or field(rec, 'x_partner_id', False)
-        semut_id = snap.get('ownerSemutId') or snap.get('semutId') or \
-            field(rec, 'x_owner_semut_id', '') or field(rec, 'x_semut_id', '') or ''
-        if not semut_id and partner and field(partner, 'x_namlah_semut_id', ''):
+        semut_id = '' if role_qr else (
+            snap.get('ownerSemutId') or snap.get('semutId') or
+            field(rec, 'x_owner_semut_id', '') or field(rec, 'x_semut_id', '') or '')
+        if not role_qr and not semut_id and partner and field(partner, 'x_namlah_semut_id', ''):
             semut_id = field(partner, 'x_namlah_semut_id', '') or ''
         product_id = snap.get('productId') or 0
         if not product_id:
             product = field(rec, 'x_product_id', False)
             product_id = product.id if product else 0
+        entity = {
+            'semutId': semut_id,
+            'productId': product_id,
+            'serial': identity_key if identity_kind == 'serial' else '',
+        }
+        if role_qr:
+            # Role: entity hanya berisi role + koloni (tanpa Semut-ID).
+            entity.update({
+                'roleCode': role_info.get('roleCode', ''),
+                'koloniCode': role_info.get('koloniCode', ''),
+            })
 
-        return json_ok({
+        payload = {
             'ok': True,
             'code': code_final,
             'identityType': identity_kind,
@@ -213,10 +241,16 @@ class NamlahQrResolve(http.Controller):
             'kind': snap.get('kind') or field(rec, 'x_kind', 'custom') or 'custom',
             'title': snap.get('title') or field(rec, 'x_title', '') or field(rec, 'x_name', '') or '',
             'tier': tier,
-            'entity': {
-                'semutId': semut_id,
-                'productId': product_id,
-                'serial': identity_key if identity_kind == 'serial' else '',
-            },
-            'actions': _actions(actor, tier),
-        })
+            'entity': entity,
+            'actions': _actions(actor, tier, role_inactive=role_inactive),
+        }
+        if role_qr:
+            payload.update({
+                'accessActive': not role_inactive,
+                'accessStatus': 'inactive' if role_inactive else 'active',
+                'accessReason': role_info.get('accessReason', ''),
+                'accessMessage': role_info.get('accessMessage', ''),
+            })
+            if role_inactive:
+                payload['notice'] = role_info.get('accessMessage') or 'Akses role tidak aktif.'
+        return json_ok(payload)

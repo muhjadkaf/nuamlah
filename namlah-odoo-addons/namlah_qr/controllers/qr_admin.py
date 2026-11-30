@@ -30,12 +30,14 @@ from .identity_shared import (
     access_tier,
     can_view_transactions,
     field,
+    is_role_qr,
     landing_blocks,
     normalize_identity_key,
     owner_transaction_count,
     owner_transactions,
     qr_snapshot,
 )
+from ..models.x_namlah_qr import role_identity_key
 
 _logger = logging.getLogger(__name__)
 
@@ -44,14 +46,15 @@ _RAW_B64_RE = re.compile(r'^[A-Za-z0-9+/=\s]+$')
 _MAX_IMAGE_CHARS = 6_000_000  # ~4.5 MB biner
 _MAX_IMAGES = 8
 _MAX_CAPTION = 120
-_KINDS = {'product', 'activity', 'custom', 'identity'}
-_IDENTITY_TYPES = {'semut', 'product', 'serial', 'activity', 'custom'}
+_KINDS = {'product', 'activity', 'custom', 'identity', 'identity_role'}
+_IDENTITY_TYPES = {'semut', 'product', 'serial', 'activity', 'custom', 'role'}
 _BLOCK_TYPES = {'text', 'image', 'spec', 'transaction'}
 _STATUSES = {'draft', 'active', 'revoked'}
 _HEX_RE = re.compile(r'^#[0-9a-fA-F]{6}$')
 
 _KIND_TO_IDENTITY = {
     'identity': 'semut',
+    'identity_role': 'role',
     'product': 'product',
     'activity': 'activity',
     'custom': 'custom',
@@ -300,10 +303,80 @@ def _parse_gallery(value):
     return rows, None
 
 
+def _role_identity_vals(env, body, current=None):
+    """Validasi QR role (ADR-002 D7): membershipId + kunci `<role>@<koloni>`.
+
+    QR role TIDAK menyimpan partner/Semut-ID — privacy by design.
+    Return (vals, error).
+    """
+    model = env['x_namlah.qr'].sudo()
+    if not _has_field(model, 'x_membership_id') or not _has_field(model, 'x_role_code'):
+        return {}, 'Model QR belum mendukung QR role; lakukan update modul namlah_qr.'
+
+    raw_membership = body.get('membershipId')
+    if raw_membership in (None, '', 0, '0'):
+        current_membership = field(current, 'x_membership_id', False) if current else False
+        raw_membership = current_membership.id if current_membership else 0
+    try:
+        membership_id = int(raw_membership)
+    except (TypeError, ValueError):
+        return {}, 'membershipId tidak valid.'
+    if not membership_id:
+        return {}, 'QR role wajib memiliki membershipId.'
+    membership = env['x_namlah.membership'].sudo().browse(membership_id).exists()
+    if not membership:
+        return {}, 'Membership tidak ditemukan.'
+
+    role_code = _clean_text(body.get('roleCode'), 40) \
+        or _clean_text(field(membership, 'x_role_code', ''), 40)
+    koloni_code = _clean_text(body.get('koloniCode'), 40) \
+        or _clean_text(field(membership, 'x_koloni_code', ''), 40)
+    expected = role_identity_key(role_code, koloni_code)
+    if not expected:
+        return {}, 'Role/koloni pada membership belum lengkap.'
+
+    raw_key = body.get('identityKey')
+    if raw_key in (None, ''):
+        raw_key = field(current, 'x_identity_key', '') if current else ''
+    if raw_key not in (None, ''):
+        key = normalize_identity_key(env, raw_key, 'role')
+        if key != expected:
+            return {}, f'Kunci role harus <roleCode>@<koloniCode> ({expected}).'
+    else:
+        key = expected
+
+    duplicate_domain = [('x_identity_type', '=', 'role'), ('x_identity_key', '=', key)]
+    if current:
+        duplicate_domain.append(('id', '!=', current.id))
+    if model.search_count(duplicate_domain):
+        return {}, 'Kunci role ini sudah dipakai QR lain.'
+
+    vals = {
+        'x_identity_type': 'role',
+        'x_identity_key': key,
+        'x_role_code': role_code.upper(),
+        'x_membership_id': membership_id,
+        'x_ref': f'x_namlah.membership,{membership_id}',
+        # Tidak ada data pribadi pada QR role.
+        'x_partner_id': False,
+        'x_semut_id': False,
+        'x_owner_partner_id': False,
+        'x_owner_semut_id': False,
+        'x_kind': 'identity_role',
+    }
+    return vals, None
+
+
 def _identity_vals(env, body, kind, current=None, require=False):
     """Val dari field identitas/owner/landing. Return (vals, error)."""
     vals = {}
     model = env['x_namlah.qr'].sudo()
+
+    requested_type = str(body.get('identityType')
+                         or (field(current, 'x_identity_type', '') if current else '')
+                         or _KIND_TO_IDENTITY.get(kind, 'custom')).strip().lower()
+    if requested_type == 'role':
+        return _role_identity_vals(env, body, current=current)
 
     current_partner = field(current, 'x_partner_id', False) if current else False
     current_semut = field(current, 'x_semut_id', '') if current else ''
@@ -389,7 +462,8 @@ class NamlahQrApi(http.Controller):
     # ---------------------------------------------------------------- list
     @namlah_route('/api/qr', type='http', auth='none', methods=['GET'], csrf=False, peran=['member'], scope=['koloni'])
     def list_qr(self, q=None, category=None, kind=None, status=None, limit=500, offset=0,
-                identityType=None, identityKey=None, ownerSemutId=None, includeRevoked=False, **_):
+                identityType=None, identityKey=None, ownerSemutId=None, membershipId=None,
+                 includeRevoked=False, **_):
         actor = get_actor()
         if not actor or not is_admin(actor):
             return json_error(403, 'Hanya Admin Institute yang boleh membuka Manajemen QR.')
@@ -433,6 +507,13 @@ class NamlahQrApi(http.Controller):
         if owner_semut:
             domain.append(('x_owner_semut_id', '=', owner_semut)
                           if _has_field(model, 'x_owner_semut_id') else ('id', '=', 0))
+        if membershipId not in (None, '', 0, '0'):
+            try:
+                membership_value = int(membershipId)
+            except (TypeError, ValueError):
+                return json_error(400, 'membershipId tidak valid.')
+            domain.append(('x_membership_id', '=', membership_value)
+                          if _has_field(model, 'x_membership_id') else ('id', '=', 0))
 
         status_clean = (status or '').strip().lower()
         if status_clean and status_clean in _STATUSES:
@@ -636,6 +717,9 @@ class NamlahQrApi(http.Controller):
         rec = env['x_namlah.qr'].sudo().browse(qr_id).exists()
         if not rec:
             return json_error(404, 'QR tidak ditemukan.')
+        if is_role_qr(rec):
+            # ADR-002 D7: QR role tidak pernah membuka transaksi pribadi.
+            return json_error(403, 'QR role tidak menyediakan transaksi pribadi.')
         tier = access_tier(actor, rec)
         if not can_view_transactions(tier):
             return json_error(403, 'Transaksi pemilik hanya tersedia untuk tier ops|owner|admin.')

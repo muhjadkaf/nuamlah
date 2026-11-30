@@ -1,8 +1,8 @@
 {
-    'name': 'Namlah Core — Lokalmart',
-    'version': '20.0.9.0.1',
+    'name': 'Namlah Core',
+    'version': '20.0.10.0.0',
     'category': 'Sales/CRM',
-    'summary': 'Skema custom x_namlah_* + model custom Namlah untuk Superapp Lokalmart',
+    'summary': 'Skema custom x_namlah_* + model custom Namlah untuk Superapp Sarang Semut',
     'description': """
 Namlah Core menyediakan seluruh field `x_namlah_*` dan model custom `x_namlah.*`
 yang dipakai Namlah Superapp (Lokalmart) melalui XML-RPC:
@@ -16,6 +16,10 @@ yang dipakai Namlah Superapp (Lokalmart) melalui XML-RPC:
   x_namlah.product.image, x_namlah.product.review, x_namlah.product.review.image,
   x_namlah.chat.message, x_namlah.koloni.link, x_namlah.article.comment,
   x_namlah.mega.catalog.pick, x_namlah.event (append-only event log per misi)
+* ADR-002: x_namlah.membership diperluas jadi activation gate + reminder
+  (x_kind, fee/course/approval, x_valid_until, x_renewal_state, audit konfirmasi).
+  Relasi ke hr.employee/hr.department dan x_namlah.work.template ditambahkan
+  masing-masing oleh namlah_hr / namlah_project agar core tidak bergantung padanya.
 
 Modul ini TIDAK membatasi akses via record rules; otorisasi bisnis ditegakkan
 di layer Superapp (API bridge). Grup internal user mendapat akses penuh.
@@ -27,7 +31,7 @@ di layer Superapp (API bridge). Grup internal user mendapat akses penuh.
 
     ],
     'license': 'LGPL-3',
-    'author': 'Lokalmart',
+    'author': 'Namlah',
     'website': 'https://lokal.or.id',
     'application': False,
     'installable': True,

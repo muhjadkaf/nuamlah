@@ -21,7 +21,7 @@ Modul ini menambahkan:
   saldo masuk sebagai `loyalty.history` issued.
 * ACL: user internal CRUD; portal hanya read (semua mutasi lewat API sudo).
 """,
-    'author': 'Lokalmart',
+    'author': 'Namlah',
     'website': 'https://namlah.lokal.or.id',
     'license': 'LGPL-3',
     'depends': ['loyalty', 'sale_loyalty', 'namlah_core', 'mail'],

@@ -9,7 +9,7 @@ Namlah Telegram menghubungkan Odoo 20 ke **Telegram Bot API**:
 * **Notifikasi pesanan** ke pelanggan (state change + tombol manual)
 * **Notifikasi task/koloni** ke semut/assignee (penugasan + stage selesai)
 * **OTP & pemulihan** PIN/password via Telegram (untuk user yang terhubung)
-* **PIN login LokalMart** Ã¢â‚¬â€ registrasi customer LokalMart diarahkan ke bot: kirim
+* **PIN login LokalMart** Ã¢â‚¬â€ registrasi customer portal diarahkan ke bot: kirim
   PIN saat /start link (log di-redaksi) + perintah `/pin` untuk kirim ulang kapan pun
 * **Link akun** Ã¢â‚¬â€ /namlah/telegram/link menampilkan tautan t.me/bot?start=<kode> untuk mengaitkan chat_id ke akun
 * **CS bot AI (Gemini)** Ã¢â‚¬â€ pelanggan tanya langsung ke bot (/tanya atau teks bebas)
@@ -32,7 +32,7 @@ wajib proses linking dulu sebelum bot bisa mengirim notif ke user.
         'views/partner_views.xml',
     ],
     'license': 'LGPL-3',
-    'author': 'Lokalmart',
+    'author': 'Namlah',
     'website': 'https://lokal.or.id',
     'application': False,
     'installable': True,

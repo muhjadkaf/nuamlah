@@ -84,7 +84,82 @@ termasuk `Titipan — Toko Kopi Aceh` (kontrakan UMKM).
 ```
 
 Semua test pas (9/9; error tearDownClass yang tersisa = noise filestore Windows).
-Modul bergantung `namlah_core`, `namlah_project`, `namlah_whatsapp`, `sale`, `stock`.
+Modul bergantung `namlah_core`, `namlah_security`, `namlah_project`,
+`namlah_whatsapp`, `namlah_theme`, `namlah_hr`, `sale`, `stock`.
 **Restart server Odoo** agar tombol/metode baru aktif di UI & alur WA (Python tidak
 di-reload otomatis). Notifikasi WA ke ratu saat usulan baru masuk bersifat opsional —
 bila `namlah_whatsapp` tidak terpasang/diran, gagalnya senyap.
+
+## Warehouse & ACL koloni (ADR-002 D6, v20.0.5.0.0)
+
+`stock.location`, `stock.picking`, dan `stock.move` memperoleh dua field:
+
+| Field | Tipe | Sumber otomatis |
+|---|---|---|
+| `x_namlah_department_id` | Many2one `hr.department` | department lokasi asal/tujuan (atau parent view), atau lookup dari kode koloni |
+| `x_namlah_koloni_code` | Char, index | kode lokasi asal/tujuan (atau parent view), atau mirror dari department |
+
+Nilai eksplisit saat create/write selalu menang. Untuk `stock.location`, nilai
+diwariskan dari parent view; untuk picking/move, dari `location_id` lalu
+`location_dest_id` (dan `picking_id` sebagai fallback). Tombol *Buat Lokasi
+Titipan* mengisi keempat lokasi (`Namlah Virtual`, `Virtual — <koloni>`,
+`Titipan — <Partner>`, `Dalam Kurir — <koloni>`) dengan department hasil lookup
+`hr.department.x_namlah_koloni_code`. Root `Namlah Virtual` dipakai bersama dan
+hanya diisi bila masih kosong. Provisioning memakai `sudo()` agar tidak
+terjebak restriction saat menyiapkan struktur; aman diklik berulang.
+
+### Domain restriction `ir.access`
+
+Odoo 20 fork menyatukan ACL + record rule di `ir.access`: baris **dengan grup**
+adalah permission (di-OR), baris **tanpa grup** adalah restriction (di-AND ke
+semua user). Karena D1 memakai satu ledger, `company_ids` **tidak** dipakai
+sebagai pembeda koloni.
+
+Helper `namlah_acl.allowed_koloni_codes(user)` mengumpulkan kode dari:
+
+1. `user.employee_id.x_namlah_koloni_code`
+2. `user.employee_id.department_id.x_namlah_koloni_code`
+3. `user.partner_id.x_namlah_koloni_code`
+
+Admin `base.group_system` mendapat sentinel `'ALL'`. Restriction untuk ketiga
+model stock memakai domain:
+
+```python
+user.x_namlah_stock_acl_domain()
+# -> admin:     []                                      (TRUE)
+# -> tanpa kode: [('id', '=', False)]                   (FALSE)
+# -> berkode:   ['|',
+#                ('x_namlah_koloni_code', 'in', codes),
+#                ('x_namlah_department_id.x_namlah_koloni_code', 'in', codes)]
+```
+
+Ratu/admin aplikasi (`namlah_security.group_namlah_ratu` /
+`group_namlah_admin`) mendapat permission `cru`, system `crud`; keduanya tetap
+terikat restriction di atas. User tanpa koloni tidak melihat data stock sama
+sekali. Domain dievaluasi per user (cache akses Odoo sudah ber-key uid).
+
+### Backfill migrasi (idempoten)
+
+**Contoh hanya untuk DB staging/copy — jangan jalankan ke DB live tanpa backup.**
+Dari Odoo shell dengan env admin:
+
+```python
+# odoo shell -d <db_staging> ... (bukan DB live)
+env['stock.location'].sudo()._namlah_backfill_stock_koloni()
+# atau hanya lokasi:
+env['stock.location'].sudo()._namlah_backfill_location_koloni()
+```
+
+Method mengembalikan jumlah record yang diubah; pemanggilan ulang menghasilkan
+0. Sesuai ADR-002 §7, jalankan setelah backup dan setelah backfill department.
+
+### Tes tanpa DB
+
+```powershell
+python -m py_compile namlah-odoo-addons/namlah_catalog/models/namlah_acl.py namlah-odoo-addons/namlah_catalog/models/stock_location.py namlah-odoo-addons/namlah_catalog/models/res_partner.py namlah-odoo-addons/namlah_catalog/tests/test_warehouse_acl.py
+python -m unittest discover -s namlah-odoo-addons/namlah_catalog/tests -p test_warehouse_acl.py -v
+```
+
+`test_warehouse_acl.py` menguji helper + determinisme domain secara statis
+(AST dari source, tanpa registry/DB live). Tes integrasi Odoo biasa tetap
+tersedia lewat `--test-enable`.

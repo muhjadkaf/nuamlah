@@ -1,5 +1,5 @@
 {
-    'name': 'Namlah API — Lokalmart',
+    'name': 'Namlah API',
     'version': '20.0.4.2.0',
     'category': 'Localization/Other',
     'summary': 'API JSON /api/auth/* & /api/driver/* di Odoo — menggantikan gateway Next.js (Tahap 1 full rewrite)',
@@ -51,9 +51,9 @@ Fase 7 (rilis ini):
 
 Fase 5 (rilis ini):
 
-* `POST /api/semut/register` — customer LokalMart self-register → portal user otomatis.
+* `POST /api/semut/register` — customer portal self-register → portal user otomatis.
   Login portal = nomor telepon ternormalisasi (format WA), password Odoo acak tak diketahui
-  (autentikasi via PIN). PIN 6 digit acak dikirim via TELEGRAM (LokalMart Bot `lokalmartbot`):
+  (autentikasi via PIN). PIN 6 digit acak dikirim via TELEGRAM (Bot Telegram Namlah):
   bila partner sudah terhubung ke bot → langsung terkirim; bila belum → response berisi
   `telegramLinkUrl` (`https://t.me/<bot>?start=<kode>`) dan PIN dikirim saat customer
   menekan /start (sekaligus linking akun). Fallback email OTP `reset_pin` bila email diisi.
@@ -79,7 +79,7 @@ Fase 5 (rilis ini):
         'data/invite_member_mail_template.xml',
     ],
     'license': 'LGPL-3',
-    'author': 'Lokalmart',
+    'author': 'Namlah',
     'application': False,
     'installable': True,
 }

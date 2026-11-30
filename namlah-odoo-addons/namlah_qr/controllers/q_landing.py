@@ -21,6 +21,7 @@ from .identity_shared import (
     ensure_identity,
     field,
     identity_payload,
+    is_role_qr,
     landing_blocks,
     owner_transactions,
     role_label,
@@ -195,6 +196,7 @@ _KIND_LABEL = {
     'activity': 'AKTIVITAS NAMLAH',
     'custom': 'NAMLAH',
     'identity': 'KARTU ANGGOTA NAMLAH',
+    'identity_role': 'ROLE ID NAMLAH',
 }
 
 
@@ -360,7 +362,8 @@ def _render_linked(rec):
 
 
 def _transactions_html(rec, tier):
-    if not can_view_transactions(tier):
+    # QR role tidak pernah menampilkan transaksi pribadi (ADR-002 D7).
+    if is_role_qr(rec) or not can_view_transactions(tier):
         return ''
     partner, semut_id = _owner_of(rec)
     items = owner_transactions(partner, semut_id, _tx_limit(rec))
@@ -385,7 +388,8 @@ def _transactions_html(rec, tier):
 
 def _extra_sections(rec, tier):
     sections = [_render_gallery(rec), _render_linked(rec), _render_blocks(rec, tier)]
-    if field(rec, 'x_show_transactions', False) and can_view_transactions(tier):
+    if (not is_role_qr(rec) and field(rec, 'x_show_transactions', False)
+            and can_view_transactions(tier)):
         sections.append(_transactions_html(rec, tier))
     return ''.join(part for part in sections if part)
 
@@ -419,6 +423,8 @@ class NamlahQrLanding(http.Controller):
                 })
             except Exception:
                 _logger.warning('Gagal mencatat scan QR %s', safe_code, exc_info=True)
+            if is_role_qr(rec):
+                return self._render_role(rec)
             if rec.x_kind == 'identity':
                 return self._render_identity(rec)
             return self._render_active(rec)
@@ -505,6 +511,66 @@ class NamlahQrLanding(http.Controller):
             )
         return ['<div class="id-layout"><div class="id-main">'
                 + '\n'.join(main) + '</div>' + side + '</div>'], data
+
+    def _render_role(self, rec):
+        """Landing QR role (ADR-002 D7): hanya role, koloni, status & berlaku.
+
+        Membership tidak aktif tetap merender halaman dengan pemberitahuan,
+        namun tier dan data tidak pernah dinaikkan. Tidak ada Semut-ID,
+        nama, kontak, saldo, atau transaksi di sini.
+        """
+        actor = get_actor()
+        tier = access_tier(actor, rec)
+        data = identity_payload(request.env, rec, tier)
+        granted = bool(data.get('accessActive'))
+        role_name = (data.get('roleCode') or 'ROLE').upper()
+        role_text = role_label(data.get('roleCode'), role_name.title())
+        koloni = (data.get('koloniCode') or '—').upper()
+        status_text = 'AKSES AKTIF' if granted else 'AKSES TIDAK AKTIF'
+        tier_label = ('ROLE ID · ' + tier.upper()) if granted else 'ROLE ID · TIDAK AKTIF'
+        identity_key = data.get('identityKey') or ''
+
+        def kv(label, value):
+            return (f'<div class="id-kv"><div class="id-kv-label">{html.escape(label)}</div>'
+                    f'<div class="id-kv-value">{html.escape(str(value or "—"))}</div></div>')
+
+        initials = ''.join(part[0] for part in role_name.split('_')[:2] if part) or 'R'
+        main = [
+            f'<span class="chip">{html.escape(tier_label)}</span>',
+            '<div class="id-head">'
+            f'<div class="id-avatar-fallback">{html.escape(initials)}</div>'
+            '<div>'
+            f'<div class="id-name">{html.escape(role_text)}</div>'
+            f'<div class="id-sub">{html.escape(status_text)}</div>'
+            '</div></div>',
+            f'<div class="id-code">{html.escape(identity_key)}</div>',
+            '<div class="id-grid">'
+            + kv('Role', role_text)
+            + kv('Koloni', koloni)
+            + kv('Status keanggotaan', data.get('membershipStatus') or '—')
+            + kv('Berlaku s.d.', data.get('validUntil') or '—')
+            + '</div>',
+        ]
+        if granted:
+            if data.get('detailAccess'):
+                main.append('<p class="id-note">Detail akses hanya untuk pemilik, '
+                            'Ratu/admin koloni yang sama, dan Admin Institute.</p>')
+        else:
+            main.append('<p class="id-note">'
+                        + html.escape(data.get('accessMessage') or 'Akses role tidak aktif.')
+                        + ' Hubungi Ratu/admin koloni atau Admin Namlah untuk memperbarui keanggotaan.</p>')
+        side = ''
+        if rec.x_code and qrcode is not None:
+            side = (
+                '<div class="id-side">'
+                f'<img class="id-qr" src="/q/{html.escape(rec.x_code)}/image" '
+                f'alt="QR role {html.escape(role_name)}">'
+                '</div>'
+            )
+        parts = ['<div class="id-layout"><div class="id-main">'
+                 + '\n'.join(main) + '</div>' + side + '</div>']
+        return _page('Role ID Namlah', '\n'.join(parts), status=200,
+                     card_class='card id-card')
 
     def _render_identity(self, rec):
         actor = get_actor()
@@ -601,8 +667,8 @@ class NamlahQrLanding(http.Controller):
             payload = image.x_image
         if not payload and rec.x_product_id and rec.x_product_id.image_1920:
             payload = rec.x_product_id.image_1920
-        if not payload and rec.x_kind == 'identity' and qrcode is not None:
-            # QR identitas tidak punya x_image — hasilkan dari URL canonical kartu.
+        if not payload and (rec.x_kind == 'identity' or is_role_qr(rec)) and qrcode is not None:
+            # Kartu identitas/role tidak punya x_image — hasilkan dari URL kanonik.
             try:
                 url = request.httprequest.host_url.rstrip('/') + f'/q/{rec.x_code}'
                 buffer = io.BytesIO()
@@ -616,7 +682,8 @@ class NamlahQrLanding(http.Controller):
             data = base64.b64decode(payload)
         except Exception:
             return request.make_response(b'', status=404)
-        cache = 'no-store' if rec.x_kind == 'identity' else 'public, max-age=86400'
+        cache = ('no-store' if rec.x_kind == 'identity' or is_role_qr(rec)
+                 else 'public, max-age=86400')
         return request.make_response(data, headers=[
             ('Content-Type', 'image/png' if data[:8].startswith(b'\x89PNG') else 'image/jpeg'),
             ('Cache-Control', cache),

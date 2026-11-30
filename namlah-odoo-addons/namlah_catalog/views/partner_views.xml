@@ -7,9 +7,10 @@
         <field name="arch" type="xml">
             <xpath expr="//group[@name='namlah_wa_group']" position="after">
                 <group string="Inventori Namlah" name="namlah_stock_group">
+                    <field name="x_namlah_koloni_code" readonly="1"/>
                     <button name="action_create_consignment_locations" type="object"
                             string="Buat Lokasi Titipan" class="btn-secondary"
-                            help="Buat/pastikan lokasi virtual per kontrakan di bawah 'Virtual — &lt;koloni&gt;' beserta 'Dalam Kurir'."/>
+                            help="Buat/pastikan lokasi virtual per kontrakan di bawah 'Virtual — &lt;koloni&gt;' beserta 'Dalam Kurir'. Kode koloni dan department ikut tersalin ke lokasi (ADR-002 D6)."/>
                 </group>
             </xpath>
         </field>

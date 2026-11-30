@@ -18,6 +18,12 @@
 >    lagi — semuanya koloni**).
 > 3. Agent **tidak** menyentuh live Odoo — semua perubahan Odoo dilakukan owner
 >    (manual) atau lewat repo + dokumentasi (keputusan 17 lama, tetap berlaku).
+>
+> **Amandemen 30 Nov 2026 ([ADR-002](ADR-002-arsitektur-koloni-hr-membership.md)):**
+> Y4 diubah — koloni adalah `hr.department` (bukan `res.company`); hanya ada **satu**
+> `res.company` untuk pembukuan satu ledger; ACL memakai department + kode koloni,
+> bukan `company_ids`. `hr.employee` + membership menjadi sumber struktur dan aktivasi
+> anggota/role. Ketentuan lama yang bertentangan dengan ADR-002 dinyatakan diganti.
 
 ---
 
@@ -30,9 +36,9 @@
 - **Tidak ada company hierarchy.** Tidak ada PT LKB → provinsi → kab/kota → kecamatan.
   Semua unit operasional adalah **koloni** (sibling di bawah yayasan), satu-satunya
   jenis unit selain koperasi. Kata "company" tidak dipakai di bahasa produk, UI,
-  copy, invoice, atau komunikasi — selalu **"koloni"** (mesin Odoo `res.company`
-  tetap dipakai di balik layar sebagai scope akses; itu detail implementasi, bukan
-  bahasa yang dilihat pengguna/pelanggan).
+  copy, invoice, atau komunikasi — selalu **"koloni"**. Sejak ADR-002 (30 Nov 2026),
+  unit koloni = `hr.department`; `res.company` hanya satu untuk pembukuan, dan scope
+  akses memakai department + kode koloni (bukan `company_ids`).
 - **Semua cara kerja Namlah dipertahankan apa adanya** (lihat §7 untuk daftar &
   alasan kenapa dianggap paling efisien/optimal): satu app Flutter, satu Odoo 20
   DB, portal default untuk customer, internal hanya PIC, eLearning gate, offline-first,
@@ -254,10 +260,13 @@ YAYASAN NAMLAH INSTITUTE        kind=yayasan  (root; tanpa transaksi; akun admin
   (Jawa Timur, Kabupaten Jember, Kecamatan Kaliwates versi *company*). Lokasinya
   kini **informasi alamat pada koloni** (mis. `Koloni Kaliwates` tetap ada, hanya
   namanya membawa wilayah). Ekspansi = koloni baru, bukan company baru.
-- **Koloni tetap `res.company`** di Odoo (mesin scoping bawaan) — tapi di seluruh
-  bahasa manusia (UI, copy, invoice, komunikasi, Glosarium, dokumen) disebut
-  **koloni**, tidak pernah "company". Field internal tetap `company_id` (bawaan
-  Odoo; tidak bisa diubah tanpa fork — dan tidak perlu diubah).
+- **Koloni = `hr.department`** (amandemen ADR-002, 30 Nov 2026). Sebelumnya koloni
+  dipetakan ke `res.company` untuk scoping; kini **hanya ada satu `res.company`**
+  (yayasan, satu ledger). Di seluruh bahasa manusia (UI, copy, invoice, komunikasi,
+  Glosarium, dokumen) tetap disebut **koloni**, tidak pernah "company". Field
+  `company_id` bawaan Odoo tetap ada di transaksi sebagai penanda entity legal,
+  bukan pembeda koloni; pembeda koloni = `x_namlah_department_id` /
+  `x_namlah_koloni_code`.
 - Field metadata `res.company` (module `lokalmart_company` → diperbarui ke **v21**):
 
   | Field | Tipe | Isi |
@@ -281,8 +290,9 @@ YAYASAN NAMLAH INSTITUTE        kind=yayasan  (root; tanpa transaksi; akun admin
    **ditiadakan**; diganti **PIC Koperasi** (nasional, di badan usaha) dan
    **PIC Koloni** (per koloni). Nama tampilan mengikuti pola: "PIC Koperasi" dan
    "PIC Koloni Kaliwates", dst.
-5. "Company scoping" → "**koloni scoping**"; `company_ids` tetap nama teknis,
-   dibaca "koloni yang ditugaskan".
+5. "Company scoping" → "**koloni scoping**"; sejak ADR-002 scoping koloni memakai
+   `hr.department` + `x_namlah_koloni_code`, bukan `company_ids` (yang tetap berarti
+   entity legal tunggal).
 
 ### 4.3 Modul Odoo yang terpengaruh (repo — owner yang deploy)
 
@@ -489,7 +499,7 @@ badan hukum berdiri (invoice/NPWP/NIB harus valid pada dokumen resmi).
 | Y1 | Tim LokalMart berjualan dengan nama **Yayasan Namlah Institute**, bukan PT |
 | Y2 | Berjualan melalui **Koperasi milik/dibina Yayasan Namlah Institute** (bukan PT) |
 | Y3 | **Yayasan Namlah Institute** = yayasan baru (belum ada akta); root administratif; tanpa transaksi |
-| Y4 | **Tidak ada company hierarchy — semuanya koloni**; level/wilayah dihapus; kata "company" → "koloni" di semua bahasa manusia |
+| Y4 | **Tidak ada company hierarchy — semuanya koloni**; level/wilayah dihapus; kata "company" → "koloni" di semua bahasa manusia. **Diamandemen ADR-002 (30 Nov 2026):** koloni = `hr.department`, satu `res.company`, ACL berbasis department + kode koloni |
 | Y5 | Cara kerja Namlah dipertahankan apa adanya (premis "paling efisien & optimal"); perubahan alur kerja = keputusan owner baru + ADR |
 | Y6 | Domain tetap **lokal.or.id**; satu DB; satu app; offline-first; portal default; PIC internal |
 | Y7 | Dokumen baru ini = sumber kebenaran; dokumen lama (`Perencanaan-Namlah.md`, `Perencanaan-Lokalmart.md`, `Ide-Namlah-Pengembangan.md`) → `SUPERSEDED`, tidak dihapus |

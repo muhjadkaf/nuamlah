@@ -708,6 +708,7 @@ mixin NamlahApiContract on NamlahApiClientBase {
     int submissionId,
     bool active,
   );
+  /// ADR-002 D5: pengajuan koloni selalu `pending` + validasi admin Namlah.
   Future<
     ({
       bool ok,
@@ -715,6 +716,11 @@ mixin NamlahApiContract on NamlahApiClientBase {
       String? portalLogin,
       String? semutId,
       String? koloniCode,
+      String? status,
+      bool approvalRequired,
+      int? membershipId,
+      int? departmentId,
+      String? message,
     })
   >
   createKoloni({
