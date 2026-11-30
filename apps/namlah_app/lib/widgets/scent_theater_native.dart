@@ -5,6 +5,14 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../theme.dart';
 
+class ScentTheaterController {
+  void Function(Map<String, dynamic> command)? _apply;
+  void push(Map<String, dynamic> command) => _apply?.call(command);
+  void pushAll(List<Map<String, dynamic>> commands) {
+    for (final c in commands) { push(c); }
+  }
+}
+
 /// Native Flutter 3D theater for Live Console.
 /// Polls gateway control channel and renders scene/bottle/QR/chat/gift state.
 /// Designed for TikTok LIVE OBS-style display: QR screenshot-ready.
@@ -15,11 +23,15 @@ class ScentTheaterNative extends StatefulWidget {
     this.channel = 'live',
     this.brand = 'lokal',
     this.embedded = false,
+    this.controller,
+    this.enablePolling = true,
   });
   final String controlPath;
   final String channel;
   final String brand;
   final bool embedded;
+  final ScentTheaterController? controller;
+  final bool enablePolling;
   @override
   State<ScentTheaterNative> createState() => _ScentTheaterNativeState();
 }
@@ -93,9 +105,13 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
     'wide': 'Wide',
   };
 
+  void _bindController() { widget.controller?._apply = _apply; }
+  void _unbindController(ScentTheaterController? c) { if (c?._apply == _apply) c?._apply = null; }
+
   @override
   void initState() {
     super.initState();
+    _bindController();
     _tick = AnimationController(vsync: this, duration: const Duration(seconds: 8))
       ..addListener(() {
         if (!mounted) return;
@@ -113,23 +129,30 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
         });
       })
       ..repeat();
-    _poll = Timer.periodic(const Duration(milliseconds: 1200), (_) => _pollCommands());
-    _pollCommands();
-  }
-
-  @override
-  void didUpdateWidget(covariant ScentTheaterNative oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.controlPath != widget.controlPath ||
-        oldWidget.channel != widget.channel ||
-        oldWidget.brand != widget.brand) {
-      _cursor = 0;
+    if (widget.enablePolling) {
+      _poll = Timer.periodic(const Duration(milliseconds: 1200), (_) => _pollCommands());
       _pollCommands();
     }
   }
 
   @override
+  void didUpdateWidget(covariant ScentTheaterNative oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      _unbindController(oldWidget.controller);
+      _bindController();
+    }
+    if (oldWidget.controlPath != widget.controlPath ||
+        oldWidget.channel != widget.channel ||
+        oldWidget.brand != widget.brand) {
+      _cursor = 0;
+      if (widget.enablePolling) _pollCommands();
+    }
+  }
+
+  @override
   void dispose() {
+    _unbindController(widget.controller);
     _poll?.cancel();
     _tick.dispose();
     _dio.close();
@@ -518,7 +541,17 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
           if (_quoteQr.isNotEmpty)
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Container(color: Colors.white, padding: const EdgeInsets.all(6), child: Image.network(_quoteQr, width: 180, height: 180, fit: BoxFit.contain)),
+              child: Container(
+                color: Colors.white,
+                padding: const EdgeInsets.all(6),
+                child: Image.network(
+                  _quoteQr,
+                  width: 180,
+                  height: 180,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => Container(width: 180, height: 180, alignment: Alignment.center, color: Colors.white, child: const Text('QR', style: TextStyle(color: Colors.black54))),
+                ),
+              ),
             )
           else
             Container(
