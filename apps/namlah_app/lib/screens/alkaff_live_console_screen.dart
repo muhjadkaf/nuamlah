@@ -11,6 +11,7 @@ import '../scent_console/contracts.dart';
 import '../theme.dart';
 import '../widgets/scent_console_embed.dart';
 import '../widgets/scent_bottle_editor_native.dart';
+import '../widgets/scent_theater_native.dart';
 
 class LiveConsoleProfile {
   LiveConsoleProfile({required this.id, required this.name, required this.target, required this.keyword, this.channel = 'live', this.theaterUrl = ''});
@@ -1032,6 +1033,36 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 16),
+                _sectionTitle('THEATER 3D NATIVE'),
+                const SizedBox(height: 8),
+                Container(
+                  height: 520,
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: kLine)),
+                  clipBehavior: Clip.antiAlias,
+                  child: ScentTheaterNative(
+                    controlPath: '${ScentConsoleApi.prefix}/$_target/control',
+                    channel: _channel,
+                    brand: _target,
+                    embedded: true,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => Scaffold(
+                      backgroundColor: Colors.black,
+                      body: SafeArea(child: ScentTheaterNative(controlPath: '${ScentConsoleApi.prefix}/$_target/control', channel: _channel, brand: _target)),
+                    ))),
+                    icon: const Icon(Icons.fullscreen_rounded, size: 18),
+                    label: const Text('Layar Penuh Theater Native'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _openTheater,
+                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                    label: const Text('Buka Theater Web'),
+                  ),
+                ]),
                 const SizedBox(height: 16),
                 _sectionTitle('EDITOR BOTOL & QR (NATIVE)'),
                 const SizedBox(height: 8),
