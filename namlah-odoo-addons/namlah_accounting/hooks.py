@@ -60,7 +60,7 @@ def _reconcile_xmlids(env, module, filename):
             continue
         if model_name not in env:
             continue
-        Model = env[model_name].sudo()
+        Model = env[model_name].sudo().with_context(active_test=False)
         hints = _UNIQUE_HINTS.get(model_name, [])
         domain = []
         for hint in hints:
@@ -72,10 +72,17 @@ def _reconcile_xmlids(env, module, filename):
                 break
         if not domain:
             continue
-        # company-aware for account/journal
-        if 'company_id' in Model._fields and model_name in ('account.account', 'account.journal'):
+        # company-aware for account/journal (Odoo 20: company_ids on accounts)
+        if model_name in ('account.account', 'account.journal'):
             company = env.company
-            candidate = Model.search(domain + [('company_id', 'in', [company.id, False])], limit=1)
+            if 'company_id' in Model._fields:
+                candidate = Model.search(domain + [('company_id', 'in', [company.id, False])], limit=1)
+            elif 'company_ids' in Model._fields:
+                candidate = Model.search(domain + [('company_ids', 'in', [company.id])], limit=1)
+                if not candidate:
+                    candidate = Model.search(domain, limit=1)
+            else:
+                candidate = Model.search(domain, limit=1)
         else:
             candidate = Model.search(domain, limit=1)
         if not candidate:
@@ -93,27 +100,76 @@ def _reconcile_xmlids(env, module, filename):
     return reconciled
 
 
+def _missing_external_record_ids(env, module, filename):
+    imd = env['ir.model.data'].sudo()
+    missing = []
+    for rid, model_name, _vals in _xml_records(module, filename):
+        if '.' in rid:
+            # explicit external xmlid in record id is rare; handle module.name form
+            mod, name = rid.split('.', 1)
+        else:
+            mod, name = module, rid
+        if mod != module and not imd.search([('module', '=', mod), ('name', '=', name)], limit=1):
+            missing.append(rid)
+    return set(missing)
+
+
+def _load_filtered_temp(env, module, filename, skip_ids):
+    import os, tempfile
+    path = f'{module}/{filename}'
+    with file_open(path, 'rb') as fh:
+        root = etree.parse(fh).getroot()
+    parent = root
+    removed = 0
+    for rec in list(root.xpath('//record')):
+        if rec.get('id') in skip_ids:
+            rec.getparent().remove(rec)
+            removed += 1
+    if removed == 0:
+        return False
+    fd, tmp = tempfile.mkstemp(suffix='.xml')
+    os.close(fd)
+    etree.ElementTree(root).write(tmp, encoding='utf-8', xml_declaration=True)
+    try:
+        # convert_file expects module-relative filename; use absolute by passing pathname via module trick not available.
+        # Fallback: load via convert_xml_import directly.
+        from odoo.tools import convert_xml_import
+        with open(tmp, 'rb') as fh:
+            convert_xml_import(env, module, fh, {}, mode='init', noupdate=True)
+        _logger.info('namlah_accounting: loaded %s with %s external records skipped', filename, removed)
+        return True
+    finally:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+
+
 def _load_safe_data_file(env, module, filename):
-    """Load a data file safely; reconcile xmlids on unique-code conflicts."""
+    """Load a data file safely; reconcile xmlids and skip missing external records."""
     cr = env.cr
-    try:
-        with cr.savepoint():
-            convert_file(env, module, filename, {}, mode='init', noupdate=True)
-        _logger.info('namlah_accounting: loaded %s', filename)
-        return
-    except Exception as exc:
-        _logger.warning(
-            'namlah_accounting: direct load skipped for %s: %s', filename, exc,
-        )
-    try:
-        with cr.savepoint():
-            _reconcile_xmlids(env, module, filename)
-            convert_file(env, module, filename, {}, mode='init', noupdate=True)
-        _logger.info('namlah_accounting: loaded %s after xmlid reconciliation', filename)
-    except Exception as exc:
-        _logger.warning(
-            'namlah_accounting: skipped %s after reconciliation attempt: %s', filename, exc,
-        )
+    for attempt in ('direct', 'reconciled'):
+        try:
+            with cr.savepoint():
+                if attempt == 'reconciled':
+                    _reconcile_xmlids(env, module, filename)
+                convert_file(env, module, filename, {}, mode='init', noupdate=True)
+            _logger.info('namlah_accounting: loaded %s (%s)', filename, attempt)
+            return
+        except Exception as exc:
+            _logger.warning('namlah_accounting: %s load skipped for %s: %s', attempt, filename, exc)
+            msg = str(exc)
+            if 'Cannot update missing record' in msg:
+                skip_ids = _missing_external_record_ids(env, module, filename)
+                if skip_ids:
+                    try:
+                        with cr.savepoint():
+                            _reconcile_xmlids(env, module, filename)
+                            if _load_filtered_temp(env, module, filename, skip_ids):
+                                return
+                    except Exception as exc2:
+                        _logger.warning('namlah_accounting: filtered load failed for %s: %s', filename, exc2)
+    _logger.warning('namlah_accounting: gave up loading %s', filename)
 
 
 def post_init_hook(env):
