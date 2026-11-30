@@ -11,7 +11,8 @@ import { readFileSync } from 'node:fs';
 
 import { getBrand, resolveBrandId } from '../src/brand.js';
 import {
-  BOTTLE_MODELS, CAP_TYPES, DYE_PRESETS, EMPTY_SHAPE_COUNT, SHAPE_COUNT,
+  BOTTLE_FINISHES, BOTTLE_MODELS, CAP_FINISHES, CAP_TYPES, DYE_PRESETS,
+  EMPTY_SHAPE_COUNT, REAL_BOTTLE_BASES, SHAPE_COUNT,
 } from '../src/bottle-shapes.js';
 import { COIN_TIERS } from '../src/coin-tiers.js';
 import { matchProducts } from '../src/matcher.js';
@@ -58,6 +59,12 @@ const CAPABILITY_CAP_TYPES = Object.freeze(
 );
 const CAPABILITY_DYE_PRESETS = Object.freeze(
   DYE_PRESETS.map(({ id, label, hex }) => ({ id, label, hex })),
+);
+const CAPABILITY_BOTTLE_FINISHES = Object.freeze(
+  BOTTLE_FINISHES.map(({ id, label }) => ({ id, label })),
+);
+const CAPABILITY_CAP_FINISHES = Object.freeze(
+  CAP_FINISHES.map(({ id, label }) => ({ id, label })),
 );
 // Kontrak kapabilitas memakai 50 model rak; BOTTLE_MODELS adalah sumber katalog.
 const CAPABILITY_BOTTLE_MODEL_COUNT = Math.max(BOTTLE_MODELS.length, EMPTY_SHAPE_COUNT);
@@ -122,6 +129,9 @@ function buildCapabilities(brand) {
     scenes: [...CAPABILITY_SCENES],
     coinTiers: [...CAPABILITY_COIN_TIERS],
     capTypes: CAPABILITY_CAP_TYPES.map((item) => ({ ...item })),
+    capFinishes: CAPABILITY_CAP_FINISHES.map((item) => ({ ...item })),
+    bottleFinishes: CAPABILITY_BOTTLE_FINISHES.map((item) => ({ ...item })),
+    realBottleBaseCount: REAL_BOTTLE_BASES.length,
     dyePresets: CAPABILITY_DYE_PRESETS.map((item) => ({ ...item })),
     bottleModelCount: CAPABILITY_BOTTLE_MODEL_COUNT,
     shapeCount: SHAPE_COUNT,

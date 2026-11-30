@@ -88,7 +88,9 @@ const world = webglOk
       const shape = shapeForNumber(this._shape ?? 1);
       return {
         quality, webgl: false, fill: 0, shape: shape.number, shapeName: shape.name,
-        cap: shape.capType, capLabel: shape.capLabel, dye: shape.dye, dyeName: shape.dyeName,
+        cap: shape.capType, capLabel: shape.capLabel, capFinish: shape.capFinish,
+        finish: shape.finish, baseId: shape.baseId,
+        dye: shape.dye, dyeName: shape.dyeName,
         liquid: shape.liquid, aroma: shape.aroma, bottleModels: 50, viewer: '—',
         layout: orientation === 'vertical' ? 'vertical' : 'horizontal', zoom: 1,
       };
@@ -152,6 +154,9 @@ const status = {
   bottleShape: 1,
   cap: 'screw',
   capLabel: 'Ulir',
+  capFinish: 'black',
+  finish: 'clear',
+  baseId: 'diamond',
   dye: 'bening',
   dyeName: 'Bening Kristal',
   aroma: 'Fresh Citrus',
@@ -174,6 +179,9 @@ function publish() {
   status.bottleShape = stats.shape ?? status.bottleShape ?? 1;
   status.cap = stats.cap ?? status.cap;
   status.capLabel = stats.capLabel ?? status.capLabel;
+  status.capFinish = stats.capFinish ?? status.capFinish;
+  status.finish = stats.finish ?? status.finish;
+  status.baseId = stats.baseId ?? status.baseId;
   status.dye = stats.dye ?? status.dye;
   status.dyeName = stats.dyeName ?? status.dyeName;
   status.aroma = stats.aroma ?? status.aroma;
@@ -743,6 +751,8 @@ function renderControls() {
   if (aroma) aroma.textContent = status.aroma ?? '—';
   const cap = panel.querySelector('[data-cap]');
   if (cap) cap.textContent = status.capLabel ?? status.cap ?? '—';
+  const finish = panel.querySelector('[data-finish]');
+  if (finish) finish.textContent = status.finish === 'matte' ? 'Matte' : 'Bening';
 }
 
 function setupControls() {

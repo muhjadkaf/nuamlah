@@ -416,6 +416,13 @@ _CAPABILITY_SCENES = (
     "boot", "scan", "mix", "analyze", "result", "bottle", "racks",
     "inject", "shake",
 )
+_CAPABILITY_BOTTLE_FINISHES = ({"id": "clear", "label": "Bening"}, {"id": "matte", "label": "Matte"})
+_CAPABILITY_CAP_FINISHES = (
+    {"id": "black", "label": "Hitam"},
+    {"id": "silver", "label": "Silver"},
+    {"id": "silverRing", "label": "Silver + cincin"},
+)
+_CAPABILITY_REAL_BOTTLE_BASE_COUNT = 7
 _CAPABILITY_LIMITS = {
     "commandsPerChannel": 200,
     "liveEventsPerChannel": 80,
@@ -473,6 +480,9 @@ def alkaff_capabilities():
         "commands": commands,
         "scenes": list(_CAPABILITY_SCENES),
         "coinTiers": [1, 2, 5, 10, 20],
+        "bottleFinishes": list(_CAPABILITY_BOTTLE_FINISHES),
+        "capFinishes": list(_CAPABILITY_CAP_FINISHES),
+        "realBottleBaseCount": _CAPABILITY_REAL_BOTTLE_BASE_COUNT,
         "shapeCount": 100,
         "emptyRackCount": 50,
         "quality": ["auto", "low", "medium", "high", "ultra"],

@@ -203,6 +203,7 @@ function renderState(state) {
   set('layout', state.layout === 'vertical' ? 'vertikal · 9:16' : state.layout === 'horizontal' ? 'horizontal' : '—');
   set('zoom', state.cameraZoom == null ? '—' : `${Number(state.cameraZoom).toFixed(2)}×`);
   set('cap', state.cap ?? state.capType ?? state.capLabel ?? '—');
+  set('finish', state.finish === 'matte' ? 'Matte' : 'Bening');
   set('dye', state.dye ?? state.dyeName ?? '—');
   set('aroma', state.aroma ?? state.aromaName ?? '—');
   set('mechanism', state.mechanism ?? state.mechanismLabel ?? state.mechanismName ?? '—');

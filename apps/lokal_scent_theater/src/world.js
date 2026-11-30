@@ -84,6 +84,58 @@ function makeTexture(width, height, draw) {
   return { texture, canvas, ctx };
 }
 
+/** Tekstur berlian untuk botol Diamond Slim dari foto asli. */
+function makeDiamondTexture() {
+  const { texture } = makeTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(110,140,150,0.5)';
+    ctx.lineWidth = 3;
+    for (let offset = -h; offset < w + h; offset += 26) {
+      ctx.beginPath();
+      ctx.moveTo(offset, 0);
+      ctx.lineTo(offset + h, h);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(offset + h, 0);
+      ctx.lineTo(offset, h);
+      ctx.stroke();
+    }
+  });
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(2, 3);
+  return texture;
+}
+
+/** Persegi dengan sudut membulat (squircle) sesuai botel Kotak Lembut. */
+function squircleGeometry(width, height, depth, radius = 0.08) {
+  const r = Math.max(0.02, Math.min(radius, width * 0.38, height * 0.38));
+  const x = width / 2;
+  const y = height / 2;
+  const shape2d = new THREE.Shape();
+  shape2d.moveTo(-x + r, -y);
+  shape2d.lineTo(x - r, -y);
+  shape2d.quadraticCurveTo(x, -y, x, -y + r);
+  shape2d.lineTo(x, y - r);
+  shape2d.quadraticCurveTo(x, y, x - r, y);
+  shape2d.lineTo(-x + r, y);
+  shape2d.quadraticCurveTo(-x, y, -x, y - r);
+  shape2d.lineTo(-x, -y + r);
+  shape2d.quadraticCurveTo(-x, -y, -x + r, -y);
+  const bevel = Math.min(0.018, r * 0.4);
+  const geometry = new THREE.ExtrudeGeometry(shape2d, {
+    depth: Math.max(0.1, depth),
+    bevelEnabled: true,
+    bevelSize: bevel,
+    bevelThickness: bevel,
+    bevelSegments: 3,
+    curveSegments: 12,
+  });
+  geometry.translate(0, 0, -depth / 2);
+  return geometry;
+}
+
 function roundRect(ctx, x, y, width, height, radius) {
   ctx.beginPath();
   ctx.moveTo(x + radius, y);
@@ -140,6 +192,9 @@ function latheProfile(shape, height, inset) {
       return [v(w * 0.2, -half), v(w * 0.46, -half * 0.68), v(w * 0.5, -half * 0.38), v(w * 0.3, -half * 0.04), v(w * 0.48, half * 0.34), v(w * 0.32, half * 0.72), v(neck, half)];
     case 'sculptural':
       return [v(w * 0.24, -half), v(w * 0.46, -half * 0.7), v(w * 0.32, -half * 0.18), v(w * 0.5, half * 0.28), v(w * 0.3, half * 0.72), v(neck, half)];
+    case 'cylinder':
+      // Tabung lurus dari foto: dasar rata, dinding tegak, bahu pendek ke leher.
+      return [v(w * 0.46, -half), v(w * 0.5, -half * 0.96), v(w * 0.5, half * 0.78), v(w * 0.42, half * 0.88), v(neck, half)];
     case 'cylindrical':
     default:
       return [v(w * 0.42, -half), v(w * 0.5, -half * 0.88), v(w * 0.5, half * 0.66), v(w * 0.44, half * 0.86), v(neck, half)];
@@ -183,6 +238,12 @@ function makeHeroBottleGeometry(shape, inset = 0, heightOverride = null) {
       return heartGeometry(width, height, depth);
     case 'capsule':
       return new THREE.CapsuleGeometry(width * 0.42, Math.max(0.08, height - width * 0.84), 6, 24);
+    case 'diamond':
+      return new RoundedBoxGeometry(width * 0.86, height, depth, 4, 0.018);
+    case 'squircle':
+      return squircleGeometry(width, height, depth, shape.radius ?? 0.08);
+    case 'bevelRect':
+      return new RoundedBoxGeometry(width, height, depth, 4, 0.012);
     default:
       return new THREE.LatheGeometry(latheProfile(shape, height, inset), 32);
   }
@@ -200,15 +261,10 @@ function makeBottleGeometry(shape, inset = 0) {
 }
 
 function makeCapGeometry(shape) {
-  const type = shape.capType;
-  if (type === 'cork') return new THREE.CylinderGeometry(0.085, 0.105, 0.17, 16);
-  if (type === 'pump') return new THREE.CylinderGeometry(0.105, 0.105, 0.13, 20);
-  if (type === 'dropper') return new THREE.CylinderGeometry(0.09, 0.1, 0.14, 20);
-  if (type === 'magnetic') return new THREE.CylinderGeometry(0.13, 0.13, 0.055, 24);
-  if (type === 'ball') return new THREE.SphereGeometry(0.11, 20, 14);
-  if (type === 'flip') return new THREE.CylinderGeometry(0.11, 0.11, 0.1, 20);
-  if (type === 'crown') return new THREE.CylinderGeometry(0.09, 0.12, 0.19, 24);
-  return new THREE.CylinderGeometry(0.11, 0.12, 0.18, 20);
+  const finish = shape.capFinish ?? 'black';
+  if (finish === 'silver') return new THREE.CylinderGeometry(0.105, 0.112, 0.42, 24);
+  if (finish === 'silverRing') return new THREE.CylinderGeometry(0.11, 0.11, 0.2, 24);
+  return new THREE.CylinderGeometry(0.11, 0.12, 0.16, 20);
 }
 
 function drawAvatar(ctx, entry, x, y, radius, label = '?', ringWidth = null) {
@@ -664,10 +720,16 @@ function drawAromaBoard(ctx, w, h, info = {}) {
   ctx.fillText(`PEWARNA: ${info.dyeName ?? 'Bening Kristal'}`, 98, footY - 2);
   ctx.fillStyle = '#9fd8cb';
   ctx.font = `500 17px ${FONT}`;
-  ctx.fillText(`TUTUP ${info.capLabel ?? 'Ulir'} · ${info.capHint ?? 'diputar lalu diangkat'}`, 98, footY + 26);
+  const finishLabel = info.finish === 'matte' ? 'Matte' : 'Bening';
+  const capFinishLabel = info.capFinish === 'silver' ? 'Silver'
+    : info.capFinish === 'silverRing' ? 'Silver + cincin' : 'Hitam';
+  ctx.fillText(
+    `${finishLabel} · TUTUP ${capFinishLabel} · ${info.capHint ?? 'diputar lalu diangkat'}`,
+    98, footY + 26,
+  );
   ctx.fillStyle = '#5e9c90';
   ctx.font = `500 15px ${FONT}`;
-  ctx.fillText(`${info.model ?? 'Silinder Signature'} · ${info.aroma ?? 'Fresh Citrus'} · simulasi LIVE`, 42, h - 34);
+  ctx.fillText(`${info.model ?? 'Diamond Slim'} · ${info.aroma ?? 'Fresh Citrus'} · simulasi LIVE`, 42, h - 34);
 }
 
 export function createWorld(canvas, {
@@ -861,6 +923,18 @@ export function createWorld(canvas, {
       color: 0x9fd7e2, roughness: 0.16, metalness: 0.18,
       envMapIntensity: 1.2, transparent: true, opacity: 0.72,
     });
+  // Botol matte/frosted dari foto: transmisi rendah, permukaan buram.
+  const matteGlassMaterial = preset.transmission
+    ? new THREE.MeshPhysicalMaterial({
+      color: 0xdfe7e6, transmission: 0.32, roughness: 0.72, thickness: 0.38,
+      ior: 1.45, metalness: 0.02, clearcoat: 0.15, clearcoatRoughness: 0.6,
+      envMapIntensity: 0.9, transparent: true, opacity: 0.96,
+    })
+    : new THREE.MeshStandardMaterial({
+      color: 0xdfe7e6, roughness: 0.82, metalness: 0.05,
+      envMapIntensity: 0.8, transparent: true, opacity: 0.94,
+    });
+  const diamondTexture = makeDiamondTexture();
   const body = new THREE.Mesh(makeHeroBottleGeometry(currentShape), glassMaterial);
   body.castShadow = true;
   hero.add(body);
@@ -926,6 +1000,8 @@ export function createWorld(canvas, {
   const capGroup = new THREE.Group();
   hero.add(capGroup);
   const capMaterial = new THREE.MeshStandardMaterial({ color: 0x1b2226, metalness: 0.9, roughness: 0.22 });
+  const silverCapMaterial = new THREE.MeshStandardMaterial({ color: 0xc7d0d2, metalness: 0.95, roughness: 0.24 });
+  const steelRingMaterial = new THREE.MeshStandardMaterial({ color: 0xb9c2c4, metalness: 0.95, roughness: 0.18 });
   const corkMaterial = new THREE.MeshStandardMaterial({ color: 0xb8905d, roughness: 0.85, metalness: 0.05 });
   const pearlMaterial = new THREE.MeshStandardMaterial({
     color: 0xd9eef0, metalness: 0.35, roughness: 0.12, transparent: true, opacity: 0.9,
@@ -940,9 +1016,13 @@ export function createWorld(canvas, {
       if (child.isMesh && child.geometry) child.geometry.dispose();
     });
     capGroup.clear();
+    const finish = shape.capFinish ?? 'black';
     capNeckY = shape.height / 2 + 0.11;
-    capBaseY = capNeckY + 0.24;
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.11, 0.18, 24), glassMaterial);
+    capBaseY = capNeckY + (finish === 'silver' ? 0.3 : 0.18);
+    const neck = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.085, 0.11, 0.18, 24),
+      finish === 'black' ? glassMaterial : matteGlassMaterial,
+    );
     neck.position.y = capNeckY;
     capGroup.add(neck);
     const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.05, 24), brass);
@@ -952,45 +1032,26 @@ export function createWorld(canvas, {
     capMoving = new THREE.Group();
     capMoving.position.y = capBaseY;
     const type = shape.capType ?? 'screw';
-    const material = type === 'cork' ? corkMaterial : type === 'ball' ? pearlMaterial : capMaterial;
+    const material = finish === 'black' ? capMaterial : silverCapMaterial;
     const capBody = new THREE.Mesh(makeCapGeometry(shape), material);
     capBody.castShadow = true;
     capMoving.add(capBody);
 
-    if (type === 'screw') {
-      for (let index = 0; index < 5; index += 1) {
-        const groove = new THREE.Mesh(new THREE.TorusGeometry(0.113, 0.004, 6, 24), brass);
-        groove.rotation.x = Math.PI / 2;
-        groove.position.y = -0.06 + index * 0.03;
-        capMoving.add(groove);
+    if (finish === 'silver') {
+      // Tutup silver tinggi dari foto: garis-garis vertikal halus.
+      for (let index = 0; index < 12; index += 1) {
+        const angle = (index / 12) * Math.PI * 2;
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.36, 0.006), steelRingMaterial);
+        rib.position.set(Math.cos(angle) * 0.108, 0, Math.sin(angle) * 0.108);
+        rib.rotation.y = -angle;
+        capMoving.add(rib);
       }
-    } else if (type === 'crown') {
-      const jewel = new THREE.Mesh(new THREE.SphereGeometry(0.032, 16, 12), brass);
-      jewel.position.y = 0.115;
-      capMoving.add(jewel);
-      const band = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.008, 8, 24), brass);
-      band.rotation.x = Math.PI / 2;
-      band.position.y = -0.065;
-      capMoving.add(band);
-    } else if (type === 'pump') {
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.055, 0.13), capMaterial);
-      head.position.y = 0.09;
-      capMoving.add(head);
-      const nozzle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.028, 0.045), brass);
-      nozzle.position.set(0.14, 0.085, 0);
-      capMoving.add(nozzle);
-    } else if (type === 'dropper') {
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), pearlMaterial);
-      bulb.position.y = 0.15;
-      capMoving.add(bulb);
-    } else if (type === 'magnetic') {
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.128, 0.01, 8, 32), brass);
-      rim.rotation.x = Math.PI / 2;
-      capMoving.add(rim);
-    } else if (type === 'flip') {
-      const lid = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.04, 0.16), capMaterial);
-      lid.position.y = 0.075;
-      capMoving.add(lid);
+    } else if (finish === 'silverRing') {
+      // Tutup silver pendek dengan cincin logam di leher.
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.112, 0.012, 8, 28), brass);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = -0.11;
+      capMoving.add(ring);
     }
     capGroup.add(capMoving);
     capState.style = CAP_TYPES[type]?.style ?? 'lift';
@@ -1349,6 +1410,8 @@ export function createWorld(canvas, {
     return {
       ...base,
       model: currentShape.name,
+      finish: currentShape.finish ?? base.finish,
+      capFinish: currentShape.capFinish ?? base.capFinish,
       capLabel: currentShape.capLabel ?? base.capLabel,
       capHint: currentShape.capHint ?? base.capHint,
       dyeName: currentShape.dyeName ?? base.dyeName,
@@ -1783,7 +1846,13 @@ export function createWorld(canvas, {
       Math.min(1, shape.width / 0.62), 1, Math.min(1, shape.depth / 0.34),
     );
     contactShadow.scale.set(shape.width / 0.62, shape.depth / 0.34, 1);
-    glassMaterial.color.set(shape.color);
+    const matte = shape.finish === 'matte';
+    body.material = matte ? matteGlassMaterial : glassMaterial;
+    const activeGlass = matte ? matteGlassMaterial : glassMaterial;
+    activeGlass.color.set(shape.color);
+    activeGlass.bumpMap = shape.silhouette === 'diamond' ? diamondTexture : null;
+    activeGlass.bumpScale = shape.silhouette === 'diamond' ? 0.022 : 0;
+    activeGlass.needsUpdate = true;
     liquidMaterial.color.set(shape.liquid);
     liquidSurface.material.color.set(new THREE.Color(shape.liquid).lerp(new THREE.Color(0xffffff), 0.3));
     liquidSurface.material.emissive.set(shape.liquid);
@@ -2338,6 +2407,9 @@ export function createWorld(canvas, {
         capLabel: currentShape.capLabel,
         capHint: currentShape.capHint,
         capStyle: capState.style,
+        capFinish: currentShape.capFinish,
+        finish: currentShape.finish,
+        baseId: currentShape.baseId,
         dye: currentShape.dye,
         dyeName: currentShape.dyeName,
         liquid: currentShape.liquid,

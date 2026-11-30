@@ -62,6 +62,13 @@ _SCENT_SCENES = (
     'inject', 'shake',
 )
 _SCENT_COIN_TIERS = (1, 2, 5, 10, 20)
+_SCENT_BOTTLE_FINISHES = ({'id': 'clear', 'label': 'Bening'}, {'id': 'matte', 'label': 'Matte'})
+_SCENT_CAP_FINISHES = (
+    {'id': 'black', 'label': 'Hitam'},
+    {'id': 'silver', 'label': 'Silver'},
+    {'id': 'silverRing', 'label': 'Silver + cincin'},
+)
+_SCENT_REAL_BOTTLE_BASE_COUNT = 7
 _SCENT_PROMPT_KINDS = frozenset({
     'welcome', 'coinPrompt', 'thankYou', 'goal',
 })
@@ -352,6 +359,9 @@ def _scent_static_capabilities(target_id):
         'commands': list(_SCENT_COMMANDS),
         'scenes': list(_SCENT_SCENES),
         'coinTiers': list(_SCENT_COIN_TIERS),
+        'bottleFinishes': [dict(item) for item in _SCENT_BOTTLE_FINISHES],
+        'capFinishes': [dict(item) for item in _SCENT_CAP_FINISHES],
+        'realBottleBaseCount': _SCENT_REAL_BOTTLE_BASE_COUNT,
         'shapeCount': 100,
         'emptyRackCount': 50,
         'quality': list(_SCENT_QUALITY),

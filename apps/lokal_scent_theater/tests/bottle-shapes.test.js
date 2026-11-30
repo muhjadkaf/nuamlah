@@ -2,10 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  BOTTLE_FINISHES,
   BOTTLE_MODELS,
+  CAP_FINISHES,
   CAP_TYPES,
   DYE_PRESETS,
   EMPTY_SHAPE_COUNT,
+  REAL_BOTTLE_BASES,
   SHAPE_COUNT,
   SHAPE_FAMILIES,
   describeBottle,
@@ -15,11 +18,14 @@ import {
   shapeForNumber,
 } from '../src/bottle-shapes.js';
 
-test('katalog memuat 50 model berbeda dan 100 desain total', () => {
+test('katalog 50 SKU hanya berasal dari tujuh botol asli', () => {
   assert.equal(EMPTY_SHAPE_COUNT, 50);
   assert.equal(SHAPE_COUNT, 100);
   assert.equal(BOTTLE_MODELS.length, 50);
-  assert.equal(SHAPE_FAMILIES.length, 10);
+  assert.equal(REAL_BOTTLE_BASES.length, 7);
+  assert.equal(SHAPE_FAMILIES.length, 7);
+  assert.equal(BOTTLE_FINISHES.length, 2);
+  assert.equal(CAP_FINISHES.length, 3);
   assert.equal(Object.keys(CAP_TYPES).length, 8);
   assert.equal(DYE_PRESETS.length, 10);
 
@@ -27,16 +33,25 @@ test('katalog memuat 50 model berbeda dan 100 desain total', () => {
   assert.equal(names.size, 50, 'nama model harus unik');
 
   const signatures = new Set(BOTTLE_MODELS.map((model) => [
-    model.silhouette, model.capType, model.dye,
+    model.silhouette, model.capFinish, model.dye, model.finish,
     model.width.toFixed(3), model.height.toFixed(3), model.depth.toFixed(3),
   ].join('|')));
-  assert.equal(signatures.size, 50, 'silhouette/tutup/ukuran harus unik per model');
+  assert.equal(signatures.size, 50, 'kombinasi asli/ukuran harus unik per model');
 
   const silhouettes = new Set(BOTTLE_MODELS.map((model) => model.silhouette));
-  assert.ok(silhouettes.size >= 12, `silhouette hanya ${silhouettes.size} jenis`);
+  assert.deepEqual([...silhouettes].sort(), ['bevelRect', 'cylinder', 'diamond', 'squircle']);
+
+  const bases = new Set(BOTTLE_MODELS.map((model) => model.baseId));
+  assert.deepEqual([...bases].sort(), REAL_BOTTLE_BASES.map((base) => base.id).sort());
+
+  const finishes = new Set(BOTTLE_MODELS.map((model) => model.finish));
+  assert.deepEqual([...finishes].sort(), ['clear', 'matte']);
+
+  const capFinishes = new Set(BOTTLE_MODELS.map((model) => model.capFinish));
+  assert.deepEqual([...capFinishes].sort(), ['black', 'silver', 'silverRing']);
 
   const caps = new Set(BOTTLE_MODELS.map((model) => model.capType));
-  assert.equal(caps.size, 8, 'delapan mekanisme tutup harus terpakai semua');
+  assert.equal(caps.size, 8, 'delapan gaya animasi tutup tetap terpakai');
 });
 
 test('setiap model punya aroma, pewarna, dan petunjuk tutup', () => {
@@ -44,6 +59,9 @@ test('setiap model punya aroma, pewarna, dan petunjuk tutup', () => {
     assert.ok(model.aroma, model.name);
     assert.ok(model.smell, model.name);
     assert.ok(model.capHint, model.name);
+    assert.ok(['clear', 'matte'].includes(model.finish), model.name);
+    assert.ok(['black', 'silver', 'silverRing'].includes(model.capFinish), model.name);
+    assert.ok(REAL_BOTTLE_BASES.some((base) => base.id === model.baseId), model.name);
     assert.ok(model.notes.top && model.notes.heart && model.notes.base, model.name);
     assert.match(model.liquid, /^#[0-9a-f]{6}$/i, model.name);
     assert.ok(model.labelZ > 0, model.name);
@@ -81,9 +99,11 @@ test('shapeForNumber menghasilkan spesifikasi unik per nomor', () => {
   const twelfth = shapeForNumber(12);
   const seventySeventh = shapeForNumber(77);
   assert.equal(first.number, 1);
-  assert.equal(first.family, 'silinder');
-  assert.equal(twelfth.family, 'kotak');
-  assert.equal(seventySeventh.family, 'leher');
+  assert.equal(first.baseId, 'diamond');
+  assert.equal(first.finish, 'clear');
+  assert.equal(twelfth.baseId, 'cylinderMatte');
+  assert.equal(seventySeventh.baseId, 'squircleMatte');
+  assert.ok([...REAL_BOTTLE_BASES].some((base) => base.id === seventySeventh.baseId));
   assert.notEqual(first.name, twelfth.name);
   assert.ok(twelfth.width > 0 && twelfth.height > 0 && twelfth.labelZ > 0);
   assert.equal(shapeForNumber(50).number, 50);
@@ -101,8 +121,10 @@ test('resolveDye menerima id, kata kunci chat, dan heks', () => {
 test('describeBottle merangkum data untuk papan LED', () => {
   const info = describeBottle(3);
   assert.equal(info.number, 3);
-  assert.equal(info.cap, 'magnetic');
-  assert.equal(info.capLabel, 'Magnet');
+  assert.equal(info.cap, shapeForNumber(3).capType);
+  assert.equal(info.capLabel, shapeForNumber(3).capLabel);
+  assert.equal(info.finish, shapeForNumber(3).finish);
+  assert.equal(info.capFinish, shapeForNumber(3).capFinish);
   assert.ok(info.capHint);
   assert.ok(info.notes.top && info.notes.heart && info.notes.base);
   assert.ok(info.smell);

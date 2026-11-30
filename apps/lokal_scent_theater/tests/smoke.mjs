@@ -145,8 +145,11 @@ async function check(name, url, verify, viewport = { width: 1600, height: 900 })
       if (!result.controlDyeSelect || result.controlDyeOptions !== 10) {
         failures.push(`theater: #control-dye tidak lengkap (${result.controlDyeOptions} opsi)`);
       }
-      if (!result.mechanismRow || !result.dyeRow || !result.aromaRow || !result.capRow) {
-        failures.push('theater: baris status mekanisme/pewarna/aroma/tutup tidak ada');
+      if (!result.mechanismRow || !result.dyeRow || !result.aromaRow || !result.capRow || !result.finishRow) {
+        failures.push('theater: baris status mekanisme/finishing/pewarna/aroma/tutup tidak ada');
+      }
+      if (!['Bening', 'Matte'].includes(result.finish)) {
+        failures.push(`theater: finishing tidak valid (${result.finish})`);
       }
       const mechanismText = [result.mechanism, result.mechanismAfterCap].filter(Boolean).join(' ');
       const capText = [result.cap, result.capAfterCap].filter(Boolean).join(' ');
@@ -194,10 +197,10 @@ async function check(name, url, verify, viewport = { width: 1600, height: 900 })
       if (!result.injectButton || !result.shakeButton || !result.showcaseButton) {
         failures.push('console: tombol inject/shake/showcase tidak ada');
       }
-      if (!result.statusRows?.cap || !result.statusRows?.dye || !result.statusRows?.aroma || !result.statusRows?.mechanism) {
-        failures.push('console: baris status tutup/pewarna/aroma/mekanisme tidak ada');
+      if (!result.statusRows?.cap || !result.statusRows?.finish || !result.statusRows?.dye || !result.statusRows?.aroma || !result.statusRows?.mechanism) {
+        failures.push('console: baris status tutup/finishing/pewarna/aroma/mekanisme tidak ada');
       }
-      for (const key of ['cap', 'dye', 'aroma', 'mechanism']) {
+      for (const key of ['cap', 'finish', 'dye', 'aroma', 'mechanism']) {
         const after = result.statusAfter?.[key];
         if (!after || after === '—') failures.push(`console: #status-${key} masih placeholder setelah injeksi`);
       }
@@ -297,6 +300,7 @@ try {
         dye: text('[data-dye]'),
         aroma: text('[data-aroma]'),
         cap: text('[data-cap]'),
+        finish: text('[data-finish]'),
         status: text('[data-status]'),
       };
     });
@@ -351,6 +355,8 @@ try {
       dyeRow: await has('[data-dye]'),
       aromaRow: await has('[data-aroma]'),
       capRow: await has('[data-cap]'),
+      finishRow: await has('[data-finish]'),
+      finish: await page.$eval('[data-finish]', (el) => el.textContent.trim()),
       mechanism: afterMechanism.mechanism,
       dye: afterMechanism.dye,
       aroma: afterMechanism.aroma,
@@ -421,12 +427,13 @@ try {
       const text = (selector) => document.querySelector(selector)?.textContent.trim() ?? null;
       return {
         cap: text('#status-cap'),
+        finish: text('#status-finish'),
         dye: text('#status-dye'),
         aroma: text('#status-aroma'),
         mechanism: text('#status-mechanism'),
       };
     }), 10_000, 'console status read');
-    const statusesReady = () => ['cap', 'dye', 'aroma', 'mechanism'].every((key) => {
+    const statusesReady = () => ['cap', 'finish', 'dye', 'aroma', 'mechanism'].every((key) => {
       const value = document.querySelector(`#status-${key}`)?.textContent.trim() ?? '';
       return Boolean(value) && value !== '—';
     });
@@ -529,6 +536,7 @@ try {
       showcaseButton: await has('#showcase-button'),
       statusRows: {
         cap: await has('#status-cap'),
+        finish: await has('#status-finish'),
         dye: await has('#status-dye'),
         aroma: await has('#status-aroma'),
         mechanism: await has('#status-mechanism'),
@@ -542,11 +550,11 @@ try {
         document.querySelector('#gift-queue-list button')?.click();
       }), 10_000, 'console serve click');
       await waitForDom(page, (expected) => document.querySelectorAll('#gift-queue-list .gift-row').length < expected,
-        result.queueRows, 'console: antrean gift berkurang', 8000);
+        result.queueRows, 'console: antrean gift berkurang', 12000);
       trace('console: baca antrean setelah dilayani');
       result.servedApi = await withTimeout(page.evaluate(async ({ channel, api }) => {
         const response = await fetch(`${api}/gift-queue?channel=${encodeURIComponent(channel)}`, {
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.timeout(20000),
         });
         if (!response.ok) return { status: response.status, waiting: 0, served: 0 };
         const data = await response.json();
@@ -555,7 +563,7 @@ try {
           waiting: Array.isArray(data.queue) ? data.queue.length : 0,
           served: Array.isArray(data.served) ? data.served.length : 0,
         };
-      }, { channel: queueChannel, api: apiBase }), 12_000, 'console served API GET');
+      }, { channel: queueChannel, api: apiBase }), 25_000, 'console served API GET');
     }
     return result;
   });

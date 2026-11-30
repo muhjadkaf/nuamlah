@@ -93,11 +93,18 @@ Payload yang dikenal theater (semua opsional bila memakai botol aktif):
 | `shake` | `{dye?, number?}` | Kocok botol; `dye` opsional ikut mengubah warna saat diguncang, warna hasil injeksi tidak di-reset. |
 | `showcase` | `{dye?, number?}` | Ganti model, suntik, lalu kocok. |
 
-Katalog `capTypes` berisi delapan mekanisme (`screw`, `crown`, `cork`, `pump`,
-`dropper`, `magnetic`, `ball`, `flip`), `dyePresets` berisi sepuluh warna, dan
-`bottleModelCount=50` memetakan nomor `1–50` ke silhouette unik di rak kosong;
-`51–100` memakai kostum dari model yang sama. Papan LED di meja menampilkan
-nama model, aroma, warna, dan petunjuk membuka tutup.
+Katalog sekarang hanya berisi turunan dari tujuh botol fisik asli (`realBottleBaseCount=7`):
+Diamond Slim (kaca bening, tutup hitam), Kotak Lembut bening (tutup hitam),
+Silinder Panjang (bening, tutup silver tinggi), Silinder bening (tutup hitam),
+Silinder matte/frosted (tutup hitam), Kotak Lembut matte (tutup silver), dan
+Persegi Bevel bening (tutup silver dengan cincin logam). `bottleFinishes` berisi
+`clear`/`matte`, `capFinishes` berisi `black`/`silver`/`silverRing`.
+`bottleModelCount=50` adalah 50 SKU ukuran/warna/aroma yang **seluruhnya**
+diturunkan dari ketujuh botol itu; tidak ada silhouette fiktif. Nomor `1–50`
+menjadi isi rak, `51–100` kostum warna/aroma dari model yang sama. `capTypes`
+tetap delapan gaya animasi buka sebagai efek simulasi, dan `dyePresets` berisi
+sepuluh warna. Papan LED menampilkan model, finishing, tutup, aroma, warna, dan
+petunjuk membuka tutup.
 
 Command `engagement` hanya diterima supaya perintah yang dikirim tidak sengaja
 tidak ditolak. Penerimaan command ini **tidak** mengaktifkan `liveQueue`,
@@ -210,6 +217,9 @@ Response dinormalisasi:
              "inject", "shake"],
   "coinTiers": [1, 2, 5, 10, 20],
   "capTypes": [{"id": "screw", "label": "Ulir", "style": "spinLift", "hint": "diputar lalu diangkat"}],
+  "capFinishes": [{"id": "black", "label": "Hitam"}, {"id": "silver", "label": "Silver"}, {"id": "silverRing", "label": "Silver + cincin"}],
+  "bottleFinishes": [{"id": "clear", "label": "Bening"}, {"id": "matte", "label": "Matte"}],
+  "realBottleBaseCount": 7,
   "dyePresets": [{"id": "bening", "label": "Bening Kristal", "hex": "#a9dbe4"}],
   "bottleModelCount": 50,
   "shapeCount": 100,

@@ -1,29 +1,13 @@
 /**
- * Katalog bentuk botol simulasi: 50 model berbeda di rak, 100 nomor kostum
- * yang bisa dipreview lewat koin 1. Nomor selalu 1-based dan dibatasi 1..100.
- *
- * Model dibuat prosedural supaya ringan untuk WebGL/OBS dan tidak perlu 50 aset
- * GLTF. Setiap model punya silhouette, jenis tutup, warna pewarna, dan deskripsi
- * aroma sendiri — semuanya dipakai engine 3D dan papan LED di meja.
+ * Katalog digital botol yang benar-benar dijual: tujuh botol asli dari foto
+ * (bening/matte, tutup hitam/silver/silver+cincin). 50 SKU rak dibangun hanya
+ * dari turunan ketujuh botol itu — ukuran, warna, dan aroma berubah, tetapi
+ * silhouette aslinya tidak diubah menjadi bentuk fiktif.
  */
-
 export const EMPTY_SHAPE_COUNT = 50;
 export const SHAPE_COUNT = 100;
 
-export const SHAPE_FAMILIES = Object.freeze([
-  { id: 'silinder', label: 'Silinder' },
-  { id: 'kotak', label: 'Kotak' },
-  { id: 'bulat', label: 'Bulat' },
-  { id: 'heksagon', label: 'Heksagon' },
-  { id: 'kerucut', label: 'Kerucut' },
-  { id: 'gelas', label: 'Gelas' },
-  { id: 'tekan', label: 'Tekan' },
-  { id: 'leher', label: 'Leher panjang' },
-  { id: 'punding', label: 'Punding' },
-  { id: 'kapsul', label: 'Kapsul' },
-]);
-
-/** Cara tutup dibuka engine. Dipakai juga oleh papan LED sebagai penjelasan. */
+/** Animasi buka tutup; dipakai renderer untuk menggerakkan tutup. */
 export const CAP_TYPES = Object.freeze({
   screw:     { label: 'Ulir',        style: 'spinLift', hint: 'diputar lalu diangkat' },
   crown:     { label: 'Mahkota',     style: 'lift',     hint: 'dilepas tegak lurus' },
@@ -35,7 +19,7 @@ export const CAP_TYPES = Object.freeze({
   flip:      { label: 'Flip-top',    style: 'flip',     hint: 'dibuka dengan engsel' },
 });
 
-/** Pewarna yang bisa diminta penonton; `key` juga diterima dari chat. */
+/** Pewarna yang bisa diminta penonton; `keys` juga diterima dari chat. */
 export const DYE_PRESETS = Object.freeze([
   { id: 'bening',  label: 'Bening Kristal', hex: '#a9dbe4', keys: 'bening,transparan,clear,putih' },
   { id: 'amber',   label: 'Amber Hangat',   hex: '#c8792e', keys: 'amber,orange,jingga' },
@@ -49,133 +33,144 @@ export const DYE_PRESETS = Object.freeze([
   { id: 'pearl',   label: 'Pearl Glow',     hex: '#e5d7c3', keys: 'pearl,mutiara,cream' },
 ]);
 
+export const BOTTLE_FINISHES = Object.freeze([
+  { id: 'clear', label: 'Bening' },
+  { id: 'matte', label: 'Matte' },
+]);
+
+export const CAP_FINISHES = Object.freeze([
+  { id: 'black',     label: 'Hitam' },
+  { id: 'silver',    label: 'Silver' },
+  { id: 'silverRing', label: 'Silver + cincin' },
+]);
+
 /**
- * 50 model dasar. Format tiap baris:
- * [nama model, silhouette, tutup, pewarna, aroma, top|heart|base, deskripsi bau]
+ * Tujuh botol asli dari foto. `silhouette` hanya empat keluarga geometri:
+ * diamond (tabung bertekstur berlian), cylinder, squircle (kotak berujung
+ * membulat), dan bevelRect (persegi dengan pinggir miring).
  */
-const MODEL_SEEDS = [
-  ['Silinder Signature', 'cylindrical', 'screw',   'bening',  'Fresh Citrus',      'Bergamot|Lemon|White Musk',        'Segar bersih seperti kulit jeruk pagi hari.'],
-  ['Silinder Rush',      'cylindrical', 'flip',    'azure',   'Aquatic Cool',      'Sea Salt|Mint|Ambergris',           'Angin laut dingin dengan ujung mint.'],
-  ['Silinder Noir',      'cylindrical', 'magnetic', 'smoky',   'Woody Smoke',       'Black Pepper|Cedar|Vetiver',        'Kayu gelap berasap dan sedikit lada.'],
-  ['Silinder Bloom',     'cylindrical', 'crown',    'rose',    'Pink Bouquet',      'Peony|Rose|Vanilla',                'Bunga mawar manis dengan vanilla lembut.'],
-  ['Silinder Gold Line', 'cylindrical', 'pump',     'gold',    'Golden Gourmand',   'Saffron|Caramel|Sandalwood',       'Karamel hangat berselimut kayu nilam.'],
+export const REAL_BOTTLE_BASES = Object.freeze([
+  {
+    id: 'diamond', name: 'Diamond Slim', label: 'Diamond',
+    silhouette: 'diamond', finish: 'clear', capFinish: 'black',
+    width: 0.34, height: 0.66, depth: 0.22, radius: 0.018, neck: 0.13,
+  },
+  {
+    id: 'squircleClear', name: 'Kotak Lembut Bening', label: 'Kotak Lembut',
+    silhouette: 'squircle', finish: 'clear', capFinish: 'black',
+    width: 0.48, height: 0.52, depth: 0.26, radius: 0.09, neck: 0.13,
+  },
+  {
+    id: 'tallCylinder', name: 'Silinder Panjang', label: 'Silinder Panjang',
+    silhouette: 'cylinder', finish: 'clear', capFinish: 'silver',
+    width: 0.30, height: 1.12, depth: 0.30, radius: 0.015, neck: 0.10,
+  },
+  {
+    id: 'cylinderClear', name: 'Silinder Bening', label: 'Silinder',
+    silhouette: 'cylinder', finish: 'clear', capFinish: 'black',
+    width: 0.38, height: 0.70, depth: 0.38, radius: 0.015, neck: 0.12,
+  },
+  {
+    id: 'cylinderMatte', name: 'Silinder Matte', label: 'Silinder Matte',
+    silhouette: 'cylinder', finish: 'matte', capFinish: 'black',
+    width: 0.38, height: 0.70, depth: 0.38, radius: 0.015, neck: 0.12,
+  },
+  {
+    id: 'squircleMatte', name: 'Kotak Lembut Matte', label: 'Kotak Lembut Matte',
+    silhouette: 'squircle', finish: 'matte', capFinish: 'silver',
+    width: 0.48, height: 0.52, depth: 0.26, radius: 0.09, neck: 0.13,
+  },
+  {
+    id: 'bevelRect', name: 'Persegi Bevel', label: 'Persegi Bevel',
+    silhouette: 'bevelRect', finish: 'clear', capFinish: 'silverRing',
+    width: 0.48, height: 0.54, depth: 0.26, radius: 0.012, neck: 0.13,
+  },
+]);
 
-  ['Kotak Heritage',     'square',      'cork',     'amber',   'Classic Amber',     'Cardamom|Jasmine|Amber',           'Amber klasik, hangat, sedikit rempah.'],
-  ['Kotak Office',       'rectangular', 'screw',    'bening',  'Clean Cotton',      'Aldehyde|Cotton|Sand',             'Seperti kemeja baru diangin-anginkan.'],
-  ['Kotak Slimline',     'slim',        'magnetic', 'violet',  'Violet Powder',     'Violet|Iris|Musk',                 'Bedak wangi ungu yang lembut dan kering.'],
-  ['Kotak Peti',         'square',      'ball',     'kopi',    'Coffee Leather',    'Coffee|Leather|Tonka',             'Kopi hitam dengan sentuhan kulit.'],
-  ['Kotak Prism',        'prism',       'flip',     'emerald', 'Green Tea',         'Green Tea|Fig|Bamboo',             'Teh hijau segar dan bambu basah.'],
+export const SHAPE_FAMILIES = Object.freeze(
+  REAL_BOTTLE_BASES.map(({ id, label }) => ({ id, label })),
+);
 
-  ['Oval Classic',       'oval',        'crown',    'pearl',   'Soft Powder',       'Neroli|Powder|Musk',               'Wanginya bedak bayi dan bunga jeruk.'],
-  ['Oval Dawn',          'oval',        'dropper',  'rose',    'Morning Rose',      'Lychee|Rose|Blonde Wood',          'Mawar segar dengan buah lychee.'],
-  ['Bulat Moon',         'sphere',      'ball',     'bening',  'Moonlight Musk',    'Pear|White Musk|Cashmere',         'Musk bersih seperti kain katun malam.'],
-  ['Bulat Globe',        'sphere',      'cork',     'amber',   'Spice Globe',       'Cinnamon|Nutmeg|Resin',            'Rempah hangat yang pelan-pelan manis.'],
-  ['Bulat Peach',        'oval',        'flip',     'rose',    'Peach Nectar',      'Peach|Freesia|Vanilla',            'Persik matang dan bunga putih manis.'],
+const SIZE_LABELS = Object.freeze([
+  'Mini', '10 ml', '15 ml', '20 ml', '30 ml', '50 ml', '100 ml', 'Travel',
+]);
 
-  ['Heksagon Facet',     'faceted',     'magnetic', 'azure',   'Crystal Air',       'Bergamot|Air Note|Musk',           'Udara dingin berkilau seperti kaca.'],
-  ['Heksagon Emerald',   'faceted',     'screw',    'emerald', 'Emerald Leaf',      'Galbanum|Violet Leaf|Oakmoss',     'Daun hijau pahit segar setelah hujan.'],
-  ['Heksagon Honeycomb', 'faceted',     'crown',    'gold',    'Honey Gold',        'Honey|Beeswax|Almond',             'Madu hangat dengan almond panggang.'],
-  ['Heksagon Frost',     'faceted',     'dropper',  'bening',  'Frosted Mint',      'Mint|Eucalyptus|Snow',             'Mint dingin dengan sensasi es.'],
-  ['Heksagon Amethyst',  'faceted',     'ball',     'violet',  'Amethyst Bloom',    'Plum|Lavender|Musk',              'Plum manis dan lavender tenang.'],
+const AROMA_PRESETS = Object.freeze([
+  { name: 'Fresh Citrus',      top: 'Bergamot',    heart: 'Lemon',      base: 'White Musk', smell: 'Segar bersih seperti kulit jeruk pagi hari.' },
+  { name: 'Aquatic Cool',      top: 'Sea Salt',    heart: 'Mint',       base: 'Ambergris',  smell: 'Angin laut dingin dengan ujung mint.' },
+  { name: 'Woody Smoke',       top: 'Black Pepper', heart: 'Cedar',     base: 'Vetiver',    smell: 'Kayu gelap berasap dan sedikit lada.' },
+  { name: 'Pink Bouquet',      top: 'Peony',       heart: 'Rose',       base: 'Vanilla',    smell: 'Bunga mawar manis dengan vanilla lembut.' },
+  { name: 'Golden Gourmand',   top: 'Saffron',     heart: 'Caramel',    base: 'Sandalwood', smell: 'Karamel hangat berselimut kayu nilam.' },
+  { name: 'Classic Amber',     top: 'Cardamom',    heart: 'Jasmine',    base: 'Amber',      smell: 'Amber klasik, hangat, sedikit rempah.' },
+  { name: 'Clean Cotton',      top: 'Aldehyde',    heart: 'Cotton',     base: 'Sand',       smell: 'Seperti kemeja baru diangin-anginkan.' },
+  { name: 'Violet Powder',     top: 'Violet',      heart: 'Iris',       base: 'Musk',       smell: 'Bedak wangi ungu yang lembut dan kering.' },
+  { name: 'Coffee Leather',    top: 'Coffee',      heart: 'Leather',    base: 'Tonka',      smell: 'Kopi hitam dengan sentuhan kulit.' },
+  { name: 'Green Tea',         top: 'Green Tea',   heart: 'Fig',        base: 'Bamboo',     smell: 'Teh hijau segar dan bambu basah.' },
+]);
 
-  ['Kerucut Ascend',     'tapered',     'screw',    'amber',   'Warm Ascend',       'Ginger|Cardamom|Amber',            'Jahe hangat naik perlahan jadi amber.'],
-  ['Kerucut Ember',      'tapered',     'cork',     'kopi',    'Smoked Coffee',     'Roast Coffee|Guaiac|Tonka',        'Kopi panggang dengan kayu berasap.'],
-  ['Kerucut Petal',      'teardrop',    'dropper',  'rose',    'Petal Dew',         'Dew|Rose|Lychee',                  'Embun pagi di kelopak mawar.'],
-  ['Kerucut Slim',       'slim',        'pump',     'bening',  'Pure Air',          'Lemon|Linen|White Musk',           'Cucian bersih dengan perasan lemon.'],
-  ['Kerucut Crown',      'crown',       'crown',    'gold',    'Royal Oud',         'Saffron|Oud|Vanilla',              'Oud mewah dengan vanilla dan saffron.'],
-
-  ['Gelas Lab',          'fluted',      'dropper',  'azure',   'Lab Cool',          'Cucumber|Aloe|Ice',                'Mentimun dan lidah buaya yang dingin.'],
-  ['Gelas Soda',         'fluted',      'flip',     'pearl',   'Sparkling Pear',    'Pear|Champagne|Musk',              'Busa pir manis seperti minuman bersoda.'],
-  ['Gelas Ribbed',       'fluted',      'screw',    'emerald', 'Ribbed Green',      'Lime|Basil|Vetiver',               'Jeruk limau daun kemangi.'],
-  ['Gelas Tumbler',      'cylindrical', 'magnetic', 'smoky',   'Night Tumbler',     'Black Tea|Smoke|Cedar',            'Teh hitam dan kayu di malam hari.'],
-  ['Gelas Crystal',      'faceted',     'crown',    'bening',  'Crystal Floral',    'Freesia|Jasmine|Crystal Musk',     'Bunga putih berkilau transparan.'],
-
-  ['Tekan Pump',         'rectangular', 'pump',     'bening',  'Fresh Pump',        'Citrus|Soap|Musk',                 'Sabun tangan wangi jeruk segar.'],
-  ['Tekan Daily',        'slim',        'pump',     'rose',    'Daily Pink',        'Peach|Rose|Musk',                  'Routine harian yang manis dan ringan.'],
-  ['Tekan Sport',        'cylindrical', 'flip',     'azure',   'Sport Cool',        'Mint|Sea Salt|Musk',               'Keringat segera diganti angin laut.'],
-  ['Tekan Studio',       'square',      'screw',    'violet',  'Studio Iris',       'Iris|Chalk|Suede',                 'Iris kering seperti ruang studio.'],
-  ['Tekan Ritual',       'oval',        'dropper',  'amber',   'Ritual Amber',      'Resin|Frankincense|Vanilla',       'Dupa hangat dan resin manis.'],
-
-  ['Leher Panjang',      'slim',        'dropper',  'bening',  'Long Neck Fresh',   'Bergamot|Neroli|Musk',             'Semprotan segar yang tahan lama.'],
-  ['Leher Anggun',       'tapered',     'crown',    'rose',    'Elegant Rose',      'Rose|Iris|Cashmere',               'Mawar anggun dengan iris lembut.'],
-  ['Leher Kaca',         'cylindrical', 'magnetic', 'pearl',   'Glass Pearl',       'Pear|Musk|Blonde Wood',            'Pear mutiara dengan kayu cerah.'],
-  ['Leher Gelap',        'slim',        'cork',     'smoky',   'Dark Veil',         'Pepper|Leather|Vetiver',           'Keraman gelap dari kulit dan lada.'],
-  ['Leher Embun',        'teardrop',    'flip',     'emerald', 'Green Dew',         'Dew|Green Tea|Fig',                'Embun teh hijau yang manis tipis.'],
-
-  ['Punding Klasik',     'gourd',       'cork',     'amber',   'Gourmand Classic',  'Almond|Caramel|Vanilla',           'Almond karamel yang hangat dan manis.'],
-  ['Punding Cinta',      'heart',       'crown',    'rose',    'Sweet Heart',       'Strawberry|Rose|Musk',             'Stroberi manis dengan kelopak mawar.'],
-  ['Punding Amphora',    'amphora',     'cork',     'kopi',    'Ancient Coffee',    'Coffee|Date|Oud',                  'Kopi dan kurma seperti resep kuno.'],
-  ['Punding Decanter',   'decanter',    'ball',     'gold',    'Golden Decanter',   'Honey|Saffron|Oak',                'Madu dan kayu oak dengan kilau emas.'],
-  ['Punding Sculpt',     'sculptural',  'magnetic', 'violet',  'Sculpted Plum',     'Plum|Lavender|Musk',               'Plum manis berbalut lavender.'],
-
-  ['Kapsul Pocket',      'capsule',     'flip',     'bening',  'Pocket Fresh',      'Lemon|Mint|White Musk',            'Kantong segar dengan lemon dan mint.'],
-  ['Kapsul Travel',      'capsule',     'screw',    'azure',   'Travel Blue',       'Sea Air|Bergamot|Musk',            'Angin laut dalam ukuran perjalanan.'],
-  ['Kapsul Daily',       'capsule',     'pump',     'rose',    'Daily Bloom',       'Peach|Rose|Musk',                  'Bunga harian yang ringan dan manis.'],
-  ['Kapsul Night',       'capsule',     'magnetic', 'smoky',   'Night Capsule',     'Pepper|Cedar|Vetiver',             'Kayu gelap yang pas dipakai malam.'],
-  ['Kapsul Legacy',      'capsule',     'cork',     'amber',   'Legacy Amber',      'Almond|Amber|Vanilla',             'Amber hangat dengan almond klasik.'],
-];
-
-/** Turunkan spesifikasi geometri yang benar-benar berbeda tiap model. */
-function geometryFor(index, silhouette) {
-  const band = index % 5;
-  const base = {
-    width: 0.5 + (index % 4) * 0.035 + (band === 0 ? 0.04 : 0),
-    height: 0.9 + (index % 6) * 0.018,
-    depth: 0.28 + (index % 3) * 0.025,
-    radius: 0.02 + (index % 3) * 0.012,
-    shoulder: 0.62 + (index % 4) * 0.05,
-    waist: 0.72 + (index % 5) * 0.035,
-    neck: 0.16 + (index % 3) * 0.02,
-    facets: 5 + (index % 4),
-    flutes: 8 + (index % 5) * 2,
+/** Setiap SKU tetap mengikuti ukuran asli botol; hanya skala kecil yang beda. */
+function geometryFor(index, base) {
+  const step = Math.floor(index / REAL_BOTTLE_BASES.length);
+  const size = 0.88 + step * 0.035;
+  return {
+    width: base.width * size,
+    height: base.height * size,
+    depth: base.depth * size,
+    radius: base.radius,
+    neck: base.neck * size,
+    shoulder: 0.72,
+    waist: 0.82,
+    facets: 6,
+    flutes: 10,
   };
-  if (silhouette === 'slim') { base.width -= 0.08; base.height += 0.12; }
-  if (silhouette === 'square') { base.depth = base.width * 0.92; base.radius = 0.012; }
-  if (silhouette === 'rectangular') { base.width += 0.06; base.depth -= 0.03; }
-  if (silhouette === 'sphere' || silhouette === 'oval') { base.height = Math.max(base.height, base.width * 1.12); }
-  if (silhouette === 'decanter' || silhouette === 'amphora' || silhouette === 'gourd') { base.width += 0.08; }
-  if (silhouette === 'heart') { base.width += 0.04; base.depth = Math.max(0.16, base.depth - 0.08); }
-  return base;
 }
 
-function buildModel(seed, index) {
-  const [name, silhouette, capType, dye, aroma, notes, smell] = seed;
-  const geometry = geometryFor(index, silhouette);
-  const dyePreset = DYE_PRESETS.find((item) => item.id === dye) ?? DYE_PRESETS[0];
-  const accentIndex = index % DYE_PRESETS.length;
-  const accent = DYE_PRESETS[(accentIndex + 4) % DYE_PRESETS.length].hex;
-  const familyIndex = index >= 45 ? 9 : Math.floor(index / 10);
-  const family = SHAPE_FAMILIES[familyIndex].id;
-  const labelZ = ['square', 'rectangular', 'slim', 'heart'].includes(silhouette)
-    ? geometry.depth / 2 + 0.014
-    : ['decanter', 'amphora', 'gourd'].includes(silhouette)
-      ? geometry.width * 0.4
-      : geometry.width / 2 + 0.014;
-  const [top, heart, base] = notes.split('|');
+function labelZFor(base, geometry) {
+  if (base.silhouette === 'diamond' || base.silhouette === 'squircle' || base.silhouette === 'bevelRect') {
+    return geometry.depth / 2 + 0.016;
+  }
+  return geometry.width / 2 + 0.016;
+}
+
+function buildModel(index) {
+  const base = REAL_BOTTLE_BASES[index % REAL_BOTTLE_BASES.length];
+  const step = Math.floor(index / REAL_BOTTLE_BASES.length);
+  const geometry = geometryFor(index, base);
+  const capKeys = Object.keys(CAP_TYPES);
+  const capKey = capKeys[index % capKeys.length];
+  const cap = CAP_TYPES[capKey];
+  const dye = DYE_PRESETS[index % DYE_PRESETS.length];
+  const accent = DYE_PRESETS[(index + 4) % DYE_PRESETS.length];
+  const aroma = AROMA_PRESETS[index % AROMA_PRESETS.length];
   return {
     number: index + 1,
-    name,
-    family,
-    label: SHAPE_FAMILIES[familyIndex].label,
-    silhouette,
-    capType,
-    capLabel: CAP_TYPES[capType]?.label ?? capType,
-    capHint: CAP_TYPES[capType]?.hint ?? '',
-    dye,
-    dyeName: dyePreset.label,
-    liquid: dyePreset.hex,
-    color: dyePreset.hex,
-    accent,
-    aroma,
-    notes: { top, heart, base },
-    smell,
+    name: `${base.name} · ${SIZE_LABELS[step]}`,
+    baseId: base.id,
+    family: base.id,
+    label: base.label,
+    silhouette: base.silhouette,
+    finish: base.finish,
+    capFinish: base.capFinish,
+    capType: capKey,
+    capLabel: cap.label,
+    capHint: cap.hint,
+    dye: dye.id,
+    dyeName: dye.label,
+    liquid: dye.hex,
+    color: dye.hex,
+    accent: accent.hex,
+    aroma: aroma.name,
+    notes: { top: aroma.top, heart: aroma.heart, base: aroma.base },
+    smell: aroma.smell,
     ...geometry,
-    labelZ,
+    labelZ: labelZFor(base, geometry),
     custom: false,
   };
 }
 
-export const BOTTLE_MODELS = Object.freeze(MODEL_SEEDS.map(buildModel));
+export const BOTTLE_MODELS = Object.freeze(
+  Array.from({ length: EMPTY_SHAPE_COUNT }, (_, index) => buildModel(index)),
+);
 
 export function normalizeShapeNumber(value, fallback = 1) {
   const number = Number(value);
@@ -192,20 +187,15 @@ export function parseBottleNumber(comment, { min = 1, max = SHAPE_COUNT } = {}) 
   return number >= min && number <= max ? number : null;
 }
 
-/** Spesifikasi lengkap untuk satu nomor botol (1..100). */
+/** Spesifikasi lengkap untuk satu nomor botol (1..100), semua dari botol asli. */
 export function shapeForNumber(value) {
   const number = normalizeShapeNumber(value);
   if (number <= EMPTY_SHAPE_COUNT) return BOTTLE_MODELS[number - 1];
-  // Nomor 51–100 memakai model dasar yang sama dengan gaya kostum berbeda:
-  // keluarga mengikuti peta lama supaya kontrak API tidak berubah.
   const base = BOTTLE_MODELS[(number - 1) % EMPTY_SHAPE_COUNT];
-  const family = SHAPE_FAMILIES[Math.floor((number - 1) / 10)];
   return {
     ...base,
     number,
     name: `${base.name} Custom ${String(number).padStart(2, '0')}`,
-    family: family.id,
-    label: family.label,
     custom: true,
     accent: DYE_PRESETS[number % DYE_PRESETS.length].hex,
   };
@@ -236,8 +226,11 @@ export function describeBottle(value) {
   return {
     number: shape.number,
     model: shape.name,
+    baseId: shape.baseId,
     silhouette: shape.silhouette,
+    finish: shape.finish,
     cap: shape.capType,
+    capFinish: shape.capFinish,
     capLabel: shape.capLabel,
     capHint: shape.capHint,
     dye: shape.dye,
