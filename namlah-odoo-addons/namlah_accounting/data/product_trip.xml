@@ -1,4 +1,4 @@
-<odoo>
+<odoo noupdate="1">
     <!-- Produk jasa untuk penagihan trip ojek/kurir (dipakai SO dari project.task). -->
     <record id="product_jasa_ojek" model="product.product">
         <field name="name">Jasa Ojek / Angkutan Namlah</field>

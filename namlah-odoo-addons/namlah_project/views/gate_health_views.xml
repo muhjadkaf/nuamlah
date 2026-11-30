@@ -1,0 +1,133 @@
+<odoo>
+    <!-- Gate Health / Admin Control - Sarang Semut -->
+
+    <record id="action_gate_health_tasks_pending_proof" model="ir.actions.act_window">
+        <field name="name">Tugas - Proof Tertunda</field>
+        <field name="res_model">project.task</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('x_namlah_proof_status','in',['required','pending','submitted'])]</field>
+        <field name="context">{'search_default_group_by_stage_id': 1}</field>
+    </record>
+
+    <record id="action_gate_health_data_access_requested" model="ir.actions.act_window">
+        <field name="name">Akses Data - Permintaan</field>
+        <field name="res_model">x_namlah.data_access</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('x_state','=','requested')]</field>
+    </record>
+
+    <record id="action_gate_health_template_applications" model="ir.actions.act_window">
+        <field name="name">Penerapan Template</field>
+        <field name="res_model">x_namlah.template.application</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_state': 1}</field>
+    </record>
+
+    <record id="view_gate_health_event_search" model="ir.ui.view">
+        <field name="name">x_namlah.event.search.gate_health</field>
+        <field name="model">x_namlah.event</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <search string="Cari Audit Event">
+                <field name="x_type"/>
+                <field name="x_koloni"/>
+                <field name="x_aktor"/>
+                <field name="x_task_id"/>
+                <field name="x_event_id"/>
+                <filter name="template_events" string="Template" domain="[('x_type','ilike','template.')]"/>
+                <filter name="task_events" string="Misi/Task" domain="[('x_type','ilike','misi.')]"/>
+                <filter name="livekit_events" string="LiveKit" domain="[('x_type','ilike','livekit.')]"/>
+                <group>
+                    <filter name="group_type" string="Tipe" context="{'group_by':'x_type'}"/>
+                    <filter name="group_koloni" string="Koloni" context="{'group_by':'x_koloni'}"/>
+                    <filter name="group_aktor" string="Aktor" context="{'group_by':'x_aktor'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_gate_health_event_list" model="ir.ui.view">
+        <field name="name">x_namlah.event.list.gate_health</field>
+        <field name="model">x_namlah.event</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <list string="Audit Event" create="false" edit="false" default_order="x_waktu desc">
+                <field name="x_waktu"/>
+                <field name="x_type"/>
+                <field name="x_koloni"/>
+                <field name="x_aktor"/>
+                <field name="x_task_id"/>
+                <field name="x_asal" optional="hide"/>
+                <field name="x_kunci_idempoten" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gate_health_event_form" model="ir.ui.view">
+        <field name="name">x_namlah.event.form.gate_health</field>
+        <field name="model">x_namlah.event</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <form string="Audit Event" create="false" edit="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="x_event_id"/>
+                            <field name="x_type"/>
+                            <field name="x_waktu"/>
+                            <field name="x_asal"/>
+                        </group>
+                        <group>
+                            <field name="x_aktor"/>
+                            <field name="x_koloni"/>
+                            <field name="x_task_id"/>
+                            <field name="x_kunci_idempoten"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="x_payload" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gate_health_events" model="ir.actions.act_window">
+        <field name="name">Audit Event</field>
+        <field name="res_model">x_namlah.event</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_gate_health_event_list"/>
+        <field name="search_view_id" ref="view_gate_health_event_search"/>
+        <field name="context">{'search_default_template_events': 0}</field>
+    </record>
+
+    <menuitem id="menu_namlah_gate_health_root"
+              name="Gate Health"
+              parent="project.menu_project_management"
+              sequence="2"
+              groups="project.group_project_user"/>
+
+    <menuitem id="menu_gate_health_tasks_pending_proof"
+              name="Proof Tertunda"
+              parent="menu_namlah_gate_health_root"
+              action="action_gate_health_tasks_pending_proof"
+              sequence="10"/>
+
+    <menuitem id="menu_gate_health_template_applications"
+              name="Penerapan Template"
+              parent="menu_namlah_gate_health_root"
+              action="action_gate_health_template_applications"
+              sequence="20"/>
+
+    <menuitem id="menu_gate_health_data_access"
+              name="Permintaan Akses Data"
+              parent="menu_namlah_gate_health_root"
+              action="action_gate_health_data_access_requested"
+              sequence="30"/>
+
+    <menuitem id="menu_gate_health_events"
+              name="Audit Event"
+              parent="menu_namlah_gate_health_root"
+              action="action_gate_health_events"
+              sequence="40"/>
+</odoo>

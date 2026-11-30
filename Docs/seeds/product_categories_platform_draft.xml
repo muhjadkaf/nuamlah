@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="0">
+    <!-- DRAFT: taksonomi kategori global platform. Review sebelum install. -->
+
+    <record id="cat_platform_goods_food" model="product.category">
+        <field name="name">Pangan &amp; Minuman</field>
+    </record>
+    <record id="cat_platform_goods_retail" model="product.category">
+        <field name="name">Ritel &amp; Rumah Tangga</field>
+    </record>
+    <record id="cat_platform_goods_health" model="product.category">
+        <field name="name">Kesehatan &amp; Kecantikan</field>
+    </record>
+    <record id="cat_platform_goods_farm" model="product.category">
+        <field name="name">Pertanian &amp; Perikanan</field>
+    </record>
+    <record id="cat_platform_goods_build" model="product.category">
+        <field name="name">Material &amp; Bangunan</field>
+    </record>
+    <record id="cat_platform_goods_fashion" model="product.category">
+        <field name="name">Fashion &amp; Aksesoris</field>
+    </record>
+    <record id="cat_platform_goods_electro" model="product.category">
+        <field name="name">Elektronik &amp; Perangkat</field>
+    </record>
+    <record id="cat_platform_goods_asset" model="product.category">
+        <field name="name">Aset &amp; Peralatan</field>
+    </record>
+
+    <record id="cat_platform_service_logistics" model="product.category">
+        <field name="name">Logistik &amp; Pengiriman</field>
+    </record>
+    <record id="cat_platform_service_pro" model="product.category">
+        <field name="name">Jasa Profesional</field>
+    </record>
+    <record id="cat_platform_service_care" model="product.category">
+        <field name="name">Kebersihan &amp; Perawatan</field>
+    </record>
+    <record id="cat_platform_service_edu" model="product.category">
+        <field name="name">Pendidikan &amp; Pelatihan</field>
+    </record>
+    <record id="cat_platform_service_event" model="product.category">
+        <field name="name">Event &amp; Tiket</field>
+    </record>
+
+    <record id="cat_platform_digital_content" model="product.category">
+        <field name="name">Produk Digital</field>
+    </record>
+    <record id="cat_platform_digital_subscription" model="product.category">
+        <field name="name">Langganan</field>
+    </record>
+    <record id="cat_platform_donation" model="product.category">
+        <field name="name">Donasi &amp; Sosial</field>
+    </record>
+</odoo>

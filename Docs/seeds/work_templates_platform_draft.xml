@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="0">
+    <!-- DRAFT: belum didaftarkan di manifest. Review sebelum install. -->
+
+    <record id="tmpl_platform_member_register" model="x_namlah.work.template">
+        <field name="x_code">PLT-MEMBER-REGISTER-01</field>
+        <field name="x_name">Pendaftaran Semut-ID</field>
+        <field name="x_kind">aktivitas</field>
+        <field name="x_menu_code">akun</field>
+        <field name="x_role_code"></field>
+        <field name="x_step_codes">daftar,verifikasi,pilih_koloni,aktif</field>
+        <field name="x_required_proof">none</field>
+        <field name="x_sop">Daftar akun, verifikasi nomor, pilih koloni, aktifkan Semut-ID.</field>
+        <field name="x_metadata">{"domain":"membership","version":"1.0","creates_record":"record","target_model":"res.partner/x_namlah.membership"}</field>
+        <field name="x_require_active_task" eval="False"/>
+        <field name="x_sequence">10</field>
+    </record>
+
+    <record id="tmpl_platform_role_activation" model="x_namlah.work.template">
+        <field name="x_code">PLT-ROLE-ACTIVATION-01</field>
+        <field name="x_name">Aktivasi Peran-ID</field>
+        <field name="x_kind">misi</field>
+        <field name="x_menu_code">aktivitas</field>
+        <field name="x_role_code">ratu,admin</field>
+        <field name="x_step_codes">ajukan,kursus,approval,aktif</field>
+        <field name="x_required_proof">required</field>
+        <field name="x_sop">Ajukan peran, selesaikan kursus/gate, dapat approval, aktifkan Peran-ID.</field>
+        <field name="x_metadata">{"domain":"membership","version":"1.0","creates_record":"both","proof":["course_complete","approval"]}</field>
+        <field name="x_require_active_task" eval="False"/>
+        <field name="x_sequence">20</field>
+    </record>
+
+    <record id="tmpl_platform_catalog_curation" model="x_namlah.work.template">
+        <field name="x_code">PLT-CATALOG-CURATE-01</field>
+        <field name="x_name">Kurasi Produk/Jasa</field>
+        <field name="x_kind">aktivitas</field>
+        <field name="x_menu_code">katalog-koloni</field>
+        <field name="x_role_code">ratu,admin</field>
+        <field name="x_step_codes">submit,review,revisi,publish</field>
+        <field name="x_required_proof">required</field>
+        <field name="x_sop">Usulkan produk/jasa, review data/foto/harga/kepatuhan, publish atau tolak.</field>
+        <field name="x_metadata">{"domain":"catalog","version":"1.0","creates_record":"both","target_model":"x_namlah.product.submission,product.product"}</field>
+        <field name="x_require_active_task" eval="False"/>
+        <field name="x_sequence">30</field>
+    </record>
+
+    <record id="tmpl_platform_delivery" model="x_namlah.work.template">
+        <field name="x_code">PLT-DELIVERY-01</field>
+        <field name="x_name">Pengiriman &amp; Serah Terima</field>
+        <field name="x_kind">misi</field>
+        <field name="x_menu_code">paket</field>
+        <field name="x_role_code">kurir</field>
+        <field name="x_step_codes">ambil,dalam_perjalanan,sampai,serah_terima</field>
+        <field name="x_required_proof">required</field>
+        <field name="x_sop">Scan QR produk saat ambil, GPS saat perjalanan/sampai, scan QR Semut-ID penerima saat serah terima.</field>
+        <field name="x_metadata">{"domain":"logistics","version":"1.0","creates_record":"task","proof":["qr_product","gps","qr_semut","photo"]}</field>
+        <field name="x_require_active_task" eval="True"/>
+        <field name="x_sequence">40</field>
+    </record>
+
+    <record id="tmpl_platform_moderation" model="x_namlah.work.template">
+        <field name="x_code">PLT-COMMUNITY-MOD-01</field>
+        <field name="x_name">Moderasi Konten Komunitas</field>
+        <field name="x_kind">aktivitas</field>
+        <field name="x_menu_code">komunitas</field>
+        <field name="x_role_code">ratu,admin</field>
+        <field name="x_step_codes">laporan,review,tindakan,selesai</field>
+        <field name="x_required_proof">required</field>
+        <field name="x_sop">Terima laporan, review konteks, sembunyikan/peringatkan/eskalasi, catat audit.</field>
+        <field name="x_metadata">{"domain":"community","version":"1.0","creates_record":"task","proof":["text","file"]}</field>
+        <field name="x_require_active_task" eval="False"/>
+        <field name="x_sequence">50</field>
+    </record>
+</odoo>

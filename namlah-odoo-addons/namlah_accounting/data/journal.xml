@@ -1,4 +1,4 @@
-<odoo>
+<odoo noupdate="1">
     <!-- Jurnal khusus rekap harian (Y-3). BNK1/BNK2 tetap untuk kas & bank. -->
     <record id="journal_rekap_kasir" model="account.journal">
         <field name="name">Rekap Kasir Namlah</field>

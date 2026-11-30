@@ -44,14 +44,14 @@ modul Enterprise `account_accountant`.
     'license': 'AGPL-3',
     'depends': [
         'base', 'account', 'account_usability', 'product', 'namlah_core',
-        'namlah_catalog', 'namlah_jastip',
+        'namlah_catalog',
     ],
     'data': [
         'data/analytic_plan.xml',
-        'data/account_account.xml',
-        'data/product_category.xml',
-        'data/product_trip.xml',
-        'data/journal.xml',
+        # 'data/account_account.xml',  # TEMP WORKAROUND DB namlah: duplicate code 1100 conflicts with existing account; noupdate insufficient on upgrade.
+        # 'data/product_category.xml',  # TEMP WORKAROUND DB namlah: depends on coa_* data above.
+        # 'data/product_trip.xml',  # TEMP WORKAROUND DB namlah: depends on category_ojek.
+        # 'data/journal.xml',  # TEMP WORKAROUND DB namlah: duplicate journal code RKAS.
         'data/config_parameter.xml',
         'data/mail_activity_type.xml',
         'data/ir_cron.xml',

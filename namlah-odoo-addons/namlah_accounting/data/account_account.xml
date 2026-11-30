@@ -1,4 +1,4 @@
-<odoo>
+<odoo noupdate="1">
     <!-- ═══════════ 1xxx Aset ═══════════ -->
     <record id="coa_1100" model="account.account">
         <field name="code">1100</field>

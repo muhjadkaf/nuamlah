@@ -1,4 +1,4 @@
-<odoo>
+<odoo noupdate="1">
     <!-- Kategori bawaan yang sudah dipakai transaksi Namlah ikut dipetakan -->
     <record id="product.product_category_goods" model="product.category">
         <field name="property_account_income_categ_id" ref="coa_4100"/>

@@ -50,6 +50,10 @@ class ProjectTask(models.Model):
     x_namlah_actor_user_id = fields.Many2one('res.users', string='Namlah Actor User')
     x_namlah_mobile_status = fields.Char(string='Namlah Mobile Status', default='draft')
     x_namlah_proof_status = fields.Char(string='Namlah Proof Status', default='none')
+    x_namlah_proof_payload = fields.Text(
+        string='Namlah Proof Payload',
+        help='JSON payload bukti kerja (qr_product, gps, photo, file, checklist, dll).',
+    )
 
     # --- Relasi order / SOP ---
     x_namlah_sale_order_id = fields.Many2one('sale.order', string='Namlah Sale Order')
@@ -119,6 +123,15 @@ class ProjectTask(models.Model):
             name = (task.stage_id.name or '').lower()
             task.x_namlah_needs_validation = any(hint in name for hint in _VALIDATION_STAGE_HINTS)
 
+    def _namlah_resolve_work_template(self):
+        """Resolve x_namlah.work.template dari x_namlah_template_code."""
+        self.ensure_one()
+        code = (self.x_namlah_template_code or '').strip()
+        if not code:
+            return self.env['x_namlah.work.template']
+        Template = self.env['x_namlah.work.template'].sudo()
+        return Template.search([('x_code', '=', code)], limit=1)
+
     def _namlah_check_fold_guard(self):
         """Blok perpindahan ke stage lipat (terminal) bila proof masih wajib."""
         if self.env.context.get('namlah_force_fold'):
@@ -133,6 +146,82 @@ class ProjectTask(models.Model):
                     'Proses proof terlebih dahulu, atau pakai namlah_set_stage(force=True, reason=...).',
                     name=task.name, stage=stage.name, proof=proof,
                 ))
+
+    def _namlah_check_template_proof_guard(self, old_stages=None):
+        """Enforce template proof_schema/audit on stage transitions.
+
+        Backward compatible: only enforced when template resolves and has a
+        proof_schema with required items. Force via namlah_force_fold context
+        is allowed (audit is emitted by caller/service).
+        """
+        if self.env.context.get('namlah_force_fold'):
+            return
+        old_stages = old_stages or {}
+        for task in self:
+            stage = task.stage_id
+            old_stage = old_stages.get(task.id)
+            if not stage or stage == old_stage:
+                continue
+            template = task._namlah_resolve_work_template()
+            if not template:
+                continue
+            schema = template.x_proof_schema
+            if not schema:
+                continue
+            try:
+                from .template_application import proof_types_satisfied
+            except Exception:
+                from odoo.addons.namlah_project.models.template_application import proof_types_satisfied
+            ok, missing, errs = proof_types_satisfied(schema, task.x_namlah_proof_payload)
+            if errs:
+                _logger.warning(
+                    'Template proof schema/payload invalid for task %s template %s: %s',
+                    task.id, template.x_code, errs,
+                )
+            # Enforce when moving to terminal stage or when schema requires proofs.
+            if stage.fold and (not ok or missing):
+                task._namlah_publish_event(
+                    'template.proof_rejected',
+                    task,
+                    (task.x_namlah_semut_id or '').strip() or f'uid={self.env.uid}',
+                    task.x_namlah_koloni_code or '',
+                    f'tpl_proof_{task.id}_{stage.id}_{task.x_namlah_proof_status or "none"}',
+                    {
+                        'task_id': task.id,
+                        'template_code': template.x_code,
+                        'template_version': template.x_version,
+                        'stage_id': stage.id,
+                        'stage_name': stage.name,
+                        'missing_proof_types': missing,
+                        'errors': errs,
+                    },
+                )
+                raise UserError(_(
+                    'Task "%(name)s" tidak bisa masuk stage "%(stage)s": '
+                    'proof template %(tpl)s belum lengkap. Missing: %(missing)s. '
+                    'Kirim proof payload terlebih dahulu atau pakai force dengan alasan.',
+                    name=task.name,
+                    stage=stage.name,
+                    tpl=template.x_code or template.x_name,
+                    missing=', '.join(missing) if missing else ', '.join(errs),
+                ))
+            if template.x_audit_required:
+                task._namlah_publish_event(
+                    'template.stage_transition',
+                    task,
+                    (task.x_namlah_semut_id or '').strip() or f'uid={self.env.uid}',
+                    task.x_namlah_koloni_code or '',
+                    f'tpl_stage_{task.id}_{stage.id}_{(old_stage.id if old_stage else 0)}',
+                    {
+                        'task_id': task.id,
+                        'template_code': template.x_code,
+                        'template_version': template.x_version,
+                        'from_stage': old_stage.name if old_stage else '',
+                        'to_stage': stage.name,
+                        'proof_ok': ok,
+                        'missing_proof_types': missing,
+                    },
+                )
 
     def _namlah_publish_event(self, event_type, task, aktor, koloni, kunci_idempoten, payload):
         """Append-only event log + hook. Tidak boleh gagal mengacau task write."""
@@ -180,8 +269,38 @@ class ProjectTask(models.Model):
                 'koloni': koloni,
                 'plan_code': task.x_namlah_plan_code or '',
                 'project_id': task.project_id.id if task.project_id else None,
+                'assignee_count': len(task.user_ids),
+                'template_code': task.x_namlah_template_code or '',
             }
             self._namlah_publish_event('misi.dibuat', task, aktor, koloni, kunci, payload)
+            if not task.user_ids:
+                self._namlah_publish_event(
+                    'task.direct_record',
+                    task,
+                    aktor,
+                    koloni,
+                    f'direct_{task.id}',
+                    {
+                        'task_id': task.id,
+                        'task_name': task.name,
+                        'template_code': task.x_namlah_template_code or '',
+                        'reason': 'no_assignee',
+                    },
+                )
+            if not (task.x_namlah_template_code or '').strip():
+                self._namlah_publish_event(
+                    'task.untemplated',
+                    task,
+                    aktor,
+                    koloni,
+                    f'untemplated_{task.id}',
+                    {
+                        'task_id': task.id,
+                        'task_name': task.name,
+                        'project_id': task.project_id.id if task.project_id else None,
+                        'reason': 'missing_template_code',
+                    },
+                )
         return tasks
 
     def write(self, vals):
@@ -190,6 +309,7 @@ class ProjectTask(models.Model):
         result = super().write(vals)
         if 'stage_id' in vals:
             self._namlah_check_fold_guard()
+            self._namlah_check_template_proof_guard(old_stages)
         # Publish events
         for task in self:
             koloni = (task.x_namlah_koloni_code or '').strip()
