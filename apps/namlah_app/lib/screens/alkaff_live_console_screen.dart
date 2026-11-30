@@ -1,22 +1,26 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'dart:convert';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../scent_console/api.dart';
 import '../scent_console/contracts.dart';
 import '../theme.dart';
+import '../widgets/scent_console_embed.dart';
+import '../widgets/scent_bottle_editor_native.dart';
 
-/// Konsol manual sutradara Scent Theater (LOKAL / ALKAFF).
-///
-/// Semua perintah theater lewat gateway same-origin `/scent/console/v1/`;
-/// host publik theater tidak pernah dipanggil langsung dari Flutter.
-/// Theater dibuka dari perangkat lain memakai URL `/theater-url`.
-///
-/// Ini SIMULASI: bukan API TikTok, tidak ada auto-DM, dan CTA tetap
-/// dimulai dari penonton. Alur reward/QR/custom-draft Alkaff lama tetap
-/// ada, tetapi hanya aktif saat target ALKAFF.
+class LiveConsoleProfile {
+  LiveConsoleProfile({required this.id, required this.name, required this.target, required this.keyword, this.channel = 'live', this.theaterUrl = ''});
+  final String id; String name; String target; String keyword; String channel; String theaterUrl;
+  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'target': target, 'keyword': keyword, 'channel': channel, 'theaterUrl': theaterUrl};
+  static LiveConsoleProfile fromJson(Map<String, dynamic> j) => LiveConsoleProfile(id: '${j['id'] ?? ''}', name: '${j['name'] ?? 'Profil'}', target: '${j['target'] ?? 'lokal'}', keyword: '${j['keyword'] ?? 'kopi dingin'}', channel: '${j['channel'] ?? 'live'}', theaterUrl: '${j['theaterUrl'] ?? ''}');
+}
+
+/// Live Console - konsol sutradara universal (LOKAL/ALKAFF/Retro/profil custom).
+/// Semua perintah theater lewat gateway same-origin `/scent/console/v1/`.
 class AlkaffLiveConsoleScreen extends StatefulWidget {
   const AlkaffLiveConsoleScreen({super.key});
 
@@ -77,6 +81,8 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   String? _selectedProductRef;
   String? _selectedTheme;
   String _liveThemePresetId = 'scent-kopi';
+  List<LiveConsoleProfile> _profiles = [];
+  String _activeProfileId = 'lokal';
   Map<String, dynamic>? _decision;
   String? _decisionError;
   String _points = '5';
@@ -92,6 +98,88 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   String _adminDrafts = '—';
   List<dynamic> _adminDraftRows = const [];
 
+
+  List<LiveConsoleProfile> _defaultProfiles() => [
+    LiveConsoleProfile(id: 'lokal', name: 'LOKAL / Scent', target: 'lokal', keyword: 'kopi dingin'),
+    LiveConsoleProfile(id: 'alkaff', name: 'ALKAFF', target: 'alkaff', keyword: 'marbella'),
+    LiveConsoleProfile(id: 'retro', name: 'Retro', target: 'lokal', keyword: 'retro', channel: 'retro'),
+  ];
+
+  Future<void> _loadProfiles() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('live_console_profiles');
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final list = (jsonDecode(raw) as List).whereType<Map>().map((e) => LiveConsoleProfile.fromJson(Map<String, dynamic>.from(e))).toList();
+        if (list.isNotEmpty) _profiles = list;
+      } catch (_) {}
+    }
+    if (_profiles.isEmpty) _profiles = _defaultProfiles();
+    _activeProfileId = prefs.getString('live_console_active_profile') ?? _profiles.first.id;
+    if (!_profiles.any((p) => p.id == _activeProfileId)) _activeProfileId = _profiles.first.id;
+  }
+
+  Future<void> _saveProfiles() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('live_console_profiles', jsonEncode(_profiles.map((p) => p.toJson()).toList()));
+    await prefs.setString('live_console_active_profile', _activeProfileId);
+  }
+
+  LiveConsoleProfile get _activeProfile => _profiles.firstWhere((p) => p.id == _activeProfileId, orElse: () => _profiles.isNotEmpty ? _profiles.first : _defaultProfiles().first);
+
+  Future<void> _applyProfile(LiveConsoleProfile p, {bool persist = true}) async {
+    _activeProfileId = p.id;
+    final nextTarget = p.target == 'alkaff' ? 'alkaff' : 'lokal';
+    _channel = p.channel.isEmpty ? 'live' : p.channel;
+    _channelController.text = _channel;
+    _comment.text = p.keyword;
+    if (p.theaterUrl.isNotEmpty) _theaterUrl = p.theaterUrl;
+    if (persist) await _saveProfiles();
+    if (_target != nextTarget) {
+      await _changeTarget(nextTarget);
+    } else {
+      _target = nextTarget;
+      await _loadTargetData();
+      await _loadAllowlist();
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _addOrEditProfile({LiveConsoleProfile? existing}) async {
+    final name = TextEditingController(text: existing?.name ?? '');
+    final keyword = TextEditingController(text: existing?.keyword ?? 'kopi dingin');
+    final channel = TextEditingController(text: existing?.channel ?? 'live');
+    final theaterUrl = TextEditingController(text: existing?.theaterUrl ?? '');
+    String target = existing?.target ?? 'lokal';
+    final ok = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, setD) => AlertDialog(
+      title: Text(existing == null ? 'Tambah Profil Console' : 'Edit Profil Console'),
+      content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(controller: name, decoration: const InputDecoration(labelText: 'Nama profil')),
+        DropdownButtonFormField<String>(value: target, decoration: const InputDecoration(labelText: 'Target'), items: const [DropdownMenuItem(value:'lokal', child: Text('LOKAL/Scent')), DropdownMenuItem(value:'alkaff', child: Text('ALKAFF'))], onChanged: (v){ setD(()=> target = v ?? 'lokal'); }),
+        TextField(controller: keyword, decoration: const InputDecoration(labelText: 'Keyword default')),
+        TextField(controller: channel, decoration: const InputDecoration(labelText: 'Channel')),
+        TextField(controller: theaterUrl, decoration: const InputDecoration(labelText: 'Theater URL (opsional)')),
+      ])),
+      actions: [TextButton(onPressed: ()=>Navigator.pop(ctx,false), child: const Text('Batal')), FilledButton(onPressed: ()=>Navigator.pop(ctx,true), child: const Text('Simpan'))],
+    )));
+    if (ok != true) return;
+    final id = existing?.id ?? 'p-${DateTime.now().millisecondsSinceEpoch.toRadixString(36)}';
+    final prof = LiveConsoleProfile(id: id, name: name.text.trim().isEmpty ? 'Profil' : name.text.trim(), target: target, keyword: keyword.text.trim().isEmpty ? 'kopi dingin' : keyword.text.trim(), channel: channel.text.trim().isEmpty ? 'live' : channel.text.trim(), theaterUrl: theaterUrl.text.trim());
+    setState(() {
+      final idx = _profiles.indexWhere((p) => p.id == id);
+      if (idx >= 0) _profiles[idx] = prof; else _profiles.add(prof);
+      _activeProfileId = prof.id;
+    });
+    await _saveProfiles();
+    await _applyProfile(prof, persist: true);
+  }
+
+  Future<void> _deleteProfile(LiveConsoleProfile p) async {
+    if (_profiles.length <= 1) return;
+    setState(() { _profiles.removeWhere((x) => x.id == p.id); if (_activeProfileId == p.id) _activeProfileId = _profiles.first.id; });
+    await _saveProfiles();
+    await _applyProfile(_activeProfile, persist: true);
+  }
   @override
   void initState() {
     super.initState();
@@ -168,15 +256,13 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   }
 
   Future<void> _initialize() async {
+    await _loadProfiles();
     try {
       final targets = await _api.fetchTargets();
       if (!mounted) return;
       setState(() => _targets = targets);
-    } catch (_) {
-      // Fallback statis sudah terpasang; konsol tetap dapat dipakai.
-    }
-    await _loadTargetData();
-    await _loadAllowlist();
+    } catch (_) {}
+    await _applyProfile(_activeProfile, persist: false);
   }
 
   /// Ganti target tanpa reload aplikasi: reset status, muat capabilities,
@@ -589,6 +675,25 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     }
   }
 
+  String get _consoleUrl {
+    final base = Uri.tryParse(_theaterUrl);
+    final origin = base == null ? (_target == 'alkaff' ? defaultAlkaffTheaterUrl : defaultLokalTheaterUrl) : '${base.origin}/';
+    return Uri.parse(origin).resolve('console.html').replace(queryParameters: {
+      'brand': _target,
+      'channel': _channel,
+    }).toString();
+  }
+
+  Future<void> _openConsole() async {
+    final uri = Uri.parse(_consoleUrl);
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Browser tidak dapat membuka console.')),
+      );
+    }
+  }
+
   void _submitComment() {
     final user = _username.text.trim().isEmpty ? 'viewer_demo' : _username.text.trim();
     final text = _comment.text.trim();
@@ -841,7 +946,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Scent Live Console')),
+      appBar: AppBar(title: const Text('Live Console')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(18),
         child: Center(
@@ -850,26 +955,21 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _sectionTitle('TARGET THEATER'),
+                _sectionTitle('PROFIL CONSOLE'),
                 const SizedBox(height: 8),
-                SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(
-                      value: 'lokal',
-                      label: Text('LOKAL', style: TextStyle(fontSize: 11)),
-                      icon: Icon(Icons.bolt_outlined, size: 16),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final p in _profiles)
+                    ChoiceChip(
+                      label: Text(p.name, style: const TextStyle(fontSize: 11)),
+                      selected: p.id == _activeProfileId,
+                      onSelected: (_) => _applyProfile(p),
                     ),
-                    ButtonSegment(
-                      value: 'alkaff',
-                      label: Text('ALKAFF', style: TextStyle(fontSize: 11)),
-                      icon: Icon(Icons.science_outlined, size: 16),
-                    ),
-                  ],
-                  selected: <String>{_target},
-                  onSelectionChanged: (selection) {
-                    if (selection.isNotEmpty) _changeTarget(selection.first);
-                  },
-                ),
+                  ActionChip(label: const Text('+ Profil'), onPressed: () => _addOrEditProfile()),
+                  if (_profiles.any((p) => p.id == _activeProfileId))
+                    ActionChip(label: const Text('Edit'), onPressed: () => _addOrEditProfile(existing: _activeProfile)),
+                  if (_profiles.length > 1)
+                    ActionChip(label: const Text('Hapus'), onPressed: () => _deleteProfile(_activeProfile)),
+                ]),
                 const SizedBox(height: 8),
                 _targetHeaderCard(),
                 const SizedBox(height: 12),
@@ -908,13 +1008,48 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                         style: const TextStyle(color: kGreen, fontSize: 12),
                       ),
                       const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed: _openTheater,
-                        icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                        label: const Text('Buka theater'),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: _openTheater,
+                            icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                            label: const Text('Buka theater'),
+                          ),
+                          FilledButton.icon(
+                            onPressed: _openConsole,
+                            icon: const Icon(Icons.edit_note_rounded, size: 18),
+                            label: const Text('Buka Console Web (Editor Botol & QR)'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Editor botol/ukuran/parfum/harga manual + QR Quote/Namlah ada di Console Web.',
+                        style: TextStyle(color: kMuted, fontSize: 11),
                       ),
                     ],
                   ),
+                ),
+                const SizedBox(height: 16),
+                _sectionTitle('EDITOR BOTOL & QR (NATIVE)'),
+                const SizedBox(height: 8),
+                ScentBottleEditorNative(api: _api, target: _target, channel: _channel),
+                const SizedBox(height: 12),
+                ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  title: const Text('Console web lengkap (fallback)', style: TextStyle(fontSize: 12, color: kMuted)),
+                  children: [
+                    Container(
+                      height: 720,
+                      decoration: BoxDecoration(color: kSurface3, borderRadius: BorderRadius.circular(12), border: Border.all(color: kLine)),
+                      clipBehavior: Clip.antiAlias,
+                      child: ScentConsoleFrame(url: _consoleUrl),
+                    ),
+                    const SizedBox(height: 8),
+                    SelectableText(_consoleUrl, style: const TextStyle(color: kMuted, fontSize: 11)),
+                  ],
                 ),
                 const SizedBox(height: 16),
                 _sectionTitle('STATUS THEATER'),

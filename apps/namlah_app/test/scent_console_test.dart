@@ -1,4 +1,4 @@
-// Unit test helper kontrak Scent Live Console — tanpa network/widget.
+// Unit test helper kontrak Live Console — tanpa network/widget.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:namlah/scent_console/contracts.dart';

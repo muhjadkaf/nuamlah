@@ -1,4 +1,4 @@
-/// Wrapper Dio untuk gateway Scent Live Console v1.
+/// Wrapper Dio untuk gateway Live Console v1.
 ///
 /// Semua request konsol menjalar ke prefix same-origin
 /// `/scent/console/v1/` dengan `Dio(baseUrl: '')`; tidak ada host theater

@@ -1,4 +1,4 @@
-/// Kontrak murni (tanpa Flutter UI) untuk Scent Live Console v1.
+/// Kontrak murni (tanpa Flutter UI) untuk Live Console v1.
 ///
 /// Sumber kebenaran: `Docs/menus/scent-live-console-api.md`.
 /// Helper di file ini hanya mem-parse/normalisasi JSON gateway serta menyiapkan
