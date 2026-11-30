@@ -331,4 +331,29 @@ void main() {
       expect(prompt, contains('18/50'));
     });
   });
+
+  group('scentLiveThemePresets', () {
+    test('retro alkaff tersedia di target ALKAFF dengan keyword retro', () {
+      final presets = scentLiveThemesFor('alkaff');
+      expect(presets.map((preset) => preset.id), contains('retro-alkaff'));
+      final retro = presets.firstWhere((preset) => preset.id == 'retro-alkaff');
+      expect(retro.label, 'Retro Alkaff');
+      expect(retro.keyword, 'retro');
+      expect(retro.target, 'alkaff');
+    });
+
+    test('target LOKAL dan ALKAFF punya preset sendiri', () {
+      expect(
+        scentLiveThemesFor('lokal').every((preset) => preset.target == 'lokal'),
+        isTrue,
+      );
+      expect(
+        scentLiveThemesFor('alkaff')
+            .every((preset) => preset.target == 'alkaff'),
+        isTrue,
+      );
+      expect(scentLiveThemesFor('lokal'), isNotEmpty);
+      expect(scentLiveThemesFor('alkaff'), isNotEmpty);
+    });
+  });
 }

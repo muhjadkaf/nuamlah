@@ -51,7 +51,7 @@ Tiga endpoint `auth="public"` bersifat baca-saja dan membatasi CORS ke
 | Endpoint | Fungsi |
 |---|---|
 | `GET /alkaff/api/health` | Status modul + nama database |
-| `GET /alkaff/api/themes` | 40 tema dari bundle basis pengetahuan |
+| `GET /alkaff/api/themes` | 41 tema dari bundle basis pengetahuan |
 | `GET /alkaff/api/recommendations?keyword=...&limit=...` | Tema + hingga 12 produk dari `product.template` |
 
 Field yang dikembalikan hanya `ref`, `name`, `family`, dan `notes_top/heart/base`.

@@ -76,6 +76,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   Map<String, dynamic> _allowlist = {'products': {}, 'themes': []};
   String? _selectedProductRef;
   String? _selectedTheme;
+  String _liveThemePresetId = 'scent-kopi';
   Map<String, dynamic>? _decision;
   String? _decisionError;
   String _points = '5';
@@ -143,6 +144,16 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           'oud',
         ];
 
+  List<ScentLiveThemePreset> get _liveThemeOptions =>
+      scentLiveThemesFor(_target);
+
+  ScentLiveThemePreset get _activeLiveTheme {
+    for (final preset in _liveThemeOptions) {
+      if (preset.id == _liveThemePresetId) return preset;
+    }
+    return _liveThemeOptions.first;
+  }
+
   int get _shapeMax =>
       _capabilities.shapeCount > 1 ? _capabilities.shapeCount : 100;
 
@@ -186,6 +197,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     _status = 'MENYIAPKAN';
     _theme = '—';
     _cta = '—';
+    _liveThemePresetId = scentLiveThemesFor(target).first.id;
     _products = 0;
     _quoteUrl = '';
     _variant = 'EDT';
@@ -594,6 +606,24 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   void _quickKeyword(String keyword) {
     _comment.text = keyword;
     _submitComment();
+  }
+
+  /// Pilih preset tema live. Bila preset milik target lain, target diganti
+  /// dulu supaya keyword dikirim ke bus/gateway yang benar.
+  Future<void> _applyLiveThemePreset(String id) async {
+    ScentLiveThemePreset preset;
+    try {
+      preset = scentLiveThemePresets.firstWhere((item) => item.id == id);
+    } catch (_) {
+      return;
+    }
+    setState(() => _liveThemePresetId = id);
+    if (preset.target != _target) await _changeTarget(preset.target);
+    if (!mounted) return;
+    // _changeTarget mengreset preset ke tema pertama target; kembalikan
+    // pilihan operator sebelum keyword dikirim.
+    if (_liveThemePresetId != id) setState(() => _liveThemePresetId = id);
+    _quickKeyword(preset.keyword);
   }
 
   /// Pilihan 1/2/3 mengikuti state machine teater 3D (WaitingChoice → Mixing).
@@ -1286,6 +1316,29 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                 ? 'Teater menunggu pilihan viewer: kirim 1 / 2 / 3.'
                 : 'Komentar → rekomendasi → pilih 1/2/3 → mixing → quotation → DM.',
             style: const TextStyle(color: kMuted, fontSize: 11),
+          ),
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            key: ValueKey('live-theme-$_target'),
+            initialValue: _activeLiveTheme.id,
+            isDense: true,
+            decoration: const InputDecoration(
+              labelText: 'Tema live',
+              helperText: 'Preset memakai alur SOP yang sama',
+              isDense: true,
+            ),
+            items: [
+              for (final preset in _liveThemeOptions)
+                DropdownMenuItem(value: preset.id, child: Text(preset.label)),
+            ],
+            onChanged: (value) {
+              if (value != null) unawaited(_applyLiveThemePreset(value));
+            },
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Tema theater: $_theme · CTA: $_cta',
+            style: const TextStyle(color: kMuted, fontSize: 10),
           ),
           const SizedBox(height: 10),
           Wrap(

@@ -13,7 +13,7 @@
 | 10 arketipe (`03` §2) | **Dipakai terbatas** | Hanya sebagai label pengelompokan frasa; laporan sendiri menyatakan ini interpretasi internal, bukan taksonomi resmi atau segmen demografi. | Kolom `Arketipe (alat bercerita)` pada `06_frasa_sensorik.csv`, dengan kolom `Batasan`. |
 | 24 merek + 8 pola positioning (`02` §1–2) | **Tetap riset** | Observasi publik atas merek lain; bukan afiliasi, endorse, atau resep identitas Alkaff. | Tidak diubah menjadi tema/klaim. |
 | 10 ide pembeda (`02` §3) | **Tetap usulan**, kecuali prinsip kejujuran deskripsi | Sebagian besar bergantung pada stok, `Sales Price`, sertifikat, atau keputusan redaksi. | Prinsip kejujuran masuk `07_pagar_klaim.csv`; sisanya tidak menambah tema. |
-| 12 usulan tema pengaya (`03` §5) | **Ditolak untuk tayang saat ini** | Masih usulan; sebagian berisiko menjadi klaim efek/psikologis bila dibingkai keliru. Tidak ada verifikasi stok/harga. | `05_tema_layanan.csv` tetap 40 tema; tidak ada CTA baru. |
+| 12 usulan tema pengaya (`03` §5) | **Ditolak untuk tayang saat ini** | Masih usulan; sebagian berisiko menjadi klaim efek/psikologis bila dibingkai keliru. Tidak ada verifikasi stok/harga. | Keputusan lama: `05_tema_layanan.csv` tetap 40 tema, tanpa CTA baru. **Update 30 Nov 2026:** `Retro Alkaff` (CTA `RETRO`) ditambahkan sebagai tema ke-41 di luar 12 usulan tersebut; 12 usulan lain tetap ditolak. |
 | Temuan audit (`04` §4–5) | **Ditunda / backlog data** | Katalog Odoo tidak diubah. Mengisi celah dengan notes karangan justru melanggar pagar klaim. | Tidak ada perbaikan otomatis pada CSV katalog. |
 
 ## 2. Keputusan per laporan

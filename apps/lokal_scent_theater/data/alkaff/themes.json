@@ -799,5 +799,24 @@
       "SRT009"
     ],
     "caveat": "Pencahayaan bukan bukti kualitas."
+  },
+  {
+    "keyword": "retro",
+    "aliases": [
+      "retro",
+      "vanilla",
+      "amber",
+      "oud"
+    ],
+    "theme": "Retro Alkaff",
+    "cta": "RETRO",
+    "family": "Amber / Oriental",
+    "notes": "vanilla · amber · oud",
+    "products": [
+      "ALK-P-006",
+      "SRT009",
+      "ESEN0009"
+    ],
+    "caveat": "Jangan klaim vintage resmi; gambaran aroma, bukan komposisi pabrik."
   }
 ]

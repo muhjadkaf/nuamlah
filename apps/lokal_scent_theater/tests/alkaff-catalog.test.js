@@ -30,6 +30,22 @@ test('tema katalog Alkaff menghasilkan tiga kandidat tanpa harga tersembunyi', (
   assert.ok(result.candidates.every(({ product }) => Object.hasOwn(product, 'price')));
 });
 
+test('Retro Alkaff dikenali lewat keyword retro dan memakai SOP yang sama', () => {
+  assert.equal(themes.length, 41);
+  const retro = matchProducts('retro alkaff', products, themes);
+  assert.equal(retro.theme.cta, 'RETRO');
+  assert.equal(retro.theme.theme, 'Retro Alkaff');
+  assert.equal(retro.candidates.length, 3);
+  assert.deepEqual(retro.theme.products, ['ALK-P-006', 'SRT009', 'ESEN0009']);
+
+  const store = createStore();
+  const first = submitChat(store, { userId: 'viewer-retro', comment: 'retro', products, themes });
+  assert.equal(first.kind, 'match');
+  submitChat(store, { userId: 'viewer-retro', comment: '1', products, themes });
+  const done = completeMix(store, 'viewer-retro');
+  assert.equal(done.cta, 'RETRO');
+});
+
 test('alur penuh memakai produk katalog Alkaff', () => {
   const store = createStore();
   const first = submitChat(store, { userId: 'viewer-alkaff', comment: 'office', products, themes });

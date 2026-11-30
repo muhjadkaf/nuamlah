@@ -15,7 +15,7 @@ Dibuat 2026-11-26. Generator: [`build_kb.py`](build_kb.py).
 | [`02_taksonomi_notes.csv`](02_taksonomi_notes.csv) | 135 notes | Layer (top/heart/base), intensitas 1–5, ketahanan, alias Indonesia, pasangan umum, contoh produk |
 | [`03_kosakata_deskriptor.csv`](03_kosakata_deskriptor.csv) | 78 deskriptor | kosakata copywriting Indonesia–English beserta dimensi dan contoh kalimat |
 | [`04_resep_accord.csv`](04_resep_accord.csv) | 56 accord | Ide kombinasi notes (sebagian tanpa rasio), karakter, momen, maturasi, dan catatan keamanan |
-| [`05_tema_layanan.csv`](05_tema_layanan.csv) | 40 tema | Persona, trigger, notes kunci, keyword CTA, format konten, risiko, dan contoh produk |
+| [`05_tema_layanan.csv`](05_tema_layanan.csv) | 41 tema | Persona, trigger, notes kunci, keyword CTA, format konten, risiko, dan contoh produk |
 | [`06_frasa_sensorik.csv`](06_frasa_sensorik.csv) | 70 frasa | Kalimat pendek 2–8 kata per arketipe; gambaran sensorik/suasana, bukan klaim |
 | [`07_pagar_klaim.csv`](07_pagar_klaim.csv) | 18 aturan | Klaim berisiko, alternatif aman, dasar/URL, tanggal akses, dan status verifikasi |
 | [`pengetahuan-parfum.json`](pengetahuan-parfum.json) | bundle | Semua tabel di atas dalam satu JSON untuk dikonsumsi aplikasi |

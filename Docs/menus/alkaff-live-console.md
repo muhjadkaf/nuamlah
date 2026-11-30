@@ -67,8 +67,9 @@ cursor awal, prefix quote, katalog, dan empat fitur LOKAL-only yang ditandai
 | Fitur | Implementasi di `Scent Live Console` | Kontrak / dukungan |
 | --- | --- | --- |
 | Pemilih target | Segmented `LOKAL` / `ALKAFF`; header menampilkan target, brand, kontrak bus, status upstream | `GET /targets`, `GET /capabilities?target=` |
-| Chat/keyword viewer | Input komentar + chip keyword (ALK: `kopi`, `vanilla`, `marbella`, `office`, `attar`, `floral`, `gift`, `oud`) | `chat` / `keyword` (dua target) |
-| Rekomendasi 3 produk | Katalog target; katalog ALKAFF generated 164 produk + 40 tema; matcher tema → alias → nama → fuzzy | sisi theater |
+| Chat/keyword viewer | Input komentar + chip keyword (ALK: `kopi`, `vanilla`, `marbella`, `retro`, `office`, `attar`, `floral`, `gift`, `oud`) | `chat` / `keyword` (dua target) |
+| Preset tema live | Dropdown **Tema live** di panel alur: `Scent · Kopi Dingin`, `Scent · Marbella`, `Alkaff · Marbella`, `Alkaff · Oud`, `Retro Alkaff`; otomatis ganti target bila perlu lalu kirim keyword | `chat` lewat gateway, SOP 6 tahap tetap sama |
+| Rekomendasi 3 produk | Katalog target; katalog ALKAFF generated 164 produk + 41 tema; matcher tema → alias → nama → fuzzy | sisi theater |
 | Pilih `1/2/3` | Tombol **Pilih 1/2/3** saat status `waiting-choice` | `chat` dengan comment `1`, `2`, atau `3` |
 | Mixing + quotation | `waiting-choice → mixing → quote-ready`; link `/quote/<id>?brand=<target>` | state `quoteUrl`; prefix `LOK-` / `ALK-` |
 | Paket koin | Tombol `1/2/5/10/20 koin` | `gift` dengan payload `tier` (simulasi) |
@@ -216,7 +217,7 @@ masih di luar repo ini dan **belum ter-porting ke engine 3D**.
 
 - Katalog dibuat dari `toko-alkaf/data/katalog-alkaff-odoo/katalog_parfum_alkaff_odoo.csv`
   dan `toko-alkaf/data/pengetahuan-parfum/05_tema_layanan.csv` lewat
-  `apps/lokal_scent_theater/tools/build_alkaff_catalog.py`. Hasil: 164 produk, 40 tema.
+  `apps/lokal_scent_theater/tools/build_alkaff_catalog.py`. Hasil: 164 produk, 41 tema.
 - Tidak ada data supplier, harga beli, atau kontak yang disalin. Harga quote bersifat referensi
   demo dan wajib diverifikasi sebelum transaksi.
 - Quote ID memakai prefix `ALK-` untuk ALKAFF dan `LOK-` untuk LOKAL; root path
@@ -324,7 +325,7 @@ membutuhkan Odoo/browser langsung sengaja dibiarkan kosong untuk operator.
 - [ ] Ganti channel → status mengikuti channel theater yang sama pada target aktif.
 - [ ] Theater LOKAL terbuka di `scent.lokal.or.id`; theater ALKAFF di `alkaff.lokal.or.id` (alias `alkaf.`) dengan judul/wordmark `ALKAFF`.
 - [ ] Command `racks`, `bottle`, `previewBottle`, `cameraZoomIn` diterima kedua target lewat gateway.
-- [ ] Keyword/chip menghasilkan 3 kandidat dari katalog target (ALK: 164 produk/40 tema).
+- [ ] Keyword/chip menghasilkan 3 kandidat dari katalog target (ALK: 164 produk/41 tema).
 - [ ] Tombol **Pilih 1/2/3** mengubah status menjadi `mixing`, lalu `quote-ready`.
 - [ ] `quoteUrl` tampil; `/quote/<id>?brand=lokal` atau `?brand=alkaff` terbaca (atau fallback `local=1`), prefix `LOK-`/`ALK-`.
 - [ ] **Salin keyword DM** menghasilkan `DM <CTA>`; tidak ada pengiriman otomatis.

@@ -29,3 +29,9 @@ test('kontrak bus kedua brand berbeda sesuai host', () => {
   assert.equal(BRANDS.lokal.liveQueue, true);
   assert.equal(BRANDS.alkaff.liveQueue, false);
 });
+
+test('judul konsol generic dan chip retro tersedia di Alkaff', () => {
+  assert.equal(BRANDS.lokal.consoleTitle, 'Scent Live Console');
+  assert.equal(BRANDS.alkaff.consoleTitle, 'Scent Live Console');
+  assert.ok(BRANDS.alkaff.quickKeywords.includes('retro'));
+});

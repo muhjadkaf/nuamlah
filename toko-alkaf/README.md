@@ -14,7 +14,7 @@ Seluruh tulisan menggunakan bahasa Indonesia. Dokumen, data, addon Odoo, skeleto
 |---|---|
 | `docs/` | Empat dokumen sumber sudah disalin, ditambah [`docs/ARSITEKTUR.md`](docs/ARSITEKTUR.md) |
 | `data/katalog-alkaff-odoo/` | XLSX, CSV siap import Odoo, README katalog, dan `tambah_parfum_lokal.py` sudah disalin |
-| `data/pengetahuan-parfum/` | Basis pengetahuan turunan: 14 keluarga, 135 notes, 78 deskriptor, 56 accord, 40 tema, 70 frasa sensorik, 18 pagar klaim |
+| `data/pengetahuan-parfum/` | Basis pengetahuan turunan: 14 keluarga, 135 notes, 78 deskriptor, 56 accord, 41 tema, 70 frasa sensorik, 18 pagar klaim |
 | `odoo/addons/alkaff_catalog/` | Addon Odoo 20: kategori, field aroma/notes, log, wizard import CSV, dan API baca-saja; sudah di-install di `nml` |
 | `webapp/alkaff_scent_lab/` | Flutter Web Clean Lab dengan dunia pabrik maklon “Alkaff Maklon Hall”, narasi audio, dan bus kontrol; dipublish di `alkaf.lokal.or.id` / `alkaff.lokal.or.id` |
 | `services/live-bridge/` | Skeleton Python stdlib: normalisasi event, state machine, dedupe, dan overlay lokal (34 tes lulus) |

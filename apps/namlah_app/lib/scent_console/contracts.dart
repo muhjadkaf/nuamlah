@@ -131,6 +131,61 @@ const List<ScentTarget> fallbackScentTargets = [
   ),
 ];
 
+/// Preset tema live yang bisa dipilih operator dari konsol Flutter.
+///
+/// Ini bukan target baru: tiap preset memakai target theater yang sudah ada
+/// dan alur SOP yang sama (keyword → pilih 1/2/3 → mixing → quotation → DM).
+class ScentLiveThemePreset {
+  const ScentLiveThemePreset({
+    required this.id,
+    required this.label,
+    required this.keyword,
+    required this.target,
+  });
+
+  final String id;
+  final String label;
+  final String keyword;
+  final String target;
+}
+
+const List<ScentLiveThemePreset> scentLiveThemePresets = [
+  ScentLiveThemePreset(
+    id: 'scent-kopi',
+    label: 'Scent · Kopi Dingin',
+    keyword: 'kopi dingin',
+    target: 'lokal',
+  ),
+  ScentLiveThemePreset(
+    id: 'scent-marbella',
+    label: 'Scent · Marbella',
+    keyword: 'marbella',
+    target: 'lokal',
+  ),
+  ScentLiveThemePreset(
+    id: 'alkaff-marbella',
+    label: 'Alkaff · Marbella',
+    keyword: 'marbella',
+    target: 'alkaff',
+  ),
+  ScentLiveThemePreset(
+    id: 'alkaff-oud',
+    label: 'Alkaff · Oud',
+    keyword: 'oud',
+    target: 'alkaff',
+  ),
+  ScentLiveThemePreset(
+    id: 'retro-alkaff',
+    label: 'Retro Alkaff',
+    keyword: 'retro',
+    target: 'alkaff',
+  ),
+];
+
+List<ScentLiveThemePreset> scentLiveThemesFor(String target) => scentLiveThemePresets
+    .where((preset) => preset.target == target)
+    .toList(growable: false);
+
 /// Menerima baik envelop `{ok, targets:[...]}` maupun list polos.
 List<ScentTarget> parseScentTargets(Object? payload) {
   final Iterable<dynamic> raw;

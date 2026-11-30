@@ -373,10 +373,10 @@ data/*.json       katalog LOKAL; data/alkaff/*.json katalog ALKAFF (generated)
 ```
 
 Katalog LOKAL berasal dari `toko-alkaf/data/katalog-alkaff-odoo/katalog_parfum_alkaff_odoo.csv`
-hanya untuk nama, keluarga aroma, notes, dan varian. Katalog ALKAFF (164 produk, 40 tema) dibuat
+hanya untuk nama, keluarga aroma, notes, dan varian. Katalog ALKAFF (164 produk, 41 tema) dibuat
 dari CSV yang sama plus `toko-alkaf/data/pengetahuan-parfum/05_tema_layanan.csv` memakai
 `python tools/build_alkaff_catalog.py`; hasilnya disimpan di `data/alkaff/` dan diuji oleh
-`tests/alkaff-catalog.test.js`. **Data supplier, harga beli, dan kontak tidak ikut disalin.**
+`tests/alkaff-catalog.test.js`. Tema ke-41 adalah `Retro Alkaff` (CTA `RETRO`, notes `vanilla · amber · oud`) dan bisa dipilih dari dropdown **Tema live** di `/app` maupun chip `retro` di konsol web. **Data supplier, harga beli, dan kontak tidak ikut disalin.**
 Harga pada quotation adalah angka referensi demo dan wajib diverifikasi sebelum transaksi.
 
 ## Deploy ke scent.lokal.or.id
