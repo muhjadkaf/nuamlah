@@ -129,3 +129,23 @@ class ResPartnerNamlahAccounting(models.Model):
                 filled += 1
         _logger.info('Analytic koloni Namlah: %d kode dipastikan', filled)
         return filled
+
+    @api.model
+    def namlah_accounting_safe_load_data(self):
+        """Manifest-safe loader for guarded accounting data files.
+
+        DB namlah has pre-existing accounts/journals/categories with same codes
+        but conflicting xmlids/external refs. Loading raw data files can fail;
+        this method uses savepoint+reconcile+filtered load and is idempotent.
+        """
+        try:
+            from odoo.addons.namlah_accounting.hooks import _load_safe_data_file, _SAFE_DATA_FILES
+        except Exception:
+            _logger.exception('namlah_accounting: cannot import safe loader hooks')
+            return False
+        for filename in _SAFE_DATA_FILES:
+            try:
+                _load_safe_data_file(self.env, 'namlah_accounting', filename)
+            except Exception:
+                _logger.exception('namlah_accounting: safe load failed for %s', filename)
+        return True
