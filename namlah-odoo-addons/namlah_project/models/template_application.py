@@ -177,6 +177,36 @@ class NamlahTemplateApplication(models.Model):
             _logger.exception('Gagal mencatat event %s', event_type)
             return False
 
+    _AUDIT_FIELDS = (
+        'x_template_id', 'x_koloni_code', 'x_department_id', 'x_actor_partner_id',
+        'x_state', 'x_valid_until', 'x_config', 'x_notes', 'x_revoke_reason',
+    )
+
+    @staticmethod
+    def _audit_val(v):
+        if hasattr(v, 'ids'):
+            return v.ids
+        if hasattr(v, 'id'):
+            return v.id
+        return v
+
+    def write(self, vals):
+        tracked = [f for f in self._AUDIT_FIELDS if f in vals]
+        old = {}
+        if tracked:
+            for rec in self:
+                old[rec.id] = {f: self._audit_val(rec[f]) for f in tracked}
+        res = super().write(vals)
+        if tracked:
+            for rec in self:
+                before = old.get(rec.id, {})
+                after = {f: self._audit_val(rec[f]) for f in tracked}
+                changes = {f: {'before': before.get(f), 'after': after.get(f)}
+                           for f in tracked if before.get(f) != after.get(f)}
+                if changes:
+                    rec._emit_event('template.application.audit', {'changes': changes})
+        return res
+
     def action_apply(self):
         today = fields.Date.context_today(self)
         for rec in self:

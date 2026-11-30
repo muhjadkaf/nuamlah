@@ -134,3 +134,17 @@ class TestTemplateApplicationSmoke(TransactionCase):
         self.assertIn('misi.dibuat', types)
         self.assertIn('task.direct_record', types)
         self.assertIn('task.untemplated', types)
+
+        # P1/P3: template.application before/after audit
+        ta_audits = Event.search([('x_type', '=', 'template.application.audit')])
+        self.assertTrue(ta_audits, 'expected template.application.audit events')
+        ta_changes = ta_audits[0].x_payload.get('changes', {})
+        self.assertTrue(ta_changes)
+
+        # P1/P3: project.project before/after audit
+        proj = self.Project.sudo()
+        proj.write({'x_namlah_template_code': 'AUDIT-SMK'})
+        proj_audits = Event.search([('x_type', '=', 'project.audit.write')])
+        self.assertTrue(proj_audits, 'expected project.audit.write event')
+        pchanges = proj_audits[0].x_payload.get('changes', {})
+        self.assertIn('x_namlah_template_code', pchanges)
