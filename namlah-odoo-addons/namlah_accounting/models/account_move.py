@@ -5,6 +5,7 @@ di-update tanpa menyentuh module API yang sedang dikembangkan owner. Helper di
 sini dipakai oleh rekap kasir (sale_order.py) dan rekap driver (project_task.py).
 """
 import logging
+import uuid
 
 from odoo import api, fields, models
 
@@ -30,6 +31,51 @@ class AccountMoveNamlah(models.Model):
         ('pic', 'Menunggu approval PIC'),
     ], string='Namlah Approval', default='none', copy=False, index=True)
     x_namlah_role_code = fields.Char(string='Namlah Role Code', index=True, copy=False)
+
+    _NAMLAH_AUDIT_FIELDS = (
+        'state', 'amount_total', 'partner_id', 'journal_id', 'date',
+        'x_namlah_approval', 'x_namlah_rekap_key', 'x_namlah_role_code',
+    )
+
+    @staticmethod
+    def _namlah_audit_val(v):
+        if hasattr(v, 'ids'):
+            return v.ids
+        if hasattr(v, 'id'):
+            return v.id
+        return v
+
+    def write(self, vals):
+        tracked = [f for f in self._NAMLAH_AUDIT_FIELDS if f in vals and f in self._fields]
+        old = {}
+        if tracked:
+            for rec in self:
+                old[rec.id] = {f: self._namlah_audit_val(rec[f]) for f in tracked}
+        res = super().write(vals)
+        Event = self.env.get('x_namlah.event')
+        if tracked and Event is not None:
+            for rec in self:
+                before = old.get(rec.id, {})
+                after = {f: self._namlah_audit_val(rec[f]) for f in tracked}
+                changes = {f: {'before': before.get(f), 'after': after.get(f)}
+                           for f in tracked if before.get(f) != after.get(f)}
+                if not changes:
+                    continue
+                try:
+                    event_id = f'evt-{uuid.uuid4().hex[:16]}'
+                    Event.sudo().create({
+                        'x_event_id': event_id,
+                        'x_type': 'account.move.audit.write',
+                        'x_waktu': fields.Datetime.now(),
+                        'x_asal': 'namlah_accounting',
+                        'x_aktor': self.env.user.login or str(self.env.uid),
+                        'x_koloni': 'GLOBAL',
+                        'x_kunci_idempoten': f'account.move.audit.write:{rec.id}:{event_id}',
+                        'x_payload': {'move_id': rec.id, 'move_name': rec.name, 'changes': changes},
+                    })
+                except Exception:
+                    _logger.exception('account.move audit write failed for %s', rec.id)
+        return res
 
     # ------------------------------------------------------------- analytic (Y-1)
     @api.model
