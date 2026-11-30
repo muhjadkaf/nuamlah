@@ -158,3 +158,50 @@ class NamlahWorkTemplate(models.Model):
     x_audit_required = fields.Boolean(
         string='Wajib Audit', default=True,
         help='Setiap penerapan/perubahan record dari template ini wajib event/audit.')
+
+    _AUDIT_FIELDS = (
+        'x_code', 'x_name', 'x_menu_code', 'x_active', 'x_kind', 'x_role_code',
+        'x_domain', 'x_creates_record', 'x_target_model', 'x_proof_schema',
+        'x_version', 'x_valid_from', 'x_valid_until', 'x_deprecated', 'x_audit_required',
+    )
+
+    @staticmethod
+    def _audit_val(v):
+        if hasattr(v, 'ids'):
+            return v.ids
+        if hasattr(v, 'id'):
+            return v.id
+        return v
+
+    def write(self, vals):
+        tracked = [f for f in self._AUDIT_FIELDS if f in vals and f in self._fields]
+        old = {}
+        if tracked:
+            for rec in self:
+                old[rec.id] = {f: self._audit_val(rec[f]) for f in tracked}
+        res = super().write(vals)
+        Event = self.env.get('x_namlah.event')
+        if tracked and Event is not None:
+            for rec in self:
+                before = old.get(rec.id, {})
+                after = {f: self._audit_val(rec[f]) for f in tracked}
+                changes = {f: {'before': before.get(f), 'after': after.get(f)}
+                           for f in tracked if before.get(f) != after.get(f)}
+                if not changes:
+                    continue
+                try:
+                    import uuid
+                    event_id = f'evt-{uuid.uuid4().hex[:16]}'
+                    Event.sudo().create({
+                        'x_event_id': event_id,
+                        'x_type': 'template.audit.write',
+                        'x_waktu': fields.Datetime.now(),
+                        'x_asal': 'namlah_project',
+                        'x_aktor': self.env.user.login or str(self.env.uid),
+                        'x_koloni': 'GLOBAL',
+                        'x_kunci_idempoten': f'template.audit.write:{rec.id}:{event_id}',
+                        'x_payload': {'template_id': rec.id, 'template_code': rec.x_code, 'changes': changes},
+                    })
+                except Exception:
+                    pass
+        return res

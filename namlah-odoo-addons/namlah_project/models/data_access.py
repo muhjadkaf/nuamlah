@@ -131,14 +131,33 @@ class NamlahDataAccess(models.Model):
 
     # ------------------------------------------------------------------ event
     @api.model
-    def _namlah_publish_access_event(self, access, event_type, actor=None, payload=None):
+    def _namlah_publish_access_event(self, access, event_type=None, actor=None, payload=None):
         """Tulis event audit; helper task dipakai bila pengajuan bertaut misi.
 
-        Helper `_namlah_publish_event()` milik `project.task` hanya menerima task,
-        jadi pengajuan tanpa `x_task_id` ditulis langsung dengan field yang sama.
-        Keduanya sengaja fail-silent agar aksi bisnis tidak dibatalkan event.
+        Supports both signatures:
+        - (access_record, event_type, actor=None, payload=None)
+        - (event_type, actor=None, payload=None) for legacy callers where self/record is implied.
         """
-        record = access or self.env['x_namlah.data_access']
+        # Backward-compatible arg normalization
+        if isinstance(access, str) and (event_type is None or isinstance(event_type, dict) or isinstance(event_type, str) and event_type not in ('',)):
+            # Heuristic: legacy call (event_type, actor, payload)
+            # If event_type looks like a known actor/payload positional, shift.
+            # Legacy: self._namlah_publish_access_event('data_access.granted', actor, {...})
+            # So access=str event, event_type=actor, actor=payload
+            if event_type is None or isinstance(event_type, dict) or (isinstance(event_type, str) and not event_type.startswith('data_access.') and not event_type.startswith('misi.') and not event_type.startswith('task.')):
+                # likely legacy: (event_type, actor, payload)
+                legacy_event = access
+                legacy_actor = event_type
+                legacy_payload = actor
+                record = self if isinstance(self, models.Model) and self._name == 'x_namlah.data_access' and len(self) == 1 else self.env['x_namlah.data_access']
+                event_type, actor, payload = legacy_event, legacy_actor, legacy_payload
+                access = record
+        record = access if isinstance(access, models.Model) and access._name == 'x_namlah.data_access' else None
+        if record is None and isinstance(self, models.Model) and self._name == 'x_namlah.data_access' and len(self) == 1:
+            record = self
+        if record is None:
+            record = self.env['x_namlah.data_access']
+        event_type = str(event_type or '').strip()
         try:
             env = self.env(user=2, su=True)  # service env (append-only event)
             body = dict(payload or {})
@@ -149,23 +168,13 @@ class NamlahDataAccess(models.Model):
                     'state': record.x_state,
                 })
             actor_label = self._namlah_actor_label(actor)
-            koloni = ''
-            if record:
-                koloni = (record.x_koloni_code or '').strip()
-            else:
-                koloni = str((payload or {}).get('koloniCode') or '').strip()
-            key = (
-                f'data_access.{record.id if record else uuid4().hex}.'
-                f'{event_type}.{uuid4().hex[:8]}'
-            )
+            koloni = (record.x_koloni_code or '').strip() if record else str((payload or {}).get('koloniCode') or '').strip()
+            key = f'data_access.{record.id if record else uuid4().hex}.{event_type}.{uuid4().hex[:8]}'
             task = record.x_task_id if record and record.x_task_id else self.env['project.task']
             if task:
-                # Helper owner project.task menjaga company/event/hook konsisten.
                 task._namlah_publish_event(event_type, task, actor_label, koloni, key, body)
                 return True
-            asal = 'aktivitas'
-            if record and record.x_template_id:
-                asal = f'template:{record.x_template_id.x_code}'
+            asal = f'template:{record.x_template_id.x_code}' if record and record.x_template_id else 'aktivitas'
             env['x_namlah.event'].create({
                 'x_event_id': f'acc_{uuid4().hex}',
                 'x_type': event_type,
@@ -261,6 +270,36 @@ class NamlahDataAccess(models.Model):
             'koloniCode': koloni_code,
         })
         return record
+
+    _AUDIT_FIELDS = (
+        'x_template_id', 'x_task_id', 'x_partner_id', 'x_model', 'x_res_id',
+        'x_operation', 'x_state', 'x_reason', 'x_koloni_code', 'x_expires_at', 'x_note',
+    )
+
+    @staticmethod
+    def _audit_val(v):
+        if hasattr(v, 'ids'):
+            return v.ids
+        if hasattr(v, 'id'):
+            return v.id
+        return v
+
+    def write(self, vals):
+        tracked = [f for f in self._AUDIT_FIELDS if f in vals]
+        old = {}
+        if tracked:
+            for rec in self:
+                old[rec.id] = {f: self._audit_val(rec[f]) for f in tracked}
+        res = super().write(vals)
+        if tracked:
+            for rec in self:
+                before = old.get(rec.id, {})
+                after = {f: self._audit_val(rec[f]) for f in tracked}
+                changes = {f: {'before': before.get(f), 'after': after.get(f)}
+                           for f in tracked if before.get(f) != after.get(f)}
+                if changes:
+                    rec._namlah_publish_access_event(rec, 'data_access.audit.write', payload={'changes': changes})
+        return res
 
     # ------------------------------------------------------------ keputusan
     def action_grant(self, note=None, expires_at=None, actor=None):
