@@ -161,6 +161,11 @@ const status = {
   cta: null,
   products: 0,
   quoteUrl: null,
+  quoteQr: null,
+  quoteName: null,
+  quotePrice: null,
+  quoteDetail: null,
+  orderUrl: null,
   giftQueue: 0,
   mixFill: 35,
   labelUser: 'penonton',
@@ -225,10 +230,39 @@ function publish() {
     const shape = focus.querySelector('[data-bottle-shape]');
     if (shape) shape.textContent = `DESAIN #${String(status.bottleShape ?? 1).padStart(2, '0')}/100`;
   }
+  renderProductQrOverlay();
   void bus.publishState(status);
   renderControls();
 }
 
+
+function qrImgUrl(data, size = 220) {
+  return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=10&data=${encodeURIComponent(data)}`;
+}
+
+function renderProductQrOverlay() {
+  const overlay = document.querySelector('#product-qr-overlay');
+  if (!overlay) return;
+  const link = status.orderUrl || status.quoteUrl || '';
+  const fullLink = link ? new URL(link, location.origin).toString() : '';
+  const qr = status.quoteQr || (fullLink ? qrImgUrl(fullLink) : '');
+  const show = Boolean(qr && (status.scene === 'result' || status.scene === 'premium' || status.quoteName));
+  overlay.hidden = !show;
+  if (!show) return;
+  const img = overlay.querySelector('#pqo-qr');
+  if (img) img.src = qr;
+  const brandNode = overlay.querySelector('[data-pqo-brand]');
+  if (brandNode) brandNode.textContent = brand.wordmark;
+  const name = overlay.querySelector('#pqo-name');
+  if (name) name.textContent = status.quoteName || 'Produk';
+  const detail = overlay.querySelector('#pqo-detail');
+  if (detail) detail.textContent = status.quoteDetail || [status.finish, status.capLabel, status.dyeName].filter(Boolean).join(' · ');
+  const price = overlay.querySelector('#pqo-price');
+  const priceNum = Number(status.quotePrice);
+  if (price) price.textContent = Number.isFinite(priceNum) && priceNum > 0 ? `Rp${priceNum.toLocaleString('id-ID')}` : 'DM untuk harga';
+  const urlNode = overlay.querySelector('#pqo-url');
+  if (urlNode) urlNode.textContent = fullLink || 'Screenshot QR untuk pesan';
+}
 function currentThemePayload() {
   return currentTheme ? { theme: currentTheme } : {};
 }
@@ -334,6 +368,11 @@ function startMix({ product, variant, userId, cta }) {
     });
     status.status = 'quote-ready';
     status.quoteUrl = quote?.url ?? null;
+    status.quoteQr = quote?.qrUrl ?? (quote?.url ? qrImgUrl(new URL(quote.url, location.origin).toString()) : status.quoteQr);
+    status.quoteName = quote?.name ?? status.quoteName;
+    status.quotePrice = quote?.price ?? status.quotePrice;
+    status.quoteDetail = quote?.description ? String(quote.description).split('\n')[0] : status.quoteDetail;
+    status.orderUrl = quote?.orderUrl ?? status.orderUrl;
     publish();
   }, PROCESS_TOTAL_MS + 400);
 }
@@ -585,6 +624,40 @@ async function handleCommand(command) {
       applyKeyword(payload.keyword ?? keyword, { goToScene: SEQUENCE[0] });
       publish();
       break;
+    case 'product': {
+      auto = false;
+      stopMixTimer();
+      const pld = payload.product ?? payload;
+      const bottle = pld.bottle ?? payload.bottle ?? {};
+      const name = pld.name ?? pld.perfumeName ?? payload.name ?? 'Produk';
+      const price = Number(pld.price ?? payload.price ?? 0);
+      const url = pld.url ?? payload.url ?? payload.quoteUrl ?? status.quoteUrl ?? null;
+      const qrUrl = pld.qrUrl ?? payload.qrUrl ?? (url ? qrImgUrl(new URL(url, location.origin).toString()) : status.quoteQr);
+      const detail = pld.detail ?? payload.detail ?? [bottle.baseName || pld.baseId, bottle.finish, bottle.capFinish, bottle.dye].filter(Boolean).join(' · ');
+      if (bottle.baseId) { try { world.selectBottleBase?.(bottle.baseId); } catch {} }
+      if (bottle.dye) { try { world.setDye?.(bottle.dye); } catch {} }
+      if (bottle.capFinish) { try { world.setCap?.(bottle.capFinish === 'silverRing' ? 'crown' : 'screw'); } catch {} }
+      if (payload.username) { try { world.setViewer?.({ username: payload.username, avatar: payload.avatar ?? '' }); } catch {} }
+      status.quoteName = name;
+      status.quotePrice = Number.isFinite(price) ? price : status.quotePrice;
+      status.quoteDetail = detail || status.quoteDetail;
+      status.quoteUrl = url || status.quoteUrl;
+      status.orderUrl = pld.orderUrl ?? payload.orderUrl ?? status.orderUrl;
+      status.quoteQr = qrUrl || status.quoteQr;
+      status.cta = pld.cta ?? payload.cta ?? status.cta;
+      status.theme = pld.family ?? payload.family ?? status.theme;
+      status.status = 'product';
+      world.setQuote?.({
+        name, variant: pld.variant ?? (bottle.volumeMl ? `${bottle.volumeMl} ml` : 'EDP'),
+        family: pld.family ?? bottle.baseName ?? 'Parfum',
+        notes: pld.notes ?? { top: [], heart: [], base: [] },
+        price: Number.isFinite(price) && price > 0 ? price : null,
+        cta: pld.cta ?? payload.cta ?? 'QUOTE',
+      });
+      world.setScene?.('result', { ...currentThemePayload(), product: { name, family: pld.family ?? 'Parfum', notes: pld.notes ?? {}, price } });
+      publish();
+      break;
+    }
     case 'reset':
       stopMixTimer();
       auto = false;
@@ -597,6 +670,11 @@ async function handleCommand(command) {
       status.theme = null;
       status.cta = null;
       status.quoteUrl = null;
+      status.quoteQr = null;
+      status.quoteName = null;
+      status.quotePrice = null;
+      status.quoteDetail = null;
+      status.orderUrl = null;
       publish();
       break;
     case 'split':

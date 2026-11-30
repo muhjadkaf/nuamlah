@@ -4,6 +4,7 @@ import { getBrand, resolveBrandId } from './brand.js';
 import { createBus } from './bus.js';
 import { COIN_TIERS } from './coin-tiers.js';
 import { PROCESS_STAGES } from './perfume-process.js';
+import { initBottleEditor } from './console-bottle-editor.js';
 
 const params = new URLSearchParams(location.search);
 const brand = getBrand(resolveBrandId({ search: location.search, hostname: location.hostname }));
@@ -644,6 +645,7 @@ function setupCoinLive() {
 }
 
 setup();
+initBottleEditor({ bus, brand, channel, apiBase });
 setInterval(() => {
   void bus.readState().then(renderState);
 }, 1000);

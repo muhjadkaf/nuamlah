@@ -17,26 +17,47 @@ function applyBrandChrome() {
 applyBrandChrome();
 
 function notesHtml(notes) {
-  const groups = [
-    ['Top', notes?.top],
-    ['Heart', notes?.heart],
-    ['Base', notes?.base],
-  ];
+  const groups = [['Top', notes?.top], ['Heart', notes?.heart], ['Base', notes?.base]];
   return groups
     .filter(([, values]) => values?.length)
     .map(([label, values]) => `<div><span>${label}</span><strong>${values.join(' · ')}</strong></div>`)
     .join('');
 }
 
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function qrImgUrl(data, size = 220) { return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=10&data=${encodeURIComponent(data)}`; }
+
 function render(quote) {
   document.querySelector('#quote-id').textContent = `No. ${quote.id}`;
   document.querySelector('#quote-name').textContent = quote.name ?? `Parfum ${brand.wordmark}`;
   document.querySelector('#quote-variant').textContent = `${quote.variant ?? 'EDP'} · ${quote.family ?? 'Parfum'}`;
   document.querySelector('#quote-notes').innerHTML = notesHtml(quote.notes);
+  const b = quote.bottle;
+  const bottleEl = document.querySelector('#quote-bottle');
+  if (bottleEl) {
+    if (b) {
+      bottleEl.hidden = false;
+      const size = [b.volumeMl && `${b.volumeMl} ml`, b.widthCm && b.heightCm && b.depthCm && `${b.widthCm}×${b.heightCm}×${b.depthCm} cm`].filter(Boolean).join(' · ');
+      bottleEl.innerHTML = `<div><span>Botol</span><strong>${esc([b.baseId, b.finish, b.capFinish, b.dye].filter(Boolean).join(' · '))}</strong></div>${size ? `<div><span>Ukuran</span><strong>${esc(size)}</strong></div>` : ''}`;
+    } else { bottleEl.hidden = true; bottleEl.innerHTML = ''; }
+  }
+  const desc = document.querySelector('#quote-desc');
+  if (desc) { desc.textContent = quote.description || ''; desc.hidden = !quote.description; }
   document.querySelector('#quote-price').textContent = quote.price
-    ? `Rp${quote.price.toLocaleString('id-ID')}`
+    ? `Rp${Number(quote.price).toLocaleString('id-ID')}`
     : 'Hubungi kak';
   document.querySelector('#quote-note').textContent = quote.priceNote ?? '';
+  const link = quote.orderUrl || quote.url || '';
+  const fullLink = link ? new URL(link, location.origin).toString() : '';
+  const qr = quote.qrUrl || (fullLink ? qrImgUrl(fullLink) : '');
+  const qrWrap = document.querySelector('#quote-qr-wrap');
+  if (qrWrap) {
+    qrWrap.hidden = !qr;
+    const img = document.querySelector('#quote-qr-img');
+    if (img && qr) img.src = qr;
+    const a = document.querySelector('#quote-order-link');
+    if (a) { a.href = fullLink || '#'; a.textContent = fullLink ? 'Buka tautan pemesanan' : ''; a.hidden = !fullLink; }
+  }
   document.title = `Quotation ${quote.name ?? brand.wordmark}`;
   ctaButton.dataset.keyword = `DM ${quote.cta ?? 'QUOTE'}`;
   ctaButton.textContent = `Salin: DM ${quote.cta ?? 'QUOTE'}`;

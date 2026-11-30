@@ -184,8 +184,72 @@
         </div>
       </section>
 
+      <section class="card" id="bottle-editor-card">
+        <h2>6 — Editor Botol &amp; Produk</h2>
+        <p class="muted">Rancang botol dari 10 model fisik asli, isi parfum &amp; ukuran, tentukan harga manual, lalu buat kartu produk + QR Namlah untuk LIVE.</p>
+        <div class="be-layout">
+          <div class="be-preview">
+            <canvas id="be-canvas" width="420" height="520" aria-label="Preview botol 3D"></canvas>
+            <div class="be-preview-meta"><span id="be-meta-model">—</span><span id="be-meta-size">—</span></div>
+          </div>
+          <div class="be-form">
+            <label>Model botol<select id="be-base"></select></label>
+            <div class="chips">
+              <label>Finishing<select id="be-finish"><option value="clear">Bening</option><option value="matte">Matte</option></select></label>
+              <label>Tutup<select id="be-cap"><option value="black">Hitam</option><option value="silver">Silver</option><option value="silverRing">Silver + cincin</option><option value="blackRim">Hitam tekstur + rim</option></select></label>
+            </div>
+            <div class="chips">
+              <label>Pewarna<select id="be-dye"><option value="bening">Bening</option><option value="amber">Amber</option><option value="rose">Rose</option><option value="emerald">Emerald</option><option value="azure">Azure</option><option value="violet">Violet</option><option value="gold">Emas</option><option value="kopi">Kopi</option><option value="smoky">Smoky</option><option value="pearl">Pearl</option></select></label>
+              <label>Isi %<input id="be-fill" type="number" min="0" max="100" value="70" /></label>
+            </div>
+            <label>Nama parfum<input id="be-perfume-name" value="Parfum Baru" autocomplete="off" /></label>
+            <label>Deskripsi parfum<textarea id="be-perfume-desc" rows="2" placeholder="Karakter aroma, nuansa, momen pakai..."></textarea></label>
+            <div class="chips">
+              <label>Top<input id="be-note-top" placeholder="Bergamot" /></label>
+              <label>Heart<input id="be-note-heart" placeholder="Rose" /></label>
+              <label>Base<input id="be-note-base" placeholder="Musk" /></label>
+            </div>
+            <div class="chips">
+              <label>Volume ml<input id="be-volume" type="number" min="1" value="30" /></label>
+              <label>Lebar cm<input id="be-width" type="number" min="0.1" step="0.1" value="4.0" /></label>
+              <label>Tinggi cm<input id="be-height" type="number" min="0.1" step="0.1" value="8.0" /></label>
+              <label>Dalam cm<input id="be-depth" type="number" min="0.1" step="0.1" value="3.0" /></label>
+            </div>
+            <label>Harga manual (Rp)<input id="be-price" type="number" min="0" step="1000" value="150000" /></label>
+            <label>Kode/SKU<input id="be-sku" placeholder="Otomatis jika kosong" autocomplete="off" /></label>
+            <div class="chips">
+              <button id="be-apply-live" type="button" class="primary">Terapkan ke LIVE</button>
+              <button id="be-create-quote" type="button">Buat Quote + QR</button>
+              <button id="be-create-namlah-qr" type="button">Buat QR Namlah</button>
+            </div>
+            <p class="muted" id="be-status">Siap. Harga bersifat input manual; QR Namlah dibuat lewat API Namlah bila tersedia.</p>
+          </div>
+        </div>
+        <div class="be-product-card" id="be-product-card" hidden>
+          <div class="be-product-main">
+            <div>
+              <p class="eyebrow" id="be-card-brand">LOKAL</p>
+              <h3 id="be-card-name">—</h3>
+              <p id="be-card-desc" class="muted"></p>
+              <dl class="status-list">
+                <dt>Botol</dt><dd id="be-card-bottle">—</dd>
+                <dt>Ukuran</dt><dd id="be-card-size">—</dd>
+                <dt>Notes</dt><dd id="be-card-notes">—</dd>
+                <dt>Harga</dt><dd id="be-card-price">—</dd>
+                <dt>QR</dt><dd id="be-card-qr-status">—</dd>
+              </dl>
+              <a id="be-card-link" href="#" target="_blank" rel="noopener" class="muted">—</a>
+            </div>
+            <div class="be-qr-wrap">
+              <img id="be-card-qr" alt="QR produk" width="180" height="180" />
+              <small id="be-card-code" class="muted"></small>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="card" id="perfume-process-card">
-        <h2>6 · Peracikan standar pabrik / atelier</h2>
+        <h2>7 — Peracikan standar pabrik / atelier</h2>
         <p class="muted">Satu klik memutar enam tahap SOP: lembar formula, penimbangan presisi, blending, maserasi, filtrasi, dan QC. Urutan ini juga berjalan otomatis ketika pesanan selesai.</p>
         <div class="chips">
           <button id="process-button" type="button" class="primary">Jalankan SOP lengkap</button>

@@ -348,6 +348,10 @@ function makeQuote(body, brand, products) {
     brand: brand.id,
     createdAt: new Date().toISOString(),
     url: `/quote/${id}?brand=${brand.id}`,
+    description: body.description ?? '',
+    bottle: body.bottle ?? null,
+    qrUrl: body.qrUrl ?? null,
+    orderUrl: body.orderUrl ?? null,
   };
   quotes.set(id, quote);
   if (quotes.size > 200) quotes.delete(quotes.keys().next().value);
@@ -511,6 +515,26 @@ export async function handleApi(req, res, url) {
       send(res, 200, makeQuote(await readBody(req), brand, products));
     } catch {
       send(res, 400, { error: 'Body JSON tidak valid' });
+    }
+    return true;
+  }
+
+  if (path === '/api/namlah-qr' && req.method === 'POST') {
+    try {
+      const body = await readBody(req);
+      const upstream = process.env.NAMLHA_QR_URL || 'https://namlah.lokal.or.id/api/qr';
+      const headers = { 'Content-Type': 'application/json' };
+      const cookie = process.env.NAMLHA_QR_COOKIE;
+      const auth = process.env.NAMLHA_QR_AUTH;
+      if (cookie) headers.Cookie = cookie;
+      if (auth) headers.Authorization = auth;
+      const upstreamRes = await fetch(upstream, { method: 'POST', headers, body: JSON.stringify(body) });
+      const text = await upstreamRes.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = { ok: false, error: text.slice(0, 300) }; }
+      send(res, upstreamRes.status, data);
+    } catch (error) {
+      send(res, 502, { ok: false, error: 'Gagal menghubungi API Namlah QR', detail: String(error) });
     }
     return true;
   }
