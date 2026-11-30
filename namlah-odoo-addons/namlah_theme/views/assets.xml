@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <asset id="namlah_theme_assets_frontend" name="Namlah Theme frontend" active="True">
+    <asset id="namlah_theme_assets_frontend" name="Namlah Theme login frontend" active="True">
         <bundle>web.assets_frontend</bundle>
-        <path>namlah_theme/static/src/css/namlah_theme.css</path>
+        <path>namlah_theme/static/src/css/namlah_login.css</path>
         <field name="sequence" eval="95"/>
     </asset>
     <asset id="namlah_theme_assets_backend_css" name="Namlah Theme backend CSS" active="True">

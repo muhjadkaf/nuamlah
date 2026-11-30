@@ -3,14 +3,17 @@
     <t t-name="namlah_theme.NamlahDashboard">
         <div class="namlah_dashboard h-100 overflow-auto">
             <header class="namlah_hero d-flex align-items-center gap-4 px-5 py-4">
+                <img src="/namlah_theme/static/src/img/queen-ant.svg" alt="" class="namlah_hero_decor namlah_hero_decor_queen"/>
+                <img src="/namlah_theme/static/src/img/ant-worker.svg" alt="" class="namlah_hero_decor namlah_hero_decor_worker"/>
                 <div class="namlah_hero_logo flex-shrink-0 d-flex align-items-center justify-content-center">
                     <img src="/namlah_theme/static/src/img/ant.svg" alt="Sarang Semut" class="namlah_ant"/>
                 </div>
                 <div class="namlah_hero_brand">
+                    <div class="namlah_eyebrow">Koloni Namlah · Sarang Semut</div>
                     <div class="namlah_wordmark">Namlah <span>Sarang Semut</span></div>
                     <div class="namlah_tagline">Produk lokal resmi PT Lokal Karya Bakti</div>
                 </div>
-                <div class="ms-auto text-end">
+                <div class="ms-auto text-end namlah_hero_right">
                     <div class="namlah_greeting"><t t-out="this.state.greeting"/>,</div>
                     <div class="namlah_username"><t t-out="this.state.userName"/></div>
                     <div class="namlah_chips mt-2">
@@ -89,7 +92,7 @@
 
                 <div class="namlah_footer mt-4">
                     <span class="namlah_gold_line"></span>
-                    <span class="namlah_footer_text">Namlah Sarang Semut · Home View · PT Lokal Karya Bakti · Odoo 20 Community</span>
+                    <span class="namlah_footer_text">Namlah Sarang Semut · Home View · PT Lokal Karya Bakti · Odoo 20 Community<t t-if="this.state.release.version"> · Versi <t t-out="this.state.release.version"/> · Diperbarui <t t-out="this.state.release.updatedAt"/></t></span>
                 </div>
             </div>
         </div>

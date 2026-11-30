@@ -37,11 +37,25 @@ export class NamlahDashboard extends Component {
             },
             error: false,
             appQuery: "",
+            release: { version: "", updatedAt: "" },
         });
         this.searchInput = signal.ref();
         this._onGlobalKeydown = this._onGlobalKeydown.bind(this);
 
         onWillStart(async () => {
+            // Stempel versi rilis — diambil dari server agar berubah tiap deploy.
+            try {
+                const res = await fetch("/api/namlah/version", {
+                    headers: { Accept: "application/json" },
+                });
+                if (res.ok) {
+                    const info = await res.json();
+                    this.state.release.version = info.version || "";
+                    this.state.release.updatedAt = info.updatedAt || "";
+                }
+            } catch (e) {
+                // Footer tetap tampil tanpa versi bila endpoint belum tersedia.
+            }
             try {
                 const uid = user.userId;
                 const users = await this.orm.read("res.users", [uid], [

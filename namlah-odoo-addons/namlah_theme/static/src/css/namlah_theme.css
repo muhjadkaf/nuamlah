@@ -575,7 +575,10 @@ input.o_input:focus,
 /* =============================================================
    MODAL / DIALOG
    ============================================================= */
-.modal-content {
+.modal-content,
+.o_dialog .modal-content,
+.o_dialog > .modal,
+.o_dialog {
     background: var(--nm-paper) !important;
     border: 3px solid var(--nm-ink) !important;
     border-radius: 22px !important;
@@ -583,20 +586,28 @@ input.o_input:focus,
     overflow: hidden !important;
 }
 
-.modal-header {
+.modal-header,
+.o_dialog .modal-header,
+.o_dialog header,
+.o_dialog .o_dialog_header {
     background: var(--nm-ink) !important;
     color: var(--nm-cream) !important;
     border-bottom: 3px solid var(--nm-gold) !important;
 }
 
 .modal-title,
-.modal-header .modal-title {
+.modal-header .modal-title,
+.o_dialog .modal-title,
+.o_dialog .o_dialog_title {
     color: var(--nm-gold) !important;
     font-family: 'Space Grotesk Namlah', sans-serif !important;
     font-weight: 700 !important;
 }
 
-.modal-footer {
+.modal-footer,
+.o_dialog .modal-footer,
+.o_dialog footer,
+.o_dialog .o_dialog_footer {
     background: var(--nm-cream-soft) !important;
     border-top: 2px solid var(--nm-ink) !important;
 }
@@ -1046,5 +1057,147 @@ input.o_input:focus,
     .namlah_kpi_grid,
     .namlah_shortcuts {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* =============================================================
+   POLISH TERAKHIR — detail Sarang Semut untuk Home View
+   ============================================================= */
+.namlah_hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.namlah_hero::after {
+    content: "";
+    position: absolute;
+    right: 4%;
+    bottom: -70px;
+    width: 190px;
+    height: 190px;
+    border: 3px solid rgba(16, 32, 23, 0.12);
+    border-radius: 32px;
+    transform: rotate(18deg);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.namlah_hero_logo,
+.namlah_hero_brand,
+.namlah_hero_right {
+    position: relative;
+    z-index: 1;
+}
+
+.namlah_hero_decor {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0.55;
+    filter: drop-shadow(5px 5px 0 rgba(16, 32, 23, 0.10));
+}
+
+.namlah_hero_decor_queen {
+    width: 220px;
+    right: 7%;
+    top: 6px;
+    transform: rotate(-8deg);
+}
+
+.namlah_hero_decor_worker {
+    width: 190px;
+    left: 31%;
+    bottom: -14px;
+    transform: rotate(9deg);
+    opacity: 0.32;
+}
+
+.namlah_eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 5px;
+    padding: 0.22rem 0.7rem;
+    background: var(--nm-ink);
+    color: var(--nm-gold) !important;
+    border: 2px solid var(--nm-ink);
+    border-radius: 999px;
+    font-family: 'Space Grotesk Namlah', sans-serif;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.namlah_eyebrow::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    background: var(--nm-gold);
+    border-radius: 50%;
+}
+
+.namlah_hero_right {
+    background: rgba(255, 253, 240, 0.82);
+    border: 2px solid rgba(16, 32, 23, 0.22);
+    border-radius: 20px;
+    padding: 0.6rem 1rem;
+    box-shadow: 5px 5px 0 rgba(16, 32, 23, 0.12);
+    backdrop-filter: blur(4px);
+}
+
+.namlah_kpi::before,
+.namlah_app::before,
+.namlah_shortcut::before {
+    content: "";
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: 0;
+    height: 4px;
+    background: var(--nm-gold);
+    border-radius: 0 0 4px 4px;
+}
+
+.namlah_kpi,
+.namlah_app,
+.namlah_shortcut {
+    position: relative;
+    overflow: hidden;
+}
+
+.namlah_app:hover .namlah_app_icon,
+.namlah_shortcut:hover .namlah_shortcut_icon {
+    background: var(--nm-gold);
+    color: var(--nm-ink);
+}
+
+.namlah_footer::before,
+.namlah_footer::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    background: var(--nm-gold);
+    border: 2px solid var(--nm-ink);
+    border-radius: 50%;
+}
+
+@media (max-width: 900px) {
+    .namlah_hero_decor_queen {
+        width: 150px;
+        right: -8px;
+        opacity: 0.35;
+    }
+
+    .namlah_hero_decor_worker {
+        display: none;
+    }
+
+    .namlah_hero_right {
+        background: transparent;
+        border: 0;
+        box-shadow: none;
     }
 }

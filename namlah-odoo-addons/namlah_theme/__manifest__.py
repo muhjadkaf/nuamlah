@@ -1,6 +1,6 @@
 {
     "name": "Namlah Theme — Sarang Semut",
-    "version": "20.0.4.1.0",
+    "version": "20.0.4.4.0",
     "category": "Theme",
     "summary": "Tema backend Odoo ala Superapp Namlah: retheme kontras tinggi + Home View Namlah bergaya Sarang Semut",
     "description": """
