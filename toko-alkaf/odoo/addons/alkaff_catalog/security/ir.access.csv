@@ -3,3 +3,7 @@ alkaff_access_import_log_user,alkaff.catalog.import.log user,alkaff.catalog.impo
 alkaff_access_import_log_system,alkaff.catalog.import.log system,alkaff.catalog.import.log,base.group_system,cru,
 alkaff_access_import_wizard_system,alkaff.catalog.import.wizard system,alkaff.catalog.import.wizard,base.group_system,cru,
 alkaff_access_classify_wizard_system,alkaff.catalog.classify.wizard system,alkaff.catalog.classify.wizard,base.group_system,cru,
+alkaff_access_parfum_knowledge_user,alkaff.parfum.knowledge user,alkaff.parfum.knowledge,base.group_user,r,
+alkaff_access_parfum_knowledge_system,alkaff.parfum.knowledge system,alkaff.parfum.knowledge,base.group_system,cru,
+alkaff_access_parfum_supplier_user,alkaff.parfum.supplier user,alkaff.parfum.supplier,base.group_user,r,
+alkaff_access_parfum_supplier_system,alkaff.parfum.supplier system,alkaff.parfum.supplier,base.group_system,cru,

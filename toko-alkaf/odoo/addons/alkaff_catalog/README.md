@@ -1,81 +1,89 @@
-# Alkaff Catalog
+# Alkaff Catalog — Katalog Parfum Lengkap (Portabel)
 
-Fondasi modul Odoo untuk katalog parfum Toko Alkaff. Modul ini menyiapkan
-kategori produk, field pendukung aroma/notes, log import, dan wizard untuk
-mengimpor `katalog_parfum_alkaff_odoo.csv`.
+Modul Odoo **20.0** ini adalah paket portabel: sekali salin ke `addons_path`
+server lain lalu *Install*, seluruh data parfum Alkaff langsung tersedia.
+Tidak perlu mengunggah CSV atau menjalankan wizard manual.
 
-## Versi dan konvensi
+## Isi yang sudah terpasang saat instalasi
 
-Mengikuti konvensi proyek `namlah-odoo-addons`: Odoo **20.0** (`20.0.2.1.0`),
-lisensi **LGPL-3**, dependensi minimal `base` dan `sale`. File ACL utama
-memakai format Odoo 20 `security/ir.access.csv`. File
-`security/ir.model.access.csv` disertakan hanya sebagai format kompatibilitas
-Odoo 17 dan sengaja tidak dimuat oleh manifest.
+| Item | Jumlah | Sumber |
+|---|---|---|
+| Produk (`product.template`) | 164 | `data/katalog_parfum_alkaff_odoo.csv` (+ `.xlsx` untuk audit) |
+| Kategori produk | 6 | `data/product_category.xml` |
+| Tag klasifikasi (`product.tag`) + ikon | 77 | `data/product_tag.xml`, `product_tag_icons.xml` |
+| Klasifikasi tag per produk | 164 | `data/product_classification.xml` |
+| Pengetahuan parfum | 411 | `data/pengetahuan-parfum.json` -> `data/knowledge.xml` |
+| Supplier / brand owner | 12 | `data/suppliers.xml` |
+| Field aroma & notes pada produk | 6 | `models/product_template.py` |
+| Endpoint API baca-saja | 3 | `controllers/catalog.py` |
 
-## Cara install
+Rincian pengetahuan: 14 keluarga aroma, 135 note + alias, 78 deskriptor,
+56 resep accord, 40 tema layanan, 70 frasa sensorik, 18 pagar klaim.
 
-1. Letakkan folder `odoo/addons/alkaff_catalog/` di dalam `addons_path` Odoo.
-2. Restart Odoo, lalu perbarui daftar modul (*Apps → Update Modules List*).
-3. Cari **Alkaff Catalog — Fondasi Import Parfum** dan klik *Install*.
-   Via CLI: `odoo -d <database_uji> -i alkaff_catalog --stop-after-init`
-   (jalankan hanya di database uji).
+## Cara pindah & install di server lain
 
-Modul ini akan membuat enam kategori di bawah `Parfum`, field tambahan pada
-`product.template`, model log import, dan menu backend **Alkaff**.
+1. Salin folder `alkaff_catalog/` (atau ekstrak `alkaff_catalog_portable.zip`)
+   ke dalam `addons_path` Odoo tujuan, mis. `/opt/odoo/addons/alkaff_catalog`.
+2. Pastikan dependensi `base` dan `sale` tersedia (Odoo 20).
+3. Restart Odoo, lalu **Apps -> Update Modules List**.
+4. Cari **Alkaff Catalog — Katalog Parfum Lengkap (Portabel)** lalu *Install*.
+   Via CLI:
+   ```bash
+   odoo -d <database_tujuan> -i alkaff_catalog --stop-after-init
+   ```
+5. Cek: **Sales -> Products** (164 produk), menu **Alkaff -> Pengetahuan Parfum**
+   dan **Alkaff -> Supplier / Brand Parfum**, serta kanban Products untuk tag.
 
-## Cara pakai wizard
+Versi modul: `20.0.5.0.0`, lisensi LGPL-3. Kompatibel dengan Odoo 20.
+Untuk Odoo 17/18/19, sesuaikan ACL (`security/ir.access.csv`), widget warna
+tag, dan sintaks view (`<list>` vs `<tree>`) sebelum install.
 
-1. Buka menu **Alkaff → Import Katalog Parfum** (hanya administrator).
-2. Pilih file CSV dengan header:
-   `Name, Internal Reference, Product Category, Product Type, Sales Price,
-   Cost Price, Can be Sold, Can be Purchased, Active, Description,
-   Description for E-commerce`.
-3. Klik **Import CSV**. Wizard akan menutup/membuka kembali dengan ringkasan
-   jumlah produk baru, diperbarui, dan dilewati.
-4. Detail per baris ada pada record **Log Import Katalog Alkaff**.
+## Konsep penting
 
-Import bersifat idempoten berdasarkan `Internal Reference` (`default_code`):
-reference yang sudah ada diperbarui, bukan dibuat ulang. Lihat
-[`docs/IMPORT_MAPPING.md`](docs/IMPORT_MAPPING.md) untuk pemetaan lengkap dan
-langkah uji.
+- **Warna = grup tag**, **emoji = nilai**. Widget yang dipakai
+  `many2many_tags_color_dot` karena `product.tag.color` berupa hex di Odoo 20.
+- **Satu produk = satu kartu kanban**: group-by memakai `family_utama`,
+  bukan `product_tag_ids` yang many2many.
+- Tag, keluarga, dan notes adalah **gambaran edukatif** dari teks katalog,
+  **bukan komposisi resmi pabrik** dan bukan klaim identik brand asli.
+- Harga yang kosong di CSV sengaja dibiarkan 0; tidak mengarang harga jual
+  maupun modal. Data supplier perlu diverifikasi ulang sebelum transaksi.
+- `data/products.xml` memakai `noupdate="1"` agar edit lokal (misal harga)
+  tidak ditimpa saat modul di-upgrade. Data referensi lain dapat diperbarui.
 
-Pada instalasi produksi lokal, modul ini di-install hanya di database **`nml`**
-(port `8071`) dan CSV katalog diimpor lewat wizard yang sama. Instance `8069`
-dan `8070` tidak disentuh.
+## Wizard & API (tetap disertakan)
 
-## Endpoint API untuk web app
+- **Alkaff -> Import Katalog Parfum**: impor ulang CSV jika diperlukan
+  (idempoten berdasarkan `Internal Reference`). CSV sudah ikut di `data/`.
+- **Alkaff -> Klasifikasi Tag Parfum**: terapkan ulang tag klasifikasi
+  (idempoten, tidak menghapus tag buatan user).
+- `GET /alkaff/api/health`, `/alkaff/api/themes`,
+  `/alkaff/api/recommendations?keyword=...&limit=...` — baca-saja, tidak
+  mengembalikan harga/supplier. CORS default `https://alkaff.lokal.or.id`;
+  ubah lewat environment variable `ALKAFF_CORS_ORIGIN` di server tujuan bila
+  memakai domain lain (mis. `ALKAFF_CORS_ORIGIN=https://toko.example.com`).
 
-Tiga endpoint `auth="public"` bersifat baca-saja dan membatasi CORS ke
-`https://alkaff.lokal.or.id`:
+## Catatan privasi & akurasi
 
-| Endpoint | Fungsi |
-|---|---|
-| `GET /alkaff/api/health` | Status modul + nama database |
-| `GET /alkaff/api/themes` | 40 tema dari bundle basis pengetahuan |
-| `GET /alkaff/api/recommendations?keyword=...&limit=...` | Tema + hingga 12 produk dari `product.template` |
+- Data supplier memuat alamat, telepon/WhatsApp, dan email kontak publik.
+  Tinjau ulang sebelum membagikan modul ke pihak luar.
+- Harga (`Cost Price`) adalah harga pembelian historis/referensi, bukan harga
+  jual final. Kosong tetap kosong.
+- Notes, keluarga, dan pagar klaim bersifat edukatif; bukan komposisi resmi
+  pabrik atau klaim identik dengan brand asli. Verifikasi sebelum dipakai
+  sebagai klaim penjualan.
 
-Field yang dikembalikan hanya `ref`, `name`, `family`, dan `notes_top/heart/base`.
-Harga, supplier, `supplier_info_text`, dan data sensitif lain **tidak** dikirim.
-Pencarian memakai token keyword dan sinonim Indonesia/Inggris (mis. `kopi` ↔
-`coffee`), lalu mengurutkan produk berdasarkan kecocokan nama/kode/notes.
+## Validasi sebelum rilis
 
-Contoh:
+Jalankan pengecekan sintaks (tanpa server Odoo):
 
 ```bash
-curl 'https://nml.lokal.or.id/alkaff/api/recommendations?keyword=kopi%20dingin&limit=3'
+python3 -m py_compile alkaff_catalog/__manifest__.py alkaff_catalog/models/*.py \
+  alkaff_catalog/wizards/*.py alkaff_catalog/controllers/*.py
+python3 - <<'PY'
+import glob, xml.etree.ElementTree as ET
+for f in glob.glob('alkaff_catalog/**/*.xml', recursive=True):
+    ET.parse(f)
+print('XML OK')
+PY
 ```
-
-## Batasan
-
-- **Belum ada sinkronisasi supplier otomatis.** Data supplier tetap berada di
-  sheet `Supplier_Lokal`; field `supplier_info_text` sengaja tidak diisi wizard.
-- Harga tidak dikarang: `Sales Price` kosong → `list_price` tidak ditulis;
-  `Cost Price` kosong → `standard_price` tidak ditulis (kasus umum pada
-  `Parfum / Lokal Indonesia`).
-- Kategori yang belum dikenal tidak dibuat otomatis; tambahkan dulu ke
-  `data/product_category.xml` bila ada label baru.
-- `aroma_family`, `notes_top`, `notes_heart`, dan `notes_base` diekstrak dengan
-  heuristik dari `Description`; field ini adalah gambaran keluarga wewangian,
-  bukan komposisi resmi pabrik.
-- Modul ini baru berupa fondasi: belum ada sinkronisasi gambar, varian,
-  website/e-commerce publish, atau penjualan supplier otomatis.

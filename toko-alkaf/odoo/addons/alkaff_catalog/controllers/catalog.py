@@ -7,13 +7,16 @@ Harga mentah, supplier, dan data sensitif lain sengaja tidak dikembalikan.
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
 from odoo import http
 from odoo.http import request
 
-_ALLOWED_ORIGIN = "https://alkaff.lokal.or.id"
+_ALLOWED_ORIGIN = os.environ.get(
+    "ALKAFF_CORS_ORIGIN", "https://alkaff.lokal.or.id"
+)
 _BUNDLE_PATH = Path(__file__).resolve().parent.parent / "data" / "pengetahuan-parfum.json"
 _TOKEN_RE = re.compile(r"[^\w]+", re.UNICODE)
 _ALIASES = {

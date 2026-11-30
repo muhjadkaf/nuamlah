@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_parfum_supplier_list" model="ir.ui.view">
+        <field name="name">alkaff.parfum.supplier.list</field>
+        <field name="model">alkaff.parfum.supplier</field>
+        <field name="arch" type="xml">
+            <list string="Supplier / Brand Parfum">
+                <field name="sequence" widget="handle"/>
+                <field name="brand"/>
+                <field name="perusahaan"/>
+                <field name="kota"/>
+                <field name="website" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_parfum_supplier_form" model="ir.ui.view">
+        <field name="name">alkaff.parfum.supplier.form</field>
+        <field name="model">alkaff.parfum.supplier</field>
+        <field name="arch" type="xml">
+            <form string="Supplier / Brand Parfum">
+                <sheet>
+                    <group>
+                        <field name="brand"/>
+                        <field name="peringkat"/>
+                        <field name="pangsa"/>
+                        <field name="perusahaan"/>
+                        <field name="jenis"/>
+                    </group>
+                    <group>
+                        <field name="alamat" nolabel="1"/>
+                        <field name="kota"/>
+                        <field name="kontak"/>
+                        <field name="email"/>
+                        <field name="website"/>
+                    </group>
+                    <group>
+                        <field name="kanal" nolabel="1"/>
+                        <field name="sertifikasi" nolabel="1"/>
+                        <field name="catatan" nolabel="1"/>
+                        <field name="sumber" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_parfum_supplier" model="ir.actions.act_window">
+        <field name="name">Supplier / Brand Parfum</field>
+        <field name="res_model">alkaff.parfum.supplier</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_parfum_supplier" name="Supplier / Brand Parfum"
+              parent="menu_alkaff_catalog_root"
+              action="action_parfum_supplier" sequence="40" groups="base.group_system"/>
+</odoo>

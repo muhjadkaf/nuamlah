@@ -1,8 +1,8 @@
 {
     'name': 'Alkaff Catalog — Fondasi Import Parfum',
-    'version': '20.0.4.1.0',
+    'version': '20.0.5.0.0',
     'category': 'Sales/Catalog',
-    'summary': 'Fondasi katalog parfum Toko Alkaff: kategori, field aroma, dan wizard import CSV.',
+    'summary': 'Katalog parfum Alkaff lengkap & portabel: 164 produk, 6 kategori, 77 tag, klasifikasi, basis pengetahuan, dan supplier.',
     'description': """
 Fondasi modul katalog Toko Alkaff.
 
@@ -29,9 +29,15 @@ Harga kosong sengaja tidak diisi, dan data supplier tidak disentuh oleh import i
         'data/product_category.xml',
         'data/product_tag.xml',
         'data/product_tag_icons.xml',
+        'data/products.xml',
+        'data/product_classification.xml',
+        'data/knowledge.xml',
+        'data/suppliers.xml',
         'views/product_template_views.xml',
         'wizards/catalog_import_wizard_views.xml',
         'wizards/classify_perfume_wizard_views.xml',
+        'views/parfum_knowledge_views.xml',
+        'views/parfum_supplier_views.xml',
     ],
     'assets': {
         'web.assets_backend': [
