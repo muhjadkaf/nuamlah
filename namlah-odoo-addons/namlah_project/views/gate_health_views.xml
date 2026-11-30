@@ -130,4 +130,17 @@
               parent="menu_namlah_gate_health_root"
               action="action_gate_health_events"
               sequence="40"/>
+
+    <!-- Near-real-time auto-refresh control surface (code-side). -->
+    <record id="action_gate_health_auto_refresh" model="ir.actions.client">
+        <field name="name">Gate Health (Auto Refresh)</field>
+        <field name="tag">namlah_gate_health_auto_refresh</field>
+    </record>
+
+    <menuitem id="menu_namlah_gate_health_auto_refresh"
+              name="Auto Refresh"
+              parent="menu_namlah_gate_health_root"
+              action="action_gate_health_auto_refresh"
+              sequence="1"/>
+
 </odoo>

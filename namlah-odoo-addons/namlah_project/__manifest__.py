@@ -1,6 +1,6 @@
 {
-    'name': 'Namlah Project — Lokalmart',
-    'version': '20.0.4.0.0',
+    'name': 'Namlah Project',
+    'version': '20.0.5.1.0',
     'category': 'Localization/Other',
     'summary': 'Owner domain project.* Namlah: schema, view, guard, Service API, event misi',
     'description': """
@@ -18,6 +18,10 @@ Namlah Project adalah pemilik tunggal domain `project.*` Namlah (ADR-001, Fase 3
 * **Service API:** `namlah_create_mission/assign/set_stage/submit_proof/decide_proof`.
 * **Event:** menerbitkan `x_namlah.event` (misi.dibuat/diambil/selesai) via hook.
 * **Menu "Misi Namlah"** di bawah Project > Tasks.
+* **ADR-002:** `x_namlah.work.template` membawa konfigurasi membership (fee,
+  course, approval, masa berlaku, penanda pembuatan department); relasi
+  `x_namlah.membership.x_template_id` ditambahkan di modul ini agar
+  `namlah_core` tidak bergantung pada project.
 """,
     'depends': ['namlah_core', 'project'],
     'data': [
@@ -25,10 +29,18 @@ Namlah Project adalah pemilik tunggal domain `project.*` Namlah (ADR-001, Fase 3
         'security/ir.access.csv',
         'data/work_templates.xml',
         'views/project_views.xml',
+        'views/template_application_views.xml',
+        'views/gate_health_views.xml',
         'views/menu_views.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'namlah_project/static/src/js/gate_health_auto_refresh.js',
+            'namlah_project/static/src/xml/gate_health_auto_refresh.xml',
+        ],
+    },
     'license': 'LGPL-3',
-    'author': 'Lokalmart',
+    'author': 'Namlah',
     'application': False,
     'installable': True,
 }
