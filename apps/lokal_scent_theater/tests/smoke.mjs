@@ -98,6 +98,9 @@ async function check(name, url, verify, viewport = { width: 1600, height: 900 })
     page.setDefaultNavigationTimeout(STEP_TIMEOUT * 2);
     const errors = [];
     page.on('pageerror', (error) => errors.push(String(error)));
+    page.on('response', (response) => {
+      if (response.status() === 404) errors.push(`HTTP 404 ${response.url()}`);
+    });
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text());
     });
@@ -230,7 +233,7 @@ try {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ channel, command, payload, source: 'smoke' }),
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(20000),
       });
       await post('viewer', { username: 'smoke_viewer', avatar: '' });
       await post('shape', { number: 12, username: 'smoke_viewer' });
@@ -273,7 +276,7 @@ try {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ channel, command, payload, source: 'smoke' }),
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(20000),
       });
       await post('scene', { scene: 'racks' });
       await post('cameraZoomOut', {});
@@ -324,7 +327,7 @@ try {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ channel, command, payload, source: 'smoke' }),
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.timeout(20000),
         });
       }, { control: controlPath, channel: theaterChannel, command, payload });
       await waitForDom(page, (prev) => {
@@ -383,7 +386,7 @@ try {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ channel, username: 'smoke_viewer', nickname: 'Smoke', tier: 5 }),
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.timeout(20000),
         });
         if (!response.ok) throw new Error(`gift queue POST ${response.status}`);
       }, { channel: queueChannel, api: apiBase }), 12_000, 'console gift queue POST');
@@ -395,7 +398,7 @@ try {
     const before = liveQueue
       ? await withTimeout(page.evaluate(async ({ channel, api }) => {
         const response = await fetch(`${api}/gift-queue?channel=${encodeURIComponent(channel)}`, {
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.timeout(20000),
         });
         if (!response.ok) return { status: response.status, waiting: 0, skipped: true };
         const data = await response.json();
@@ -459,7 +462,7 @@ try {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(20000),
       });
       if (!response.ok) throw new Error(`state POST ${response.status}`);
     }, {

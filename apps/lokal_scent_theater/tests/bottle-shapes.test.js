@@ -18,14 +18,14 @@ import {
   shapeForNumber,
 } from '../src/bottle-shapes.js';
 
-test('katalog 50 SKU hanya berasal dari tujuh botol asli', () => {
+test('katalog 50 SKU hanya berasal dari sepuluh botol asli', () => {
   assert.equal(EMPTY_SHAPE_COUNT, 50);
   assert.equal(SHAPE_COUNT, 100);
   assert.equal(BOTTLE_MODELS.length, 50);
-  assert.equal(REAL_BOTTLE_BASES.length, 7);
-  assert.equal(SHAPE_FAMILIES.length, 7);
+  assert.equal(REAL_BOTTLE_BASES.length, 10);
+  assert.equal(SHAPE_FAMILIES.length, 10);
   assert.equal(BOTTLE_FINISHES.length, 2);
-  assert.equal(CAP_FINISHES.length, 3);
+  assert.equal(CAP_FINISHES.length, 4);
   assert.equal(Object.keys(CAP_TYPES).length, 8);
   assert.equal(DYE_PRESETS.length, 10);
 
@@ -39,7 +39,10 @@ test('katalog 50 SKU hanya berasal dari tujuh botol asli', () => {
   assert.equal(signatures.size, 50, 'kombinasi asli/ukuran harus unik per model');
 
   const silhouettes = new Set(BOTTLE_MODELS.map((model) => model.silhouette));
-  assert.deepEqual([...silhouettes].sort(), ['bevelRect', 'cylinder', 'diamond', 'squircle']);
+  assert.deepEqual([...silhouettes].sort(), [
+    'bevelRect', 'cylinder', 'diamond', 'facetedTall',
+    'frameSquare', 'frameTall', 'squircle',
+  ]);
 
   const bases = new Set(BOTTLE_MODELS.map((model) => model.baseId));
   assert.deepEqual([...bases].sort(), REAL_BOTTLE_BASES.map((base) => base.id).sort());
@@ -48,7 +51,7 @@ test('katalog 50 SKU hanya berasal dari tujuh botol asli', () => {
   assert.deepEqual([...finishes].sort(), ['clear', 'matte']);
 
   const capFinishes = new Set(BOTTLE_MODELS.map((model) => model.capFinish));
-  assert.deepEqual([...capFinishes].sort(), ['black', 'silver', 'silverRing']);
+  assert.deepEqual([...capFinishes].sort(), ['black', 'blackRim', 'silver', 'silverRing']);
 
   const caps = new Set(BOTTLE_MODELS.map((model) => model.capType));
   assert.equal(caps.size, 8, 'delapan gaya animasi tutup tetap terpakai');
@@ -60,7 +63,7 @@ test('setiap model punya aroma, pewarna, dan petunjuk tutup', () => {
     assert.ok(model.smell, model.name);
     assert.ok(model.capHint, model.name);
     assert.ok(['clear', 'matte'].includes(model.finish), model.name);
-    assert.ok(['black', 'silver', 'silverRing'].includes(model.capFinish), model.name);
+    assert.ok(['black', 'blackRim', 'silver', 'silverRing'].includes(model.capFinish), model.name);
     assert.ok(REAL_BOTTLE_BASES.some((base) => base.id === model.baseId), model.name);
     assert.ok(model.notes.top && model.notes.heart && model.notes.base, model.name);
     assert.match(model.liquid, /^#[0-9a-f]{6}$/i, model.name);
@@ -101,8 +104,8 @@ test('shapeForNumber menghasilkan spesifikasi unik per nomor', () => {
   assert.equal(first.number, 1);
   assert.equal(first.baseId, 'diamond');
   assert.equal(first.finish, 'clear');
-  assert.equal(twelfth.baseId, 'cylinderMatte');
-  assert.equal(seventySeventh.baseId, 'squircleMatte');
+  assert.equal(twelfth.baseId, 'squircleClear');
+  assert.equal(seventySeventh.baseId, 'bevelRect');
   assert.ok([...REAL_BOTTLE_BASES].some((base) => base.id === seventySeventh.baseId));
   assert.notEqual(first.name, twelfth.name);
   assert.ok(twelfth.width > 0 && twelfth.height > 0 && twelfth.labelZ > 0);

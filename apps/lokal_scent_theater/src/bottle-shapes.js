@@ -42,6 +42,7 @@ export const CAP_FINISHES = Object.freeze([
   { id: 'black',     label: 'Hitam' },
   { id: 'silver',    label: 'Silver' },
   { id: 'silverRing', label: 'Silver + cincin' },
+  { id: 'blackRim',  label: 'Hitam tekstur + rim' },
 ]);
 
 /**
@@ -85,6 +86,21 @@ export const REAL_BOTTLE_BASES = Object.freeze([
     silhouette: 'bevelRect', finish: 'clear', capFinish: 'silverRing',
     width: 0.48, height: 0.54, depth: 0.26, radius: 0.012, neck: 0.13,
   },
+  {
+    id: 'frameSquare', name: 'Frame Kotak', label: 'Frame Kotak',
+    silhouette: 'frameSquare', finish: 'clear', capFinish: 'blackRim',
+    width: 0.52, height: 0.64, depth: 0.26, radius: 0.018, neck: 0.13,
+  },
+  {
+    id: 'frameTall', name: 'Frame Tinggi', label: 'Frame Tinggi',
+    silhouette: 'frameTall', finish: 'clear', capFinish: 'blackRim',
+    width: 0.42, height: 0.92, depth: 0.24, radius: 0.016, neck: 0.12,
+  },
+  {
+    id: 'facetedTall', name: 'Facet Hitam', label: 'Facet Hitam',
+    silhouette: 'facetedTall', finish: 'matte', capFinish: 'blackRim', dye: 'smoky',
+    width: 0.38, height: 0.92, depth: 0.26, radius: 0.012, neck: 0.12,
+  },
 ]);
 
 export const SHAPE_FAMILIES = Object.freeze(
@@ -126,7 +142,9 @@ function geometryFor(index, base) {
 }
 
 function labelZFor(base, geometry) {
-  if (base.silhouette === 'diamond' || base.silhouette === 'squircle' || base.silhouette === 'bevelRect') {
+  if (base.silhouette === 'diamond' || base.silhouette === 'squircle'
+    || base.silhouette === 'bevelRect' || base.silhouette === 'frameSquare'
+    || base.silhouette === 'frameTall' || base.silhouette === 'facetedTall') {
     return geometry.depth / 2 + 0.016;
   }
   return geometry.width / 2 + 0.016;
@@ -139,7 +157,8 @@ function buildModel(index) {
   const capKeys = Object.keys(CAP_TYPES);
   const capKey = capKeys[index % capKeys.length];
   const cap = CAP_TYPES[capKey];
-  const dye = DYE_PRESETS[index % DYE_PRESETS.length];
+  const dye = (base.dye && DYE_PRESETS.find((item) => item.id === base.dye))
+    ?? DYE_PRESETS[index % DYE_PRESETS.length];
   const accent = DYE_PRESETS[(index + 4) % DYE_PRESETS.length];
   const aroma = AROMA_PRESETS[index % AROMA_PRESETS.length];
   return {

@@ -421,8 +421,9 @@ _CAPABILITY_CAP_FINISHES = (
     {"id": "black", "label": "Hitam"},
     {"id": "silver", "label": "Silver"},
     {"id": "silverRing", "label": "Silver + cincin"},
+    {"id": "blackRim", "label": "Hitam tekstur + rim"},
 )
-_CAPABILITY_REAL_BOTTLE_BASE_COUNT = 7
+_CAPABILITY_REAL_BOTTLE_BASE_COUNT = 10
 _CAPABILITY_LIMITS = {
     "commandsPerChannel": 200,
     "liveEventsPerChannel": 80,

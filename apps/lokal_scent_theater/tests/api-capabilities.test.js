@@ -82,7 +82,7 @@ test('GET /api/capabilities menggambarkan brand Lokal dengan kontrak nested', as
   assert.equal(json.shapeCount, 100);
   assert.equal(json.emptyRackCount, 50);
   assert.equal(json.bottleModelCount, 50);
-  assert.equal(json.realBottleBaseCount, 7);
+  assert.equal(json.realBottleBaseCount, 10);
   assert.deepEqual(json.bottleFinishes, [
     { id: 'clear', label: 'Bening' },
     { id: 'matte', label: 'Matte' },
@@ -91,6 +91,7 @@ test('GET /api/capabilities menggambarkan brand Lokal dengan kontrak nested', as
     { id: 'black', label: 'Hitam' },
     { id: 'silver', label: 'Silver' },
     { id: 'silverRing', label: 'Silver + cincin' },
+    { id: 'blackRim', label: 'Hitam tekstur + rim' },
   ]);
   assert.equal(json.capTypes.length, 8);
   assert.equal(json.dyePresets.length, 10);

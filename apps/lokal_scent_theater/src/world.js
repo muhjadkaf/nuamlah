@@ -108,6 +108,46 @@ function makeDiamondTexture() {
   return texture;
 }
 
+/** Tekstur timbul pada tutup hitam berimpi dari foto botol Frame/Facet. */
+function makeCapKnurlTexture() {
+  const { texture } = makeTexture(128, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#161a1d';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    for (let y = 0; y < h; y += 8) {
+      for (let x = 0; x < w; x += 8) {
+        ctx.fillRect(x + ((y / 8) % 2 ? 4 : 0), y, 3, 3);
+      }
+    }
+  });
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(3, 2);
+  return texture;
+}
+
+/** Bingkai timbul bertingkat pada botol Frame Kotak / Frame Tinggi. */
+function drawBottleFrame(ctx, w, h) {
+  ctx.clearRect(0, 0, w, h);
+  const ratio = h / w;
+  for (let index = 0; index < 4; index += 1) {
+    const inset = w * (0.08 + index * 0.075);
+    const x = inset;
+    const y = inset * ratio;
+    const frameW = w - inset * 2;
+    const frameH = h - y * 2;
+    ctx.lineWidth = w * 0.018;
+    ctx.strokeStyle = index % 2 === 0
+      ? 'rgba(255,255,255,0.34)' : 'rgba(0,0,0,0.30)';
+    roundRect(ctx, x, y, frameW, frameH, w * 0.04);
+    ctx.stroke();
+    ctx.lineWidth = w * 0.006;
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    roundRect(ctx, x + w * 0.008, y + w * 0.008, frameW - w * 0.016, frameH - w * 0.016, w * 0.035);
+    ctx.stroke();
+  }
+}
+
 /** Persegi dengan sudut membulat (squircle) sesuai botel Kotak Lembut. */
 function squircleGeometry(width, height, depth, radius = 0.08) {
   const r = Math.max(0.02, Math.min(radius, width * 0.38, height * 0.38));
@@ -244,6 +284,16 @@ function makeHeroBottleGeometry(shape, inset = 0, heightOverride = null) {
       return squircleGeometry(width, height, depth, shape.radius ?? 0.08);
     case 'bevelRect':
       return new RoundedBoxGeometry(width, height, depth, 4, 0.012);
+    case 'frameSquare':
+      return new RoundedBoxGeometry(width, height, depth, 4, 0.018);
+    case 'frameTall':
+      return new RoundedBoxGeometry(width * 0.88, height * 1.16, depth * 0.92, 4, 0.016);
+    case 'facetedTall': {
+      const geometry = new THREE.CylinderGeometry(width * 0.5, width * 0.52, height, 8, 1);
+      geometry.rotateY(Math.PI / 8);
+      geometry.scale(1, 1, Math.max(0.5, depth / width));
+      return geometry;
+    }
     default:
       return new THREE.LatheGeometry(latheProfile(shape, height, inset), 32);
   }
@@ -264,6 +314,7 @@ function makeCapGeometry(shape) {
   const finish = shape.capFinish ?? 'black';
   if (finish === 'silver') return new THREE.CylinderGeometry(0.105, 0.112, 0.42, 24);
   if (finish === 'silverRing') return new THREE.CylinderGeometry(0.11, 0.11, 0.2, 24);
+  if (finish === 'blackRim') return new THREE.CylinderGeometry(0.115, 0.115, 0.3, 24);
   return new THREE.CylinderGeometry(0.11, 0.12, 0.16, 20);
 }
 
@@ -722,7 +773,8 @@ function drawAromaBoard(ctx, w, h, info = {}) {
   ctx.font = `500 17px ${FONT}`;
   const finishLabel = info.finish === 'matte' ? 'Matte' : 'Bening';
   const capFinishLabel = info.capFinish === 'silver' ? 'Silver'
-    : info.capFinish === 'silverRing' ? 'Silver + cincin' : 'Hitam';
+    : info.capFinish === 'silverRing' ? 'Silver + cincin'
+      : info.capFinish === 'blackRim' ? 'Hitam tekstur + rim' : 'Hitam';
   ctx.fillText(
     `${finishLabel} · TUTUP ${capFinishLabel} · ${info.capHint ?? 'diputar lalu diangkat'}`,
     98, footY + 26,
@@ -1000,6 +1052,10 @@ export function createWorld(canvas, {
   const capGroup = new THREE.Group();
   hero.add(capGroup);
   const capMaterial = new THREE.MeshStandardMaterial({ color: 0x1b2226, metalness: 0.9, roughness: 0.22 });
+  const blackRimCapMaterial = new THREE.MeshStandardMaterial({
+    color: 0x161a1d, metalness: 0.65, roughness: 0.42,
+    bumpMap: makeCapKnurlTexture(), bumpScale: 0.018,
+  });
   const silverCapMaterial = new THREE.MeshStandardMaterial({ color: 0xc7d0d2, metalness: 0.95, roughness: 0.24 });
   const steelRingMaterial = new THREE.MeshStandardMaterial({ color: 0xb9c2c4, metalness: 0.95, roughness: 0.18 });
   const corkMaterial = new THREE.MeshStandardMaterial({ color: 0xb8905d, roughness: 0.85, metalness: 0.05 });
@@ -1021,7 +1077,7 @@ export function createWorld(canvas, {
     capBaseY = capNeckY + (finish === 'silver' ? 0.3 : 0.18);
     const neck = new THREE.Mesh(
       new THREE.CylinderGeometry(0.085, 0.11, 0.18, 24),
-      finish === 'black' ? glassMaterial : matteGlassMaterial,
+      shape.finish === 'matte' ? matteGlassMaterial : glassMaterial,
     );
     neck.position.y = capNeckY;
     capGroup.add(neck);
@@ -1032,7 +1088,8 @@ export function createWorld(canvas, {
     capMoving = new THREE.Group();
     capMoving.position.y = capBaseY;
     const type = shape.capType ?? 'screw';
-    const material = finish === 'black' ? capMaterial : silverCapMaterial;
+    const material = finish === 'black' ? capMaterial
+      : finish === 'blackRim' ? blackRimCapMaterial : silverCapMaterial;
     const capBody = new THREE.Mesh(makeCapGeometry(shape), material);
     capBody.castShadow = true;
     capMoving.add(capBody);
@@ -1052,6 +1109,14 @@ export function createWorld(canvas, {
       ring.rotation.x = Math.PI / 2;
       ring.position.y = -0.11;
       capMoving.add(ring);
+    } else if (finish === 'blackRim') {
+      // Tutup hitam bertekstur dengan rim logam di atas dan bawah.
+      for (const y of [-0.15, 0.15]) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.116, 0.012, 8, 28), brass);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = y;
+        capMoving.add(ring);
+      }
     }
     capGroup.add(capMoving);
     capState.style = CAP_TYPES[type]?.style ?? 'lift';
@@ -1130,6 +1195,16 @@ export function createWorld(canvas, {
   );
   label.position.set(0, -0.02, HERO_LABEL_Z);
   hero.add(label);
+  const frameArt = makeTexture(512, 640, drawBottleFrame);
+  const framePanel = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({
+      map: frameArt.texture, transparent: true, opacity: 0.8,
+      depthWrite: false, side: THREE.DoubleSide,
+    }),
+  );
+  framePanel.visible = false;
+  hero.add(framePanel);
 
   // Tiga kandidat botol untuk babak scan.
   const candidates = new THREE.Group();
@@ -1837,7 +1912,13 @@ export function createWorld(canvas, {
     body.geometry = makeHeroBottleGeometry(shape);
     liquid.geometry.dispose();
     liquid.geometry = makeHeroBottleGeometry(shape, 0.08, LIQUID_HEIGHT);
-    label.position.z = shape.labelZ ?? HERO_LABEL_Z;
+    label.position.z = (shape.labelZ ?? HERO_LABEL_Z) + 0.012;
+    const framed = shape.silhouette === 'frameSquare' || shape.silhouette === 'frameTall';
+    framePanel.visible = framed;
+    if (framed) {
+      framePanel.scale.set(shape.width * 0.82, shape.height * 0.86, 1);
+      framePanel.position.set(0, 0, (shape.labelZ ?? HERO_LABEL_Z) + 0.004);
+    }
     buildCapAssembly(shape);
     foot.scale.set(shape.width / 0.62, 1, shape.depth / 0.34);
     // Torus sudah diputar 90°: sumbu lokal y menjadi kedalaman dunia.

@@ -67,8 +67,9 @@ _SCENT_CAP_FINISHES = (
     {'id': 'black', 'label': 'Hitam'},
     {'id': 'silver', 'label': 'Silver'},
     {'id': 'silverRing', 'label': 'Silver + cincin'},
+    {'id': 'blackRim', 'label': 'Hitam tekstur + rim'},
 )
-_SCENT_REAL_BOTTLE_BASE_COUNT = 7
+_SCENT_REAL_BOTTLE_BASE_COUNT = 10
 _SCENT_PROMPT_KINDS = frozenset({
     'welcome', 'coinPrompt', 'thankYou', 'goal',
 })
