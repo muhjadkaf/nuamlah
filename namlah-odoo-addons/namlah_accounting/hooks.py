@@ -4,6 +4,7 @@ Odoo 20 memanggil hook dengan signature ``hook(env)``.
 """
 
 import logging
+import os
 from lxml import etree
 
 from odoo.tools import convert_file, file_open
@@ -100,43 +101,67 @@ def _reconcile_xmlids(env, module, filename):
     return reconciled
 
 
-def _missing_external_record_ids(env, module, filename):
+def _xmlid_exists(env, module, xmlid):
     imd = env['ir.model.data'].sudo()
+    if '.' in xmlid:
+        mod, name = xmlid.split('.', 1)
+    else:
+        mod, name = module, xmlid
+    return bool(imd.search([('module', '=', mod), ('name', '=', name)], limit=1))
+
+
+def _missing_external_record_ids(env, module, filename):
     missing = []
-    for rid, model_name, _vals in _xml_records(module, filename):
-        if '.' in rid:
-            # explicit external xmlid in record id is rare; handle module.name form
-            mod, name = rid.split('.', 1)
-        else:
-            mod, name = module, rid
-        if mod != module and not imd.search([('module', '=', mod), ('name', '=', name)], limit=1):
+    for rid, _model_name, _vals in _xml_records(module, filename):
+        mod, name = rid.split('.', 1) if '.' in rid else (module, rid)
+        if mod != module and not _xmlid_exists(env, module, rid):
             missing.append(rid)
     return set(missing)
 
 
-def _load_filtered_temp(env, module, filename, skip_ids):
+def _filter_xml_missing_refs(env, module, filename, skip_record_ids=None):
     import os, tempfile
+    skip_record_ids = set(skip_record_ids or [])
     path = f'{module}/{filename}'
     with file_open(path, 'rb') as fh:
         root = etree.parse(fh).getroot()
-    parent = root
-    removed = 0
+    changed = 0
     for rec in list(root.xpath('//record')):
-        if rec.get('id') in skip_ids:
+        rid = rec.get('id')
+        if rid in skip_record_ids:
             rec.getparent().remove(rec)
-            removed += 1
-    if removed == 0:
-        return False
+            changed += 1
+            continue
+        mod, name = rid.split('.', 1) if '.' in (rid or '') else (module, rid)
+        if mod != module and not _xmlid_exists(env, module, rid):
+            rec.getparent().remove(rec)
+            changed += 1
+            continue
+        for f in list(rec.xpath('./field[@ref]')):
+            ref = f.get('ref')
+            if not ref:
+                continue
+            if not _xmlid_exists(env, module, ref):
+                # drop optional missing external refs; keep required? unknown -> drop field
+                rec.remove(f)
+                changed += 1
+    if changed == 0:
+        return None
     fd, tmp = tempfile.mkstemp(suffix='.xml')
     os.close(fd)
     etree.ElementTree(root).write(tmp, encoding='utf-8', xml_declaration=True)
+    return tmp
+
+
+def _load_filtered_temp(env, module, filename, skip_ids):
+    from odoo.tools.convert import convert_xml_import
+    tmp = _filter_xml_missing_refs(env, module, filename, skip_ids)
+    if not tmp:
+        return False
     try:
-        # convert_file expects module-relative filename; use absolute by passing pathname via module trick not available.
-        # Fallback: load via convert_xml_import directly.
-        from odoo.tools import convert_xml_import
         with open(tmp, 'rb') as fh:
             convert_xml_import(env, module, fh, {}, mode='init', noupdate=True)
-        _logger.info('namlah_accounting: loaded %s with %s external records skipped', filename, removed)
+        _logger.info('namlah_accounting: loaded %s with filtered missing refs/records', filename)
         return True
     finally:
         try:
@@ -158,7 +183,7 @@ def _load_safe_data_file(env, module, filename):
             return
         except Exception as exc:
             _logger.warning('namlah_accounting: %s load skipped for %s: %s', attempt, filename, exc)
-            msg = str(exc)
+            msg = str(exc) + str(exc.__cause__ or '') + str(exc.__context__ or '')
             if 'Cannot update missing record' in msg:
                 skip_ids = _missing_external_record_ids(env, module, filename)
                 if skip_ids:

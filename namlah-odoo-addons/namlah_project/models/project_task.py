@@ -303,9 +303,28 @@ class ProjectTask(models.Model):
                 )
         return tasks
 
+    _NAMLAH_AUDIT_FIELDS = (
+        'name', 'active', 'project_id', 'user_ids', 'stage_id',
+        'x_namlah_template_code', 'x_namlah_proof_status',
+        'x_namlah_proof_payload', 'x_namlah_koloni_code',
+    )
+
+    @staticmethod
+    def _namlah_audit_value(value):
+        if hasattr(value, 'ids'):
+            return value.ids
+        if hasattr(value, 'id'):
+            return value.id
+        return value
+
     def write(self, vals):
+        tracked = [f for f in self._NAMLAH_AUDIT_FIELDS if f in vals]
         old_stages = {t.id: t.stage_id for t in self}
         old_assignees = {t.id: set(t.user_ids.ids) for t in self}
+        old_audit = {}
+        if tracked:
+            for task in self:
+                old_audit[task.id] = {f: self._namlah_audit_value(task[f]) for f in tracked}
         result = super().write(vals)
         if 'stage_id' in vals:
             self._namlah_check_fold_guard()
@@ -318,7 +337,7 @@ class ProjectTask(models.Model):
             aktor = (task.x_namlah_semut_id or '').strip() or f'uid={self.env.uid}'
             old_st = old_stages.get(task.id)
             new_st = task.stage_id
-            # Stage changed → maybe folded (terminal) → misi.selesai
+            # Stage changed -> maybe folded (terminal) -> misi.selesai
             if 'stage_id' in vals and old_st != new_st and new_st and new_st.fold:
                 kunci = f'stage_fold_{task.id}_{new_st.id}'
                 payload = {
@@ -329,11 +348,7 @@ class ProjectTask(models.Model):
                     'new_stage': new_st.name,
                 }
                 self._namlah_publish_event('misi.selesai', task, aktor, koloni, kunci, payload)
-            # Assignee ditambahkan → misi.diambil. Fase 2: tidak hanya saat
-            # transisi kosong→terisi, karena Odoo sering mengisi creator sebagai
-            # assignee otomatis. Tanpa ini notifikasi WA/Telegram saat job
-            # "diambil" driver hilang. Tetap idempoten: user yang sudah ada
-            # tidak memicu event lagi.
+            # Assignee ditambahkan -> misi.diambil.
             if 'user_ids' in vals:
                 old_set = old_assignees.get(task.id, set())
                 new_set = set(task.user_ids.ids)
@@ -347,7 +362,21 @@ class ProjectTask(models.Model):
                         'assignee_ids': sorted(added),
                     }
                     self._namlah_publish_event('misi.diambil', task, aktor, koloni, kunci, payload)
+            # Before/after audit for sensitive changes (P3 control/audit minimum).
+            if tracked:
+                before = old_audit.get(task.id, {})
+                after = {f: self._namlah_audit_value(task[f]) for f in tracked}
+                changes = {f: {'before': before.get(f), 'after': after.get(f)}
+                           for f in tracked if before.get(f) != after.get(f)}
+                if changes:
+                    self._namlah_publish_event(
+                        'task.audit.write',
+                        task, aktor, koloni,
+                        f'audit_write_{task.id}_{_ulid_now()}',
+                        {'task_id': task.id, 'task_name': task.name, 'changes': changes},
+                    )
         return result
+
 
     def namlah_set_active(self, active, actor=None, reason=None):
         """Aktifkan/nonaktifkan misi lewat Service API + event audit.

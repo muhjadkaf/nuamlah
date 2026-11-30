@@ -92,6 +92,16 @@ class TestTemplateApplicationSmoke(TransactionCase):
         # now stage transition should be allowed
         task.write({'stage_id': self.stage_done.id})
         self.assertEqual(task.stage_id.id, self.stage_done.id)
+        # P3 minimum: before/after audit event for sensitive write
+        audit_events = self.env['x_namlah.event'].sudo().search([
+            ('x_type', '=', 'task.audit.write'),
+            ('x_task_id', '=', task.id),
+        ])
+        self.assertTrue(audit_events, 'expected task.audit.write event')
+        changes = audit_events[0].x_payload.get('changes', {})
+        self.assertIn('stage_id', changes)
+        self.assertIn('before', changes['stage_id'])
+        self.assertIn('after', changes['stage_id'])
 
     def test_direct_record_audit_and_apply_guards(self):
         if not ODOO_AVAILABLE:
