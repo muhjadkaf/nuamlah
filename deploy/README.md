@@ -67,14 +67,15 @@ atau `?brand=alkaff`; katalog Alkaff ada di `data/alkaff/` (generated).
 
 Path quotation `/quote/<id>` dilayani oleh `quote.html` pada build yang sama.
 
-Routing publik `scent.lokal.or.id` memakai tunnel khusus `scent-pc-linux`
-(`193732ec-4f6a-4c55-8704-77a7ae4677b9`) yang hanya dijalankan di PC tempat node
-theater berjalan, ke origin `127.0.0.1:8089`. Contoh unit ada di
-`deploy/cloudflared-scent.service`; token tunnel disimpan di luar repo dengan izin
-`600`. Entry hostname yang sama pada tunnel `namlah` dan `nml-app` sudah dihapus
-agar tidak ada dua origin yang melayani hostname yang sama. File statis dari
-`dist/` dikirim dengan `Cache-Control: no-store` supaya CDN tidak menyimpan `404`
-dari build lama.
+Routing publik `scent.lokal.or.id` kini memakai tunnel `nml-app`
+(`f0bab5e8-6938-4d3e-94e0-de4e4e9dd509`) yang berjalan di PC Windows tempat node
+theater berjalan, ke origin `127.0.0.1:8089`. Ingress `scent.lokal.or.id` ditambahkan
+ke konfigurasi `nml-app` dan CNAME DNS-nya diubah ke
+`f0bab5e8-6938-4d3e-94e0-de4e4e9dd509.cfargotunnel.com` (proxied). Tunnel khusus
+`scent-pc-linux` (`193732ec-4f6a-4c55-8704-77a7ae4677b9`) tidak dipakai lagi;
+contoh unitnya tersisa di `deploy/cloudflared-scent.service` sebagai referensi.
+File statis dari `dist/` dikirim dengan `Cache-Control: no-store` supaya CDN tidak
+menyimpan `404` dari build lama.
 
 ## Service
 

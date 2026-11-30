@@ -183,14 +183,14 @@ Build terbaru sudah live di `https://scent.lokal.or.id/` dari `dist/` hasil `npm
 | `GET /api/coin-drive/state` | `200` |
 | `BASE_URL=https://scent.lokal.or.id npm run smoke` | `SMOKE OK` (theater, konsol, quotation) |
 
-Catatan infra: CNAME `scent.lokal.or.id` diarahkan ke tunnel khusus
-`scent-pc-linux` (`193732ec-4f6a-4c55-8704-77a7ae4677b9`) yang hanya dijalankan
-di PC Linux tempat theater berjalan. Ingress hostname yang sama pada tunnel
-`namlah` dan `nml-app` sudah dihapus agar tidak ada dua origin yang melayani
-hostname yang sama (dulu connector Windows yang tanpa layanan `8089` menyebabkan
-`502`). Aset statis kini dikirim dengan `Cache-Control: no-store` untuk mencegah
-CDN menyimpan `404` lama. `Cache-Control` ini ditambahkan di `server/index.js`
-bersama hash aset baru.
+Catatan infra: CNAME `scent.lokal.or.id` sekarang diarahkan ke tunnel `nml-app`
+(`f0bab5e8-6938-4d3e-94e0-de4e4e9dd509.cfargotunnel.com`, proxied) yang berjalan
+di PC Windows tempat theater berjalan. Ingress `scent.lokal.or.id →
+http://127.0.0.1:8089` ditambahkan ke konfigurasi `nml-app`. Tunnel khusus
+`scent-pc-linux` (`193732ec-4f6a-4c55-8704-77a7ae4677b9`) tidak dipakai lagi.
+Aset statis dikirim dengan `Cache-Control: no-store` untuk mencegah CDN menyimpan
+`404` lama. `Cache-Control` ini ditambahkan di `server/index.js` bersama hash aset
+baru.
 
 Yang **belum** bisa dibuktikan dari workstation: koneksi `connected:true` ke akun
 TikTok yang sedang LIVE dan event nyata masuk, karena username LIVE serta opsional
