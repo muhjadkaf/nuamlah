@@ -99,11 +99,12 @@ dan [`SOP-GERAK-DATA.md#kontrak-apiactivityaccess`](SOP-GERAK-DATA.md#kontrak-ap
 
 ## 6. Catatan terbuka
 
-- Angka inventory root final setelah port Aktivitas/Template/akses belum
-  diverifikasi. Angka **263 route/98 file** adalah snapshot gate root;
-  **282/275** adalah angka historis dari mirror lama `namlah-work/`
-  (**sudah dihapus 28 Nov 2026**, commit `24f3c7a`), bukan angka root. Lihat
-  [`MENU-MATRIX.md`](MENU-MATRIX.md).
+- Inventory root aktual (30 Nov 2026): **281 route/102 file**, diverifikasi dengan
+  `python3 scripts/check_deny_by_default.py --enforce --check-inventory --enforce-adr002`
+  → 0 violation. Angka **263 route/98 file** adalah snapshot gate root sebelum
+  perubahan gate ADR-002; **282/275** adalah angka historis dari mirror lama
+  `namlah-work/` (**sudah dihapus 28 Nov 2026**, commit `24f3c7a`), bukan angka
+  root. Lihat [`MENU-MATRIX.md`](MENU-MATRIX.md).
 - Smoke write per role belum diverifikasi menyeluruh; bukti yang ada terbatas
   pada 16/16 langkah dengan 4 akun uji.
 - Belum ada cron yang mengubah `x_state='expired'` otomatis; guard memakai
@@ -121,7 +122,11 @@ Gate baru untuk `x_namlah.membership` (`_gates_status()` → `fee/course/approva
 | `approval` | Mode `none` lolos; koloni baru wajib `admin`; `ratu`/`ratu_or_admin` butuh `x_approved_by_id` + `x_approved_at`. | `403`/`AccessError` lewat `action_approve()`, audit tidak ditulis. |
 
 Koloni baru = `hr.department` `draft` + partner koloni + membership `pending`;
-department/role/QR hanya aktif setelah approval admin. ACL memakai
+department/role/QR hanya aktif setelah approval admin. Template pusat
+`AKT-SEMUT-BARU-01` (anggota, `ratu_or_admin`) dan `AKT-KOLONI-BARU-01`
+(koloni, `admin`, `x_creates_department=True`) yang menentukan gate
+fee/course/approval; QR role diterbitkan dari `action_activate()` setelah gate
+terpenuhi, bukan saat pendaftaran (D4/D7). ACL memakai
 `x_namlah_koloni_code` (bukan `company_ids`); cron harian menandai
 `valid|due|expired` dan mencabut role saat expired, cron bulanan mengirim
 pengingat WA/Telegram secara best-effort.

@@ -7,7 +7,7 @@
  * /alkaff/api → katalog Alkaff (dari CSV katalog Odoo toko-alkaf).
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 
 import { getBrand, resolveBrandId } from '../src/brand.js';
 import {
@@ -17,6 +17,7 @@ import {
 import { COIN_TIERS } from '../src/coin-tiers.js';
 import { matchProducts } from '../src/matcher.js';
 import { QUALITY_PRESETS } from '../src/quality.js';
+import { PROCESS_STAGES, PROCESS_TOTAL_MS } from '../src/perfume-process.js';
 import { createCoinDrive } from './coin-drive.js';
 import { createGiftQueueStore, DIAMONDS_FOR_COIN } from './gift-queue.js';
 import { createLiveEventFeed } from './live-events.js';
@@ -30,6 +31,22 @@ const CATALOGS = Object.freeze({
   alkaff: {
     products: new URL('../data/alkaff/products.json', import.meta.url),
     themes: new URL('../data/alkaff/themes.json', import.meta.url),
+  },
+});
+const CATALOG_SOURCES = Object.freeze({
+  lokal: {
+    type: 'curated_lokal_catalog',
+    label: 'Katalog LOKAL (internal)',
+    productSource: 'data/products.json',
+    themeSource: 'data/themes.json',
+  },
+  alkaff: {
+    type: 'odoo_import_snapshot',
+    label: 'Odoo katalog parfum Alkaff',
+    productSource: 'toko-alkaf/data/katalog-alkaff-odoo/katalog_parfum_alkaff_odoo.csv',
+    themeSource: 'data/pengetahuan-parfum/05_tema_layanan.csv',
+    model: 'product.product',
+    templateModel: 'product.template',
   },
 });
 const catalogCache = new Map();
@@ -49,11 +66,17 @@ const CAPABILITY_COMMANDS = Object.freeze([
   'shape', 'previewBottle', 'fillBottle', 'play', 'reset',
   'split', 'clearChat', 'gift', 'serveGift', 'variant', 'engagement',
   'inject', 'shake', 'dye', 'cap', 'aroma', 'showcase',
+  'process', 'processStage',
 ]);
 const CAPABILITY_SCENES = Object.freeze([
   'boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks',
-  'inject', 'shake',
+  'inject', 'shake', 'process',
 ]);
+const CAPABILITY_PROCESS_STAGES = Object.freeze(
+  PROCESS_STAGES.map(({ id, label, title, detail, durationMs }) => ({
+    id, label, title, detail, durationMs,
+  })),
+);
 const CAPABILITY_CAP_TYPES = Object.freeze(
   Object.entries(CAP_TYPES).map(([id, { label, style, hint }]) => ({ id, label, style, hint })),
 );
@@ -124,9 +147,18 @@ function buildCapabilities(brand) {
       aromaBoard: true,
       capMechanisms: true,
       bottleModels50: true,
+      perfumeryProcess: true,
     },
     commands: [...CAPABILITY_COMMANDS],
     scenes: [...CAPABILITY_SCENES],
+    perfumeryProcess: {
+      standard: 'IFRA · GMP · ISO 22716',
+      batchGrams: 50,
+      dilution: '20% · EDP',
+      pyramid: { top: 22, heart: 38, base: 35, fix: 5 },
+      totalDurationMs: PROCESS_TOTAL_MS,
+      stages: CAPABILITY_PROCESS_STAGES.map((item) => ({ ...item })),
+    },
     coinTiers: [...CAPABILITY_COIN_TIERS],
     capTypes: CAPABILITY_CAP_TYPES.map((item) => ({ ...item })),
     capFinishes: CAPABILITY_CAP_FINISHES.map((item) => ({ ...item })),
@@ -139,6 +171,7 @@ function buildCapabilities(brand) {
     quality: [...CAPABILITY_QUALITY],
     orientations: [...CAPABILITY_ORIENTATIONS],
     limits: { ...CAPABILITY_LIMITS },
+    catalogSource: catalogMeta(brand, [], []),
   };
 }
 
@@ -152,6 +185,29 @@ function loadCatalog(brandId) {
     });
   }
   return catalogCache.get(id);
+}
+
+function modifiedAt(path) {
+  try {
+    return statSync(path).mtime.toISOString();
+  } catch {
+    return null;
+  }
+}
+
+/** Provenansi katalog: dari file mana data produk/theater berasal. */
+function catalogMeta(brand, products, themes) {
+  const source = CATALOG_SOURCES[brand.id] ?? CATALOG_SOURCES.lokal;
+  const paths = CATALOGS[brand.id] ?? CATALOGS.lokal;
+  return {
+    brand: brand.id,
+    ...source,
+    productCount: products.length,
+    themeCount: themes.length,
+    odooLinkedCount: products.filter((item) => item.odoo?.defaultCode).length,
+    generatedAt: modifiedAt(paths.products),
+    themeGeneratedAt: modifiedAt(paths.themes),
+  };
 }
 
 function getChannel(name = 'live') {
@@ -339,6 +395,17 @@ export async function handleApi(req, res, url) {
     return true;
   }
 
+  if (path === '/api/catalog' && req.method === 'GET') {
+    send(res, 200, {
+      ok: true,
+      brand: brand.id,
+      provenance: catalogMeta(brand, products, themes),
+      products,
+      themes,
+    });
+    return true;
+  }
+
   if (path.startsWith('/api/live/')) {
     if (brand.id !== 'lokal') {
       sendUnsupported(res, brand);
@@ -432,6 +499,7 @@ export async function handleApi(req, res, url) {
         notes: product.notes,
         variants: product.variants,
         color: product.color,
+        odoo: product.odoo ?? null,
         score,
       })),
     });

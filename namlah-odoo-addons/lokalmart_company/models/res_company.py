@@ -9,12 +9,16 @@ class ResCompany(models.Model):
             ('institute', 'Namlah Institute (root)'),
             ('pt', 'PT / Pusat'),
             ('wilayah', 'Wilayah'),
-            ('koloni', 'Koloni'),
+            # ADR-002 §11.1 transitional: nilai lama dipertahankan hanya untuk
+            # kompatibilitas DB; koloni yang benar adalah hr.department.
+            # Sunset: setelah migrasi live selesai, hapus pilihan ini.
+            ('koloni', 'Koloni (legacy — ADR-002 §7.5 transitional)'),
         ],
         string='LokalMart Kind',
         required=True,
         default='wilayah',
-        help='Peran company dalam pohon LokalMart. Terisi otomatis oleh lokalmart_company.',
+        help='Peran company LokalMart. ADR-002 §11.1: koloni = hr.department, '
+             'bukan company; pilihan "koloni" hanya legacy (ADR-002 §7.5 transitional).',
     )
     x_lokalmart_level = fields.Integer(
         string='Level Wilayah (1-4)',

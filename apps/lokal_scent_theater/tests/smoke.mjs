@@ -91,7 +91,7 @@ async function waitForDom(page, predicate, arg, label, timeout = STEP_TIMEOUT) {
 
 const failures = [];
 async function check(name, url, verify, viewport = { width: 1600, height: 900 }) {
-  const page = await withTimeout(browser.newPage(), 10_000, `${name} newPage`);
+  const page = await withTimeout(browser.newPage(), 30_000, `${name} newPage`);
   try {
     await page.setViewport(viewport);
     page.setDefaultTimeout(STEP_TIMEOUT);
@@ -144,6 +144,15 @@ async function check(name, url, verify, viewport = { width: 1600, height: 900 })
       // Kontrol mekanisme botol yang baru ditambahkan ke halaman theater.
       if (!result.injectSceneButton || !result.shakeSceneButton) {
         failures.push('theater: tombol adegan inject/shake tidak ada');
+      }
+      if (!result.processButton || result.processStepCount !== 6) {
+        failures.push(`theater: kontrol SOP peracikan tidak lengkap (${result.processStepCount} tahap)`);
+      }
+      if (!result.batchRow || !result.processStageRow) {
+        failures.push('theater: baris status batch/tahap SOP tidak ada');
+      }
+      if (!/process/i.test(String(result.processStatus ?? ''))) {
+        failures.push(`theater: status SOP tidak aktif (${result.processStatus})`);
       }
       if (!result.controlDyeSelect || result.controlDyeOptions !== 10) {
         failures.push(`theater: #control-dye tidak lengkap (${result.controlDyeOptions} opsi)`);
@@ -199,6 +208,12 @@ async function check(name, url, verify, viewport = { width: 1600, height: 900 })
       if (result.capOptions !== 8) failures.push(`console: #cap-select ${result.capOptions} opsi ≠ 8`);
       if (!result.injectButton || !result.shakeButton || !result.showcaseButton) {
         failures.push('console: tombol inject/shake/showcase tidak ada');
+      }
+      if (!result.processConsoleButton || result.processStageChips !== 6) {
+        failures.push(`console: SOP peracikan tidak lengkap (${result.processStageChips} tahap)`);
+      }
+      if (!result.statusBatch || !result.statusProcess) {
+        failures.push('console: baris status batch/tahap SOP tidak ada');
       }
       if (!result.statusRows?.cap || !result.statusRows?.finish || !result.statusRows?.dye || !result.statusRows?.aroma || !result.statusRows?.mechanism) {
         failures.push('console: baris status tutup/finishing/pewarna/aroma/mekanisme tidak ada');
@@ -317,6 +332,7 @@ try {
       ['aroma', { text: 'Smoke test aroma' }],
       ['inject', { dye: 'emerald', number: 12, username: 'smoke_viewer' }],
       ['shake', { number: 12 }],
+      ['process', { number: 12 }],
       ['showcase', { number: 13 }],
     ];
     const stepStatus = {};
@@ -352,6 +368,11 @@ try {
       racksButton: await page.$eval('[data-scene="racks"]', (el) => Boolean(el)),
       injectSceneButton: await has('[data-scene="inject"]'),
       shakeSceneButton: await has('[data-scene="shake"]'),
+      processButton: await has('[data-process]'),
+      processStepCount: await page.$$eval('[data-process-step]', (nodes) => nodes.length),
+      batchRow: await has('[data-batch]'),
+      processStageRow: await has('[data-process-stage]'),
+      processStatus: stepStatus.process?.status,
       controlDyeSelect: await has('#control-dye'),
       controlDyeOptions: await page.$$eval('#control-dye option', (nodes) => nodes.length),
       mechanismRow: await has('[data-mechanism]'),
@@ -452,6 +473,10 @@ try {
       dyeName: 'Emerald Hijau',
       aroma: 'Smoke test aroma',
       mechanism: 'Mahkota · dilepas tegak lurus',
+      batchId: 'LOK-261130-TEST',
+      process: 'qc',
+      processStage: 6,
+      processLabel: 'QC',
       bottleShape: 12,
       layout: 'vertical',
       cameraZoom: 1,
@@ -537,6 +562,10 @@ try {
       injectButton: await has('#inject-button'),
       shakeButton: await has('#shake-button'),
       showcaseButton: await has('#showcase-button'),
+      processConsoleButton: await has('#process-button'),
+      processStageChips: await page.$$eval('.process-stage-chip', (nodes) => nodes.length),
+      statusBatch: await page.$eval('#status-batch', (el) => el.textContent.trim()),
+      statusProcess: await page.$eval('#status-process', (el) => el.textContent.trim()),
       statusRows: {
         cap: await has('#status-cap'),
         finish: await has('#status-finish'),

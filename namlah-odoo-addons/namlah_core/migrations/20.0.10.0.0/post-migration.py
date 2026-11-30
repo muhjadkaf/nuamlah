@@ -41,6 +41,11 @@ def migrate(cr, version):
             vals['x_fee_mode'] = 'free'
         if not rec.x_approval_mode:
             vals['x_approval_mode'] = 'none'
+        # ADR-002 D3: flag aktif mengikuti status. Record lama sering punya
+        # x_active=True bawaan walaupun statusnya pending/rejected/blocked;
+        # ACL/QR memakai flag ini sebagai gate kedua, jadi normalisasi di sini.
+        if rec.x_status in ('pending', 'rejected', 'blocked') and rec.x_active is not False:
+            vals['x_active'] = False
         if not rec.x_valid_until and rec.x_joined_at:
             vals['x_valid_until'] = rec.x_joined_at + relativedelta(months=12)
 

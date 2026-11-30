@@ -510,7 +510,7 @@ class _AkunScreenState extends State<AkunScreen> {
                           ),
                           title: const Text('Buat Koloni Baru'),
                           subtitle: const Text(
-                            'Founder otomatis menjadi Ratu Semut',
+                            'Menunggu validasi admin; Ratu aktif setelah persetujuan',
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(

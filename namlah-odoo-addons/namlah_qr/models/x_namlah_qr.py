@@ -75,6 +75,38 @@ def membership_role_access(membership, today=None):
     return True, 'active'
 
 
+def active_membership_for_partner(env, partner, semut_id=None):
+    """Cari membership aktif untuk partner/Semut-ID (ADR-002 D3/D7).
+
+    Satu sumber aturan untuk penerbitan QR Semut-ID (admin & hook aktivasi)
+    maupun pembacaan kartu identitas. Kandidat dicocokkan dari field yang
+    tersedia, lalu tetap disaring `membership_role_access()` — jadi status
+    `pending`, `x_active=False`, renewal expired, dan `x_valid_until` lewat
+    tidak pernah dianggap aktif hanya karena status string-nya.
+    """
+    try:
+        Membership = env['x_namlah.membership'].sudo()
+    except Exception:
+        return False
+    try:
+        clauses = []
+        if partner and 'x_partner_id' in Membership._fields:
+            clauses.append(('x_partner_id', '=', partner.id))
+        clean_semut = str(semut_id or '').strip().upper()
+        if clean_semut and 'x_semut_id' in Membership._fields:
+            clauses.append(('x_semut_id', '=', clean_semut))
+        if not clauses:
+            return Membership.browse()
+        domain = ['|'] * (len(clauses) - 1) + clauses
+        for row in Membership.search(domain, order='id desc', limit=50):
+            allowed, _reason = membership_role_access(row)
+            if allowed:
+                return row
+    except Exception:
+        return Membership.browse()
+    return Membership.browse()
+
+
 def role_payload(rec=None, membership=None, tier='public', access=None, today=None):
     """Payload QR role — TANPA Semut-ID / data pribadi (ADR-002 D7).
 
@@ -83,14 +115,11 @@ def role_payload(rec=None, membership=None, tier='public', access=None, today=No
     """
     membership = membership or get_record_value(rec, 'x_membership_id', False)
     allowed, reason = access if access is not None else membership_role_access(membership, today=today)
-    role_code = str(get_record_value(rec, 'x_role_code', '')
-                    or get_record_value(membership, 'x_role_code', '') or '').strip().upper()
+    # ADR-002 D7: role/koloni HANYA dari membership aktif. Mirror pada QR dan
+    # identityKey tidak boleh menaikkan role bila membership berubah.
+    role_code = str(get_record_value(membership, 'x_role_code', '') or '').strip().upper()
     koloni_code = str(get_record_value(membership, 'x_koloni_code', '') or '').strip().upper()
     identity_key = str(get_record_value(rec, 'x_identity_key', '') or '').strip()
-    if identity_key:
-        parts = identity_key.split('@', 1)
-        role_code = role_code or parts[0]
-        koloni_code = koloni_code or (parts[1] if len(parts) > 1 else '')
     code = str(get_record_value(rec, 'x_code', '') or '').strip()
     valid_until = _as_date(get_record_value(membership, 'x_valid_until', False))
     payload = {
@@ -325,7 +354,13 @@ class XNamlahQr(models.Model):
 
     @api.model
     def _ensure_identity_qr(self, partner):
-        """Satu QR identitas kanonik per Semut-ID (QR dicabut tidak dipakai ulang)."""
+        """Satu QR identitas kanonik per Semut-ID (QR dicabut tidak dipakai ulang).
+
+        ADR-002 D3/§11.3: QR Semut-ID hanya diterbitkan bila membership partner
+        aktif. Fungsi ini dipanggil hook `action_activate()` setelah status
+        aktif, jadi jalur normal tetap bekerja; tanpa membership aktif fungsi
+        mengembalikan empty recordset (tidak ada QR aktif baru).
+        """
         model = self.sudo()
         if not partner:
             return model.browse()
@@ -334,6 +369,10 @@ class XNamlahQr(models.Model):
         else:
             semut_id = ''
         if not semut_id:
+            return model.browse()
+        membership = active_membership_for_partner(model.env, partner, semut_id)
+        allowed, _reason = membership_role_access(membership)
+        if not allowed:
             return model.browse()
         key = normalize_identity_key(semut_id, 'semut')
         rec = model.resolve_identity('semut', key)
@@ -366,6 +405,7 @@ class XNamlahQr(models.Model):
             'x_status': 'active',
             'x_partner_id': partner.id,
             'x_semut_id': semut_id,
+            'x_membership_id': membership.id,
             'x_code': code,
         })
 
@@ -542,8 +582,11 @@ class XNamlahQr(models.Model):
         if (identity_type != 'role' and 'x_identity_type' in source
                 and source.get('x_identity_type') != 'role'):
             # Konversi keluar dari role: buang jejak role/membership lama.
+            # QR Semut-ID sengaja sudah membawa x_membership_id eksplisit dari
+            # gate membership aktif — jangan dihapus (ADR-002 D3/D7).
             result['x_role_code'] = False
-            result['x_membership_id'] = False
+            if 'x_membership_id' not in source:
+                result['x_membership_id'] = False
         return result
 
     @api.model
@@ -632,7 +675,7 @@ class XNamlahQr(models.Model):
             })
             membership = get_record_value(rec, 'x_membership_id', False)
             snapshot.update({
-                'roleCode': (rec.x_role_code or '').upper(),
+                'roleCode': str(get_record_value(membership, 'x_role_code', '') or '').upper(),
                 'membershipId': membership.id if membership else 0,
                 'koloniCode': str(get_record_value(membership, 'x_koloni_code', '') or '').upper(),
             })

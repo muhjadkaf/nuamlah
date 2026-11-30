@@ -56,11 +56,17 @@ diputuskan ditandai eksplisit `[isi]` / **belum diputuskan**.
   `../namlah-odoo-addons/README.md`, `ADR-001-pemilik-modul-project.md`.
 - Helper scope: `koloni_domain()` menghasilkan domain mustahil (deny-by-default)
   bila actor tanpa koloni bukan admin; `assert_koloni_scope()` menolak koloni lain;
-  `tenant_env()` memakai user sesi tanpa `su` dengan company aktif sesuai koloni.
-  Sumber: `namlah_api/controllers/helpers.py`.
+  `tenant_env()` memakai user sesi tanpa `su` dengan company pembukuan tunggal
+  (bukan company per koloni). Sumber: `namlah_api/controllers/helpers.py`.
 - ACL multi-company diperketat: `company_ids` / `group_ids` mengikuti Odoo 20 dan
   akses ditolak bila koloni tidak tersedia bagi akun. Sumber: komentar dan tes
   pada `namlah_api/controllers/helpers.py` serta modul `namlah_security`.
+
+  > ADR-002 §11.1 (30 Nov 2026) menggantikan narasi company-scope di atas:
+  > satu `res.company` pembukuan untuk seluruh Namlah; koloni = `hr.department`
+  > + `x_namlah_koloni_code` + membership `active`. `company_id`/`company_ids`
+  > hanya ADR-002 §7.5 transitional compatibility (sunset 2026-12-31), bukan
+  > discriminator koloni.
 - Record rule domain Project dimiliki tunggal oleh `namlah_project`
   (ADR-001, Fase 0–4). Sumber: `ADR-001-pemilik-modul-project.md`,
   `ARSITEKTUR-NAMLAH-PROJECT.md`.

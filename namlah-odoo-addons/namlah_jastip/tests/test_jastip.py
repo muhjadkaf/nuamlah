@@ -47,7 +47,7 @@ class TestJastip(TransactionCase):
             'phone': '0331-000000',
         })
 
-        # partner pembeli
+        # partner pembeli (mirror identitas mengikuti employee kanonik di bawah)
         cls.buyer = cls.env['res.partner'].create({
             'name': 'Pembeli Test',
             'ref': 'TEST-JASTIP-BUYER',
@@ -55,6 +55,46 @@ class TestJastip(TransactionCase):
             'x_namlah_koloni_code': 'koloni_kaliwates',
         })
 
+        # ADR-002 D2/D3: scope koloni actor bukan dari mirror partner/actor,
+        # melainkan membership aktif + hr.department/hr.employee.
+        cls.koloni_partner = cls.env['res.partner'].create({
+            'name': 'Koloni Kaliwates (Test Jastip)',
+            'x_namlah_partner_kind': 'koloni',
+            'x_namlah_is_koloni': True,
+            'x_namlah_koloni_code': 'koloni_kaliwates',
+        })
+        cls.department = cls.env['hr.department'].create({
+            'name': 'Koloni Kaliwates (Test Jastip)',
+            'x_namlah_koloni_code': 'koloni_kaliwates',
+            'x_namlah_status': 'active',
+            'active': True,
+            'company_id': cls.env.company.id,
+        })
+        cls.membership = cls.env['x_namlah.membership'].create({
+            'x_partner_id': cls.buyer.id,
+            'x_koloni_partner_id': cls.koloni_partner.id,
+            'x_koloni_code': 'koloni_kaliwates',
+            'x_semut_id': 'SMT-TEST-JASTIP',
+            'x_role_code': 'member',
+            'x_status': 'active',
+            'x_active': True,
+            'x_renewal_state': 'valid',
+            'x_department_id': cls.department.id,
+        })
+        cls.employee = cls.env['hr.employee'].create({
+            'name': 'Pembeli Test',
+            'partner_id': cls.buyer.id,
+            'department_id': cls.department.id,
+            'company_id': cls.env.company.id,
+            'x_namlah_semut_id': 'SMT-TEST-JASTIP',
+            'x_namlah_koloni_code': 'koloni_kaliwates',
+            'x_namlah_role_code': 'member',
+            'x_membership_id': cls.membership.id,
+        })
+        cls.membership.write({'x_employee_id': cls.employee.id})
+
+        # `koloniCode`/`roleCode` di sini hanya mirror untuk payload actor;
+        # scope diambil dari membership/employee yang dibuat di atas.
         cls.actor = {
             'uid': cls.env.uid,
             'partnerId': cls.buyer.id,

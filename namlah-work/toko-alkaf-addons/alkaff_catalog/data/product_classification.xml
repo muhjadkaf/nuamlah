@@ -1,0 +1,660 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tag hasil klasifikasi multi-agen, idempoten via (6,0,...). -->
+    <record id="product_mcb0001" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_floral_putih_bouquet'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_woody_accord')])]"/>
+        <field name="family_utama">Floral Putih &amp; Bouquet</field>
+    </record>
+    <record id="product_alk_p_005" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aquatik_laut'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_season_panas'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_marine_sea_notes'), ref('alkaff_catalog.tag_mat_cedar')])]"/>
+        <field name="family_utama">Aquatik / Laut</field>
+    </record>
+    <record id="product_alk_p_009" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_laundry'), ref('alkaff_catalog.tag_fam_laundry_clean'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_green_notes'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_cedar')])]"/>
+        <field name="family_utama">Laundry &amp; Clean</field>
+    </record>
+    <record id="product_ibc0006" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_apple'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_mane0031" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_caramel'), ref('alkaff_catalog.tag_mat_patchouli'), ref('alkaff_catalog.tag_mat_vanilla')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_alk_p_022" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_esen0054" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_pink_pepper'), ref('alkaff_catalog.tag_mat_coffee'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_patchouli')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_ibc0028" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_035" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_floral_putih_bouquet'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_green_notes'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_sandalwood'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Floral Putih &amp; Bouquet</field>
+    </record>
+    <record id="product_ibc0032" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_ori0088" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_musk_powdery'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_vanilla')])]"/>
+        <field name="family_utama">Musk &amp; Powdery</field>
+    </record>
+    <record id="product_alk_p_047" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_ibc0041" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_raspberry'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_lily'), ref('alkaff_catalog.tag_mat_vanilla')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_alk_p_056" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_citrus_segar'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_pagi'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_green_notes'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_cedar')])]"/>
+        <field name="family_utama">Citrus Segar</field>
+    </record>
+    <record id="product_ibc0089" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_woody'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_mandarin'), ref('alkaff_catalog.tag_mat_cardamom'), ref('alkaff_catalog.tag_mat_cedar'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Woody</field>
+    </record>
+    <record id="product_ga0018" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_woody'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_lavender'), ref('alkaff_catalog.tag_mat_cedar'), ref('alkaff_catalog.tag_mat_sandalwood'), ref('alkaff_catalog.tag_mat_tonka')])]"/>
+        <field name="family_utama">Woody</field>
+    </record>
+    <record id="product_crb0030" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_075" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_floral_putih_bouquet'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_sandalwood')])]"/>
+        <field name="family_utama">Floral Putih &amp; Bouquet</field>
+    </record>
+    <record id="product_alk_p_080" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_bell0018" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_floral_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_peach'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_vanilla')])]"/>
+        <field name="family_utama">Floral Fruity</field>
+    </record>
+    <record id="product_esen0089" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_ibc0078" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_floral_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_peach'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_lily'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_sandalwood')])]"/>
+        <field name="family_utama">Floral Fruity</field>
+    </record>
+    <record id="product_gcf013" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_time_olahraga'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_green_notes'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_cedar')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_pg003" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_attar_oud'), ref('alkaff_catalog.tag_fam_attar_oud'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_saffron'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_spices'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Attar &amp; Oud</field>
+    </record>
+    <record id="product_alk_p_106" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_pink_pepper'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_patchouli')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_mane0035" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_mcb0058" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_ori0051" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_122" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_mandarin'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_alk_p_127" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_l_003" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_musk_powdery'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_white_musk'), ref('alkaff_catalog.tag_mat_sandalwood')])]"/>
+        <field name="family_utama">Musk &amp; Powdery</field>
+    </record>
+    <record id="product_alk_l_007" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_amber_oriental'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_saffron'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_oud'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Amber / Oriental</field>
+    </record>
+    <record id="product_alk_l_011" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_woody'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_lavender'), ref('alkaff_catalog.tag_mat_cedar'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Woody</field>
+    </record>
+    <record id="product_alk_l_015" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_aquatik_laut'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_marine_sea_notes'), ref('alkaff_catalog.tag_mat_cedar'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aquatik / Laut</field>
+    </record>
+    <record id="product_alk_l_019" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_amber_oriental'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_saffron'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_sandalwood'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Amber / Oriental</field>
+    </record>
+    <record id="product_alk_l_023" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_woody_accord')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_alk_l_027" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_woody'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_pink_pepper'), ref('alkaff_catalog.tag_mat_cedar'), ref('alkaff_catalog.tag_mat_sandalwood'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Woody</field>
+    </record>
+    <record id="product_alk_l_031" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_woody'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_cardamom'), ref('alkaff_catalog.tag_mat_oud'), ref('alkaff_catalog.tag_mat_sandalwood'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Woody</field>
+    </record>
+    <record id="product_alk_l_035" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_aquatik_laut'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_edt'), ref('alkaff_catalog.tag_season_panas'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_green_notes'), ref('alkaff_catalog.tag_mat_peach'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_vanilla')])]"/>
+        <field name="family_utama">Aquatik / Laut</field>
+    </record>
+    <record id="product_alk_l_039" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_alk_l_043" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_lz0037" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_spicy_leather'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_tonka'), ref('alkaff_catalog.tag_mat_leather'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_spices')])]"/>
+        <field name="family_utama">Spicy Leather</field>
+    </record>
+    <record id="product_alk_p_006" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_season_hujan'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_tonka'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_exps0018" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_amber_oriental'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_saffron'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_oud')])]"/>
+        <field name="family_utama">Amber / Oriental</field>
+    </record>
+    <record id="product_ori00150" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_018" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_season_dingin'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_tonka'), ref('alkaff_catalog.tag_mat_sandalwood'), ref('alkaff_catalog.tag_mat_spices'), ref('alkaff_catalog.tag_mat_oud')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_gcf0012" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_woody'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_woody_accord'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Woody</field>
+    </record>
+    <record id="product_gcf002" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_032" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_pg008" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_lz0130" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_pagi'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_coffee'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_tonka'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_giv0045" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aquatik_laut'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_season_panas'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_time_olahraga'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_marine_sea_notes'), ref('alkaff_catalog.tag_mat_lily'), ref('alkaff_catalog.tag_mat_sandalwood')])]"/>
+        <field name="family_utama">Aquatik / Laut</field>
+    </record>
+    <record id="product_alk_p_048" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_floral_putih_bouquet'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_lily'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_sandalwood'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Floral Putih &amp; Bouquet</field>
+    </record>
+    <record id="product_gcf051" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_floral_putih_bouquet'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_mat_peach'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Floral Putih &amp; Bouquet</field>
+    </record>
+    <record id="product_alk_p_057" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_063" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_citrus_segar'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_green_notes'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_cedar')])]"/>
+        <field name="family_utama">Citrus Segar</field>
+    </record>
+    <record id="product_alk_p_068" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_amber_oriental'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_mandarin'), ref('alkaff_catalog.tag_mat_lavender'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Amber / Oriental</field>
+    </record>
+    <record id="product_alk_p_072" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_attar_oud'), ref('alkaff_catalog.tag_fam_attar_oud'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_cardamom'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_spices'), ref('alkaff_catalog.tag_mat_oud'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Attar &amp; Oud</field>
+    </record>
+    <record id="product_ibc0057" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Fruity</field>
+    </record>
+    <record id="product_alk_p_081" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_085" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_laundry'), ref('alkaff_catalog.tag_fam_laundry_clean'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_season_panas'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_marine_sea_notes'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Laundry &amp; Clean</field>
+    </record>
+    <record id="product_alk_p_089" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_spicy_leather'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_leather'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_tonka'), ref('alkaff_catalog.tag_mat_spices')])]"/>
+        <field name="family_utama">Spicy Leather</field>
+    </record>
+    <record id="product_alk_p_093" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_prfx0072" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_103" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_laundry'), ref('alkaff_catalog.tag_fam_laundry_clean'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_woody_accord')])]"/>
+        <field name="family_utama">Laundry &amp; Clean</field>
+    </record>
+    <record id="product_alk_p_107" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_floral_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_raspberry'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Floral Fruity</field>
+    </record>
+    <record id="product_exps0028" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_woody'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_lavender'), ref('alkaff_catalog.tag_mat_iris'), ref('alkaff_catalog.tag_mat_cedar')])]"/>
+        <field name="family_utama">Woody</field>
+    </record>
+    <record id="product_mane0037" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_floral_putih_bouquet'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_raspberry'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Floral Putih &amp; Bouquet</field>
+    </record>
+    <record id="product_mcb0061" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_attar_oud'), ref('alkaff_catalog.tag_fam_attar_oud'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_saffron'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_spices'), ref('alkaff_catalog.tag_mat_oud'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Attar &amp; Oud</field>
+    </record>
+    <record id="product_dlbrg019" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_mcb0073" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_l_004" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_green_notes'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_alk_l_008" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_amber_oriental'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_spices'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_sandalwood')])]"/>
+        <field name="family_utama">Amber / Oriental</field>
+    </record>
+    <record id="product_alk_l_012" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_caramel'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_tonka'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_alk_l_016" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_musk_powdery'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_peach'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_iris'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Musk &amp; Powdery</field>
+    </record>
+    <record id="product_alk_l_020" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_citrus_segar'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_olahraga'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_lavender'), ref('alkaff_catalog.tag_mat_cedar'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Citrus Segar</field>
+    </record>
+    <record id="product_alk_l_024" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_bibit_parfum'), ref('alkaff_catalog.tag_fam_bibit_konsentrat'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_workshop_produksi'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Bibit / Konsentrat</field>
+    </record>
+    <record id="product_alk_l_028" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_floral_putih_bouquet'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_peach'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_patchouli')])]"/>
+        <field name="family_utama">Floral Putih &amp; Bouquet</field>
+    </record>
+    <record id="product_alk_l_032" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_amber_oriental'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Amber / Oriental</field>
+    </record>
+    <record id="product_alk_l_036" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_musk_powdery'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_edt'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_lily'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Musk &amp; Powdery</field>
+    </record>
+    <record id="product_alk_l_040" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_musk_powdery'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_peach'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_white_musk')])]"/>
+        <field name="family_utama">Musk &amp; Powdery</field>
+    </record>
+    <record id="product_alk_l_044" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_floral_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_peach'), ref('alkaff_catalog.tag_mat_raspberry'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Floral Fruity</field>
+    </record>
+    <record id="product_mcb0067" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_floral_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_peach'), ref('alkaff_catalog.tag_mat_raspberry'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Floral Fruity</field>
+    </record>
+    <record id="product_kv0002" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_spicy_leather'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_cardamom'), ref('alkaff_catalog.tag_mat_iris'), ref('alkaff_catalog.tag_mat_cedar'), ref('alkaff_catalog.tag_mat_leather'), ref('alkaff_catalog.tag_mat_tonka')])]"/>
+        <field name="family_utama">Spicy Leather</field>
+    </record>
+    <record id="product_alk_p_011" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_attar_oud'), ref('alkaff_catalog.tag_fam_attar_oud'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_saffron'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_spices'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_sandalwood')])]"/>
+        <field name="family_utama">Attar &amp; Oud</field>
+    </record>
+    <record id="product_pg004" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_esen0002" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aquatik_laut'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_mandarin'), ref('alkaff_catalog.tag_mat_marine_sea_notes'), ref('alkaff_catalog.tag_mat_cedar'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aquatik / Laut</field>
+    </record>
+    <record id="product_mcb0006" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_floral_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_apple'), ref('alkaff_catalog.tag_mat_peach'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_vanilla')])]"/>
+        <field name="family_utama">Floral Fruity</field>
+    </record>
+    <record id="product_lz0120" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_floral_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_raspberry'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_lily'), ref('alkaff_catalog.tag_mat_vanilla')])]"/>
+        <field name="family_utama">Floral Fruity</field>
+    </record>
+    <record id="product_alk_p_033" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_woody'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_cardamom'), ref('alkaff_catalog.tag_mat_cedar'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Woody</field>
+    </record>
+    <record id="product_prfx0013" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_ibc0034" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_ibc0037" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_lbrfb" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_attar_oud'), ref('alkaff_catalog.tag_fam_attar_oud'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_ibadah'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_spices'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Attar &amp; Oud</field>
+    </record>
+    <record id="product_alk_p_053" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_white_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_alk_p_060" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_woody'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_time_olahraga'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_mandarin'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_woody_accord'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Woody</field>
+    </record>
+    <record id="product_alk_p_064" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_attar_oud'), ref('alkaff_catalog.tag_fam_attar_oud'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_spices'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Attar &amp; Oud</field>
+    </record>
+    <record id="product_mcb0050" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_musk_powdery'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_mandarin'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_woody_accord')])]"/>
+        <field name="family_utama">Musk &amp; Powdery</field>
+    </record>
+    <record id="product_crb0031" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_attar_oud'), ref('alkaff_catalog.tag_fam_attar_oud'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_ibadah'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_spices'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_oud')])]"/>
+        <field name="family_utama">Attar &amp; Oud</field>
+    </record>
+    <record id="product_alk_p_077" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_082" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_086" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_amber_oriental'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_saffron'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_oud'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_leather')])]"/>
+        <field name="family_utama">Amber / Oriental</field>
+    </record>
+    <record id="product_alk_p_090" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_mcb0045" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_apple'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_ibc0069" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_floral_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_raspberry'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_lily'), ref('alkaff_catalog.tag_mat_vanilla')])]"/>
+        <field name="family_utama">Floral Fruity</field>
+    </record>
+    <record id="product_bell0049" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_olahraga'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_pink_pepper'), ref('alkaff_catalog.tag_mat_lavender'), ref('alkaff_catalog.tag_mat_cedar'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_ibc0074" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_112" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_ibc0083" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_fruity'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_raspberry'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Fruity</field>
+    </record>
+    <record id="product_iff0040" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_mane0040" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_l_001" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_citrus_segar'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_season_panas'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_lavender'), ref('alkaff_catalog.tag_mat_white_musk'), ref('alkaff_catalog.tag_mat_cedar')])]"/>
+        <field name="family_utama">Citrus Segar</field>
+    </record>
+    <record id="product_alk_l_005" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_amber_oriental'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_saffron'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_oud'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Amber / Oriental</field>
+    </record>
+    <record id="product_alk_l_009" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_amber_oriental'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_cardamom'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_oud')])]"/>
+        <field name="family_utama">Amber / Oriental</field>
+    </record>
+    <record id="product_alk_l_013" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_floral_putih_bouquet'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_peach'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_sandalwood')])]"/>
+        <field name="family_utama">Floral Putih &amp; Bouquet</field>
+    </record>
+    <record id="product_alk_l_017" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_spicy_leather'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_spices'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_leather'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Spicy Leather</field>
+    </record>
+    <record id="product_alk_l_021" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_spicy_leather'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_cardamom'), ref('alkaff_catalog.tag_mat_pink_pepper'), ref('alkaff_catalog.tag_mat_leather'), ref('alkaff_catalog.tag_mat_tonka')])]"/>
+        <field name="family_utama">Spicy Leather</field>
+    </record>
+    <record id="product_alk_l_025" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_sandalwood')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_alk_l_029" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_apple'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Fruity</field>
+    </record>
+    <record id="product_alk_l_033" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_spicy_leather'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_olahraga'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_pink_pepper'), ref('alkaff_catalog.tag_mat_cardamom'), ref('alkaff_catalog.tag_mat_cedar'), ref('alkaff_catalog.tag_mat_leather')])]"/>
+        <field name="family_utama">Spicy Leather</field>
+    </record>
+    <record id="product_alk_l_037" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_citrus_segar'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_edc'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_olahraga'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_green_notes'), ref('alkaff_catalog.tag_mat_cedar')])]"/>
+        <field name="family_utama">Citrus Segar</field>
+    </record>
+    <record id="product_alk_l_041" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_amber_oriental'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_saffron'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_caramel'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Amber / Oriental</field>
+    </record>
+    <record id="product_alk_l_045" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Fruity</field>
+    </record>
+    <record id="product_ibc0079" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_season_panas'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_citrus_accord'), ref('alkaff_catalog.tag_mat_woody_accord'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Fruity</field>
+    </record>
+    <record id="product_lz0019" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_lavender'), ref('alkaff_catalog.tag_mat_marine_sea_notes'), ref('alkaff_catalog.tag_mat_cedar')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_012" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_musk_powdery'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_ibadah'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Musk &amp; Powdery</field>
+    </record>
+    <record id="product_srt009" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_attar_oud'), ref('alkaff_catalog.tag_fam_attar_oud'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_saffron'), ref('alkaff_catalog.tag_mat_oud'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_sandalwood')])]"/>
+        <field name="family_utama">Attar &amp; Oud</field>
+    </record>
+    <record id="product_bell0029" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_pagi'), ref('alkaff_catalog.tag_time_olahraga'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_mat_apple'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Fruity</field>
+    </record>
+    <record id="product_esen0009" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_amber_oriental'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_saffron'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_woody_accord'), ref('alkaff_catalog.tag_mat_cedar')])]"/>
+        <field name="family_utama">Amber / Oriental</field>
+    </record>
+    <record id="product_ibc0027" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_mane0015" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_woody'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_cardamom'), ref('alkaff_catalog.tag_mat_iris'), ref('alkaff_catalog.tag_mat_sandalwood'), ref('alkaff_catalog.tag_mat_leather')])]"/>
+        <field name="family_utama">Woody</field>
+    </record>
+    <record id="product_ibc0031" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_mat_raspberry'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_sandalwood')])]"/>
+        <field name="family_utama">Fruity</field>
+    </record>
+    <record id="product_ibc0035" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_esen00102" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_050" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_ibc0046" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_fruity'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Fruity</field>
+    </record>
+    <record id="product_alk_p_061" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aquatik_laut'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_lily'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_cedar')])]"/>
+        <field name="family_utama">Aquatik / Laut</field>
+    </record>
+    <record id="product_alk_p_065" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aquatik_laut'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_lily'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_green_notes'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_cedar')])]"/>
+        <field name="family_utama">Aquatik / Laut</field>
+    </record>
+    <record id="product_alk_p_070" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_attar_oud'), ref('alkaff_catalog.tag_fam_attar_oud'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_saffron'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_spices'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Attar &amp; Oud</field>
+    </record>
+    <record id="product_pg002" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_floral_putih_bouquet'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_green_notes'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_sandalwood'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Floral Putih &amp; Bouquet</field>
+    </record>
+    <record id="product_gcf008" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_083" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_mane0030" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_091" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_attar_oud'), ref('alkaff_catalog.tag_fam_attar_oud'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_saffron'), ref('alkaff_catalog.tag_mat_oud'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_sandalwood')])]"/>
+        <field name="family_utama">Attar &amp; Oud</field>
+    </record>
+    <record id="product_alk_p_095" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_mcb0053" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_amber_oriental'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_spices'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Amber / Oriental</field>
+    </record>
+    <record id="product_mcb0051" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_pink_pepper'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_caramel'), ref('alkaff_catalog.tag_mat_vanilla')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_lz0104" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_alk_p_113" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_laundry'), ref('alkaff_catalog.tag_fam_laundry_clean'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_mat_apple'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Laundry &amp; Clean</field>
+    </record>
+    <record id="product_alk_p_117" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_aromatic_herbal'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aromatic Herbal</field>
+    </record>
+    <record id="product_prfx0074" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_caramel'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_pg012" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_fam_musk_powdery'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_sehari_hari'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_peach'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_lily'), ref('alkaff_catalog.tag_mat_white_musk')])]"/>
+        <field name="family_utama">Musk &amp; Powdery</field>
+    </record>
+    <record id="product_alk_l_002" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_citrus_segar'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_time_pagi'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Citrus Segar</field>
+    </record>
+    <record id="product_alk_l_006" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_floral_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_vanilla')])]"/>
+        <field name="family_utama">Floral Fruity</field>
+    </record>
+    <record id="product_alk_l_010" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_woody'), ref('alkaff_catalog.tag_gen_pria'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_cardamom'), ref('alkaff_catalog.tag_mat_iris'), ref('alkaff_catalog.tag_mat_cedar'), ref('alkaff_catalog.tag_mat_sandalwood'), ref('alkaff_catalog.tag_mat_tonka')])]"/>
+        <field name="family_utama">Woody</field>
+    </record>
+    <record id="product_alk_l_014" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_pink_pepper'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_vanilla')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_alk_l_018" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_woody'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_pink_pepper'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_oud'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Woody</field>
+    </record>
+    <record id="product_alk_l_022" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_raspberry'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_alk_l_026" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_aquatik_laut'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_season_dingin'), ref('alkaff_catalog.tag_time_pagi'), ref('alkaff_catalog.tag_time_kantor'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_lemon'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_marine_sea_notes'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Aquatik / Laut</field>
+    </record>
+    <record id="product_alk_l_030" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_amber_oriental'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_extrait'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_formal'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_saffron'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_amber'), ref('alkaff_catalog.tag_mat_oud')])]"/>
+        <field name="family_utama">Amber / Oriental</field>
+    </record>
+    <record id="product_alk_l_034" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_floral_fruity'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_mat_peach'), ref('alkaff_catalog.tag_mat_raspberry'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_rose'), ref('alkaff_catalog.tag_mat_musk')])]"/>
+        <field name="family_utama">Floral Fruity</field>
+    </record>
+    <record id="product_alk_l_038" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_fruity'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_time_hangout'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_mat_peach'), ref('alkaff_catalog.tag_mat_apple'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Fruity</field>
+    </record>
+    <record id="product_alk_l_042" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_gourmand'), ref('alkaff_catalog.tag_gen_wanita'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_time_malam'), ref('alkaff_catalog.tag_time_kencan'), ref('alkaff_catalog.tag_note_heart'), ref('alkaff_catalog.tag_note_base'), ref('alkaff_catalog.tag_mat_pear'), ref('alkaff_catalog.tag_mat_coffee'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_vanilla'), ref('alkaff_catalog.tag_mat_patchouli')])]"/>
+        <field name="family_utama">Gourmand</field>
+    </record>
+    <record id="product_alk_l_046" model="product.template">
+        <field name="product_tag_ids" eval="[(6, 0, [ref('alkaff_catalog.tag_cat_parfum'), ref('alkaff_catalog.tag_cat_lokal_indonesia'), ref('alkaff_catalog.tag_fam_aquatik_laut'), ref('alkaff_catalog.tag_gen_unisex'), ref('alkaff_catalog.tag_conc_edp'), ref('alkaff_catalog.tag_season_panas'), ref('alkaff_catalog.tag_time_siang'), ref('alkaff_catalog.tag_note_top'), ref('alkaff_catalog.tag_mat_marine_sea_notes'), ref('alkaff_catalog.tag_mat_bergamot'), ref('alkaff_catalog.tag_mat_jasmine'), ref('alkaff_catalog.tag_mat_musk'), ref('alkaff_catalog.tag_mat_amber')])]"/>
+        <field name="family_utama">Aquatik / Laut</field>
+    </record>
+</odoo>

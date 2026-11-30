@@ -97,6 +97,27 @@ def _to_base64(value):
     return str(value)
 
 
+def _effective_role(env, partner):
+    """Role tampilan HANYA dari membership aktif (ADR-002 D2/D3).
+
+    Mirror `res.partner.x_namlah_role_code` bukan sumber kebenaran dan tidak
+    boleh dipakai untuk mengakui role sebelum membership disetujui.
+    """
+    try:
+        Member = env['x_namlah.membership'].sudo()
+        fields_map = getattr(Member, '_fields', {})
+        domain = [('x_partner_id', '=', partner.id), ('x_status', '=', 'active')]
+        if 'x_active' in fields_map:
+            domain.append(('x_active', '!=', False))
+        row = Member.search(domain, limit=1, order='id desc')
+        if row and row.x_role_code:
+            return row.x_role_code
+    except Exception:
+        _logger.debug('role aktif transport tidak tersedia; menolak (fail closed).',
+                      exc_info=True)
+    return 'pending'
+
+
 def _serialize_partner(env, partner, *, with_vehicle=True):
     img = _to_base64(partner.image_128) if partner.image_128 else None
     data = {
@@ -105,7 +126,7 @@ def _serialize_partner(env, partner, *, with_vehicle=True):
         'name': partner.name or '',
         'phone': partner.phone or '',
         'mobile': partner.phone or '',
-        'roleCode': partner.x_namlah_role_code or 'semut',
+        'roleCode': _effective_role(env, partner),
         'koloniCode': partner.x_namlah_koloni_code or '',
         'transportActive': bool(partner.x_namlah_transport_active),
         'transportRoute': partner.x_namlah_transport_route or '',
@@ -181,10 +202,28 @@ class NamlahTransportApp(http.Controller):
         roles = {'ojek'} if wanted == 'ojek' else (TRANSPORT_ROLES if wanted == 'transport' else {wanted})
 
         env = service_env()
-        domain = [
-            ('x_namlah_transport_active', '=', True),
-            ('x_namlah_role_code', 'in', list(roles)),
-        ]
+        # ADR-002 D3: driver aktif = partner dengan membership aktif. Mirror
+        # partner tidak boleh menjadi satu-satunya penentu role (fail closed).
+        try:
+            Member = env['x_namlah.membership'].sudo()
+            member_fields = getattr(Member, '_fields', {})
+            member_domain = [
+                ('x_status', '=', 'active'),
+                ('x_role_code', 'in', list(roles)),
+            ]
+            if 'x_active' in member_fields:
+                member_domain.append(('x_active', '!=', False))
+            if koloni_code and 'x_koloni_code' in member_fields:
+                member_domain.append(('x_koloni_code', '=', koloni_code))
+            memberships = Member.search(member_domain)
+            partner_ids = list(dict.fromkeys(
+                row.x_partner_id.id for row in memberships if row.x_partner_id))
+        except Exception:
+            _logger.exception('Gagal memeriksa membership driver; menolak (fail closed).')
+            partner_ids = []
+        if not partner_ids:
+            return json_ok({'koloniCode': koloni_code, 'role': wanted, 'drivers': []})
+        domain = [('id', 'in', partner_ids), ('x_namlah_transport_active', '=', True)]
         if koloni_code:
             domain.append(('x_namlah_koloni_code', '=', koloni_code))
         rows = env['res.partner'].search(domain, limit=60)

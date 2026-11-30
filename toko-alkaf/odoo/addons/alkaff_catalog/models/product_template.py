@@ -38,6 +38,36 @@ class ProductTemplate(models.Model):
     notes_top = fields.Char(string='Top Notes')
     notes_heart = fields.Char(string='Heart Notes')
     notes_base = fields.Char(string='Base Notes')
+    # Botol theater: 50 product.template nyata dipakai bersama oleh theater
+    # dan bottle editor. Field ini menjaga render tidak mengarang SKU.
+    bottle_shape_number = fields.Integer(string='Nomor Shape Botol')
+    bottle_shape_base = fields.Char(string='Base Botol')
+    bottle_silhouette = fields.Selection(
+        [
+            ('diamond', 'Diamond'),
+            ('squircle', 'Squircle'),
+            ('cylinder', 'Cylinder'),
+            ('bevelRect', 'Bevel Rect'),
+        ],
+        string='Siluet Botol',
+    )
+    bottle_finish = fields.Selection(
+        [('clear', 'Bening'), ('matte', 'Matte')],
+        string='Finish Botol',
+    )
+    bottle_cap_finish = fields.Selection(
+        [('black', 'Hitam'), ('silver', 'Silver'), ('silverRing', 'Silver + cincin')],
+        string='Finish Tutup',
+    )
+    bottle_cap_type = fields.Selection(
+        [
+            ('screw', 'Ulir'), ('crown', 'Mahkota'), ('cork', 'Gabus'),
+            ('pump', 'Pompa'), ('dropper', 'Pipet'), ('magnetic', 'Magnet'),
+            ('ball', 'Bola'), ('flip', 'Flip-top'),
+        ],
+        string='Jenis Tutup',
+    )
+    bottle_dye = fields.Char(string='Pewarna Botol')
     x_description_ecommerce = fields.Html(
         string='Deskripsi E-commerce (Alkaff)',
         help='Salinan HTML kolom "Description for E-commerce" dari CSV katalog.',

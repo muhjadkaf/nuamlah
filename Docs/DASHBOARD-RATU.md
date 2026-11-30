@@ -2,6 +2,12 @@
 
 > **Catatan path (26 Nov 2026):** path absolut mesin tertentu sudah diganti placeholder relatif (`<workspace>`, `<config_path>`, `<backup_dir>`, dll.). Prosedur instalasi/backup aktif: [`DEPLOY-LINUX-SELFHOST.md`](DEPLOY-LINUX-SELFHOST.md).
 
+> **ADR-002 §11.1 (30 Nov 2026) menggantikan scope `company_ids` di dokumen ini:**
+> satu `res.company` pembukuan; koloni = `hr.department` + `x_namlah_koloni_code`
+> + membership `active`. `company_ids` hanya transitional (ADR-002 §7.5, sunset
+> 2026-12-31). Prinsip, `_koloni_codes()`, dan catatan di bawah adalah desain
+> 15 Nov 2026 — baca sebagai historis, bukan panduan scope aktif.
+
 
 - Tanggal: 15 Nov 2026
 - Modul: `namlah_catalog` (v20.0.4.0.0)

@@ -7,6 +7,11 @@
 di kode, sebagian lagi masih target F1–F3. Dokumen ini **bukan** laporan hasil audit dan
 **bukan** perubahan data produksi.
 
+> **ADR-002 §11.1 (30 Nov 2026) menggantikan bagian company/koloni di bawah:**
+> satu `res.company` pembukuan; koloni = `hr.department` + `x_namlah_koloni_code`
+> + membership `active`, bukan `res.company` dan bukan sekadar `res.partner`.
+> `company_id`/`company_ids` hanya transitional (§7.5, sunset 2026-12-31).
+
 Dibaca oleh:
 
 - **User (semut, surveyor, UMKM, kasir, kurir, Ratu koloni):** bagian 1–3, 5, 9.
@@ -50,7 +55,8 @@ Tiga aturan emas:
    bebas dari supplier, bukan `search(ilike)` + `create` otomatis.
 2. **SKU (`default_code`) adalah identitas abadi.** Barcode hanya untuk EAN/UPC yang valid.
 3. **Koloni adalah dimensi, bukan salinan database.** Secara teknis Odoo memakai
-   `x_namlah_koloni_code` dan `res.company`; dalam bahasa manusia tetap disebut *koloni*.
+   `x_namlah_koloni_code` dan `hr.department` + membership `active` (ADR-002 §11.1;
+   `res.company` hanya pembukuan); dalam bahasa manusia tetap disebut *koloni*.
 
 ---
 
@@ -61,7 +67,7 @@ Tiga aturan emas:
 | **Produk master** | `product.template` / `product.product` — satu baris per SKU, dipakai bersama semua koloni (`company_id` kosong). |
 | **Submission** | `x_namlah.product.submission` — antrean usulan/foto/harga sebelum menjadi produk master. |
 | **Kind** | Jenis usulan: `survey`, `umkm`, `koloni`, `usedgoods`, `jastip`. |
-| **Koloni** | `res.partner` dengan `x_namlah_is_koloni = True` + `x_namlah_koloni_code`. Bukan `res.company` (company = mesin scoping teknis). |
+| **Koloni** | `hr.department` + `x_namlah_koloni_code` + membership `active` (ADR-002 §11.1). `res.partner` dengan `x_namlah_is_koloni = True` adalah mirror komersial; bukan `res.company` (satu company pembukuan). |
 | **Ratu** | Pengkurasi koloni; satu-satunya yang boleh terbitkan/tolak usulan di koloninya. |
 | **Mega pick** | `x_namlah.mega.catalog.pick` — kurasi Ratu Mega atas produk yang sudah terbit di koloni lain. Tidak menyalin data produk. |
 | **Jastip** | `kind = jastip` — barang dari toko eksternal; boleh tanpa kode koloni (global). |
@@ -108,6 +114,10 @@ akun, jurnal, dan snapshot scrape (`stok=`, `diskon=`, tanggal scrape) ke dalam 
 ## 4. Struktur data (untuk administrator)
 
 ### 4.1 Peta model
+
+> Status: "7 company" di peta bawah adalah snapshot 20 Nov 2026, bukan desain
+> koloni (ADR-002 §11.1: satu company pembukuan; koloni = `hr.department` +
+> kode + membership `active`).
 
 ```
 res.company (7; mesin scoping teknis, bukan "koloni" dalam bahasa user)
@@ -264,6 +274,10 @@ Saat dibuat, `namlah_catalog` otomatis:
 
 ## 7. Aturan koloni & multi-company
 
+> ADR-002 §11.1 (30 Nov 2026): `res.company`/`company_ids` di bagian ini adalah
+> satu-ledger/transitional (§7.5, sunset 2026-12-31), bukan company per koloni;
+> tidak ada rencana menaikkan koloni menjadi `res.company` baru.
+
 - **Satu master, banyak koloni.** Produk tidak disalin per koloni. Yang berbeda antar
   koloni adalah: `x_koloni_code` di submission, `x_sell_on_lokalmart`, harga/stok milik
   koloni (via pricelist/warehouse bila diperlukan), dan analytic koloni di jurnal.
@@ -271,8 +285,8 @@ Saat dibuat, `namlah_catalog` otomatis:
   `Spesifikasi-Namlah-Yayasan.md` §16, **dalam bahasa produk/UI disebut koloni/koperasi**.
 - Snapshot lokal: **7 company** tapi hanya **5 partner koloni** dengan kode. Bersihkan
   partner koloni duplikat/kosong pada F0 sebelum analytic dibuat.
-- Sesuai **Y-1 hybrid**: koloni memakai **analytic account** sekarang; hanya koloni yang
-  memang membutuhkan buku besar sendiri yang kelak dinaikkan jadi `res.company`.
+- Sesuai **Y-1 hybrid / ADR-002 D1**: koloni memakai **analytic account** pada satu
+  ledger; tidak ada koloni yang dinaikkan menjadi `res.company` baru.
 - Sesuai **Y-2**: buku besar induk sementara = **Namlah Institute** (komunitas masyarakat),
   bukan PT. Master produk tetap `company_id = NULL`.
 - Produk tanpa koloni (`x_koloni_code` kosong) **hanya sah untuk jastip nasional**;

@@ -2,7 +2,7 @@
 
 > Status: teruji sebagian
 > Review terakhir: 2026-11-27
-> Bukti: route baru di `namlah-odoo-addons/namlah_api/controllers/cashier.py:321,363,406,450`; inventaris `scripts/api_route_inventory.json` (252 route); guard deny-by-default 0 violation. Perbaikan masih di working tree, belum di-commit.
+> Bukti: route baru di `namlah-odoo-addons/namlah_api/controllers/cashier.py:321,363,406,450`; inventaris `scripts/api_route_inventory.json` (281 route/102 file per 30 Nov 2026; 252 adalah angka historis); guard deny-by-default 0 violation. Perbaikan masih di working tree, belum di-commit.
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
 
@@ -110,8 +110,8 @@ UI widget (KasirContactsScreen)
 | --- | --- |
 | UI | `kasir_screen.dart:91,113,225,632`; `kasir_contacts_screen.dart:66,214,222,286` |
 | Klien | `catalog_kasir.dart:83,91,104,127,260,280,303`; QRIS `:162,192` |
-| Route backend | ada: `cashier.py:156,198,321,363,406,450` (orders, detail, kontak) serta `dashboard.py:430`. `qris/*` masih tidak ada — inventaris `scripts/api_route_inventory.json` (`route_count` 252) |
-| Guard & compile | `python3 scripts/check_deny_by_default.py --enforce --check-inventory` → 0 violation, inventory cocok; `compileall` cashier.py lolos |
+| Route backend | ada: `cashier.py:156,198,321,363,406,450` (orders, detail, kontak) serta `dashboard.py:430`. `qris/*` masih tidak ada — inventaris `scripts/api_route_inventory.json` (281 route/102 file per 30 Nov 2026) |
+| Guard & compile | `python3 scripts/check_deny_by_default.py --enforce --check-inventory --enforce-adr002` → 0 violation, inventory cocok; `compileall` cashier.py lolos |
 | Commit terakhir terkait | `39ce073` (sebelum perbaikan); 4 route baru masih di working tree, belum di-commit |
 | Status | teruji sebagian |
 | Smoke test | 2026-11-27 (read-only, akun admin; lihat [MENU-SMOKE](../MENU-SMOKE-2026-11-27.md)) — smoke parsial: `cashier/orders` dan `cashier/contacts` OK; `POST/PUT cashier/contacts` (alur utama) dan role kasir/agen belum diuji. |

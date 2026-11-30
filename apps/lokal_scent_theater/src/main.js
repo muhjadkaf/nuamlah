@@ -13,6 +13,7 @@ import { normalizeShapeNumber, parseBottleNumber, resolveDye, shapeForNumber } f
 import { resolveQuality } from './quality.js';
 import { detectWebGL } from './webgl.js';
 import { createWorld } from './world.js';
+import { PROCESS_STAGES, PROCESS_TOTAL_MS, buildFormula } from './perfume-process.js';
 
 const params = new URLSearchParams(location.search);
 const brand = getBrand(resolveBrandId({ search: location.search, hostname: location.hostname }));
@@ -83,6 +84,13 @@ const world = webglOk
     },
     shake() { this.scene = 'shake'; return { ok: true }; },
     showcase(payload = {}) { return this.inject(payload); },
+    runProcess(formula) {
+      this.scene = 'process';
+      this._formula = formula;
+      return { ok: true, batchId: formula?.batchId ?? null, durationMs: PROCESS_TOTAL_MS };
+    },
+    stopProcess() { return false; },
+    showProcessStage(index) { return PROCESS_STAGES[Number(index) || 0] ?? PROCESS_STAGES[0]; },
     zoomCamera() { return 1; },
     getStats() {
       const shape = shapeForNumber(this._shape ?? 1);
@@ -93,6 +101,11 @@ const world = webglOk
         dye: shape.dye, dyeName: shape.dyeName,
         liquid: shape.liquid, aroma: shape.aroma, bottleModels: 50, viewer: '—',
         layout: orientation === 'vertical' ? 'vertical' : 'horizontal', zoom: 1,
+        process: this._formula ? 'qc' : null,
+        processStage: this._formula ? PROCESS_STAGES.length : 0,
+        processLabel: this._formula ? PROCESS_STAGES.at(-1)?.label ?? '' : '',
+        batchId: this._formula?.batchId ?? null,
+        formula: this._formula ?? null,
       };
     },
   };
@@ -161,6 +174,11 @@ const status = {
   dyeName: 'Bening Kristal',
   aroma: 'Fresh Citrus',
   mechanism: 'ulir · diputar lalu diangkat',
+  process: null,
+  processStage: 0,
+  processLabel: '',
+  batchId: null,
+  formula: null,
   bottleModels: 50,
   layout: orientation === 'vertical' ? 'vertical' : 'horizontal',
   cameraZoom: 1,
@@ -191,6 +209,11 @@ function publish() {
   status.bottleModels = stats.bottleModels ?? status.bottleModels;
   status.layout = stats.layout ?? status.layout;
   status.cameraZoom = stats.zoom ?? status.cameraZoom ?? 1;
+  status.process = stats.process ?? status.process;
+  status.processStage = stats.processStage ?? status.processStage;
+  status.processLabel = stats.processLabel ?? status.processLabel;
+  status.batchId = stats.batchId ?? status.batchId;
+  status.formula = stats.formula ?? status.formula;
   status.auto = auto;
   status.channel = channel;
   status.brand = brand.id;
@@ -237,14 +260,29 @@ function applyKeyword(text, { goToScene = 'scan' } = {}) {
 function stopMixTimer() {
   if (mixTimer) clearTimeout(mixTimer);
   mixTimer = null;
+  world.stopProcess?.();
 }
 
 function startMix({ product, variant, userId, cta }) {
+  const formula = buildFormula(product, currentTheme ?? {});
   stopMixTimer();
   auto = false;
   world.setProduct(product, variant, currentProducts);
-  world.setScene('mix', { ...currentThemePayload(), product });
-  status.status = 'mixing';
+  // Pesanan kini otomatis memutar SOP pabrik/atelier: lembar formula, takaran,
+  // blending, maserasi, filtrasi, lalu QC. Efek dramatis tidak lagi manual-only.
+  const process = world.runProcess?.(formula, {
+    onStage: (stage) => {
+      status.status = `process-${stage.id}`;
+      status.process = stage.id;
+      status.processStage = stage.index + 1;
+      status.processLabel = stage.label;
+      status.batchId = stage.batchId ?? status.batchId;
+      publish();
+    },
+  }) ?? { durationMs: PROCESS_TOTAL_MS, batchId: formula.batchId };
+  status.batchId = process.batchId ?? formula.batchId;
+  status.formula = formula;
+  status.status = 'process-formula';
   status.theme = product.name;
   status.cta = cta ?? 'QUOTE';
   publish();
@@ -297,7 +335,7 @@ function startMix({ product, variant, userId, cta }) {
     status.status = 'quote-ready';
     status.quoteUrl = quote?.url ?? null;
     publish();
-  }, 6200);
+  }, PROCESS_TOTAL_MS + 400);
 }
 
 /** Pilih/preview bentuk botol 1–100; zoom otomatis dipakai untuk gift 1 koin. */
@@ -500,6 +538,43 @@ async function handleCommand(command) {
       const result = world.showcase?.(payload) ?? { ok: true };
       status.bottleShape = result.number ?? status.bottleShape;
       status.status = 'showcase';
+      publish();
+      break;
+    }
+    case 'process': {
+      auto = false;
+      stopMixTimer();
+      if (payload.number != null) world.selectBottleShape?.(payload.number);
+      if (payload.username) {
+        world.setViewer?.({ username: payload.username, avatar: payload.avatar ?? '' });
+      }
+      const formula = buildFormula(currentProducts[0] ?? {}, currentTheme ?? {});
+      const result = world.runProcess?.(formula, {
+        onStage: (stage) => {
+          status.status = `process-${stage.id}`;
+          status.process = stage.id;
+          status.processStage = stage.index + 1;
+          status.processLabel = stage.label;
+          status.batchId = stage.batchId ?? status.batchId;
+          publish();
+        },
+      }) ?? { durationMs: PROCESS_TOTAL_MS, batchId: formula.batchId };
+      status.batchId = result.batchId ?? formula.batchId;
+      status.formula = formula;
+      status.status = 'process-formula';
+      publish();
+      break;
+    }
+    case 'processStage': {
+      auto = false;
+      stopMixTimer();
+      const stage = world.showProcessStage?.(payload.stage ?? payload.index ?? 0)
+        ?? PROCESS_STAGES[Number(payload.stage ?? payload.index ?? 0) || 0]
+        ?? PROCESS_STAGES[0];
+      status.process = stage.id;
+      status.processStage = stage.index + 1;
+      status.processLabel = stage.label;
+      status.status = `process-${stage.id}`;
       publish();
       break;
     }
@@ -753,6 +828,14 @@ function renderControls() {
   if (cap) cap.textContent = status.capLabel ?? status.cap ?? '—';
   const finish = panel.querySelector('[data-finish]');
   if (finish) finish.textContent = status.finish === 'matte' ? 'Matte' : 'Bening';
+  const batch = panel.querySelector('[data-batch]');
+  if (batch) batch.textContent = status.batchId ?? '—';
+  const stage = panel.querySelector('[data-process-stage]');
+  if (stage) {
+    stage.textContent = status.processLabel
+      ? `${status.processStage}/${PROCESS_STAGES.length} · ${status.processLabel}`
+      : '—';
+  }
 }
 
 function setupControls() {
@@ -787,6 +870,21 @@ function setupControls() {
         return;
       }
       void bus.sendCommand('scene', { scene }, brand.theaterSource);
+    });
+  });
+  panel.querySelector('[data-process]')?.addEventListener('click', () => {
+    const number = Number(panel.querySelector('#control-shape')?.value) || 1;
+    void bus.sendCommand('process', {
+      number,
+      dye: panel.querySelector('#control-dye')?.value ?? 'bening',
+      username: status.labelUser,
+    }, brand.theaterSource);
+  });
+  panel.querySelectorAll('[data-process-step]').forEach((button) => {
+    button.addEventListener('click', () => {
+      void bus.sendCommand('processStage', {
+        stage: Number(button.dataset.processStep),
+      }, brand.theaterSource);
     });
   });
   panel.querySelector('#control-dye')?.addEventListener('change', (event) => {

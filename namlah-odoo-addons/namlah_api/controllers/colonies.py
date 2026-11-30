@@ -10,15 +10,10 @@ from odoo.addons.namlah_api.controllers._decorators import namlah_route
 from odoo.http import request
 
 from .helpers import (
-    ensure_external_id,
-    get_actor,
-    is_admin,
-    is_ratu_or_admin,
-    json_error,
-    json_ok,
-    koloni_or_admin,
-    read_json_body,
-    service_env,
+    TEMPLATE_SEMUT, decide_membership, ensure_external_id,
+    ensure_namlah_employee, get_actor, is_admin, is_ratu_or_admin, json_error,
+    json_ok, koloni_or_admin, promote_user_to_role, read_json_body,
+    request_membership, service_env,
 )
 
 _logger = logging.getLogger(__name__)
@@ -76,41 +71,22 @@ def _unique_invite_semut_id(env, role_code):
     return f'{prefix}-{secrets.token_hex(4).upper()}'
 
 
-def _promote_user_to_internal(env, user, role_code):
-    """Pastikan user = internal Odoo (bukan portal) sesuai role Namlah-nya.
-
-    group_namlah_member menyiratkan base.group_portal dan disjoint dengan
-    base.group_user — grup portal (termasuk yang tersirat) harus dicabut dulu.
-    """
-    if not user:
-        return
-    internal = env.ref('base.group_user', raise_if_not_found=False)
-    portal = env.ref('base.group_portal', raise_if_not_found=False)
-    ratu_group = _role_group(env, 'ratu')
-    admin_group = _role_group(env, 'admin')
-    role_group = _role_group(env, role_code)
-    cmds = []
-    for group in list(user.group_ids):
-        if portal and (group == portal or portal in group.all_implied_ids):
-            cmds.append((3, group.id))
-        if group in (ratu_group, admin_group) and group != role_group:
-            cmds.append((3, group.id))
-    if internal and internal not in user.all_group_ids:
-        cmds.append((4, internal.id))
-    if role_group and role_group not in user.all_group_ids:
-        cmds.append((4, role_group.id))
-    if cmds:
-        user.sudo().write({'group_ids': cmds})
+def _promote_user_to_internal(env, user, role_code, membership=None):
+    """Delegasi ke gate grup role ADR-002 D3 (hanya setelah membership aktif)."""
+    return promote_user_to_role(env, user, role_code, membership=membership)
 
 
 def _make_internal_user(env, name, email, partner_id, koloni_code, role_code):
+    """Buat user internal. Role/group Namlah menyusul setelah membership aktif.
+
+    ``role_code`` tetap diterima untuk kompatibilitas signature, tetapi sengaja
+    diabaikan: sebelum keputusan membership, user hanya boleh memegang
+    ``base.group_user`` (ADR-002 D3).
+    """
     groups = []
     internal = env.ref('base.group_user', raise_if_not_found=False)
     if internal:
         groups.append(internal.id)
-    role_group = _role_group(env, role_code)
-    if role_group:
-        groups.append(role_group.id)
     if not groups:
         raise ValueError('Grup internal Namlah tidak ditemukan di database.')
     return env['res.users'].with_context(
@@ -129,8 +105,14 @@ def _make_internal_user(env, name, email, partner_id, koloni_code, role_code):
     })
 
 
+_ROLE_TEMPLATE_CODE = {
+    'kasir': 'MIS-KASIR-ID-01',
+    'agen': 'MIS-AGEN-ID-01',
+}
+
+
 def _apply_colony_role(env, partner, koloni, koloni_code, role_code):
-    """Aktifkan membership + role langsung (tanpa task/antrean approval)."""
+    """Aktifkan role via membership gate ADR-002 D3/D5 (bukan write langsung)."""
     user = partner.user_ids.sudo()[:1] or None
     if role_code == 'ratu':
         # Satu koloni = satu Ratu. Admin boleh mengganti Ratu tanpa izin Ratu.
@@ -141,7 +123,14 @@ def _apply_colony_role(env, partner, koloni, koloni_code, role_code):
             ('x_partner_id', '!=', partner.id),
         ])
         for old in previous:
-            old.sudo().write({'x_status': 'blocked', 'x_active': False})
+            block = getattr(old, 'action_block', None)
+            if block:
+                block(note='Ratu digantikan oleh admin')
+            else:
+                # DB lama tanpa aksi block tetap lewat decision gate, bukan
+                # menulis x_status langsung (ADR-002 D3).
+                decide_membership(
+                    env, old, False, note='Ratu digantikan oleh admin')
             old_partner = old.x_partner_id
             if not old_partner:
                 continue
@@ -152,21 +141,35 @@ def _apply_colony_role(env, partner, koloni, koloni_code, role_code):
     vals = {
         'x_partner_id': partner.id,
         'x_user_id': user.id if user else False,
-        'x_koloni_partner_id': koloni.id,
+        'x_koloni_partner_id': koloni.id if koloni else False,
         'x_semut_id': partner.x_namlah_semut_id or False,
         'x_koloni_code': koloni_code,
         'x_role_code': role_code,
-        'x_status': 'active',
-        'x_active': True,
+        'x_template_id': _ROLE_TEMPLATE_CODE.get(role_code, TEMPLATE_SEMUT),
+        'x_approval_mode': 'admin' if role_code in _PRIVILEGED_ROLES else 'ratu_or_admin',
     }
     membership = env['x_namlah.membership'].sudo().search([
         ('x_partner_id', '=', partner.id),
         ('x_koloni_partner_id', '=', koloni.id),
     ], limit=1, order='id desc')
     if membership:
-        membership.sudo().write(vals)
+        membership.sudo().write({'x_role_code': role_code})
     else:
-        membership = env['x_namlah.membership'].sudo().create(vals)
+        membership = request_membership(env, vals)
+    # D2/D3: employee dibuat lebih awal dengan mirror 'member'. Role yang
+    # diminta hanya tersimpan di `membership.x_role_code` sampai keputusan.
+    employee = ensure_namlah_employee(
+        env, partner, vals['x_semut_id'], koloni_code,
+        role_code='member', membership_id=False)
+    decide_membership(env, membership, True, note='Role diberikan via /api/koloni')
+    if not (getattr(membership, 'x_status', False) == 'active'
+            and getattr(membership, 'x_active', True) is not False):
+        return membership
+    # Blok promosi: hanya setelah status aktif, tulis ulang employee/partner
+    # dan berikan grup role kepada user.
+    employee = ensure_namlah_employee(
+        env, partner, vals['x_semut_id'], koloni_code,
+        role_code=role_code, membership_id=membership.id)
 
     kind = role_code if role_code in ('ratu', 'admin', 'umkm', 'koperasi', 'surveyor', 'driver') else 'member'
     partner.sudo().write({
@@ -174,8 +177,10 @@ def _apply_colony_role(env, partner, koloni, koloni_code, role_code):
         'x_namlah_koloni_code': koloni_code,
         'x_namlah_partner_kind': kind,
     })
+    if employee:
+        employee.write({'x_namlah_role_code': role_code})
     if user:
-        _promote_user_to_internal(env, user, role_code)
+        _promote_user_to_internal(env, user, role_code, membership=membership)
         user.sudo().write({'x_namlah_active_koloni_code': koloni_code})
     return membership
 
@@ -229,7 +234,14 @@ def _block_colony_role(env, partner, koloni, koloni_code, role_code):
             ('x_koloni_partner_id', '=', koloni.id),
         ], limit=1, order='id desc')
     if membership:
-        membership.sudo().write({'x_status': 'blocked', 'x_active': False})
+        # ADR-002 D3: pencabutan role adalah keputusan membership. Aksi model
+        # wajib dipakai; bila tidak tersedia, biarkan status apa adanya.
+        block = getattr(membership, 'action_block', None)
+        if block:
+            block(note='Role dicabut via /api/koloni')
+        else:
+            _logger.warning(
+                'ADR-002 D3: action_block tidak tersedia; role tidak dicabut')
     if partner.x_namlah_role_code == role_code:
         partner.sudo().write({'x_namlah_role_code': 'member'})
     user = partner.user_ids.sudo()[:1] or None
@@ -292,7 +304,8 @@ def invite_member(env, actor, body, template_code=None, task=None):
             'ref': semut_id,
             'customer_rank': 1,
             'x_namlah_semut_id': semut_id,
-            'x_namlah_role_code': role_code,
+            # ADR-002 D3: role diminta belum aktif sebelum keputusan membership.
+            'x_namlah_role_code': 'member',
             'x_namlah_koloni_code': koloni_code,
             'x_namlah_partner_kind': 'member',
             'x_namlah_is_koloni': False,
@@ -305,7 +318,7 @@ def invite_member(env, actor, body, template_code=None, task=None):
     created_user = False
     if not user:
         try:
-            user = _make_internal_user(env, name or partner.name, email, partner.id, koloni_code, role_code)
+            user = _make_internal_user(env, name or partner.name, email, partner.id, koloni_code, 'member')
             created_user = True
             key = re.sub(r'[^a-z0-9]+', '_', f'{partner.x_namlah_semut_id or email}'.lower()).strip('_')
             ensure_external_id('namlah_invite', f'user_{key}', 'res.users', user.id)
@@ -340,7 +353,7 @@ def invite_member(env, actor, body, template_code=None, task=None):
 
     return {
         'ok': True,
-        'member': _member_payload(partner, role_code),
+        'member': _member_payload(partner, _effective_role(membership, role_code)),
         'semutId': partner.x_namlah_semut_id or '',
         'userId': user.id,
         'membershipId': membership.id,
@@ -424,7 +437,7 @@ def set_member_role(env, actor, member_ref, body, template_code=None, task=None,
         if not partner.x_namlah_semut_id:
             partner.sudo().write({'x_namlah_semut_id': _unique_invite_semut_id(env, role_code)})
         membership = _apply_colony_role(env, partner, koloni, koloni_code, role_code)
-        effective_role = role_code
+        effective_role = _effective_role(membership, role_code)
         event_type = 'membership.role_granted'
 
     _audit_membership(env, actor, koloni_code, event_type, {
@@ -448,6 +461,14 @@ def set_member_role(env, actor, member_ref, body, template_code=None, task=None,
     }
 
 
+def _effective_role(membership, role_code):
+    """Role yang benar-benar berlaku: hanya bila membership aktif."""
+    if (getattr(membership, 'x_status', False) == 'active'
+            and getattr(membership, 'x_active', True) is not False):
+        return role_code
+    return 'pending'
+
+
 def _member_payload(partner, role_code):
     return {
         'partnerId': partner.id,
@@ -460,11 +481,14 @@ def _member_payload(partner, role_code):
     }
 
 
-def _kind_counts(partners):
+def _kind_counts(partners, role_by_partner=None):
+    """Kind berasal dari partner_kind / membership aktif, bukan mirror role."""
     counts = {}
     for p in partners:
-        role_or_kind = p.x_namlah_partner_kind or (p.x_namlah_role_code or '').strip().lower() or 'unknown'
-        counts[role_or_kind] = counts.get(role_or_kind, 0) + 1
+        kind = (p.x_namlah_partner_kind
+                or (role_by_partner or {}).get(p.id)
+                or 'unknown')
+        counts[kind] = counts.get(kind, 0) + 1
     return counts
 
 
@@ -521,43 +545,79 @@ def _dm_target(from_partner, from_semut, koloni_code, body):
 
 
 def _apply_join(partner_id, koloni_code, approved, role_code='member'):
+    """ADR-002 D3: keputusan join lewat membership gate, bukan status write.
+
+    Permintaan yang belum ada dibuat ``pending`` lebih dulu. Employee kanonik
+    tetap disiapkan, tetapi role/group hanya diakui setelah ``decide_membership``
+    mengaktifkan membership (fee/course/approval sesuai template).
+    """
     if not partner_id:
-        return
+        return None
     env = service_env()
     partner = env['res.partner'].browse(partner_id).exists()
     if not partner:
-        return
-    koloni = env['res.partner'].search([('x_namlah_is_koloni', '=', True), ('x_namlah_koloni_code', '=', koloni_code)], limit=1)
-    membership = env['x_namlah.membership'].search([
-        ('x_partner_id', '=', partner.id),
-        ('x_koloni_partner_id', '=', koloni.id if koloni else False),
-        ('x_role_code', '=', role_code),
-    ], limit=1)
+        return None
+    koloni = _resolve_koloni(env, koloni_code)
+    Membership = env['x_namlah.membership']
+    domain = [('x_partner_id', '=', partner.id), ('x_role_code', '=', role_code)]
+    membership = Membership.sudo().search(
+        domain + ([('x_koloni_partner_id', '=', koloni.id)] if koloni else []),
+        limit=1, order='id desc')
+    if not membership:
+        # Anggota pindah koloni: pakai membership Semut yang sudah ada bila ada.
+        membership = Membership.sudo().search(domain, limit=1, order='id desc')
+    user = partner.user_ids.sudo()[:1] or None
+    vals = {
+        'x_partner_id': partner.id,
+        'x_user_id': user.id if user else False,
+        'x_koloni_partner_id': koloni.id if koloni else False,
+        'x_semut_id': partner.x_namlah_semut_id or False,
+        'x_koloni_code': koloni_code,
+        'x_role_code': role_code,
+        'x_template_id': TEMPLATE_SEMUT,
+    }
+    note = f'Keputusan pengajuan bergabung koloni {koloni_code} via /api/colonies'
+    if not membership:
+        # request_membership selalu menghasilkan pending; keputusan menyusul.
+        membership = request_membership(env, vals)
+    # Employee kanonik dibuat lebih awal dengan mirror 'member', tapi belum
+    # memegang membership aktif atau role/group sebelum keputusan disetujui.
+    employee = ensure_namlah_employee(
+        env, partner, vals['x_semut_id'], koloni_code,
+        role_code='member', membership_id=False)
     if membership:
-        membership.sudo().write({'x_status': 'active' if approved else 'rejected', 'x_active': bool(approved)})
-    elif approved and koloni:
-        user = partner.user_ids.sudo()[:1]
-        env['x_namlah.membership'].sudo().create({
-            'x_partner_id': partner.id,
-            'x_user_id': user.id if user else False,
-            'x_koloni_partner_id': koloni.id,
-            'x_semut_id': partner.x_namlah_semut_id or False,
-            'x_koloni_code': koloni_code,
-            'x_role_code': role_code,
-            'x_status': 'active',
-            'x_active': True,
-        })
-    if approved:
+        try:
+            decide_membership(env, membership, approved, note=note)
+        except Exception:
+            _logger.warning('decide_membership tidak tersedia; pakai aksi model', exc_info=True)
+        wanted = ('active',) if approved else ('rejected', 'blocked')
+        if getattr(membership, 'x_status', False) not in wanted:
+            # Fallback HANYA bila helper di atas gagal/absen: tetap lewat aksi
+            # model, tidak pernah menulis x_status langsung.
+            action = getattr(
+                membership, 'action_approve' if approved else 'action_reject', None)
+            if action:
+                try:
+                    action(note=note)
+                except Exception:
+                    _logger.warning('Fallback aksi model join gagal', exc_info=True)
+    active = getattr(membership, 'x_status', False) == 'active'
+    if approved and active:
+        # Mirror ke partner/user hanya setelah membership aktif.
+        if employee:
+            ensure_namlah_employee(
+                env, partner, vals['x_semut_id'], koloni_code,
+                role_code=role_code, membership_id=membership.id)
         try:
             partner.sudo().write({'x_namlah_koloni_code': koloni_code})
         except Exception:
             pass
-        user = env['res.users'].search([('partner_id', '=', partner.id)], limit=1)
         if user:
             try:
                 user.sudo().write({'x_namlah_active_koloni_code': koloni_code})
             except Exception:
                 pass
+    return membership
 
 
 def _partner_link(env, row):
@@ -666,6 +726,7 @@ class NamlahColonies(http.Controller):
             memberships = env['x_namlah.membership'].search([
                 ('x_partner_id', 'in', partners.ids),
                 ('x_status', '=', 'active'),
+                ('x_active', '=', True),
             ])
             for row in memberships:
                 if row.x_partner_id:
@@ -678,7 +739,7 @@ class NamlahColonies(http.Controller):
                 'name': partner.name or '',
                 'semutId': partner.x_namlah_semut_id or '',
                 'phone': partner.phone or '',
-                'role': role_by_partner.get(partner.id) or (partner.x_namlah_role_code or ''),
+                'role': role_by_partner.get(partner.id, ''),
                 'koloniCode': partner.x_namlah_koloni_code or '',
             })
         return json_ok({'options': items, 'total': len(items)})
@@ -730,7 +791,14 @@ class NamlahColonies(http.Controller):
             if not cp:
                 return json_error(404, 'Koloni tidak ditemukan.')
             partners = env['res.partner'].search([('x_namlah_koloni_code', '=', koloni)], limit=500, order='x_namlah_partner_kind asc, name asc')
-        memberships = env['x_namlah.membership'].search([('x_partner_id', 'in', partners.ids), ('x_status', '=', 'active')])
+        # ADR-002 D3: role tampilan HANYA dari membership aktif. Partner tanpa
+        # membership aktif tidak termasuk daftar anggota (tidak ada role untuk
+        # ditampilkan dan tidak ada ID keanggotaan yang bisa dikelola).
+        memberships = env['x_namlah.membership'].search([
+            ('x_partner_id', 'in', partners.ids),
+            ('x_status', '=', 'active'),
+            ('x_active', '=', True),
+        ])
         role_by_partner = {}
         semut_by_partner = {}
         membership_by_partner = {}
@@ -738,21 +806,22 @@ class NamlahColonies(http.Controller):
             pid = m.x_partner_id.id if m.x_partner_id else 0
             if not pid:
                 continue
-            role_by_partner.setdefault(pid, m.x_role_code)
+            role_by_partner.setdefault(pid, (m.x_role_code or '').strip().lower())
             semut_by_partner.setdefault(pid, m.x_semut_id or '')
             membership_by_partner.setdefault(pid, m.id)
 
         if cp:
             partners = partners.filtered(lambda p: p.id != cp.id)
+        partners = partners.filtered(lambda p: p.id in membership_by_partner)
         items = []
         for p in partners:
-            role = role_by_partner.get(p.id) or (p.x_namlah_role_code or '').strip().lower()
+            role = role_by_partner.get(p.id, '')
             kind = p.x_namlah_partner_kind or role or ''
             items.append({
                 'partnerId': p.id,
                 'membershipId': membership_by_partner.get(p.id, 0),
                 'name': p.name or '',
-                'semutId': p.x_namlah_semut_id or semut_by_partner.get(p.id, ''),
+                'semutId': semut_by_partner.get(p.id) or p.x_namlah_semut_id or '',
                 'phone': p.phone or '',
                 'kind': kind,
                 'role': role,
@@ -760,7 +829,8 @@ class NamlahColonies(http.Controller):
                 'longitude': p.x_namlah_longitude or None,
                 'active': bool(p.active),
             })
-        ratu = next((p for p in partners if p.x_namlah_partner_kind == 'ratu' or (p.x_namlah_semut_id or '').startswith('SMT-RATU-')), None)
+        ratu_id = next((pid for pid, code in role_by_partner.items() if code == 'ratu'), None)
+        ratu = next((p for p in partners if p.id == ratu_id), None)
         return json_ok({
             'koloni': {
                 'id': cp.id if cp else 0,
@@ -772,7 +842,7 @@ class NamlahColonies(http.Controller):
             'ratu': {'name': (ratu.name if ratu else ''), 'semutId': (ratu.x_namlah_semut_id if ratu else '')},
             'members': items,
             'total': len(items),
-            'byKind': _kind_counts(partners),
+            'byKind': _kind_counts(partners, role_by_partner),
             'canManageRoles': True,
             # Admin = otoritas tertinggi: undang & set role Ratu/Admin langsung.
             'canOverride': is_admin(actor),
@@ -843,7 +913,8 @@ class NamlahColonies(http.Controller):
                 'ref': semut_id,
                 'customer_rank': 1,
                 'x_namlah_semut_id': semut_id,
-                'x_namlah_role_code': role_code,
+                # ADR-002 D3: role diminta belum aktif sebelum keputusan membership.
+                'x_namlah_role_code': 'member',
                 'x_namlah_koloni_code': koloni_code,
                 'x_namlah_partner_kind': 'member',
                 'x_namlah_is_koloni': False,
@@ -856,7 +927,7 @@ class NamlahColonies(http.Controller):
         created_user = False
         if not user:
             try:
-                user = _make_internal_user(env, name or partner.name, email, partner.id, koloni_code, role_code)
+                user = _make_internal_user(env, name or partner.name, email, partner.id, koloni_code, 'member')
                 created_user = True
                 key = re.sub(r'[^a-z0-9]+', '_', f'{partner.x_namlah_semut_id or email}'.lower()).strip('_')
                 ensure_external_id('namlah_invite', f'user_{key}', 'res.users', user.id)
@@ -881,7 +952,7 @@ class NamlahColonies(http.Controller):
 
         return json_ok({
             'ok': True,
-            'member': _member_payload(partner, role_code),
+            'member': _member_payload(partner, _effective_role(membership, role_code)),
             'semutId': partner.x_namlah_semut_id or '',
             'userId': user.id,
             'membershipId': membership.id,
@@ -962,12 +1033,13 @@ class NamlahColonies(http.Controller):
 
         if not partner.x_namlah_semut_id:
             partner.sudo().write({'x_namlah_semut_id': _unique_invite_semut_id(env, role_code)})
-        _apply_colony_role(env, partner, koloni, koloni_code, role_code)
+        membership = _apply_colony_role(env, partner, koloni, koloni_code, role_code)
+        effective_role = _effective_role(membership, role_code)
         return json_ok({
             'ok': True,
-            'member': _member_payload(partner, role_code),
+            'member': _member_payload(partner, effective_role),
             'membershipId': membership.id,
-            'role': role_code,
+            'role': effective_role,
             'override': is_admin(actor),
         })
 
@@ -999,17 +1071,19 @@ class NamlahColonies(http.Controller):
         if not is_admin(actor) and koloni_code != (actor.get('koloniCode') or '').strip():
             return json_error(403, 'Ratu hanya bisa mengelola anggota koloninya sendiri.')
 
-        # `x_status='inactive'` dipakai bila tersedia; model lama hanya mengenal
-        # pending/active/rejected/blocked -> pakai 'blocked' + x_active=False.
-        vals = {
-            'x_active': False,
+        # ADR-002 D3: keluarkan anggota adalah keputusan membership. Satu-satunya
+        # jalur yang sah adalah aksi model; tanpa aksi, jangan menulis x_status
+        # langsung dan jangan mengklaim anggota sudah dikeluarkan.
+        block = getattr(membership, 'action_block', None)
+        if not block:
+            _logger.warning(
+                'ADR-002 D3: action_block tidak tersedia; pengeluaran anggota ditolak')
+            return json_error(
+                503, 'Gate membership belum tersedia; anggota belum dikeluarkan.')
+        block(note=f'Anggota dikeluarkan dari koloni {koloni_code} via /api/koloni')
+        membership.sudo().write({
             'x_left_at': datetime.now(timezone.utc).date().isoformat(),
-        }
-        try:
-            membership.sudo().write(dict(vals, x_status='inactive'))
-        except Exception as err:
-            _logger.info('Status inactive tidak tersedia, pakai blocked: %s', err)
-            membership.sudo().write(dict(vals, x_status='blocked'))
+        })
         return json_ok({'ok': True})
 
     # -------------------------------------------- list

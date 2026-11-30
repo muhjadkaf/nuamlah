@@ -67,17 +67,21 @@ atau `?brand=alkaff`; katalog Alkaff ada di `data/alkaff/` (generated).
 
 Path quotation `/quote/<id>` dilayani oleh `quote.html` pada build yang sama.
 
-Routing publik `scent.lokal.or.id` saat ini memakai tunnel `namlah` ke origin
-`127.0.0.1:8089` pada mesin yang menjalankan node theater. Entry hostname yang sama
-pada tunnel `nml-app` sudah dihapus agar tidak ada dua origin yang melayani
-hostname yang sama. File statis dari `dist/` dikirim dengan
-`Cache-Control: no-store` supaya CDN tidak menyimpan `404` dari build lama.
+Routing publik `scent.lokal.or.id` memakai tunnel khusus `scent-pc-linux`
+(`193732ec-4f6a-4c55-8704-77a7ae4677b9`) yang hanya dijalankan di PC tempat node
+theater berjalan, ke origin `127.0.0.1:8089`. Contoh unit ada di
+`deploy/cloudflared-scent.service`; token tunnel disimpan di luar repo dengan izin
+`600`. Entry hostname yang sama pada tunnel `namlah` dan `nml-app` sudah dihapus
+agar tidak ada dua origin yang melayani hostname yang sama. File statis dari
+`dist/` dikirim dengan `Cache-Control: no-store` supaya CDN tidak menyimpan `404`
+dari build lama.
 
 ## Service
 
 ```bash
 systemctl --user daemon-reload
-systemctl --user enable --now namlah-web.service alkaff-web.service
+systemctl --user enable --now namlah-web.service alkaff-web.service \
+  lokal-scent-theater.service cloudflared-scent.service
 ```
 
 | Unit | Port | Fungsi |
@@ -85,7 +89,8 @@ systemctl --user enable --now namlah-web.service alkaff-web.service
 | `odoo-nml.service` | 8071 | Odoo DB `nml` |
 | `namlah-web.service` | 8085 | Build Namlah untuk `app.lokal.or.id` |
 | `alkaff-web.service` | 8088 | Build Three.js bersama + `/quote/<id>` + quote API + `/alkaff/api/` proxy + bus kontrol |
-| `lokal-scent-theater.service` | 8089 | Theater LOKAL + bus + connector TikTok LIVE (contoh unit baru) |
+| `lokal-scent-theater.service` | 8089 | Theater LOKAL + bus + connector TikTok LIVE |
+| `cloudflared-scent.service` | — | Tunnel khusus `scent.lokal.or.id` → `127.0.0.1:8089` dari PC ini |
 
 `deploy/serve.py` dipakai ulang oleh dua unit web. `namlah-web.service` mematikan
 bus (`ALKAFF_CONTROL_ENABLED=0`); `alkaff-web.service` mengaktifkannya.

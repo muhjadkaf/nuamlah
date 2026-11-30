@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Website kedua: Mart2 LokalMart — tampilan dark (Uber-like) -->
+    <record id="website_lokalmart_dark" model="website">
+        <field name="name">Mart2 LokalMart</field>
+        <field name="domain">mart2.lokal.or.id</field>
+        <field name="sequence">25</field>
+        <field name="homepage_url">/lokalmart-app</field>
+    </record>
+
+    <!-- Template terpisah untuk situs dark — tidak berbagi view dengan situs light,
+         supaya tidak ada konflik binding ir.ui.view.website_id. -->
+    <template id="app_page_mart2" name="LokalMart — Aplikasi Pelanggan (Mart2)">
+        <html>
+            <head>
+                <meta charset="UTF-8"/>
+                <meta content="IE=Edge" http-equiv="X-UA-Compatible"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+                <meta name="description" content="LokalMart — aplikasi pelanggan marketplace PT Lokal Karya Bakti: katalog, keranjang, checkout, dan pesanan."/>
+                <meta name="mobile-web-app-capable" content="yes"/>
+                <meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+                <meta name="apple-mobile-web-app-title" content="LokalMart"/>
+                <meta name="theme-color" content="#131316"/>
+                <base href="/lokalmart/"/>
+                <link rel="icon" type="image/png" href="/lokalmart/favicon.png"/>
+                <link rel="apple-touch-icon" href="/lokalmart/icons/Icon-192.png"/>
+                <link rel="manifest" href="/lokalmart/manifest.json"/>
+                <title>LokalMart — Belanja Produk Koloni</title>
+                <style id="splash-screen-style">
+                    html { height: 100% }
+                    body { margin: 0; min-height: 100%; background-color: #0a0a0b; }
+                    .center { margin: 0; position: absolute; top: 50%; left: 50%; -ms-transform: translate(-50%, -50%); transform: translate(-50%, -50%); }
+                </style>
+                <script id="splash-screen-script">
+                    function removeSplashFromWeb() {
+                        document.getElementById("splash")?.remove();
+                        document.getElementById("splash-branding")?.remove();
+                        document.body.style.background = "transparent";
+                    }
+                </script>
+            </head>
+            <body>
+                <picture id="splash">
+                    <source srcset="/lokalmart/splash/img/light-1x.png 1x, /lokalmart/splash/img/light-2x.png 2x, /lokalmart/splash/img/light-3x.png 3x, /lokalmart/splash/img/light-4x.png 4x" media="(prefers-color-scheme: light)"/>
+                    <source srcset="/lokalmart/splash/img/dark-1x.png 1x, /lokalmart/splash/img/dark-2x.png 2x, /lokalmart/splash/img/dark-3x.png 3x, /lokalmart/splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)"/>
+                    <img class="center" aria-hidden="true" src="/lokalmart/splash/img/dark-1x.png" alt=""/>
+                </picture>
+                <script src="/lokalmart/flutter_bootstrap.js" async=""></script>
+            </body>
+        </html>
+    </template>
+
+    <record id="app_page_mart2" model="ir.ui.view">
+        <field name="website_id" ref="website_lokalmart_dark"/>
+    </record>
+
+    <!-- Halaman aplikasi dark — di situs kedua -->
+    <record id="app_page_dark" model="website.page">
+        <field name="url">/lokalmart-app</field>
+        <field name="view_id" ref="app_page_mart2"/>
+        <field name="is_published" eval="True"/>
+        <field name="website_indexed" eval="False"/>
+        <field name="website_id" ref="website_lokalmart_dark"/>
+    </record>
+
+</odoo>

@@ -106,7 +106,10 @@ const SHARED_PASSWORD = process.env.NAMLAH_PILOT_TRANSPORT_PASSWORD || '';
       console.log(`user ${def.role} sudah ada`, userId);
     }
 
-    // 3. Membership active
+    // 3. Membership active — BYPASS SEED / FIXTURE DB LOKAL-UJI SAJA,
+    // BUKAN jalur pendaftaran produksi. create x_status='active' di bawah
+    // melewati gate ADR-002 request_semut → action_approve (fee/course/approval).
+    // Disetujui hanya untuk seed pilot; produksi WAJIB pending → Ratu/admin.
     const existing = await kw('x_namlah.membership', 'search', [
       [['x_partner_id', '=', partnerId], ['x_role_code', '=', def.role], ['x_status', '=', 'active']],
     ]);

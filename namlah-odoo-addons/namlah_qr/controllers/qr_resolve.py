@@ -26,9 +26,11 @@ from .identity_shared import (
     access_tier,
     field,
     is_role_qr,
+    is_semut_identity_qr,
     log_scan,
     normalize_identity_key,
     qr_snapshot,
+    semut_access,
 )
 
 from ..models.x_namlah_qr import role_payload
@@ -187,9 +189,15 @@ class NamlahQrResolve(http.Controller):
         tier = access_tier(actor, rec)
         role_qr = is_role_qr(rec)
         role_info = role_payload(rec, field(rec, 'x_membership_id', False), tier=tier) if role_qr else {}
-        role_inactive = role_qr and not role_info.get('accessActive')
+        # D3/D7: QR role ATAU Semut-ID dengan membership tidak aktif harus
+        # menurunkan tier dan menyembunyikan aksi istimewa, walau actor admin.
+        # access_tier() sudah menurunkan tier; di sini disinkronkan aksinya
+        # supaya klien tidak menawarkan `transactions`/`edit` yang ditolak backend.
+        role_inactive = (
+            (role_qr and not role_info.get('accessActive'))
+            or (is_semut_identity_qr(rec) and not semut_access(rec)[0])
+        )
         if role_inactive:
-            # Akses tidak aktif → tier penuh tidak diberikan, walau sesi admin.
             tier = 'public'
         # Audit scan: append-only, TIDAK menaikkan x_scan_count.
         log_scan(env, rec, actor, tier, 'app_scan')

@@ -6,7 +6,7 @@ from odoo.addons.namlah_api.controllers._decorators import namlah_route
 from odoo.http import request
 
 from odoo.addons.namlah_api.controllers.helpers import (
-    get_actor, is_ratu_or_admin, json_error, json_ok, read_json_body, service_env,
+    get_actor, json_error, json_ok, read_json_body, service_env,
 )
 
 _logger = logging.getLogger(__name__)
@@ -21,18 +21,23 @@ def _as_int(value, default=0):
 
 
 def _allowed_koloni(env, actor):
-    """Koloni sendiri + semua koloni yang beraliansi approved."""
-    codes = set()
-    own = (actor or {}).get('koloniCode') or ''
-    if own:
-        codes.add(own)
-    if is_ratu_or_admin(actor) and (actor or {}).get('roleCode') == 'admin':
-        links = env['x_namlah.koloni.link'].sudo().search([('x_status', '=', 'approved')])
-    else:
-        links = env['x_namlah.koloni.link'].sudo().search([
-            ('x_status', '=', 'approved'),
-            '|', ('x_from_koloni_code', '=', own), ('x_to_koloni_code', '=', own),
-        ])
+    """Koloni sendiri + semua koloni yang beraliansi approved.
+
+    ADR-002 D3/D2/§11.1: kode koloni berasal dari employee/department/membership
+    aktif (lihat `_actor_koloni_codes`), bukan dari company/mirror partner.
+    Tanpa kode kanonik, kembalikan himpunan kosong (fail closed) — termasuk
+    untuk actor privileged.
+    """
+    codes = _actor_koloni_codes(env, actor)
+    if not codes:
+        return set()
+    links = env['x_namlah.koloni.link'].sudo().search([('x_status', '=', 'approved')])
+    is_admin = (_privileged_actor(env, actor)
+                and (actor or {}).get('roleCode') == 'admin')
+    if not is_admin:
+        links = links.filtered(
+            lambda link: (link.x_from_koloni_code in codes)
+            or (link.x_to_koloni_code in codes))
     for link in links:
         if link.x_from_koloni_code:
             codes.add(link.x_from_koloni_code)
@@ -159,9 +164,13 @@ class NamlahPinjamApi(http.Controller):
             return json_error(400, 'Mode harus sesuai koin barang bekas (gratis/pinjam).')
         owner_code = (str(body.get('ownerKoloniCode') or '').strip()
                       or (submission.x_koloni_code or '').strip()
-                      or actor['koloniCode'])
+                      or (sorted(_actor_koloni_codes(env, actor)) or [''])[0].strip())
         if not owner_code:
             return json_error(400, 'Koloni pemilik barang tidak diketahui.')
+        # ADR-002 §11.1: owner koloni harus masih dalam scope actor/aliansi;
+        # company tidak pernah dipakai untuk memutuskan kepemilikan.
+        if not _privileged_actor(env, actor) and owner_code not in _allowed_koloni(env, actor):
+            return json_error(403, 'Barang bukan milik koloni Anda atau aliansinya.')
 
         serial = str(body.get('serial') or '').strip()
         unit = None
@@ -210,15 +219,18 @@ class NamlahPinjamApi(http.Controller):
     @namlah_route('/api/pinjam/queue', type='http', auth='none', methods=['GET'], csrf=False, peran=['member'], scope=['koloni'])
     def queue(self, state=None):
         actor = get_actor()
-        if not actor or (actor.get('roleCode') not in OPERATOR_ROLES and not is_ratu_or_admin(actor)):
+        if not actor or (actor.get('roleCode') not in OPERATOR_ROLES
+                         and not _privileged_actor(service_env(), actor)):
             return json_error(403, 'Antrean pinjam khusus kasir/ratu/admin.')
         env = service_env()
         domain = []
         state = (state or request.httprequest.args.get('state') or '').strip().lower()
         if state:
             domain.append(('x_state', '=', state))
-        if not is_ratu_or_admin(actor) or actor.get('roleCode') != 'admin':
-            domain.append(('x_owner_koloni_code', '=', actor['koloniCode']))
+        if not _privileged_actor(env, actor) or actor.get('roleCode') != 'admin':
+            codes = sorted(_actor_koloni_codes(env, actor))
+            domain.append(('x_owner_koloni_code', 'in', codes) if codes
+                          else ('x_owner_koloni_code', '=', False))
         loans = env['x_namlah.pinjam'].sudo().search(domain, limit=100)
         return json_ok({'loans': [_loan_row(loan) for loan in loans], 'total': len(loans)})
 
@@ -237,7 +249,8 @@ class NamlahPinjamApi(http.Controller):
         loan = env['x_namlah.pinjam'].sudo().browse(loan_id).exists()
         if not loan:
             return json_error(404, 'Transaksi tidak ditemukan.')
-        if loan.x_borrower_partner_id.id != actor['partnerId'] and not is_ratu_or_admin(actor):
+        if (loan.x_borrower_partner_id.id != actor['partnerId']
+                and not _privileged_actor(env, actor)):
             return json_error(403, 'Foto hanya bisa diunggah peminjam atau operator koloni.')
         try:
             loan._namlah_write_photo(kind, photo)
@@ -251,13 +264,14 @@ class NamlahPinjamApi(http.Controller):
         actor = get_actor()
         if not actor:
             return None, json_error(403, 'Sesi tidak aktif.')
-        if actor.get('roleCode') not in OPERATOR_ROLES and not is_ratu_or_admin(actor):
-            return None, json_error(403, 'Aksi ini khusus kasir/ratu/admin koloni.')
         env = service_env()
+        privileged = _privileged_actor(env, actor)
+        if actor.get('roleCode') not in OPERATOR_ROLES and not privileged:
+            return None, json_error(403, 'Aksi ini khusus kasir/ratu/admin koloni.')
         loan = env['x_namlah.pinjam'].sudo().browse(loan_id).exists()
         if not loan:
             return None, json_error(404, 'Transaksi tidak ditemukan.')
-        if not is_ratu_or_admin(actor) and loan.x_owner_koloni_code != actor['koloniCode']:
+        if not privileged and (loan.x_owner_koloni_code or '') not in _actor_koloni_codes(env, actor):
             return None, json_error(403, 'Transaksi bukan milik koloni Anda.')
         return loan, None
 
@@ -318,3 +332,148 @@ class NamlahPinjamApi(http.Controller):
             } for l in ledgers],
             'loans': [_loan_row(l) for l in loans],
         })
+
+
+# ------------------------------------------------------------ ADR-002 helpers
+# Sengaja diletakkan SETELAH controller: nomor baris dekorator route tidak
+# bergeser, sehingga scripts/api_route_inventory.json tetap stabil.
+# ADR-002 §7.5 transitional (sunset: 2026-12-31): company/mirror hanya ledger
+# pembukuan; tidak pernah dipakai sebagai scope koloni.
+ADR002_TRANSITIONAL = 'ADR-002 §7.5 transitional (sunset: 2026-12-31)'
+
+
+def _clean_koloni_code(value):
+    return (value or '').strip() or ''
+
+
+def _department_of(record):
+    return (getattr(record, 'department_id', None)
+            or getattr(record, 'x_department_id', None)) if record else None
+
+
+def _add_koloni_code(codes, record):
+    code = _clean_koloni_code(getattr(record, 'x_namlah_koloni_code', None)) if record else ''
+    if code:
+        codes.add(code)
+
+
+def _active_memberships(env, actor):
+    """Membership aktif (ADR-002 D3) untuk actor.
+
+    Gate aktif = ``x_status='active'``, ``x_active=True``, dan bukan
+    ``x_renewal_state='expired'``. Company tidak pernah dipakai di sini.
+    """
+    actor = actor or {}
+    try:
+        Member = env['x_namlah.membership'].sudo()
+    except Exception:
+        return []
+    fields = getattr(Member, '_fields', {})
+    base = []
+    if 'x_status' in fields:
+        base.append(('x_status', '=', 'active'))
+    if 'x_active' in fields:
+        base.append(('x_active', '=', True))
+    ids = set()
+    partner_id = _as_int(actor.get('partnerId'))
+    uid = _as_int(actor.get('uid'))
+    try:
+        if partner_id and 'x_partner_id' in fields:
+            ids.update(Member.search(base + [('x_partner_id', '=', partner_id)], limit=100).ids)
+        if uid and 'x_user_id' in fields:
+            ids.update(Member.search(base + [('x_user_id', '=', uid)], limit=100).ids)
+    except Exception:
+        _logger.debug('ADR-002: membership actor tidak dapat dibaca', exc_info=True)
+        return []
+    rows = Member.browse(sorted(ids)).exists() if ids else Member
+    active = []
+    for row in rows:
+        if (getattr(row, 'x_status', None) or '') != 'active':
+            continue
+        if getattr(row, 'x_active', True) is False:
+            continue
+        if (getattr(row, 'x_renewal_state', None) or '') == 'expired':
+            continue
+        active.append(row)
+    return active
+
+
+def _actor_employees(env, actor):
+    """Employee kanonik actor (ADR-002 D2), bila modul HR terpasang."""
+    actor = actor or {}
+    try:
+        Employee = env['hr.employee'].sudo()
+    except Exception:
+        return []
+    ids = set()
+    partner_id = _as_int(actor.get('partnerId'))
+    uid = _as_int(actor.get('uid'))
+    try:
+        if partner_id:
+            ids.update(Employee.search([('partner_id', '=', partner_id)], limit=10).ids)
+        if uid:
+            user = env['res.users'].sudo().browse(uid).exists()
+            employee = getattr(user, 'employee_id', None)
+            if employee:
+                ids.add(employee.id)
+    except Exception:
+        _logger.debug('ADR-002: employee actor tidak dapat dibaca', exc_info=True)
+    return list(Employee.browse(sorted(ids)).exists())
+
+
+def _actor_koloni_codes(env, actor):
+    """Kode koloni kanonik dari membership aktif + employee/department.
+
+    ADR-002 D2/D3/§11.1: ``actor.koloniCode`` dan mirror
+    ``res.partner.x_namlah_koloni_code`` tidak pernah menjadi scope. Tanpa
+    sumber kanonik, kembalikan himpunan kosong (fail closed).
+    """
+    codes = set()
+    memberships = _active_memberships(env, actor)
+    for row in memberships:
+        _add_koloni_code(codes, row)
+        _add_koloni_code(codes, getattr(row, 'x_koloni_partner_id', None))
+        department = getattr(row, 'x_department_id', None)
+        _add_koloni_code(codes, department)
+        employee = getattr(row, 'x_employee_id', None)
+        _add_koloni_code(codes, employee)
+        _add_koloni_code(codes, _department_of(employee))
+    if memberships:
+        for employee in _actor_employees(env, actor):
+            _add_koloni_code(codes, employee)
+            _add_koloni_code(codes, _department_of(employee))
+    return codes
+
+
+def _actor_roles(env, actor):
+    """Role actor hanya dari membership aktif / employee yang tervalidasi."""
+    roles = set()
+    memberships = _active_memberships(env, actor)
+    for row in memberships:
+        role = _clean_koloni_code(getattr(row, 'x_role_code', None)).lower()
+        if role:
+            roles.add(role)
+    if memberships:
+        for employee in _actor_employees(env, actor):
+            role = _clean_koloni_code(getattr(employee, 'x_namlah_role_code', None)).lower()
+            if role:
+                roles.add(role)
+    if not roles:
+        # ADR-002 §7.5 transitional (sunset: 2026-12-31): fallback legacy.
+        role = _clean_koloni_code((actor or {}).get('roleCode')).lower()
+        if role:
+            roles.add(role)
+    return roles
+
+
+def _privileged_actor(env, actor):
+    """Admin sistem atau ratu/admin dengan membership aktif (ADR-002 D3)."""
+    actor = actor or {}
+    if (actor.get('roleCode') or '').strip().lower() == 'admin':
+        try:
+            user = env['res.users'].sudo().browse(_as_int(actor.get('uid'))).exists()
+            if user and user.has_group('base.group_system'):
+                return True
+        except Exception:
+            pass
+    return bool({'ratu', 'admin'} & _actor_roles(env, actor))

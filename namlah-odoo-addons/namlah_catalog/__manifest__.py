@@ -10,7 +10,8 @@ Namlah Katalog mengimplementasikan alur *asal-usul produk* Namlah:
   alat kerja Ratu/Admin koloninya sendiri: KPI (antrean/terbit/dijual LM/task
   kurasi/aliansi/Mega pick), aksi Terbitkan/Tolak langsung dari antrean terlama,
   tabel produk terbit dengan tombol Edit (form submission) dan toggle
-  jual-di-LokalMart. Scope dihitung server-side dari company_ids user
+  jual-di-LokalMart. Scope dihitung server-side dari ACL Namlah
+  (`hr.department` + role membership aktif, ADR-002 D6), bukan `company_ids`
   (`x_namlah.koloni.dashboard`), bukan sekadar restriction ir.access.
 * **Dashboard Produk Koloni** (menu seq 5, client action fullscreen) Ã¢â‚¬â€ pusat kendali
   Institute: KPI global katalog, tabel produk per koloni (antrean/terbit/dijual LM/ditolak),

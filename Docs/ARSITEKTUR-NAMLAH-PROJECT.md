@@ -191,6 +191,11 @@ flowchart TB
 > Fase 1–4 sudah dieksekusi dan terverifikasi (lihat ringkasan status di atas
 > dan [§6](#6-rencana-migrasi)); tabel "target" di bawah dibaca sebagai kontrak
 > yang berlaku sekarang, bukan rencana yang masih menunggu implementasi.
+>
+> **ADR-002 §11.1 (30 Nov 2026):** `company_id`/restriction multi-company yang
+> disebut di bawah adalah satu-ledger/transitional (§7.5, sunset 2026-12-31),
+> bukan definisi koloni. Koloni aktif = `hr.department` + `x_namlah_koloni_code`
+> + membership `active`; tidak ada company per koloni.
 
 ### 4.1 Layer & kepemilikan
 
@@ -548,7 +553,7 @@ schema inti Project.
 | Istilah | Arti |
 |---------|------|
 | **Misi** | Satu `project.task` yang mewakili pekerjaan Namlah (bukan sekadar todo) |
-| **Koloni** | Unit organisasi; dipetakan ke `company_id` dan `x_namlah_koloni_code` |
+| **Koloni** | Unit organisasi = `hr.department` + `x_namlah_koloni_code` + membership `active` (ADR-002 §11.1; **bukan** `company_id`/company per koloni) |
 | **Semut-ID** | Identitas aktor (`x_namlah_semut_id`), bukan user Odoo |
 | **Plan code** | `x_namlah_plan_code`, ID misi yang dipakai sebagai kunci lookup/idempotensi |
 | **Template code** | `x_namlah_template_code`, jenis alur kerja (role-request, driver_jobs, dll.) |

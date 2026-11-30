@@ -419,6 +419,33 @@ body.console-page {
 .bottle-mechanism .chips { margin-top: 0; }
 .bottle-mechanism .status-list { margin-bottom: 0; }
 
+/* SOP peracikan: kontrol teater dan papan tahap di konsol sutradara. */
+.process-controls { display: grid; gap: 8px; margin-top: 12px; }
+.process-controls .muted { margin: 0; font-size: 10px; }
+.process-steps { display: flex; flex-wrap: wrap; gap: 5px; }
+.process-steps button { padding: 4px 7px; font-size: 10px; }
+.process-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0;
+}
+.process-stage-chip {
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+.process-stage-chip.done { color: var(--mint); border-color: rgba(120, 214, 197, 0.5); }
+.process-stage-chip.active {
+  color: var(--ink);
+  background: var(--gold);
+  border-color: var(--gold);
+  font-weight: 700;
+}
+
 .scene-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));

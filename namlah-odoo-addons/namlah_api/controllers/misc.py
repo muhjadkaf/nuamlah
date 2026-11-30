@@ -8,7 +8,11 @@ from odoo import fields, http
 from odoo.addons.namlah_api.controllers._decorators import namlah_route
 from odoo.http import request
 
-from .helpers import get_actor, is_ratu_or_admin, json_error, json_ok, read_json_body, require_api_session, service_env
+from .helpers import (
+    ROLE_COURSE_MAP, TEMPLATE_SEMUT, decide_membership, ensure_namlah_employee,
+    get_actor, is_ratu_or_admin, json_error, json_ok, read_json_body,
+    request_membership, require_api_session, service_env,
+)
 from .forum_helpers import get_forum, get_koloni_tag, koloni_post_domain, post_payload
 
 def _to_base64(value):
@@ -59,8 +63,10 @@ class NamlahMisc(http.Controller):
         if not actor:
             return json_error(403, 'Sesi tidak terhubung ke partner koloni.')
         env = service_env()
+        # ADR-002 D2: buyer bukan identitas Semut. Scope memakai koloni aktor
+        # (dari sesi), bukan Semut-ID aktor yang ditiru ke partner buyer.
         partners = env['res.partner'].search([
-            ('x_namlah_semut_id', '=', actor['semutId']),
+            ('x_namlah_koloni_code', '=', actor['koloniCode']),
             ('x_namlah_partner_kind', '=', 'buyer'),
             ('active', '=', True),
         ], limit=500, order='name asc')
@@ -83,15 +89,17 @@ class NamlahMisc(http.Controller):
             return json_error(400, 'Nama pembeli wajib diisi.')
         env = service_env()
         koloni = env['res.partner'].search([('x_namlah_is_koloni', '=', True), ('x_namlah_koloni_code', '=', actor['koloniCode'])], limit=1)
+        # ADR-002 D2: buyer adalah kontak lokal, bukan actor/Semut dan bukan
+        # role istimewa. Tidak ada Semut-ID aktor maupun role kasir di sini.
         partner = env['res.partner'].create({
             'name': name,
             'parent_id': koloni.id if koloni else False,
             'type': 'delivery',
             'phone': str(body.get('phone') or '').strip() or False,
             'street': str(body.get('address') or '').strip() or False,
-            'x_namlah_semut_id': actor['semutId'],
+            'x_namlah_semut_id': False,
             'x_namlah_koloni_code': actor['koloniCode'],
-            'x_namlah_role_code': 'kasir',
+            'x_namlah_role_code': False,
             'x_namlah_partner_kind': 'buyer',
         })
         return json_ok({
@@ -110,9 +118,10 @@ class NamlahMisc(http.Controller):
             return json_error(403, 'Sesi tidak terhubung ke partner koloni.')
         body = read_json_body()
         env = service_env()
+        # Buyer tidak punya Semut-ID aktor; scope memakai koloni dari sesi.
         partner = env['res.partner'].search([
             ('id', '=', buyer_id),
-            ('x_namlah_semut_id', '=', actor['semutId']),
+            ('x_namlah_koloni_code', '=', actor['koloniCode']),
             ('x_namlah_partner_kind', '=', 'buyer'),
         ], limit=1)
         if not partner:
@@ -144,9 +153,10 @@ class NamlahMisc(http.Controller):
         if not actor:
             return json_error(403, 'Sesi tidak terhubung ke partner koloni.')
         env = service_env()
+        # Buyer tidak punya Semut-ID aktor; scope memakai koloni dari sesi.
         partner = env['res.partner'].search([
             ('id', '=', buyer_id),
-            ('x_namlah_semut_id', '=', actor['semutId']),
+            ('x_namlah_koloni_code', '=', actor['koloniCode']),
             ('x_namlah_partner_kind', '=', 'buyer'),
         ], limit=1)
         if not partner:
@@ -406,10 +416,12 @@ class NamlahMisc(http.Controller):
         partner = service_env()['res.partner'].browse(user.partner_id.id) if user.partner_id else None
         if not partner:
             return json_error(404, 'Partner tidak ditemukan.')
+        # ADR-002 D3: endpoint ini hanya menulis rute/lokasi. Mirror
+        # `angkutan` berasal dari hr.employee + membership aktif; pengajuan
+        # role angkutan wajib lewat request_semut/approval namlah_membership,
+        # bukan write langsung ke partner.
         vals = {
             'x_namlah_semut_id': semut_id,
-            'x_namlah_role_code': 'angkutan',
-            'x_namlah_koloni_code': koloni_code,
             'x_namlah_transport_route': route_code or False,
             'x_namlah_transport_active': active,
             'x_namlah_location_source': 'namlah-superapp-angkutan',
@@ -546,17 +558,53 @@ class NamlahMisc(http.Controller):
             'x_namlah_store_description': str(body.get('storeDescription') or '').strip() or False,
             'x_namlah_location_source': 'namlah-umkm-register',
         })
-        membership = env['x_namlah.membership'].create({
+        # ADR-002 D3: pendaftaran UMKM masuk gate membership. Endpoint publik
+        # hanya meminta membership pending; aktif/role menyusul setelah gate
+        # (course + approval) terpenuhi lewat helper, bukan auto-approve.
+        membership_vals = {
             'x_partner_id': partner.id,
             'x_user_id': actor['uid'],
             'x_koloni_partner_id': koloni.id,
+            'x_semut_id': final_semut,
+            'x_koloni_code': koloni_code,
             'x_role_code': 'umkm',
-            'x_status': 'active',
-            'x_active': True,
-        })
+            'x_template_id': TEMPLATE_SEMUT,
+            'x_course_code': ROLE_COURSE_MAP.get('umkm') or '',
+        }
+        membership = request_membership(env, membership_vals)
+        # Employee kanonik dibuat lebih awal, tetapi tanpa role aktif sampai
+        # membership disetujui (gate course + approval).
+        employee = ensure_namlah_employee(
+            env, partner, final_semut, koloni_code, role_code=False)
+        active = False
+        if membership and hasattr(membership, '_gates_status'):
+            try:
+                gates = membership._gates_status()
+                approval = getattr(membership, 'x_approval_mode', False) or 'none'
+                if gates.get('ready') and approval in ('none', 'free'):
+                    active = bool(decide_membership(
+                        env, membership, True,
+                        note='UMKM store create via /api/umkm/store/create'))
+            except Exception:
+                _logger.warning('Gate membership UMKM gagal', exc_info=True)
+        if active:
+            employee = ensure_namlah_employee(
+                env, partner, final_semut, koloni_code,
+                role_code='umkm', membership_id=membership.id)
+            if employee and hasattr(partner, '_fields') and \
+                    'x_namlah_role_code' in partner._fields:
+                partner.sudo().write({'x_namlah_role_code': 'umkm'})
         if request.httprequest.method == 'GET':
             return json_ok({'usage': 'POST /api/umkm/store/create'})
-        return json_ok({'partnerId': partner.id, 'semutId': final_semut, 'koloniCode': koloni_code, 'koloniPartnerId': koloni.id, 'membershipId': membership.id})
+        return json_ok({
+            'partnerId': partner.id,
+            'semutId': final_semut,
+            'koloniCode': koloni_code,
+            'koloniPartnerId': koloni.id,
+            'membershipId': getattr(membership, 'id', False),
+            'status': 'active' if active else 'pending',
+            'approvalRequired': not active,
+        })
 
     # -------------------------------------------- umkm onboard
     @namlah_route('/api/umkm/onboard', type='http', auth='none', methods=['POST'], csrf=False, peran=['member'], scope=['koloni'])

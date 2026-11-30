@@ -22,7 +22,11 @@ class ProjectProject(models.Model):
 
     @api.model
     def _namlah_get_pinjam_project(self, koloni_code, company_id=None, wilayah_code=None):
-        """Cari/buat project pinjam khusus wilayah (idempoten)."""
+        """Cari/buat project pinjam khusus wilayah (idempoten).
+
+        ADR-002 §7.5 transitional (sunset: 2026-12-31): ``company_id`` hanya
+        mirror ledger; kunci koloni tetap ``x_namlah_koloni_code``.
+        """
         code = (koloni_code or '').strip() or 'Umum'
         vals = {
             'name': f'Pinjam Barang - Wilayah {code}',

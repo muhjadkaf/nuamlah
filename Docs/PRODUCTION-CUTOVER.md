@@ -21,10 +21,12 @@
     tetap dimiliki `namlah_project` (ADR-001).
   - Drift API Odoo 20: `get_str`/`set_str`, `group_ids`, `ir.cron` tanpa argumen/
     `numbercall`.
-  - Guard deny-by-default dimigrasikan ke 0 pelanggaran pada 242 route `/api/`;
-    cara menjalankan ada di `RELEASE-CHECKLIST.md`. CI sudah menjalankan
-    `check_deny_by_default.py --enforce --check-inventory` (tanpa
-    `continue-on-error`). **Angka pelanggaran tidak ditulis** karena dapat
+  - Guard deny-by-default dimigrasikan ke 0 pelanggaran pada **281 route/102 file**
+    `/api/` per 30 Nov 2026; angka **242 route** adalah snapshot historis sebelum
+    port endpoint akses dan perubahan gate ADR-002. Cara menjalankan ada di
+    `RELEASE-CHECKLIST.md`. CI sudah menjalankan
+    `check_deny_by_default.py --enforce --check-inventory --enforce-adr002`
+    (tanpa `continue-on-error`). **Angka pelanggaran tidak ditulis** karena dapat
     berubah.
   - Flag keamanan baru beserta default: `API-SESSION-TENANT.md` §4.
 - Verifikasi lingkungan pasca-reset 26 Nov 2026 (dari
@@ -65,6 +67,18 @@ di bawah tetap berlaku.
 9. **Reseed produk/jasa lama setelah reset katalog:** **belum diputuskan**
    (`CATATAN-PASCA-RESET-2026-11-26.md`).
 10. **Ratifikasi kontrak API publik** (`namlah-spec`) sebagai produksi: **belum diputuskan**.
+11. **Backup DB + uji restore** sebelum perubahan skema/ACL ADR-001/ADR-002:
+    `[isi]` (pemilik/infra). Artefak lokal bukan pengganti backup produksi.
+12. **Jendela `-u` modul** untuk perubahan schema/XML yang menyertai audit ini:
+    `[isi]`; belum dijadwalkan dan belum dieksekusi di produksi.
+13. **Smoke kredensial** pasca deploy/`-u` (login per peran, 401/403, scope
+    koloni, 2FA `/code`): **belum dijalankan**; nilai kredensial tetap di luar
+    repo.
+
+Catatan audit 30 Nov 2026: pemakaian `company_id` sebagai mirror satu ledger
+dalam modul yang diaudit berstatus
+`ADR-002 §7.5 transitional (sunset: 2026-12-31)` dan **bukan** pembeda koloni.
+Catatan ini tidak mengubah status produksi di atas.
 
 Sebelum item di atas ditutup oleh pemiliknya, jalankan hanya prosedur
 `RUNBOOK-LOKAL.md`; `RUNBOOK-PRODUKSI.md` memerlukan konfirmasi owner eksplisit.

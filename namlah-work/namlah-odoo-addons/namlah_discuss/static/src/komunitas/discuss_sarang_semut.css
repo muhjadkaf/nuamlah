@@ -1,0 +1,299 @@
+/* ==========================================================================
+   Discuss (aplikasi Odoo bawaan) — reskin SARANG SEMUT (agresif v2)
+   Dipasang di web.assets_backend; murni additive CSS, tidak mengubah struktur.
+   Palet: cream #FFF3C9 · gold #F0B848 · ink #102017 · green #31A866
+   ========================================================================== */
+
+/* ---------- root & latar utama ---------- */
+.o-mail-Discuss {
+    background-color: #FFFDF4 !important;
+    background-image: radial-gradient(circle, rgba(16, 32, 23, 0.10) 1.3px, transparent 1.3px) !important;
+    background-size: 22px 22px !important;
+    font-family: 'Inter Namlah', 'Inter', system-ui, sans-serif !important;
+}
+
+.o-mail-DiscussContent {
+    background: transparent !important;
+}
+
+/* ---------- sidebar kiri ---------- */
+.o-mail-DiscussApp-sidebar {
+    background: #FFFDF0 !important;
+    border-right: 3px solid #102017 !important;
+    box-shadow: none !important;
+}
+
+.o-mail-MessagingMenu {
+    background: transparent !important;
+}
+
+/* search bar */
+.o-mail-MessagingMenu-searchContainer {
+    background: transparent !important;
+}
+
+.o-mail-DiscussSearch-inputContainer,
+.o-mail-DiscussSearch input,
+.o-mail-MessagingMenu-searchContainer input {
+    background: #fff !important;
+    border: 2px solid #102017 !important;
+    border-radius: 12px !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+.o-mail-DiscussSearch-inputContainer:focus-within,
+.o-mail-DiscussSearch input:focus {
+    box-shadow: 3px 3px 0 #F0B848 !important;
+}
+
+/* action buttons di sebelah search (New channel, dsb) */
+.o-mail-MessagingMenu-searchRow .btn {
+    background: #FFF3C9 !important;
+    border: 2px solid #102017 !important;
+    border-radius: 10px !important;
+    box-shadow: 2px 2px 0 #102017 !important;
+    color: #102017 !important;
+    transition: transform .08s ease, box-shadow .08s ease;
+}
+.o-mail-MessagingMenu-searchRow .btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 #102017 !important;
+    background: #F0B848 !important;
+}
+.o-mail-MessagingMenu-searchRow .btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: none !important;
+}
+
+/* pills filter (All / Today / Unread / Thread) */
+.o-mail-MessagingMenu-filters {
+    gap: 6px !important;
+}
+.o-mail-MessagingMenu-filter {
+    background: #fff !important;
+    border: 2px solid #102017 !important;
+    border-radius: 999px !important;
+    color: #102017 !important;
+    font-family: 'Space Grotesk Namlah', sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+    box-shadow: 2px 2px 0 #102017 !important;
+    transition: transform .08s ease, box-shadow .08s ease, background .12s ease;
+}
+.o-mail-MessagingMenu-filter:hover {
+    background: #FFF3C9 !important;
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 #102017 !important;
+}
+.o-mail-MessagingMenu-filter.o-active {
+    background: #F0B848 !important;
+    border-color: #102017 !important;
+    color: #102017 !important;
+    box-shadow: 2px 2px 0 #C57A23 !important;
+}
+
+/* ---------- list conversation di sidebar ---------- */
+.o-mail-MessagingMenuItem {
+    border-radius: 12px !important;
+    border: 2px solid transparent !important;
+    margin: 2px 0 !important;
+    transition: background 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
+}
+.o-mail-MessagingMenuItem:hover {
+    background: #FFF3C9 !important;
+    border-color: #102017 !important;
+    transform: translateX(2px);
+}
+.o-mail-MessagingMenuItem.o-active,
+.o-mail-MessagingMenuItem-avatarContainer.o-active {
+    background: #F0B848 !important;
+    border-color: #102017 !important;
+    color: #102017 !important;
+    box-shadow: 3px 3px 0 #102017 !important;
+}
+.o-mail-MessagingMenuItem.o-active .o-mail-MessagingMenuItem-name,
+.o-mail-MessagingMenuItem.o-active .o-mail-MessagingMenuItem-body {
+    color: #102017 !important;
+    font-weight: 800 !important;
+}
+
+/* section heading di sidebar (Chats / Channels / …) */
+.o-mail-MessagingMenuSectionTitle,
+.o-mail-DiscussSidebar-category,
+.o-mail-MessagingMenu-header {
+    font-family: 'Space Grotesk Namlah', sans-serif !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 2px !important;
+    text-transform: uppercase !important;
+    color: #4E5A50 !important;
+}
+
+/* badge unread di item sidebar */
+.o-mail-MessagingMenuItem badge,
+.o-mail-MessagingMenuItem .badge {
+    background: #B3372A !important;
+    color: #FFF3C9 !important;
+    border: 1px solid #102017 !important;
+}
+
+/* ---------- header percakapan ---------- */
+.o-mail-DiscussContent-headerBox {
+    border: 2px solid #102017 !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: 4px 4px 0 #102017 !important;
+}
+.o-mail-DiscussContent-threadName {
+    font-family: 'Space Grotesk Namlah', sans-serif !important;
+    font-weight: 700 !important;
+    color: #102017 !important;
+}
+.o-mail-DiscussContent-threadDescription {
+    color: #4E5A50 !important;
+}
+
+/* action buttons di header (call / video / member / pin / dsb) */
+.o-mail-DiscussContent button,
+.o-mail-DiscussContent .btn {
+    transition: transform .08s ease, box-shadow .08s ease;
+}
+.o-mail-DiscussContent-headerActions button:hover,
+.o-mail-DiscussContent-headerActions .btn:hover,
+.o-mail-DiscussContent-headerActions a.btn:hover {
+    transform: translate(-1px, -1px);
+}
+
+/* ---------- thread & pesan ---------- */
+.o-mail-Thread {
+    background: transparent !important;
+}
+.o-mail-Thread-content {
+    font-family: 'Inter Namlah', system-ui, sans-serif !important;
+}
+.o-mail-Message {
+    border-radius: 12px !important;
+    padding: 0 8px !important;
+}
+.o-mail-Message-author {
+    font-family: 'Space Grotesk Namlah', sans-serif !important;
+    font-weight: 800 !important;
+    color: #1F7A4D !important;
+    letter-spacing: 0.2px;
+}
+.o-mail-Message-date {
+    color: #A8A48D !important;
+}
+
+/* bubble */
+.o-mail-Message-bubble {
+    background: #fff !important;
+    border: 2px solid #102017 !important;
+    border-radius: 4px 14px 14px 14px !important;
+    box-shadow: 3px 3px 0 #102017 !important;
+    --o-bubble-bg: #fff !important;
+    --o-bubble-border-color: #102017 !important;
+    --o-bubble-bg-muted: #FFFDF0 !important;
+}
+.o-mail-Message.o-selfAuthored .o-mail-Message-bubble {
+    background: #DCF5E3 !important;
+    --o-bubble-bg: #DCF5E3 !important;
+    --o-bubble-border-color: #102017 !important;
+    border-radius: 14px 4px 14px 14px !important;
+}
+
+/* reactions */
+.o-mail-MessageReaction,
+.o-mail-Reaction {
+    border: 1.5px solid #102017 !important;
+    background: #FFF3C9 !important;
+    color: #102017 !important;
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+}
+.o-mail-MessageReaction:hover,
+.o-mail-Reaction:hover {
+    background: #F0B848 !important;
+}
+
+/* ---------- panel kanan (attachments / pin / member / dsb) ---------- */
+.o-mail-DiscussContent-panelContainer {
+    background: #FFFDF0 !important;
+    border: 2px solid #102017 !important;
+    border-radius: 14px !important;
+    box-shadow: 4px 4px 0 #102017 !important;
+}
+.o-mail-DiscussContent-panelHeader {
+    background: #FFF3C9 !important;
+    border-bottom: 2px solid #102017 !important;
+    font-family: 'Space Grotesk Namlah', sans-serif !important;
+    font-weight: 700 !important;
+}
+
+/* ---------- composer ---------- */
+.o-mail-Composer {
+    background: #FFFDF0 !important;
+    border-top: 2px solid #102017 !important;
+    padding: 4px 8px !important;
+}
+.o-mail-Composer-input {
+    background: #fff !important;
+    border: 2px solid #102017 !important;
+    border-radius: 12px !important;
+    outline: none !important;
+}
+.o-mail-Composer-input:focus,
+.o-mail-Composer-input:focus-visible,
+.o-mail-Composer-input .ProseMirror:focus {
+    outline: none !important;
+    box-shadow: 3px 3px 0 #F0B848 !important;
+    border-color: #102017 !important;
+}
+.o-mail-Composer-suggestion {
+    border: 2px solid #102017 !important;
+    border-radius: 12px !important;
+    box-shadow: 4px 4px 0 #102017 !important;
+}
+.o-mail-Composer-send,
+.o-mail-Composer-mainActions .btn-primary {
+    background: #102017 !important;
+    color: #F0B848 !important;
+    border: 2px solid #102017 !important;
+    border-radius: 10px !important;
+}
+.o-mail-Composer-send:hover,
+.o-mail-Composer-mainActions .btn-primary:hover {
+    background: #1B3021 !important;
+    color: #FFF3C9 !important;
+}
+
+/* ---------- members panel ---------- */
+.o-mail-DiscussThreadMembers-sidebar,
+.o-mail-DiscussThreadMembersSidebar {
+    background: #FFFDF0 !important;
+    border-left: 2px solid #102017 !important;
+}
+
+/* ---------- welcome / empty states ---------- */
+.o-mail-Discuss-welcomePage {
+    background: transparent !important;
+}
+
+/* ---------- action & badge ---------- */
+.o-mail-Message-actions .btn:hover,
+.o-mail-Message-actions button:hover {
+    color: #1F7A4D !important;
+}
+.o-mail-Composer-suggestion,
+.o-mail-NavigableList span:hover,
+.o-mail-NavigableList .o-mail-DiscussSearch-active {
+    background: #FFF3C9 !important;
+}
+
+/* ---------- avatars & icons ---------- */
+.o-mail-Message-avatarContainer,
+.o-mail-Avatar img {
+    border-radius: 10px !important;
+    border: 2px solid #102017 !important;
+    box-shadow: 2px 2px 0 #102017 !important;
+}

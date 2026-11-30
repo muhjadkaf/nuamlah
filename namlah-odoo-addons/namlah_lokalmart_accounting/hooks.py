@@ -2,6 +2,12 @@
 
 Semua fungsi di sini idempoten: aman dijalankan ulang dengan
 `-i namlah_lokalmart_accounting` maupun `-u namlah_lokalmart_accounting`.
+
+ADR-002 D1/§11.1: SATU company pembukuan (Yayasan). Hook ini tidak membuat
+company per koloni dan tidak menginisialisasi chart/journal company warisan.
+ADR-002 §7.5 transitional: company lama (PT LKB, id 2) dibiarkan apa adanya
+hanya untuk kompatibilitas akun/xid lama; bukan pembeda koloni.
+Sunset: 2026-12-31. Tidak ada penulisan destruktif ke chart of accounts.
 """
 import logging
 
@@ -115,8 +121,32 @@ CHANNEL_CODES = [
 ]
 
 
+LEDGER_COMPANY_SUNSET = '2026-12-31'
+
+
+def _ledger_company(env):
+    """Satu company pembukuan (ADR-002 D1) — bukan company per koloni.
+
+    ADR-002 §7.5 transitional: company lama tidak dipakai untuk inisialisasi;
+    hanya ledger Yayasan yang dipakai untuk chart, journal, dan properti baru.
+    Sunset: 2026-12-31.
+    """
+    return (env.ref('base.main_company', raise_if_not_found=False)
+            or env.company
+            or env['res.company'].sudo().search([], limit=1))
+
+
 def _companies(env):
-    return env['res.company'].sudo().search([('id', 'in', [1, 2])])
+    """Alias kompatibilitas: satu record ledger (bukan [1, 2] lagi)."""
+    return _ledger_company(env)
+
+
+def _legacy_company(env):
+    """ADR-002 §7.5 transitional: company PT LKB lama, untuk xid/akun lama saja.
+
+    Tidak diinisialisasi/dimodifikasi chart-nya. Sunset: 2026-12-31.
+    """
+    return env['res.company'].sudo().browse(2).exists()
 
 
 def _bind_company_xmlid(env, company, name):
@@ -146,15 +176,16 @@ def _ensure_chart_template(env, company):
 
 
 def _accounts_shared(env, root_company):
-    """Satu set akun namlah untuk company 1 dan 2.
+    """Satu set akun namlah untuk SATU company pembukuan (ADR-002 D1).
 
     Odoo 20 menyimpan kode per company lewat ``code_mapping_ids``. Akun cukup
-    dimiliki company root agar terlihat di company anak; membuat akun terpisah
-    dengan kode yang sama akan ditolak karena kode harus unik dalam hierarki.
+    dimiliki company ledger. Untuk akun yang sudah ada, ``company_ids`` lama
+    sengaja tidak diubah agar chart warisan tidak rusak (ADR-002 §7.5
+    transitional; sunset 2026-12-31).
     """
     Account = env['account.account'].sudo().with_context(
         skip_auto_account_journal_creation=True,
-        allowed_company_ids=[1, 2],
+        allowed_company_ids=[root_company.id],
     )
     result = {}
     for code, name, account_type, reconcile, active in NAMLAH_ACCOUNTS:
@@ -169,7 +200,10 @@ def _accounts_shared(env, root_company):
             'company_ids': [Command.set([root_company.id])],
         }
         if acc:
-            acc.with_company(root_company).write(vals)
+            # Jangan menulis company_ids pada akun existing (non-destruktif).
+            update_vals = {k: v for k, v in vals.items() if k != 'company_ids'}
+            if any(acc[k] != v for k, v in update_vals.items() if k in acc._fields):
+                acc.sudo().write(update_vals)
         else:
             acc = Account.create(vals)
         result[code] = acc
@@ -197,91 +231,117 @@ def _ensure_plan(env, name, description):
     return plan
 
 
-def _ensure_analytic(env, code, name, plan, company=False):
+def _ensure_analytic(env, code, name, plan, company=False, preserve_company=False):
+    """Pastikan analytic account (dimensi), BUKAN company koloni.
+
+    ``preserve_company=True`` dipakai untuk akun entitas warisan: bila sudah
+    ada, company_id lama tidak ditimpa (ADR-002 §7.5 transitional;
+    sunset 2026-12-31).
+    """
     Analytic = env['account.analytic.account'].sudo()
     acc = Analytic.search([('code', '=', code), ('plan_id', '=', plan.id)], limit=1)
-    vals = {'name': name, 'plan_id': plan.id, 'company_id': company.id if company else False, 'active': True}
+    vals = {'name': name, 'plan_id': plan.id, 'active': True}
+    if company and not preserve_company:
+        vals['company_id'] = company.id
     if acc:
-        if any(acc[f] != v for f, v in vals.items()):
-            acc.write(vals)
+        diff = {f: v for f, v in vals.items() if acc[f] != v}
+        if diff:
+            acc.write(diff)
         return acc
-    return Analytic.create(dict(vals, code=code))
+    create_vals = dict(vals)
+    if company:
+        create_vals['company_id'] = company.id
+    return Analytic.create(dict(create_vals, code=code))
 
 
 def _ensure_analytics(env):
+    ledger = _ledger_company(env)
     koloni = _ensure_plan(
         env, 'Namlah Koloni',
-        'Dimensi koloni Namlah — satu analytic account per x_namlah_koloni_code',
+        'Dimensi koloni Namlah — satu analytic account per x_namlah_koloni_code '
+        '(bukan res.company; ADR-002 D1)',
     )
     entity = _ensure_plan(
         env, 'LokalMart Entity',
-        'Dimensi entitas/badan hukum untuk konsolidasi multi-company',
+        'Dimensi entitas/badan hukum pada SATU ledger (bukan multi-company)',
     )
     channel = _ensure_plan(
         env, 'LokalMart Channel',
         'Dimensi kanal transaksi Lokalmart (kasir, online, jastip, ojek, kurir, donasi)',
     )
     for code in KOLONI_CODES:
+        # Analytic per koloni diperbolehkan; TIDAK ada res.company per koloni.
         _ensure_analytic(env, code, code.replace('_', ' ').title(), koloni)
-    _ensure_analytic(env, 'LM-NI', 'Namlah Institute', entity, env['res.company'].sudo().browse(1))
-    _ensure_analytic(env, 'LM-LKB', 'PT Lokal Karya Bakti', entity, env['res.company'].sudo().browse(2))
+    _ensure_analytic(env, 'LM-NI', 'Namlah Institute', entity, ledger)
+    # ADR-002 §7.5 transitional: LM-LKB adalah label akun lama, bukan company
+    # kedua. Company warisan dipertahankan bila sudah ada; baru dibuat di
+    # company ledger. Sunset: 2026-12-31.
+    _ensure_analytic(env, 'LM-LKB', 'PT Lokal Karya Bakti (label lama)', entity,
+                     ledger, preserve_company=True)
     for code in CHANNEL_CODES:
         _ensure_analytic(env, code, code, channel)
 
 
-def _ensure_taxonomy(env, accounts):
+def _ensure_taxonomy(env, accounts, company=None):
+    """Properti kategori hanya ditulis untuk company ledger (ADR-002 D1)."""
+    company = company or _ledger_company(env)
     Category = env['product.category'].sudo()
     for root, (income_code, expense_code, subs) in TAXONOMY.items():
         parent = Category.search([('name', '=', root), ('parent_id', '=', False)], limit=1)
         if not parent:
             parent = Category.create({'name': root})
-        for cid in [1, 2]:
-            parent.with_company(cid).write({
-                'property_account_income_categ_id': accounts[income_code].id,
-                'property_account_expense_categ_id': accounts[expense_code].id,
-            })
+        parent.with_company(company).write({
+            'property_account_income_categ_id': accounts[income_code].id,
+            'property_account_expense_categ_id': accounts[expense_code].id,
+        })
         for sub in subs:
             child = Category.search([('name', '=', sub), ('parent_id', '=', parent.id)], limit=1)
             if not child:
                 child = Category.create({'name': sub, 'parent_id': parent.id})
-            for cid in [1, 2]:
-                child.with_company(cid).write({
-                    'property_account_income_categ_id': accounts[income_code].id,
-                    'property_account_expense_categ_id': accounts[expense_code].id,
-                })
+            child.with_company(company).write({
+                'property_account_income_categ_id': accounts[income_code].id,
+                'property_account_expense_categ_id': accounts[expense_code].id,
+            })
 
 
-def _ensure_partner_properties(env, accounts):
+def _ensure_partner_properties(env, accounts, company=None):
+    """Properti partner hanya untuk company ledger; company lama tidak disentuh."""
+    company = company or _ledger_company(env)
     Partner = env['res.partner'].sudo()
     receivable = accounts['1120'].sudo()
     payable = accounts['2100'].sudo()
     allowed_companies = set(receivable.company_ids.ids) & set(payable.company_ids.ids)
-    for cid in [1, 2]:
-        if cid not in allowed_companies:
-            _logger.warning(
-                'Lokalmart: lewati property partner company %s (akun 1120/2100 '
-                'tidak tersedia untuk company ini)', cid)
-            continue
-        partners = Partner.with_company(cid).search([('company_id', '=', cid)])
-        partners.with_company(cid).write({
-            'property_account_receivable_id': receivable.id,
-            'property_account_payable_id': payable.id,
-        })
+    if company.id not in allowed_companies:
+        _logger.warning(
+            'Lokalmart: lewati property partner company %s (akun 1120/2100 '
+            'tidak tersedia untuk company ini)', company.id)
+        return
+    partners = Partner.with_company(company).search([('company_id', '=', company.id)])
+    partners.with_company(company).write({
+        'property_account_receivable_id': receivable.id,
+        'property_account_payable_id': payable.id,
+    })
 
 
 def post_init_hook(env):
-    companies = _companies(env)
-    company2 = companies.filtered(lambda c: c.id == 2)[:1]
-    if company2:
-        _bind_company_xmlid(env, company2, 'company_lkb')
+    ledger = _ledger_company(env)
+    if not ledger:
+        _logger.warning('Lokalmart accounting: company ledger tidak ditemukan; hook dilewati')
+        return
 
-    for company in companies:
-        _ensure_chart_template(env, company)
-        _ensure_journals(env, company)
+    # ADR-002 §7.5 transitional: xid company lama dipertahankan untuk
+    # referensi lama, tetapi company itu TIDAK diinisialisasi ulang.
+    legacy_lkb = _legacy_company(env)
+    if legacy_lkb and legacy_lkb != ledger:
+        _bind_company_xmlid(env, legacy_lkb, 'company_lkb')
 
-    root_company = companies.filtered(lambda c: c.id == 1)[:1] or companies[:1]
-    accounts = _accounts_shared(env, root_company)
+    _ensure_chart_template(env, ledger)
+    _ensure_journals(env, ledger)
+
+    accounts = _accounts_shared(env, ledger)
     _ensure_analytics(env)
-    _ensure_taxonomy(env, accounts)
-    _ensure_partner_properties(env, accounts)
-    _logger.info('Lokalmart accounting template siap untuk company %s', companies.ids)
+    _ensure_taxonomy(env, accounts, ledger)
+    _ensure_partner_properties(env, accounts, ledger)
+    _logger.info(
+        'Lokalmart accounting template siap untuk SATU company ledger %s '
+        '(ADR-002 D1; mirror §7.5 sunset %s)', ledger.id, LEDGER_COMPANY_SUNSET)

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Di kanban, tiap tag hanya berupa satu gambar ikon (tanpa teks).
+         Nama tag tetap ada di product.tag.name sebagai tooltip. Satu produk
+         tetap satu kartu: group-by memakai family_utama, bukan tag many2many. -->
+    <record id="product_template_kanban_tag_alkaff" model="ir.ui.view">
+        <field name="name">product.template.kanban.alkaff.tags</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_kanban_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//t[@t-name='card']/main" position="inside">
+                <field name="product_tag_ids" invisible="1"/>
+                <div class="alkaff-tag-icons d-flex flex-wrap align-items-center mt-1">
+                    <t t-foreach="record.product_tag_ids.raw_value" t-as="tagId">
+                        <img class="alkaff-tag-icon"
+                             t-att-src="'/web/image/product.tag/' + tagId + '/image/24x24'"
+                             t-att-alt="'tag #' + tagId"/>
+                    </t>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_list_tag_alkaff" model="ir.ui.view">
+        <field name="name">product.template.list.alkaff.tags</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="family_utama" optional="hide"/>
+                <field name="product_tag_ids"
+                       widget="many2many_tags_color_dot"
+                       options="{'color_field': 'color', 'tag_limit': 3}"
+                       optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

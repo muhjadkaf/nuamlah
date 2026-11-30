@@ -209,10 +209,10 @@ class NamlahAuth(http.Controller):
         actor = get_actor()
         if not actor:
             return json_error(403, 'Sesi tidak terhubung ke partner koloni.')
+        # Role berasal dari membership aktif; list_active_memberships sudah
+        # menambahkan 'admin' untuk pengecualian `base.group_system`.
         memberships = list_active_memberships(actor)
         role_codes = [m['roleCode'] for m in memberships]
-        if (actor.get('roleCode') or '').lower() == 'admin' and 'admin' not in role_codes:
-            role_codes.insert(0, 'admin')
         sanaan = request.env['res.partner'].sudo().browse(actor['partnerId']).x_namlah_nama_sapaan or None
         return json_ok({
             'semutId': actor['semutId'],
@@ -238,10 +238,26 @@ class NamlahAuth(http.Controller):
         if not role_code:
             return json_error(400, 'roleCode wajib diisi.')
         memberships = list_active_memberships(actor)
-        has_role = any(m['roleCode'] == role_code for m in memberships) or role_code == (actor.get('roleCode') or 'member')
-        if not has_role:
+        chosen = next((m for m in memberships if m['roleCode'] == role_code), None)
+        if not chosen:
             return json_error(403, 'Anda belum punya akses role ini. Ajukan dulu lewat Akun → Pilih Role.')
-        request.env['res.partner'].sudo().browse(actor['partnerId']).write({'x_namlah_role_code': role_code})
+        # Switch hanya memilih di antara role yang sudah aktif. Tulis ke
+        # employee kanonik (mirror partner mengikuti), bukan mengarang role.
+        env = request.env
+        Employee = env['hr.employee']
+        employee = None
+        if 'x_namlah_role_code' in getattr(Employee, '_fields', {}):
+            employee = Employee.sudo().search(
+                [('partner_id', '=', actor['partnerId'])], limit=1)
+        if employee:
+            vals = {'x_namlah_role_code': role_code}
+            if chosen.get('membershipId'):
+                vals['x_membership_id'] = chosen['membershipId']
+            employee.sudo().write(vals)
+        else:
+            partner = env['res.partner'].sudo().browse(actor['partnerId']).exists()
+            if partner:
+                partner.sudo().write({'x_namlah_role_code': role_code})
         fresh = get_actor() or actor
         return json_ok({
             'semutId': actor['semutId'],

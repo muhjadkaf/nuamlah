@@ -1,0 +1,14 @@
+[Unit]
+Description=Cloudflare Tunnel — scent.lokal.or.id (PC tempat theater berjalan)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/home/mintbag/odoo-dev/bin/cloudflared --no-autoupdate tunnel run --token-file /home/mintbag/.cloudflared/scent-tunnel.token
+Restart=always
+RestartSec=5
+TimeoutStartSec=30
+
+[Install]
+WantedBy=default.target

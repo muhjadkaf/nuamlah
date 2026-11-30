@@ -91,7 +91,7 @@ Rumus: `MDR = nominal × tarif kategori`; `biaya gateway = nominal × tarif + fe
 1. Pakai `/api/checkout` yang sudah ada di `namlah-odoo-addons/namlah_api/controllers/checkout.py` dengan `paymentMethod=qris` / `xendit` lewat Odoo `payment_xendit`; **tidak perlu endpoint baru**.
 2. Simpan kredensial di environment/Odoo settings, **jangan hardcode token** di Flutter web maupun di repo.
 3. Pertahankan perilaku yang ada: order `qris`/`xendit` mendapat `redirectUrl`; driver ditolak 409 sebelum lunas.
-4. Bersihkan klien mati: `createQrisInvoice()` / `checkQrisStatus()` di `packages/namlah_shared/lib/src/namlah_api_parts/catalog_kasir.dart` memanggil `/api/qris/*` yang **tidak ada di inventaris 252 route**. Arahkan ke `/api/checkout` atau hapus.
+4. Bersihkan klien mati: `createQrisInvoice()` / `checkQrisStatus()` di `packages/namlah_shared/lib/src/namlah_api_parts/catalog_kasir.dart` memanggil `/api/qris/*` yang **tidak ada di inventaris 281 route/102 file per 30 Nov 2026** (252 adalah angka historis). Arahkan ke `/api/checkout` atau hapus.
 5. Simpan keputusan ini di `Docs/menus/kasir.md`: Fase 1 memakai Xendit, fase 2 evaluasi acquirer langsung.
 
 ### Fase 2 — biaya terendah, saat volume naik `[REKOMENDASI]`

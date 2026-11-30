@@ -28,11 +28,11 @@ CreateKoloniScreen._submit (create_koloni_screen.dart:45-90)
   → api.createKoloni(...) — kontrak bertipe di namlah_shared (create_koloni_screen.dart:52)
   → POST /api/koloni/create
   → semut.koloni_create (semut.py:372-534)
-  → res.partner koloni + res.partner founder, role = koloni/member (semut.py:424-454)
-  → hr.department draft bila tersedia (semut.py:459-467)
-  → res.users dengan namlah_security.group_namlah_member saja (semut.py:473)
-  → membership pending: request_koloni dinamis atau fallback pending (semut.py:480-514)
-  → response status='pending', approvalRequired=true (semut.py:523-534)
+  → res.partner koloni (role 'koloni') + res.partner founder (role 'member', belum Ratu) (semut.py:459-490)
+  → hr.department draft + active=False bila tersedia (semut.py:492-507)
+  → res.users dengan base.group_portal saja; belum ada grup member/Ratu Namlah (semut.py:509-514)
+  → membership pending: request_koloni dinamis atau fallback pending (semut.py:516-567)
+  → response status='pending', approvalRequired=true (semut.py:587-600)
   → (normal) SnackBar menunggu validasi + maybePop(); TANPA login otomatis
   → admin Namlah approve → department aktif, role/QR founder diterbitkan
 ```
@@ -43,7 +43,7 @@ CreateKoloniScreen._submit (create_koloni_screen.dart:45-90)
 | Klien | `apps/namlah_app/lib/screens/create_koloni_screen.dart:52`; `packages/namlah_shared/lib/src/namlah_api_parts/fase2_validasi_kurasi.dart:455-520` | `ApiClient.createKoloni(...)` bertipe; `api_contract.dart:711-737` dan implementasi shared sudah mengekspos `status`, `approvalRequired`, `membershipId`, `departmentId`, `message` |
 | Route | `POST /api/koloni/create` | `peran=['ratu','admin']`, `scope=['koloni']`; tidak ada lagi login lanjutan di layar ini |
 | Controller | `namlah-odoo-addons/namlah_api/controllers/semut.py:372-534` | rate limit 2/jam (`:378-380`); validasi 400; OTP email opsional/non-fatal |
-| Model | `res.partner`, `hr.department`, `res.users`, `x_namlah.membership` (`semut.py:424-514`) | user member; membership `pending`; department `draft`; role/QR hanya setelah approve |
+| Model | `res.partner`, `hr.department`, `res.users`, `x_namlah.membership` (`semut.py:459-578`) | user portal tanpa grup peran Namlah; membership `pending`; department `draft`; role Ratu/QR hanya setelah approve admin |
 | Eksternal | tidak ada (OTP email opsional) | kredensial tidak disimpan di dokumen |
 
 ### Kontrak response `POST /api/koloni/create`
@@ -58,7 +58,7 @@ CreateKoloniScreen._submit (create_koloni_screen.dart:45-90)
 | `departmentId` | int / `false` | `hr.department` draft; `false` bila model/field belum tersedia |
 | `koloniCode` | `koloni_<slug>` | kode unik koloni |
 | `partnerId` | int | partner founder |
-| `userId` | int | user portal (group member) |
+| `userId` | int | user portal (`base.group_portal`); belum ada grup member/Ratu Namlah sampai approve |
 | `semutId` | `SMT-XXXX1234` | Semut-ID founder (belum memberi role) |
 | `emailSent` | bool | OTP verifikasi email; `false` bila email kosong/gagal |
 | `koloniPartnerId` | int | partner koloni (kompatibilitas) |
@@ -84,7 +84,7 @@ CreateKoloniScreen._submit (create_koloni_screen.dart:45-90)
 | UI | `apps/namlah_app/lib/screens/create_koloni_screen.dart:45-90,110,161-165` |
 | Klien | `apps/namlah_app/lib/screens/create_koloni_screen.dart:52`; `packages/namlah_shared/lib/src/namlah_api_parts/fase2_validasi_kurasi.dart:455-520`; `dart analyze` 3 file → No issues found |
 | Route backend | `namlah-odoo-addons/namlah_api/controllers/semut.py:370`; `auth.py:95`; `scripts/api_route_inventory.json` → keduanya ada |
-| Ujian statis | `namlah-odoo-addons/namlah_api/tests/test_koloni_create.py` — 9 tes tanpa DB live: tidak ada `x_status='active'`/group ratu di `koloni_create`, kontrak pending, copy UI tanpa “disetujui otomatis”, UI memakai `api.createKoloni` (bukan `api.dio`), kontrak shared lengkap |
+| Ujian statis | `namlah-odoo-addons/namlah_api/tests/test_koloni_create.py` — uji tanpa DB live: tidak ada `x_status='active'`/group ratu di `koloni_create`, kontrak pending, copy UI tanpa “disetujui otomatis”, UI memakai `api.createKoloni` (bukan `api.dio`), kontrak shared lengkap. Copy launcher `Akun Saya` juga tidak lagi menyatakan founder otomatis menjadi Ratu. |
 | Smoke test | `belum ada` — `POST /api/koloni/create` tidak termasuk 46 endpoint read-only 2026-11-27 (`Docs/MENU-SMOKE-2026-11-27.md:23-74`) |
 
 ## 6. Gap & referensi

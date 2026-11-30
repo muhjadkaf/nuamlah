@@ -21,6 +21,9 @@ import {
   resolveDye,
   shapeForNumber,
 } from './bottle-shapes.js';
+import {
+  PROCESS_STAGES, PROCESS_TOTAL_MS, buildFormula, drawFormulaSheet, drawScaleReadout, stageAt,
+} from './perfume-process.js';
 
 const ASSETS = '/assets/polyhaven';
 const FONT = '"Plus Jakarta Sans", Arial, sans-serif';
@@ -51,6 +54,7 @@ const CAMERA_WIDE = {
   mix:     { position: [0.15, 2.3, 4.5], target: [0, 1.95, 0], fov: 36 },
   inject:  { position: [0.35, 2.62, 3.5], target: [0, 2.05, 0], fov: 35 },
   shake:   { position: [0, 2.2, 3.9], target: [0, 1.75, 0], fov: 37 },
+  process: { position: [0.16, 2.62, 4.9], target: [0, 2.06, 0], fov: 39 },
   analyze: { position: [2.4, 2.18, 4.6], target: [0.3, 1.85, 0], fov: 37 },
   result:  { position: [0.9, 2.13, 5.9], target: [0.5, 1.85, 0], fov: 38 },
   premium: { position: [0.2, 2.08, 4.9], target: [0.2, 1.88, 0], fov: 36 },
@@ -65,6 +69,7 @@ const CAMERA_TALL = {
   mix:     { position: [0.08, 2.45, 5.6], target: [0, 1.98, 0], fov: 40 },
   inject:  { position: [0.22, 2.78, 4.7], target: [0, 2.08, 0], fov: 41 },
   shake:   { position: [0, 2.42, 5.3], target: [0, 1.78, 0], fov: 42 },
+  process: { position: [0.12, 2.82, 6.1], target: [0, 2.14, 0], fov: 43 },
   analyze: { position: [1.1, 2.3, 5.8], target: [0, 1.86, 0], fov: 40 },
   result:  { position: [0.45, 2.3, 7.2], target: [0.1, 1.86, 0], fov: 42 },
   premium: { position: [0.15, 2.25, 6.2], target: [0, 1.9, 0], fov: 40 },
@@ -1388,6 +1393,278 @@ export function createWorld(canvas, {
     from: new THREE.Color(0x14566a), to: new THREE.Color(0x14566a),
   };
 
+  // Bangku peracikan standar maklon: empat ampul esensial, timbangan presisi,
+  // lembar formula batch, kolom filtrasi, dan lampu QC. Semua jadi benda fisik
+  // di dalam frame, bukan teks mengambang (pagar visual teater tetap terjaga).
+  const lab = new THREE.Group();
+  lab.visible = false;
+  scene.add(lab);
+  const labGlass = new THREE.MeshPhysicalMaterial({
+    color: 0xd6f0f2, transmission: 0.72, roughness: 0.06, transparent: true,
+    opacity: 0.58, metalness: 0.02, thickness: 0.08,
+  });
+  const labRail = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.06, 0.16), machineMetal);
+  labRail.position.set(0, 3.02, 0.12);
+  lab.add(labRail);
+  for (const dx of [-1.12, 1.12]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 1.12, 12), machineDark);
+    post.position.set(dx, 2.5, 0.12);
+    lab.add(post);
+  }
+
+  const vialColors = ['#d9a441', '#d9647f', '#7c6035', '#a9dbe4'];
+  const vials = vialColors.map((hex, index) => {
+    const group = new THREE.Group();
+    const x = -0.87 + index * 0.58;
+    const baseY = 2.72;
+    group.position.set(x, baseY, 0.12);
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.36, 16), labGlass);
+    group.add(tube);
+    const essence = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.062, 0.062, 0.24, 16),
+      new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.88 }),
+    );
+    essence.position.y = -0.05;
+    group.add(essence);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.12, 12), labGlass);
+    neck.position.y = 0.24;
+    group.add(neck);
+    const dropper = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 12), brass);
+    dropper.position.y = 0.32;
+    group.add(dropper);
+    lab.add(group);
+    return { group, x, baseY };
+  });
+
+  const processDropCount = 48;
+  const processDrops = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.013, 8, 6),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 }),
+    processDropCount,
+  );
+  processDrops.frustumCulled = false;
+  processDrops.visible = false;
+  for (let index = 0; index < processDropCount; index += 1) {
+    processDrops.setColorAt(index, new THREE.Color(vialColors[index % vialColors.length]));
+  }
+  if (processDrops.instanceColor) processDrops.instanceColor.needsUpdate = true;
+  lab.add(processDrops);
+
+  const formulaArt = makeTexture(768, 512, (ctx, w, h) => drawFormulaSheet(ctx, w, h, {}));
+  const formulaPanel = new THREE.Group();
+  formulaPanel.position.set(-1.55, 2.05, -0.15);
+  formulaPanel.rotation.y = 0.34;
+  const formulaFrame = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.18, 0.06), brass);
+  formulaPanel.add(formulaFrame);
+  const formulaScreen = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.58, 1.06),
+    new THREE.MeshBasicMaterial({ map: formulaArt.texture }),
+  );
+  formulaScreen.position.z = 0.035;
+  formulaPanel.add(formulaScreen);
+  lab.add(formulaPanel);
+
+  const scaleArt = makeTexture(640, 360, (ctx, w, h) => drawScaleReadout(ctx, w, h, {}));
+  const scalePanel = new THREE.Group();
+  scalePanel.position.set(1.5, 2.02, -0.1);
+  scalePanel.rotation.y = -0.34;
+  const scaleFrame = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.86, 0.06), brass);
+  scalePanel.add(scaleFrame);
+  const scaleScreen = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.3, 0.74),
+    new THREE.MeshBasicMaterial({ map: scaleArt.texture }),
+  );
+  scaleScreen.position.z = 0.035;
+  scalePanel.add(scaleScreen);
+  lab.add(scalePanel);
+
+  // Filtrasi: corong + kertas filter + labu takar di sisi kanan botol hero.
+  const filterRig = new THREE.Group();
+  filterRig.position.set(0.9, 1.42, 0.42);
+  const funnel = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.26, 20, 1, true), labGlass);
+  funnel.rotation.x = Math.PI;
+  funnel.position.y = 0.32;
+  filterRig.add(funnel);
+  const filterPaper = new THREE.Mesh(
+    new THREE.CircleGeometry(0.17, 20),
+    new THREE.MeshBasicMaterial({ color: 0xe5d7c3, side: THREE.DoubleSide }),
+  );
+  filterPaper.rotation.x = -Math.PI / 2;
+  filterPaper.position.y = 0.2;
+  filterRig.add(filterPaper);
+  const flask = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 14), labGlass);
+  flask.position.y = -0.08;
+  filterRig.add(flask);
+  const flaskLiquid = new THREE.Mesh(
+    new THREE.SphereGeometry(0.16, 18, 12),
+    new THREE.MeshBasicMaterial({ color: 0x2fa9c4, transparent: true, opacity: 0.75 }),
+  );
+  flaskLiquid.position.y = -0.11;
+  flaskLiquid.scale.y = 0.7;
+  filterRig.add(flaskLiquid);
+  const filterStream = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.008, 0.008, 0.24, 8),
+    new THREE.MeshBasicMaterial({ color: 0xa9dbe4, transparent: true, opacity: 0.8 }),
+  );
+  filterStream.position.y = 0.08;
+  filterStream.visible = false;
+  filterRig.add(filterStream);
+  lab.add(filterRig);
+
+  // Lampu UV QC menyapu botol saat tahap kontrol mutu.
+  const qcLamp = new THREE.Group();
+  qcLamp.position.set(-0.95, 2.5, 0.55);
+  qcLamp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.2, 16), machineDark));
+  const lampBeam = new THREE.Mesh(
+    new THREE.ConeGeometry(0.5, 1.5, 24, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: 0x8adfec, transparent: true, opacity: 0.13,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+    }),
+  );
+  lampBeam.position.y = -0.85;
+  lampBeam.visible = false;
+  qcLamp.add(lampBeam);
+  lab.add(qcLamp);
+
+  const processRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.78, 0.016, 8, 64),
+    new THREE.MeshBasicMaterial({ color: 0xe2b46a, transparent: true, opacity: 0.55 }),
+  );
+  processRing.rotation.x = Math.PI / 2;
+  processRing.position.y = 2.32;
+  processRing.visible = false;
+  lab.add(processRing);
+
+  const processSparkCount = preset.particles;
+  const processSparks = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.012, 6, 5),
+    new THREE.MeshBasicMaterial({
+      color: 0xffd48a, transparent: true, opacity: 0.9,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    }),
+    processSparkCount,
+  );
+  processSparks.frustumCulled = false;
+  processSparks.visible = false;
+  lab.add(processSparks);
+  const processSparkState = Array.from({ length: processSparkCount }, () => ({
+    angle: Math.random() * Math.PI * 2,
+    radius: 0.4 + Math.random() * 0.55,
+    speed: 1.4 + Math.random() * 2.6,
+    phase: Math.random(),
+  }));
+
+  const processArtState = {
+    formula: null, stageId: null, progress: 0, pass: false,
+    grams: 0, lastGrams: -1, rowKey: '',
+  };
+  const processState = {
+    active: false, t: 0, startedAt: 0, timer: null, stageIndex: -1, onStage: null, onDone: null,
+  };
+  function redrawFormulaSheet() {
+    formulaArt.ctx.clearRect(0, 0, formulaArt.canvas.width, formulaArt.canvas.height);
+    drawFormulaSheet(formulaArt.ctx, formulaArt.canvas.width, formulaArt.canvas.height, {
+      formula: processArtState.formula,
+      stageId: processArtState.stageId,
+      progress: processArtState.progress,
+      pass: processArtState.pass,
+    });
+    formulaArt.texture.needsUpdate = true;
+  }
+  function redrawScale(force = false) {
+    const grams = Math.round(processArtState.grams * 10) / 10;
+    if (!force && grams === processArtState.lastGrams) return;
+    processArtState.lastGrams = grams;
+    scaleArt.ctx.clearRect(0, 0, scaleArt.canvas.width, scaleArt.canvas.height);
+    drawScaleReadout(scaleArt.ctx, scaleArt.canvas.width, scaleArt.canvas.height, {
+      grams,
+      target: processArtState.formula?.totalGrams ?? 50,
+      stageId: processArtState.stageId,
+    });
+    scaleArt.texture.needsUpdate = true;
+  }
+
+  function clearProcessTimer() {
+    if (processState.timer !== null) {
+      clearInterval(processState.timer);
+      processState.timer = null;
+    }
+  }
+
+  /** Selesaikan SOP sekali saja, termasuk saat render WebGL sedang lambat. */
+  function finishProcess() {
+    if (!processState.active) return;
+    processArtState.pass = true;
+    processArtState.progress = 1;
+    processArtState.grams = processArtState.formula?.totalGrams ?? 50;
+    redrawFormulaSheet();
+    redrawScale(true);
+    processState.active = false;
+    processState.startedAt = 0;
+    clearProcessTimer();
+    processDrops.visible = false;
+    processSparks.visible = false;
+    filterStream.visible = false;
+    lampBeam.visible = false;
+    processRing.visible = false;
+    closeCap();
+    if (processAromaActive) {
+      processAromaActive = false;
+      processAroma = '';
+      redrawAromaBoard();
+    }
+    if (typeof processState.onDone === 'function') {
+      processState.onDone({ batchId: processArtState.formula?.batchId });
+    }
+  }
+
+  /**
+   * Jalan-logika SOP memakai waktu nyata, bukan dt render. Render headless atau
+   * PC lambat boleh lambat menggambar, tetapi status enam tahap tetap tepat.
+   */
+  function syncProcessState() {
+    if (!processState.active) return null;
+    processState.t = Math.min(
+      PROCESS_TOTAL_MS,
+      Math.max(0, performance.now() - processState.startedAt),
+    );
+    const { index, stage, progress } = stageAt(processState.t);
+    if (index !== processState.stageIndex) {
+      processState.stageIndex = index;
+      processArtState.stageId = stage.id;
+      processArtState.pass = false;
+      redrawFormulaSheet();
+      if (typeof processState.onStage === 'function') {
+        processState.onStage({ ...stage, index, batchId: processArtState.formula?.batchId });
+      }
+    }
+    const rowCount = processArtState.formula?.materials.length ?? 4;
+    const rowKey = `${stage.id}:${Math.floor(progress * rowCount)}`;
+    if (rowKey !== processArtState.rowKey) {
+      processArtState.rowKey = rowKey;
+      redrawFormulaSheet();
+    }
+    processArtState.progress = progress;
+    // Angka timbangan mengikuti jam nyata, bukan kecepatan frame WebGL.
+    const materials = processArtState.formula?.materials ?? [];
+    if (stage.id === 'dose') {
+      const span = progress * materials.length;
+      processArtState.grams = materials.reduce((sum, material, materialIndex) => (
+        sum + material.grams * Math.max(0, Math.min(1, span - materialIndex))
+      ), 0);
+    } else if (index > 1) {
+      processArtState.grams = processArtState.formula?.totalGrams ?? 50;
+    }
+    redrawScale();
+    if (index >= 2) closeCap();
+    if (processState.t >= PROCESS_TOTAL_MS) {
+      finishProcess();
+      return null;
+    }
+    return { index, stage, progress };
+  }
+
   // Partikel aroma.
   const particleCount = preset.particles;
   const positions = new Float32Array(particleCount * 3);
@@ -1480,6 +1757,10 @@ export function createWorld(canvas, {
   scene.add(aromaBoard);
 
   let customAroma = '';
+  // Teks formula hanya dipajang selama SOP; aroma pilihan host tetap tersimpan
+  // dan kembali muncul begitu adegan peracikan selesai atau diganti.
+  let processAroma = '';
+  let processAromaActive = false;
   function aromaInfo() {
     const base = describeBottle(currentShape.number);
     return {
@@ -1491,7 +1772,7 @@ export function createWorld(canvas, {
       capHint: currentShape.capHint ?? base.capHint,
       dyeName: currentShape.dyeName ?? base.dyeName,
       liquid: currentShape.liquid ?? base.liquid,
-      smell: customAroma || base.smell,
+      smell: processAromaActive ? processAroma : (customAroma || base.smell),
     };
   }
   function redrawAromaBoard() {
@@ -1675,6 +1956,35 @@ export function createWorld(canvas, {
     selectionHighlight.position.set(slot.x, slot.y, -0.07);
   }
 
+  // 9:16: panel formula/timbangan dirapikan ke tengah supaya tidak terpotong.
+  let labLayoutKey = '';
+  function applyLabLayout() {
+    const key = portrait ? 'tall' : 'wide';
+    if (key === labLayoutKey) return;
+    labLayoutKey = key;
+    if (portrait) {
+      formulaPanel.position.set(-1.16, 2.38, -0.12);
+      formulaPanel.rotation.y = 0.16;
+      formulaPanel.scale.setScalar(0.7);
+      scalePanel.position.set(1.14, 2.36, -0.08);
+      scalePanel.rotation.y = -0.16;
+      scalePanel.scale.setScalar(0.68);
+      labRail.scale.x = 0.86;
+      filterRig.position.set(0.98, 1.28, 0.42);
+      qcLamp.position.set(-0.96, 2.6, 0.55);
+    } else {
+      formulaPanel.position.set(-1.55, 2.05, -0.15);
+      formulaPanel.rotation.y = 0.34;
+      formulaPanel.scale.setScalar(1);
+      scalePanel.position.set(1.5, 2.02, -0.1);
+      scalePanel.rotation.y = -0.34;
+      scalePanel.scale.setScalar(1);
+      labRail.scale.x = 1;
+      filterRig.position.set(0.9, 1.42, 0.42);
+      qcLamp.position.set(-0.95, 2.5, 0.55);
+    }
+  }
+
   let rackLayoutKey = '';
   function applyRackLayout() {
     const key = portrait ? 'tall' : 'wide';
@@ -1698,6 +2008,7 @@ export function createWorld(canvas, {
       rackGroups.filled.scale.setScalar(1);
     }
     moveSelectionHighlight(currentShape.number);
+    applyLabLayout();
   }
 
   // Satu botol "pindah" dipakai ulang untuk animasi rak kosong → rak terisi.
@@ -1997,6 +2308,7 @@ export function createWorld(canvas, {
 
   /** Suntik pewarna: tutup dibuka, jarum turun, cairan berubah warna. */
   function inject({ dye, number } = {}) {
+    if (processState.active) stopProcess();
     if (number != null) selectBottleShape(number);
     const preset = dye ? setDye(dye) : null;
     openCap();
@@ -2015,6 +2327,7 @@ export function createWorld(canvas, {
 
   /** Kocok dramatis: giroskop berputar, botol bergoyang, percikan meledak. */
   function shake({ dye, number } = {}) {
+    if (processState.active) stopProcess();
     // Jangan membangun ulang botol yang sama: itu akan mengembalikan cairan
     // ke warna bawaan dan membatalkan pewarna yang baru disuntikkan.
     if (number != null && normalizeShapeNumber(number) !== currentShape.number) {
@@ -2044,6 +2357,153 @@ export function createWorld(canvas, {
     const result = inject({ dye, number: next });
     setTimeout(() => shake({ number: next }), 3600);
     return { ...result, number: next };
+  }
+
+  /**
+   * SOP peracikan lengkap: formula → dosing → blending → maceration →
+   * filtration → QC. Dipakai otomatis saat pesanan selesai dan bisa dipicu
+   * manual dari konsol lewat perintah `process`.
+   */
+  function runProcess(formulaInput, { onStage, onDone } = {}) {
+    const formula = formulaInput?.materials
+      ? formulaInput
+      : buildFormula(currentProduct ?? {}, {});
+    processArtState.formula = formula;
+    processArtState.stageId = null;
+    processArtState.progress = 0;
+    processArtState.pass = false;
+    processArtState.grams = 0;
+    processArtState.lastGrams = -1;
+    processArtState.rowKey = '';
+    clearProcessTimer();
+    processState.active = true;
+    processState.t = 0;
+    processState.startedAt = performance.now();
+    processState.stageIndex = -1;
+    processState.onStage = typeof onStage === 'function' ? onStage : null;
+    processState.onDone = typeof onDone === 'function' ? onDone : null;
+    redrawFormulaSheet();
+    redrawScale(true);
+    processAroma = `${formula.product} · ${formula.family} · ${formula.dilution}`;
+    processAromaActive = true;
+    redrawAromaBoard();
+    openCap();
+    colorTween.from.copy(liquidMaterial.color);
+    colorTween.to.set(currentShape.liquid);
+    colorTween.t = 0;
+    colorTween.active = true;
+    targetFill = 1;
+    injector.visible = false;
+    shaker.visible = false;
+    setScene('process');
+    // Status dan lembar kerja berjalan menurut jam nyata, terlepas dari fps WebGL.
+    processState.timer = setInterval(() => { syncProcessState(); }, 50);
+    return { ok: true, batchId: formula.batchId, durationMs: PROCESS_TOTAL_MS };
+  }
+
+  /** Hentikan SOP bila ada perintah lain yang mengambil alih adegan. */
+  function stopProcess() {
+    clearProcessTimer();
+    processState.active = false;
+    processState.startedAt = 0;
+    processState.stageIndex = -1;
+    processState.onStage = null;
+    processState.onDone = null;
+    processArtState.stageId = null;
+    processDrops.visible = false;
+    processSparks.visible = false;
+    filterStream.visible = false;
+    lampBeam.visible = false;
+    processRing.visible = false;
+    closeCap();
+    if (processAromaActive) {
+      processAromaActive = false;
+      processAroma = '';
+      redrawAromaBoard();
+    }
+  }
+
+  /** Satu tahap SOP dipajang manual (dipakai tombol "langkah" di konsol). */
+  function showProcessStage(index) {
+    const next = Math.max(0, Math.min(PROCESS_STAGES.length - 1, Number(index) || 0));
+    clearProcessTimer();
+    processState.active = false;
+    processState.startedAt = 0;
+    processState.onStage = null;
+    processState.onDone = null;
+    processState.stageIndex = next;
+    processState.t = PROCESS_STAGES.slice(0, next).reduce((sum, item) => sum + item.durationMs, 0);
+    processArtState.stageId = PROCESS_STAGES[next].id;
+    processArtState.progress = 0.5;
+    processArtState.pass = next === PROCESS_STAGES.length - 1;
+    processArtState.grams = next >= 3 ? processArtState.formula?.totalGrams ?? 50 : 0;
+    redrawFormulaSheet();
+    redrawScale(true);
+    setScene('process');
+    animateProcess(PROCESS_STAGES[next], 0.5, 0);
+    return { ...PROCESS_STAGES[next], index: next };
+  }
+
+  /** Animasi per tahap; dipanggil dari render loop dengan dt detik. */
+  function animateProcess(stage, progress, dt) {
+    const id = stage.id;
+    processRing.visible = true;
+    processRing.rotation.z += dt * (id === 'blend' ? 2.4 : 0.8);
+    processRing.position.y = 2.32 + Math.sin(sceneTime * 2) * 0.04;
+    processRing.material.opacity = id === 'qc' ? 0.85 : 0.55;
+
+    const doseIndex = Math.min(vials.length - 1, Math.floor(progress * vials.length));
+    vials.forEach((vial, index) => {
+      const local = progress * vials.length - index;
+      const lift = id === 'dose' && local >= 0 && local <= 1
+        ? Math.sin(local * Math.PI) * 0.12
+        : 0;
+      vial.group.position.y = vial.baseY + lift;
+    });
+
+    const showDrops = id === 'dose' || id === 'blend';
+    processDrops.visible = showDrops;
+    if (showDrops) {
+      for (let index = 0; index < processDropCount; index += 1) {
+        const source = vials[index % vials.length];
+        const travel = (sceneTime * 1.6 + index / processDropCount) % 1;
+        dummy.position.set(
+          THREE.MathUtils.lerp(source.x, 0, travel),
+          THREE.MathUtils.lerp(source.group.position.y - 0.18, 2.18, travel),
+          0.12 - travel * 0.05,
+        );
+        dummy.scale.setScalar(0.65 + Math.sin(travel * Math.PI) * (id === 'blend' ? 0.4 : 0.8));
+        dummy.updateMatrix();
+        processDrops.setMatrixAt(index, dummy.matrix);
+      }
+      processDrops.instanceMatrix.needsUpdate = true;
+    }
+
+    filterStream.visible = id === 'filter';
+    if (filterStream.visible) {
+      filterStream.scale.y = 0.8 + Math.sin(sceneTime * 18) * 0.2;
+      flaskLiquid.material.opacity = 0.55 + Math.sin(sceneTime * 4) * 0.2;
+    }
+    lampBeam.visible = id === 'qc';
+    if (lampBeam.visible) qcLamp.rotation.y = Math.sin(sceneTime * 1.4) * 0.5;
+    processSparks.visible = id === 'qc';
+    if (processSparks.visible) {
+      const burst = Math.sin(progress * Math.PI);
+      for (let index = 0; index < processSparkCount; index += 1) {
+        const spark = processSparkState[index];
+        const angle = spark.angle + sceneTime * spark.speed;
+        const radius = spark.radius * (0.35 + burst * 0.65);
+        dummy.position.set(
+          Math.cos(angle) * radius,
+          1.86 + Math.sin(angle * 1.7 + spark.phase) * 0.34 * burst,
+          Math.sin(angle) * radius * 0.55,
+        );
+        dummy.scale.setScalar(0.6 + burst * 1.4);
+        dummy.updateMatrix();
+        processSparks.setMatrixAt(index, dummy.matrix);
+      }
+      processSparks.instanceMatrix.needsUpdate = true;
+    }
   }
 
   /** Animasi satu botol pindah dari rak kosong ke rak terisi. */
@@ -2110,7 +2570,9 @@ export function createWorld(canvas, {
   function setScene(name, payload = {}) {
     const nextScene = goals[name] ? name : 'boot';
     const leavingZoom = sceneName === 'bottle' && nextScene !== 'bottle';
+    const leavingProcess = sceneName === 'process' && nextScene !== 'process';
     if (nextScene === 'bottle' && sceneName !== 'bottle') previousScene = sceneName;
+    if (leavingProcess) stopProcess();
     sceneName = nextScene;
     sceneTime = 0;
     zoomFactor = 1;
@@ -2129,10 +2591,14 @@ export function createWorld(canvas, {
     mixer.visible = sceneName === 'mix' || sceneName === 'premium';
     injector.visible = injectState.active || sceneName === 'inject';
     shaker.visible = shakeState.active || sceneName === 'shake';
+    // SOP peracikan memakai rig khusus; rig lama disembunyikan supaya frame
+    // vertikal tetap rapi dan tidak ada dua mesin yang saling menutupi.
+    lab.visible = sceneName === 'process';
+    if (lab.visible) applyLabLayout();
     aromaBoard.visible = !overview;
     quotePanel.visible = !overview && (sceneName === 'result' || sceneName === 'premium');
     coinBoard.visible = !overview && (sceneName === 'boot' || sceneName === 'scan');
-    queueBoard.visible = !overview && !['result', 'premium', 'bottle'].includes(sceneName);
+    queueBoard.visible = !overview && !['result', 'premium', 'bottle', 'process'].includes(sceneName);
     monitor.visible = !overview && ['scan', 'analyze', 'result', 'premium'].includes(sceneName);
     if (sceneName === 'mix' || sceneName === 'premium') targetFill = 1;
     if (leavingZoom) previousScene = null;
@@ -2293,6 +2759,11 @@ export function createWorld(canvas, {
       }
     } else {
       sparks.visible = false;
+    }
+
+    if (processState.active) {
+      const frame = syncProcessState();
+      if (frame && processState.active) animateProcess(frame.stage, frame.progress, dt);
     }
 
     if (colorTween.active) {
@@ -2471,6 +2942,9 @@ export function createWorld(canvas, {
     inject,
     shake,
     showcase,
+    runProcess,
+    stopProcess,
+    showProcessStage,
     zoomCamera,
     resize,
     getStats() {
@@ -2499,10 +2973,29 @@ export function createWorld(canvas, {
         viewer: viewerIdentity.username,
         layout: portrait ? 'vertical' : 'horizontal',
         zoom: Number(zoomFactor.toFixed(2)),
+        process: processState.active || processState.stageIndex >= 0
+          ? (processArtState.stageId ?? PROCESS_STAGES[Math.max(0, processState.stageIndex)]?.id)
+          : null,
+        processStage: processState.stageIndex + 1,
+        processLabel: processState.stageIndex >= 0
+          ? (PROCESS_STAGES[processState.stageIndex]?.label ?? '')
+          : '',
+        batchId: processArtState.formula?.batchId ?? null,
+        formula: processArtState.formula
+          ? {
+            product: processArtState.formula.product,
+            variant: processArtState.formula.variant,
+            totalGrams: processArtState.formula.totalGrams,
+            materials: processArtState.formula.materials.map(({ role, name, percent, grams, drops }) => (
+              { role, name, percent, grams, drops }
+            )),
+          }
+          : null,
       };
     },
     get scene() { return sceneName; },
     dispose() {
+      clearProcessTimer();
       canvas.removeEventListener('click', handleStageClick);
       canvas.removeEventListener('wheel', handleWheel);
       renderer.setAnimationLoop(null);

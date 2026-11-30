@@ -78,7 +78,10 @@ const REQUIRED = [
   const missingViews = [...viewXmlIds.map((id) => 'namlah_views.' + id), ...viewXmlIdsHr.map((id) => 'namlah_hr.' + id)].filter((id) => !foundViews.has(id));
   console.log('  namlah views ditemukan:', foundViews.size - 0, '/', [...viewXmlIds, ...viewXmlIdsHr].length, missingViews.length ? 'HILANG: ' + missingViews.join(',') : '');
 
-  // tulis & hapus membership uji
+  // tulis & hapus membership uji — BYPASS SEED / FIXTURE DB LOKAL-UJI SAJA,
+  // BUKAN jalur pendaftaran produksi. x_status='active' dipakai hanya untuk
+  // menguji skema (fields_get/create/read/unlink) dan langsung dihapus kembali.
+  // Produksi WAJIB lewat request_semut → action_approve (fee/course/approval).
   const testId = await kw('x_namlah.membership', 'create', [{ x_semut_id: 'SMT-TEST-LOCAL', x_koloni_code: 'koloni_test', x_role_code: 'member', x_status: 'active', x_active: true }]);
   const testRec = await kw('x_namlah.membership', 'read', [[testId], ['x_name', 'x_semut_id', 'x_status']]);
   console.log('create membership test:', JSON.stringify(testRec));

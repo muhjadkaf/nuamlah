@@ -37,6 +37,11 @@
 
 ## 3. Arsitektur (alur data)
 
+> ADR-002 §11.1 (30 Nov 2026): `res.partner` di alur bawah adalah mirror
+> komersial; unit koloni = `hr.department` + `x_namlah_koloni_code` + membership
+> `active`. `POST /api/koloni/create` membuat department `draft` + membership
+> `pending`; founder **belum** berstatus `ratu` sebelum approval admin Namlah.
+
 ```text
 UI widget (NetworkScreen._load)
   → ApiClient.fetchNetwork()
@@ -83,11 +88,11 @@ UI widget (tombol "Buat koloni baru" di dialog)
 | `GET /api/koloni/network` | `offset`, `limit`, `q` opsional | `me`, `network[]`, `links[]` | `403` bukan ratu/admin |
 | `POST /api/koloni/network` | `to`, `message` (maks. 500 karakter di server) | `id` link baru atau link existing (dedup) | `400` target kosong/sama; `403` role; `404` target tidak ada |
 | `PATCH /api/koloni/network/<id>` | `action` = `approve`/`reject`/`withdraw`, `reason` opsional | `ok: true` | `400` action invalid; `403` role/kepemilikan; `404` link tidak ada |
-| `POST /api/koloni/create` | `founderName`, `founderPhone`, `koloniName`, `kecamatan`, `password`, `founderEmail` opsional | `koloniCode`, `portalLogin`, `semutId`, `membershipId` | `400` validasi; `403` role; `429` terlalu banyak percobaan |
+| `POST /api/koloni/create` | `founderName`, `founderPhone`, `koloniName`, `kecamatan`, `password`, `founderEmail` opsional | `koloniCode`, `portalLogin`, `semutId`, `membershipId` + status `pending`/`approvalRequired` (bukan bukti role `ratu` aktif — ADR-002 §11.1) | `400` validasi; `403` role; `429` terlalu banyak percobaan |
 
 ## 5. Prasyarat & konfigurasi
 
-- Seed/data minimum: minimal dua `res.partner` dengan `x_namlah_is_koloni=True` dan `x_namlah_koloni_code`, actor Ratu/admin dengan koloni aktif, serta akses tulis ke `x_namlah.koloni.link`.
+- Seed/data minimum: minimal dua unit koloni (`hr.department` + `x_namlah_koloni_code`, partner koloni sebagai mirror) dengan membership `active`, actor Ratu/admin dengan koloni aktif, serta akses tulis ke `x_namlah.koloni.link` (ADR-002 §11.1).
 - Parameter `ir.config_parameter`: tidak ada yang khusus; flag keamanan mutasi `namlah.security.origin_check_enabled` dan `namlah.security.require_client_header` berlaku umum (`_decorators.py:91-95`).
 - Layanan eksternal: tidak ada. Email OTP hanya dipakai jalur `createKoloni` bila `founderEmail` diisi (`semut.py:468-473`).
 

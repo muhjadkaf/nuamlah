@@ -130,49 +130,349 @@ def service_env():
     return system_env()
 
 
-def _tenant_company(env, koloni_code):
-    """res.company koloni (via partner koloni), atau None bila tidak ada."""
-    code = (koloni_code or '').strip()
-    if not code:
-        return None
-    partner = env['res.partner'].sudo().search([
-        ('x_namlah_koloni_code', '=', code),
-        ('x_namlah_is_koloni', '=', True),
-    ], limit=1)
-    if not partner:
-        partner = env['res.partner'].sudo().search([
-            ('x_namlah_koloni_code', '=', code),
-        ], limit=1)
-    if partner:
-        company = env['res.company'].sudo().search([
-            ('partner_id', '=', partner.id),
-        ], limit=1)
-        if company:
-            return company
-    return None
+# ADR-002 D1 / §11.1: koloni = `hr.department` + `x_namlah_koloni_code`
+# + membership aktif — BUKAN `res.company`. Company yayasan hanya dipakai
+# sebagai context company pembukuan tunggal (satu ledger).
+#
+# ADR-002 §7.5 (TRANSISI, sunset 2026-12-31 / 20.0.19.0.0): modul lama boleh
+# menulis `company_id`/`company_ids` sebagai mirror entitas legal. Mirror ini
+# DILARANG dipakai sebagai filter koloni aktif; yang dipakai adalah koloniCode
+# actor, department, dan `x_namlah.membership` berstatus `active`.
+_LEDGER_COMPANY_REF = 'base.main_company'
+LEDGER_COMPANY_SUNSET = '2026-12-31 / 20.0.19.0.0'
+TENANT_KOLONI_CONTEXT_KEYS = (
+    'namlah_koloni_code',
+    'namlah_allowed_koloni_codes',
+    'namlah_koloni_department_ids',
+    'namlah_active_membership_ids',
+    'namlah_active_role_codes',
+)
+
+
+def _tenant_company(env, koloni_code=None):
+    """ADR-002 D1: company pembukuan TUNGGAL untuk context company saja.
+
+    `koloni_code` tetap diterima untuk kompatibilitas pemanggil lama, tetapi
+    sengaja diabaikan: mencari company per koloni melanggar D1/§11.1.
+    """
+    company = env.sudo().ref(_LEDGER_COMPANY_REF, raise_if_not_found=False)
+    return company or env.company
+
+
+def _as_id(value):
+    """Id numerik dari actor/record; 0 bila tidak bisa diparsing."""
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _tenant_koloni_scope(env, actor, koloni_code=None):
+    """Scope kanonik actor: koloniCode + hr.department + membership aktif.
+
+    Sengaja tidak menyentuh `res.company` (D1/§11.1/D6). Hasilnya dipakai
+    `tenant_env()` sebagai context untuk domain/ACL koloni.
+    """
+    actor = actor or {}
+    code = (koloni_code or actor.get('koloniCode') or '').strip()
+    partner_id = _as_id(actor.get('partnerId'))
+    codes = {code} if code else set()
+    department_ids = set()
+    membership_ids = set()
+    role_codes = set()
+
+    try:
+        Member = env['x_namlah.membership'].sudo()
+        member_fields = getattr(Member, '_fields', {})
+        domain = []
+        if partner_id and 'x_partner_id' in member_fields:
+            domain.append(('x_partner_id', '=', partner_id))
+        if 'x_status' in member_fields:
+            domain.append(('x_status', '=', 'active'))
+        if 'x_active' in member_fields:
+            domain.append(('x_active', '=', True))
+        if code and 'x_koloni_code' in member_fields:
+            domain.append(('x_koloni_code', '=', code))
+        for row in Member.search(domain, limit=100):
+            membership_ids.add(row.id)
+            row_code = (getattr(row, 'x_koloni_code', False) or '').strip()
+            if row_code:
+                codes.add(row_code)
+            koloni_partner = getattr(row, 'x_koloni_partner_id', None)
+            partner_code = (getattr(koloni_partner, 'x_namlah_koloni_code', False) or '').strip()
+            if partner_code:
+                codes.add(partner_code)
+            department = getattr(row, 'x_department_id', None)
+            if department:
+                department_ids.add(department.id)
+            role = (getattr(row, 'x_role_code', False) or '').strip().lower()
+            if role:
+                role_codes.add(role)
+    except Exception:
+        _logger.debug('scope membership aktif tidak tersedia', exc_info=True)
+
+    try:
+        Employee = env['hr.employee'].sudo()
+        employee = Employee.search(
+            [('partner_id', '=', partner_id)], limit=1) if partner_id else None
+        department = getattr(employee, 'department_id', None)
+        if department:
+            department_ids.add(department.id)
+            dept_code = (getattr(department, 'x_namlah_koloni_code', False) or '').strip()
+            if dept_code:
+                codes.add(dept_code)
+    except Exception:
+        _logger.debug('scope employee/department tidak tersedia', exc_info=True)
+
+    try:
+        Department = env['hr.department'].sudo()
+        dept_fields = getattr(Department, '_fields', {})
+        if 'x_namlah_koloni_code' in dept_fields and codes:
+            domain = [('x_namlah_koloni_code', 'in', sorted(codes))]
+            if 'x_namlah_status' in dept_fields:
+                domain.append(('x_namlah_status', '=', 'active'))
+            elif 'active' in dept_fields:
+                domain.append(('active', '=', True))
+            rows = Department.search(domain)
+            department_ids.update(row.id for row in rows)
+    except Exception:
+        _logger.debug('scope department tidak tersedia', exc_info=True)
+
+    return {
+        'koloni_code': code,
+        'allowed_koloni_codes': tuple(sorted(codes)),
+        'department_ids': tuple(sorted(department_ids)),
+        'membership_ids': tuple(sorted(membership_ids)),
+        'role_codes': tuple(sorted(role_codes)),
+    }
 
 
 def tenant_env(actor):
-    """Environment actor: user session, TANPA sudo, company dibatasi koloni.
+    """Environment actor ADR-002 §11.1: ACL user, TANPA sudo.
 
-    Primitive untuk migrasi bertahap dari ``service_env()`` (274 pemanggil):
-    ACL Odoo tetap berlaku dan company aktif mengikuti koloni actor. Admin
-    tanpa koloni memakai company utama, tetap tanpa ``su=True``.
+    Company pembukuan tunggal (D1) HANYA menjadi context company. Scope data
+    diambil dari `koloniCode` actor, `hr.department`, dan membership aktif —
+    company_id/company_ids bukan pembeda koloni.
     """
     uid = (actor or {}).get('uid') or getattr(getattr(request, 'session', None), 'uid', None)
     if not uid:
         raise AccessError('Sesi tidak aktif.')
     env = request.env(user=uid)
-    code = (actor or {}).get('koloniCode') or ''
-    company = _tenant_company(env, code)
-    if not company and is_admin(actor):
-        company = env.ref('base.main_company', raise_if_not_found=False)
+    scope = _tenant_koloni_scope(env, actor)
+    company = _tenant_company(env)
     if company:
+        # ADR-002 §7.5 (transisi, sunset 2026-12-31): company_ids hanya
+        # mengecek hak entitas legal, BUKAN filter koloni aktif (§11.1).
         allowed_ids = set(env.user.sudo().company_ids.ids)
         if company.id not in allowed_ids:
-            raise AccessError('Koloni ini tidak tersedia untuk akun ini.')
+            raise AccessError('Company pembukuan tidak tersedia untuk akun ini.')
         env = env.user.with_company(company.id).env
-    return env
+    return env.with_context(**{
+        'namlah_koloni_code': scope['koloni_code'],
+        'namlah_allowed_koloni_codes': scope['allowed_koloni_codes'],
+        'namlah_koloni_department_ids': scope['department_ids'],
+        'namlah_active_membership_ids': scope['membership_ids'],
+        'namlah_active_role_codes': scope['role_codes'],
+    })
+
+
+# ------------------------------------------------------- ADR-002 membership gate
+SYNC_CONTEXT_KEY = 'namlah_skip_employee_partner_sync'
+TEMPLATE_SEMUT = 'AKT-SEMUT-BARU-01'
+TEMPLATE_KOLONI = 'AKT-KOLONI-BARU-01'
+
+# ADR-002 D3: grup role hanya boleh diberikan setelah membership aktif.
+ROLE_GROUP_XML = {
+    'ratu': 'namlah_security.group_namlah_ratu',
+    'admin': 'namlah_security.group_namlah_admin',
+}
+PENDING_ROLE_CODE = 'pending'
+
+
+def _membership_is_active(row):
+    """Satu-satunya definisi aktif: x_status=active DAN x_active bukan False."""
+    if not row:
+        return False
+    status = str(getattr(row, 'x_status', False) or '').strip().lower()
+    if status != 'active':
+        return False
+    return getattr(row, 'x_active', True) is not False
+
+
+def _active_memberships(env, partner_id=None, user_id=None, limit=50):
+    """Membership aktif kanonik; aman bila model/field belum terpasang."""
+    partner_id = _as_id(partner_id)
+    user_id = _as_id(user_id)
+    try:
+        Member = env['x_namlah.membership'].sudo()
+    except Exception:
+        return []
+    try:
+        fields_map = getattr(Member, '_fields', {})
+        if 'x_status' not in fields_map:
+            return Member
+        domain = [('x_status', '=', 'active')]
+        if 'x_active' in fields_map:
+            domain.append(('x_active', '=', True))
+        identity = []
+        if partner_id:
+            identity.append(('x_partner_id', '=', partner_id))
+        if user_id:
+            identity.append(('x_user_id', '=', user_id))
+        if len(identity) > 1:
+            domain += ['|', *identity]
+        elif identity:
+            domain += identity
+        return Member.search(domain, limit=limit)
+    except Exception:
+        _logger.debug('membership aktif tidak tersedia', exc_info=True)
+        return []
+
+
+def ensure_namlah_employee(env, partner, semut_id, koloni_code,
+                           role_code='member', department_id=False,
+                           membership_id=False):
+    """ADR-002 D2/D3: pastikan partner punya `hr.employee` kanonik.
+
+    Aman bila `namlah_hr` belum terpasang (field check). Saat terpasang,
+    `namlah_hr` melakukan mirror employee → partner. Role yang diminta
+    (``role_code``) HANYA ditulis ke employee/partner bila ``membership_id``
+    benar-benar aktif; sebelum itu mirror tetap ``member`` / nilai lama.
+    """
+    Employee = env['hr.employee'].sudo()
+    fields_map = getattr(Employee, '_fields', {})
+    if 'x_namlah_semut_id' not in fields_map:
+        return None
+    employee = Employee.search([('partner_id', '=', partner.id)], limit=1)
+    if not employee and semut_id:
+        employee = Employee.search(
+            [('x_namlah_semut_id', '=', semut_id)], limit=1)
+    # ADR-002 D2/D3: `x_membership_id` hanya boleh menunjuk membership aktif.
+    # Banyak jalur membuat employee lebih awal (pending) lalu memutuskan;
+    # penautan final dilakukan ulang setelah keputusan aktif. Jangan pernah
+    # menautkan record pending lewat parameter ini.
+    active_membership = None
+    if membership_id and 'x_membership_id' in fields_map:
+        try:
+            Membership = env['x_namlah.membership'].sudo()
+            row = Membership.browse(membership_id).exists()
+            if _membership_is_active(row):
+                active_membership = row
+        except Exception:
+            _logger.debug('gagal memvalidasi membership aktif untuk employee',
+                          exc_info=True)
+    old_role = ''
+    if employee and 'x_namlah_role_code' in fields_map:
+        old_role = (getattr(employee, 'x_namlah_role_code', False) or '').strip().lower()
+    mirror_role = active_membership and (role_code or '').strip().lower() or old_role or 'member'
+    vals = {
+        'x_namlah_semut_id': semut_id or False,
+        'x_namlah_role_code': mirror_role,
+        'x_namlah_koloni_code': koloni_code or False,
+    }
+    if active_membership:
+        vals['x_membership_id'] = active_membership.id or membership_id
+    if 'partner_id' in fields_map:
+        vals['partner_id'] = partner.id
+    if department_id and 'department_id' in fields_map:
+        vals['department_id'] = department_id
+    if employee:
+        employee.write(vals)
+    else:
+        create_vals = dict(vals)
+        if 'name' in fields_map:
+            create_vals['name'] = partner.name or semut_id or 'Semut'
+        employee = Employee.create(create_vals)
+    if (employee and 'x_namlah_employee_id' in getattr(partner, '_fields', {})
+            and partner.x_namlah_employee_id != employee):
+        target = partner.sudo()
+        if hasattr(target, 'with_context'):
+            target = target.with_context(**{SYNC_CONTEXT_KEY: True})
+        target.write({'x_namlah_employee_id': employee.id})
+    return employee
+
+
+def request_membership(env, vals):
+    """ADR-002 D3: permintaan membership pending via gate bila tersedia."""
+    Membership = env['x_namlah.membership']
+    payload = dict(vals or {})
+    fn = getattr(Membership, 'request_semut', None)
+    if fn:
+        try:
+            return fn(payload)
+        except Exception:
+            _logger.warning('request_semut gagal; pakai fallback pending',
+                            exc_info=True)
+    payload.setdefault('x_status', 'pending')
+    payload.setdefault('x_active', False)
+    return Membership.sudo().create(payload)
+
+
+def decide_membership(env, membership, approved, note=''):
+    """Keputusan Ratu/admin lewat aksi membership; kembalikan status akhir.
+
+    Satu-satunya jalur yang sah adalah `action_approve`/`action_reject` pada
+    model (fee/course/approval dihitung di sana). Bila aksi tidak tersedia,
+    keputusan gagal tertutup: membership tetap menunggu, tanpa write langsung.
+    """
+    if not membership:
+        return False
+    # ADR-002 D3: satu-satunya jalur keputusan adalah aksi model. Bila modul
+    # `namlah_membership` belum terpasang, jangan membuka bypass dengan write
+    # langsung — keputusan gagal ditutup dan membership tetap menunggu.
+    try:
+        action_name = 'action_approve' if approved else 'action_reject'
+        action = getattr(membership, action_name, None)
+        if not action:
+            _logger.warning(
+                'ADR-002 D3: %s tidak tersedia; keputusan ditolak (tidak ada '
+                'bypass write x_status)', action_name)
+            return False
+        action(note=note or '')
+        return (getattr(membership, 'x_status', False) == 'active')
+    except Exception:
+        _logger.warning('Keputusan membership gagal', exc_info=True)
+        return False
+
+
+def promote_user_to_role(env, user, role_code, membership=None):
+    """ADR-002 D3: grup role hanya setelah membership aktif (fail closed).
+
+    Untuk role istimewa (Ratu/Admin) ``membership`` wajib diberikan dan
+    aktif. Pemanggil tidak boleh memberikan grup berdasarkan role yang
+    diminta sebelum ``decide_membership`` mengaktifkan membership.
+    """
+    if not user:
+        return False
+    role = (role_code or '').strip().lower()
+    xml = ROLE_GROUP_XML.get(role)
+    if xml and not _membership_is_active(membership):
+        _logger.info('Grup %s ditunda: membership belum aktif', role)
+        return False
+    internal = env.ref('base.group_user', raise_if_not_found=False)
+    if not internal:
+        return False
+    portal = env.ref('base.group_portal', raise_if_not_found=False)
+    role_group = env.ref(xml, raise_if_not_found=False) if xml else None
+    privileged = [
+        group for group in (
+            env.ref(name, raise_if_not_found=False)
+            for name in ROLE_GROUP_XML.values()
+        ) if group
+    ]
+    cmds = []
+    for group in list(user.group_ids):
+        if portal and (group == portal or portal in group.all_implied_ids):
+            cmds.append((3, group.id))
+        if group in privileged and group != role_group:
+            cmds.append((3, group.id))
+    if internal not in user.all_group_ids:
+        cmds.append((4, internal.id))
+    if role_group and role_group not in user.all_group_ids:
+        cmds.append((4, role_group.id))
+    if cmds:
+        user.sudo().write({'group_ids': cmds})
+    return True
 
 
 def koloni_domain(actor, field='x_koloni_code'):
@@ -510,43 +810,119 @@ def rate_record(scope, identifier, ip, metadata=None, env=None):
 
 # ---------------------------------------------------------------- actor
 
-def get_actor():
-    """Actor dari session saat ini. None bila sesi tidak terhubung ke partner Semut.
+def _request_env():
+    try:
+        return getattr(request, 'env', None)
+    except Exception:
+        return None
 
-    Pengecualian: Administrator sistem (grup `base.group_system`) boleh
-    mengoperasikan web app Namlah sebagai pembaca lintas-koloni tanpa wajib
-    terdaftar sebagai semut di koloni mana pun.
+
+def _actor_is_system_admin(actor):
+    """Hanya `base.group_system` (atau flag dari get_actor) yang admin eksplisit."""
+    if not actor:
+        return False
+    if actor.get('systemAdmin') is True:
+        return True
+    uid = _as_id(actor.get('uid'))
+    env = _request_env()
+    if not uid or env is None:
+        return False
+    try:
+        user = env['res.users'].sudo().browse(uid).exists()
+        return bool(user and user.has_group('base.group_system'))
+    except Exception:
+        return False
+
+
+def _verified_active_roles(actor):
+    """Role actor dari membership aktif kanonik — bukan mirror partner."""
+    if not actor:
+        return frozenset()
+    if _actor_is_system_admin(actor):
+        return frozenset({'admin'})
+    env = _request_env()
+    if env is None:
+        return frozenset()  # fail closed: actor.roleCode tidak dipercaya
+    rows = _active_memberships(
+        env,
+        partner_id=actor.get('partnerId'),
+        user_id=actor.get('uid'),
+    )
+    roles = set()
+    for row in rows:
+        code = (getattr(row, 'x_role_code', False) or '').strip().lower()
+        if code:
+            roles.add(code)
+    return frozenset(roles)
+
+
+def get_actor():
+    """Actor dari session saat ini (ADR-002 D3).
+
+    Semut-ID/role-ID hanya diakui bila ada membership aktif. Role actor
+    diambil dari membership aktif kanonik; mirror partner hanya dipakai
+    untuk memilih salah satu role aktif yang cocok. User login biasa tanpa
+    membership aktif mendapat ``semutId=''`` dan ``roleCode='pending'``.
+    Administrator sistem (`base.group_system`) tetap admin eksplisit lewat
+    ``systemAdmin=True``, tetapi Semut-ID-nya tetap kosong tanpa membership.
     """
     uid = request.session.uid
     if not uid:
         return None
-    user = request.env['res.users'].sudo().browse(uid).exists()
+    env = request.env
+    user = env['res.users'].sudo().browse(uid).exists()
     if not user:
         return None
     partner = user.partner_id
-    semut_id = (partner.x_namlah_semut_id or '').strip()
     koloni_code = (partner.x_namlah_koloni_code or '').strip()
-    if not semut_id or not koloni_code:
-        if user.has_group('base.group_system'):
-            return {
-                'uid': uid,
-                'login': user.login,
-                'partnerId': partner.id,
-                'semutId': '',
-                'koloniCode': '',
-                'wilayahCode': '',
-                'roleCode': 'admin',
-                'name': partner.name or user.login,
-            }
-        return None
+    mirror_role = (partner.x_namlah_role_code or '').strip().lower()
+    rows = _active_memberships(env, partner_id=partner.id, user_id=uid)
+    system_admin = user.has_group('base.group_system')
+    if system_admin:
+        return {
+            'uid': uid,
+            'login': user.login,
+            'partnerId': partner.id,
+            'semutId': '',
+            'koloniCode': koloni_code,
+            'wilayahCode': (partner.x_lokal_wilayah_code or '').strip(),
+            'roleCode': 'admin',
+            'systemAdmin': True,
+            'name': partner.name or user.login,
+        }
+    if not rows:
+        # Tanpa membership aktif, Semut-ID tidak diakui — walau mirror partner
+        # mengandung nilai lama. Role tetap 'pending' sampai ada keputusan.
+        if not koloni_code:
+            return None
+        return {
+            'uid': uid,
+            'login': user.login,
+            'partnerId': partner.id,
+            'semutId': '',
+            'koloniCode': koloni_code,
+            'wilayahCode': (partner.x_lokal_wilayah_code or '').strip(),
+            'roleCode': PENDING_ROLE_CODE,
+            'name': partner.name or user.login,
+        }
+    # Utamakan role aktif yang sama dengan mirror; bila tidak ada, role aktif
+    # yang koloninya cocok; terakhir, salah satu role aktif (terbaru).
+    chosen = next((row for row in rows
+                   if (getattr(row, 'x_role_code', False) or '').strip().lower() == mirror_role), None)
+    if chosen is None:
+        chosen = next((row for row in rows
+                       if (getattr(row, 'x_koloni_code', False) or '').strip() == koloni_code), None)
+    chosen = chosen or rows[0]
+    role = (getattr(chosen, 'x_role_code', False) or '').strip().lower() or PENDING_ROLE_CODE
     return {
         'uid': uid,
         'login': user.login,
         'partnerId': partner.id,
-        'semutId': semut_id,
-        'koloniCode': koloni_code,
+        'semutId': (getattr(chosen, 'x_semut_id', False) or '').strip(),
+        'koloniCode': (getattr(chosen, 'x_koloni_code', False) or '').strip() or koloni_code,
         'wilayahCode': (partner.x_lokal_wilayah_code or '').strip(),
-        'roleCode': ((partner.x_namlah_role_code or 'member').strip().lower()) or 'member',
+        'roleCode': role,
+        'membershipId': chosen.id,
         'name': partner.name or user.login,
     }
 
@@ -918,20 +1294,21 @@ def menu_template_guard(rule, methods):
 
 
 def is_ratu_or_admin(actor):
-    role = (actor or {}).get('roleCode', '')
-    if role in ('ratu', 'admin'):
+    """Ratu/Admin harus dibuktikan membership aktif atau system admin."""
+    if not actor:
+        return False
+    if _actor_is_system_admin(actor):
         return True
-    memberships = request.env['x_namlah.membership'].sudo().search([
-        ('x_partner_id', '=', actor['partnerId']),
-        ('x_status', '=', 'active'),
-        ('x_role_code', 'in', ['ratu', 'admin']),
-    ], limit=1)
-    return bool(memberships)
+    return bool(_verified_active_roles(actor) & {'ratu', 'admin'})
 
 
 def is_admin(actor):
-    """Akun Administrator (Superuser/Namlah) — lintas-koloni, tidak dibatasi koloni."""
-    return (actor or {}).get('roleCode', '').strip().lower() == 'admin'
+    """Admin = membership aktif ber-role admin ATAU superuser `base.group_system`."""
+    if not actor:
+        return False
+    if _actor_is_system_admin(actor):
+        return True
+    return 'admin' in _verified_active_roles(actor)
 
 
 def koloni_or_admin(actor, field='x_koloni_code'):
@@ -971,34 +1348,51 @@ def koloni_or_global(actor, field='x_koloni_code'):
 
 
 def has_active_role(actor, role_codes):
-    wanted = [r.strip().lower() for r in role_codes if r and str(r).strip()]
+    """Role aktif diverifikasi dari membership; actor.roleCode tidak dipercaya."""
+    wanted = {str(r).strip().lower() for r in role_codes if r and str(r).strip()}
     if not wanted:
         return False
-    if (actor.get('roleCode') or '').lower() in wanted:
+    if _actor_is_system_admin(actor) and 'admin' in wanted:
         return True
-    memberships = request.env['x_namlah.membership'].sudo().search([
-        ('x_partner_id', '=', actor['partnerId']),
-        ('x_status', '=', 'active'),
-        ('x_role_code', 'in', wanted),
-    ], limit=1)
-    return bool(memberships)
+    return bool(_verified_active_roles(actor) & wanted)
 
 
 def list_active_memberships(actor):
-    rows = request.env['x_namlah.membership'].sudo().search([
-        ('x_partner_id', '=', actor['partnerId']),
-        ('x_status', '=', 'active'),
-    ], limit=20)
+    """Daftar role dari membership aktif kanonik (tanpa mengarang role actor)."""
+    env = _request_env()
+    if env is None or not actor:
+        return []
+    rows = _active_memberships(
+        env,
+        partner_id=actor.get('partnerId'),
+        user_id=actor.get('uid'),
+        limit=20,
+    )
     roles = []
     seen = set()
     for row in rows:
-        role = (row.x_role_code or '').lower()
-        if role and role not in seen:
-            seen.add(role)
-            koloni_code = (row.x_koloni_partner_id.x_namlah_koloni_code or '').strip() or actor['koloniCode']
-            roles.append({'roleCode': role, 'koloniCode': koloni_code, 'membershipId': row.id})
-    if (actor.get('roleCode') or 'member') not in seen:
-        roles.append({'roleCode': actor.get('roleCode') or 'member', 'koloniCode': actor['koloniCode'], 'membershipId': 0})
+        role = (getattr(row, 'x_role_code', False) or '').strip().lower()
+        if not role or role in seen:
+            continue
+        seen.add(role)
+        koloni = getattr(row, 'x_koloni_partner_id', None)
+        koloni_code = (
+            (getattr(koloni, 'x_namlah_koloni_code', False) or '').strip()
+            or (getattr(row, 'x_koloni_code', False) or '').strip()
+            or (actor.get('koloniCode') or '')
+        )
+        roles.append({
+            'roleCode': role,
+            'koloniCode': koloni_code,
+            'membershipId': row.id,
+        })
+    # Pengecualian eksplisit: superuser tetap admin walau tanpa membership.
+    if _actor_is_system_admin(actor) and 'admin' not in seen:
+        roles.insert(0, {
+            'roleCode': 'admin',
+            'koloniCode': '',
+            'membershipId': 0,
+        })
     return roles
 
 

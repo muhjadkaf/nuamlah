@@ -80,7 +80,7 @@ class NamlahJastipApi(http.Controller):
     def jastip_order(self, **kwargs):
         actor = get_actor()
         if not actor:
-            return json_error(403, 'Sesi tidak terhubung ke partner koloni. Login ulang.')
+            return json_error(403, 'Sesi tidak terhubung ke anggota koloni aktif. Login ulang.')
         body = read_json_body()
         env = service_env()
         try:
@@ -102,7 +102,7 @@ class NamlahJastipApi(http.Controller):
     def jastip_receipt(self, task_id, **kwargs):
         actor = get_actor()
         if not actor:
-            return json_error(403, 'Sesi tidak terhubung ke partner koloni.')
+            return json_error(403, 'Sesi tidak terhubung ke anggota koloni aktif.')
         body = read_json_body()
 
         images = body.get('images') or []
@@ -126,12 +126,16 @@ class NamlahJastipApi(http.Controller):
             return json_error(400, 'Ini bukan tugas jastip.')
 
         role = (actor.get('roleCode') or '').lower()
-        privileged = role in ('ratu', 'admin') or is_ratu_or_admin(actor)
+        privileged = _privileged_actor(env, actor)
         if not privileged:
-            if role != 'kurir':
-                return json_error(403, 'Hanya kurir yang boleh mengunggah bukti.')
-            if (task.x_namlah_koloni_code or '') != (actor.get('koloniCode') or ''):
-                return json_error(403, 'Tugas bukan milik koloni Anda.')
+            roles = _actor_roles(env, actor)
+            if role != 'kurir' and 'kurir' not in roles:
+                return json_error(403, 'Hanya kurir dengan membership aktif yang boleh mengunggah bukti.')
+            # ADR-002 §11.1: scope koloni dari employee/department + membership
+            # aktif, bukan dari company dan bukan mirror partner saja.
+            codes = _actor_koloni_codes(env, actor)
+            if not codes or (task.x_namlah_koloni_code or '') not in codes:
+                return json_error(403, 'Tugas bukan milik koloni aktif Anda.')
             if actor['uid'] not in task.user_ids.ids:
                 return json_error(403, 'Tugas ini belum Anda terima (Ambil dulu).')
 
@@ -149,3 +153,10 @@ class NamlahJastipApi(http.Controller):
         task.message_post(body=f'Kurir mengunggah {created} foto struk via aplikasi.',
                           subtype_xmlid='mail.mt_note')
         return json_ok({'created': created, 'taskId': task.id})
+
+
+# Import di akhir sengaja menjaga nomor baris dekorator route tetap stabil
+# (baseline scripts/api_route_inventory.json).
+from odoo.addons.namlah_jastip.models.jastip_config import (  # noqa: E402
+    _actor_koloni_codes, _actor_roles, _privileged_actor,
+)

@@ -3,6 +3,9 @@
 > **Addendum 2026-11-27:** Basis lama pasca reset DB `namlah_v2` sudah tidak aktif; DB aktif sekarang adalah `nml` (port 8071). Dokumen ini dibiarkan apa adanya sebagai catatan historis 16 Nov 2026.
 > Status terbaru: [`MENU-MATRIX.md`](MENU-MATRIX.md) + 31 doc per menu di [`menus/`](menus/) (mis. [`menus/kasir.md`](menus/kasir.md)); smoke test di [`MENU-SMOKE-2026-11-27.md`](MENU-SMOKE-2026-11-27.md).
 > Beberapa tanda ❌ lama sudah tidak berlaku: log WhatsApp, Kurasi Katalog, dan KPI admin kini memiliki API di kode saat ini (`/api/whatsapp/logs`, `/api/products/move`, `/api/admin/stats`). Rincian status dan gap terkini ada di matriks serta doc per menu; tabel dan narasi di bawah ini tidak diperbarui.
+> **ADR-002 §11.1 (30 Nov 2026):** rencana "koloni = `res.company`" di bawah
+> superseded — satu company pembukuan; koloni = `hr.department` + kode koloni
+> + membership `active`, dengan approval wajib sebelum role aktif.
 
 Basis: kode `apps/namlah_app/lib` per 16 Nov 2026 pasca reset DB (`namlah_v2`),
 auth seleksi, dan `/api/livekit/token`.
@@ -120,7 +123,7 @@ auth seleksi, dan `/api/livekit/token`.
 ### J. Partner & Toko
 **Goal**: katalog vendor/restoran dilihat.
 
-1. **`res.company`** + **`res.partner`** — seluruh koloni/UMKM create — ada menu backend untuk itu di Odoo Web;
+1. **`hr.department` + `res.partner`** — koloni dibuat lewat membership dengan validasi admin, UMKM sebagai partner; bukan `res.company` per koloni (ADR-002 §11.1) — ada menu backend untuk itu di Odoo Web;
 2. **`namlah_portal_umkm`**: portal UMKM belum ada — butuh page baru untuk pendaftaran UMKM.
 3. **`namlah_portal_kasir`**: kasir cabang — endpoint & app belum tersedia.
 

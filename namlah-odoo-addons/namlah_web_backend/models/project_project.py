@@ -1,14 +1,17 @@
-"""project.project: company_id diprioritaskan dari pemetaan koloni-code.
+"""project.project: company_id = mirror ledger tunggal (ADR-002 §7.5).
 
-Compute bawaan Odoo hanya menurunkan company dari `account_id`/`partner_id`,
-sehingga project yang dibuat otomatis API (user 2, root company) tidak akan
-mengikuti koloni-nya. Di sini koloni-code menang; bila tidak ada kode koloni,
-pakai account/partner, sisanya milik root Namlah Institute (global = Institute
-only). Tidak ada project company_id NULL di scope ini.
+Compute bawaan Odoo menurunkan company dari `account_id`/`partner_id`; dulu
+kode koloni dipetakan ke company koloni. Sesuai D1/§11.1 pemetaan itu dihapus:
+semua project memakai satu company pembukuan (Yayasan). Koloni aktif dibaca
+dari `hr.department.x_namlah_koloni_code` + membership aktif, bukan company.
+
+`account_id`/`partner_id`/`x_namlah_koloni_code` tetap menjadi trigger
+recompute agar perilaku lama tidak berubah, tetapi nilainya bukan discriminator
+lagi. Mirror ini bukan pembeda utama. Sunset: 2026-12-31.
 """
 from odoo import api, models
 
-from .koloni_scope import koloni_company_map, institute_company_id
+from .koloni_scope import ledger_company_id
 
 
 class ProjectProject(models.Model):
@@ -16,17 +19,6 @@ class ProjectProject(models.Model):
 
     @api.depends('account_id.company_id', 'partner_id.company_id', 'x_namlah_koloni_code')
     def _compute_company_id(self):
-        cmap = koloni_company_map(self.env)
-        institute = institute_company_id(self.env)
+        cid = ledger_company_id(self.env)
         for project in self:
-            code = (project.x_namlah_koloni_code or '').strip()
-            mapped = cmap.get(code) if code else None
-            if mapped:
-                project.company_id = mapped
-                continue
-            if project.account_id.company_id:
-                project.company_id = project.account_id.company_id
-            elif project.partner_id.company_id:
-                project.company_id = project.partner_id.company_id
-            else:
-                project.company_id = institute or False
+            project.company_id = cid

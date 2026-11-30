@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="x_namlah_product_submission_view_form_catalog" model="ir.ui.view">
+        <field name="name">x_namlah.product.submission.form.catalog</field>
+        <field name="model">x_namlah.product.submission</field>
+        <field name="inherit_id" ref="namlah_core.x_namlah_product_submission_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Kurasi (task project)" name="namlah_kurasi_group">
+                    <field name="x_task_id" readonly="1"/>
+                    <button name="action_view_task" type="object" string="Buka / Buat Task Kurasi"
+                            class="btn-secondary" help="Buka task kurasi; dibuat otomatis bila belum ada"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

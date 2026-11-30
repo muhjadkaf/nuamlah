@@ -87,6 +87,18 @@
         <button data-action="cameraZoomIn">Perbesar +</button>
         <button data-action="cameraZoomOut">Perkecil −</button>
       </div>
+      <div class="process-controls">
+        <p class="muted">SOP peracikan otomatis: formula → takaran → blending → maserasi → filtrasi → QC.</p>
+        <button data-process>Peracikan lengkap</button>
+        <div class="process-steps">
+          <button data-process-step="0">Formula</button>
+          <button data-process-step="1">Takaran</button>
+          <button data-process-step="2">Blending</button>
+          <button data-process-step="3">Maserasi</button>
+          <button data-process-step="4">Filtrasi</button>
+          <button data-process-step="5">QC</button>
+        </div>
+      </div>
       <form id="control-shape-form">
         <input type="number" id="control-shape" min="1" max="100" value="1" placeholder="Nomor botol 1–100" />
         <button type="submit">Preview</button>
@@ -119,6 +131,8 @@
         <dt>Finishing</dt><dd data-finish>—</dd>
         <dt>Pewarna</dt><dd data-dye>—</dd>
         <dt>Aroma</dt><dd data-aroma>—</dd>
+        <dt>Batch</dt><dd data-batch>—</dd>
+        <dt>Tahap SOP</dt><dd data-process-stage>—</dd>
         <dt>Tutup</dt><dd data-cap>—</dd>
         <dt>Bus</dt><dd data-offline>—</dd>
         <dt>Kualitas</dt><dd data-quality>—</dd>

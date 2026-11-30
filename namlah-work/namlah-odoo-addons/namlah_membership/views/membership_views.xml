@@ -1,0 +1,104 @@
+<odoo>
+    <!-- View aktivasi mandiri: tidak menimpa view milik namlah_core. -->
+    <record id="membership_activation_view_search" model="ir.ui.view">
+        <field name="name">x_namlah.membership.activation.search</field>
+        <field name="model">x_namlah.membership</field>
+        <field name="arch" type="xml">
+            <search string="Aktivasi Membership">
+                <field name="x_name"/>
+                <field name="x_semut_id"/>
+                <field name="x_koloni_code"/>
+                <field name="x_partner_id"/>
+                <field name="x_kind"/>
+                <filter name="filter_pending" string="Menunggu Gate" domain="[('x_status', '=', 'pending')]"/>
+                <filter name="filter_active" string="Aktif" domain="[('x_status', '=', 'active')]"/>
+                <filter name="filter_due" string="Segera Jatuh Tempo" domain="[('x_renewal_state', '=', 'due')]"/>
+                <filter name="filter_expired" string="Kedaluwarsa" domain="[('x_renewal_state', '=', 'expired')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="membership_activation_view_list" model="ir.ui.view">
+        <field name="name">x_namlah.membership.activation.list</field>
+        <field name="model">x_namlah.membership</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="x_name"/>
+                <field name="x_kind"/>
+                <field name="x_semut_id"/>
+                <field name="x_partner_id"/>
+                <field name="x_koloni_code"/>
+                <field name="x_role_code"/>
+                <field name="x_status"/>
+                <field name="x_approval_mode"/>
+                <field name="x_renewal_state"/>
+                <field name="x_valid_until"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="membership_activation_view_form" model="ir.ui.view">
+        <field name="name">x_namlah.membership.activation.form</field>
+        <field name="model">x_namlah.membership</field>
+        <field name="arch" type="xml">
+            <form string="Aktivasi Membership">
+                <header>
+                    <button name="action_activate" type="object" string="Aktifkan (Cek Gate)" class="oe_highlight"/>
+                    <button name="action_approve" type="object" string="Setujui"/>
+                    <button name="action_reject" type="object" string="Tolak"/>
+                    <button name="action_renew" type="object" string="Perpanjang"/>
+                    <field name="x_status" widget="statusbar" statusbar_visible="pending,active,rejected,blocked"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="x_name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Pendaftaran">
+                            <field name="x_kind"/>
+                            <field name="x_template_id"/>
+                            <field name="x_employee_id"/>
+                            <field name="x_partner_id"/>
+                            <field name="x_user_id"/>
+                            <field name="x_koloni_partner_id"/>
+                            <field name="x_koloni_code"/>
+                            <field name="x_semut_id"/>
+                            <field name="x_role_code"/>
+                            <field name="x_department_id"/>
+                        </group>
+                        <group string="Gate">
+                            <field name="x_fee_mode"/>
+                            <field name="x_fee_product_id"/>
+                            <field name="x_fee_amount"/>
+                            <field name="x_course_required"/>
+                            <field name="x_course_code"/>
+                            <field name="x_course_completed"/>
+                            <field name="x_approval_mode"/>
+                        </group>
+                    </group>
+                    <group string="Keputusan">
+                        <field name="x_approved_by_id" readonly="1"/>
+                        <field name="x_approved_at" readonly="1"/>
+                        <field name="x_decision_note"/>
+                    </group>
+                    <group string="Perpanjangan &amp; Pengingat">
+                        <field name="x_valid_until"/>
+                        <field name="x_renewal_state"/>
+                        <field name="x_semut_id_confirmed_at"/>
+                        <field name="x_role_id_confirmed_at"/>
+                        <field name="x_last_reminder_at"/>
+                        <field name="x_reminder_count"/>
+                        <field name="x_next_reminder_at"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="membership_activation_action" model="ir.actions.act_window">
+        <field name="name">Aktivasi Membership</field>
+        <field name="res_model">x_namlah.membership</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="membership_activation_view_search"/>
+    </record>
+</odoo>

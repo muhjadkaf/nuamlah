@@ -53,6 +53,10 @@ const RATU_SEMUT = 'SMT-RATU-LOCAL';
     console.log('ratu user sudah ada', ratuUserId);
   }
 
+  // BYPASS SEED / FIXTURE DB LOKAL-UJI SAJA (bukan jalur pendaftaran produksi).
+  // create x_status='active' di bawah melewati gate ADR-002 request_koloni →
+  // action_approve admin (D5). Disetujui hanya untuk seed ini supaya uji
+  // keputusan role/antrean punya Ratu; produksi WAJIB pending → admin Namlah.
   const existing = await kw('x_namlah.membership', 'search', [[['x_partner_id', '=', ratuPartnerId], ['x_role_code', '=', 'ratu'], ['x_status', '=', 'active']]]);
   if (!existing.length) {
     await kw('x_namlah.membership', 'create', [{ x_partner_id: ratuPartnerId, x_user_id: ratuUserId, x_koloni_partner_id: koloniPartnerId, x_koloni_code: KOLONI, x_semut_id: RATU_SEMUT, x_role_code: 'ratu', x_status: 'active', x_active: true }]);

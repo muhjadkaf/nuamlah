@@ -14,18 +14,23 @@ class ResPartner(models.Model):
                 └─ 'Dalam Kurir' (transit)               <- paket dalam perjalanan di jaringan kurir
 
         ADR-002 D6: setiap lokasi membawa department + kode koloni. Department
-        dicari dari ``hr.department.x_namlah_koloni_code``. Proses provisioning
-        memakai sudo supaya tidak terhalang restriction ACL saat menyiapkan
-        struktur; pemanggilan tetap idempoten.
+        dicari dari ``hr.department.x_namlah_koloni_code``. Selama transisi ACL,
+        ``company_id`` juga ditulis ke company pembukuan tunggal (D1/D7 §7.5).
+        Proses provisioning memakai sudo supaya tidak terhalang restriction ACL
+        saat menyiapkan struktur; pemanggilan tetap idempoten.
         """
         Location = self.env['stock.location'].sudo()
         Department = self.env['hr.department'].sudo()
+        ledger = self.env.company or self.env['res.company'].sudo().search([], limit=1)
+        ledger_vals = ({'company_id': ledger.id}
+                       if ledger and 'company_id' in Location._fields else {})
         for partner in self:
             code = (partner.x_namlah_koloni_code or '').strip() or False
             department = Department.search([('x_namlah_koloni_code', '=', code)], limit=1) if code else Department.browse()
             koloni_vals = {
                 'x_namlah_department_id': department.id or False,
                 'x_namlah_koloni_code': code,
+                **ledger_vals,
             }
 
             def ensure(name, usage, parent, vals, only_when_empty=False):
@@ -52,6 +57,7 @@ class ResPartner(models.Model):
                     'name': 'Namlah Virtual', 'usage': 'view',
                     'x_namlah_department_id': koloni_vals['x_namlah_department_id'],
                     'x_namlah_koloni_code': koloni_vals['x_namlah_koloni_code'],
+                    **ledger_vals,
                 })
             elif not root.x_namlah_koloni_code and not root.x_namlah_department_id:
                 root.write(koloni_vals)

@@ -23,24 +23,21 @@ Audit statis 2026-11-27: 53 file di `lib/screens`, 51 di antaranya memanggil `Ap
 `komunitas_screen.dart` (shell native Discuss) dan `trip_route_screen.dart` (render dari argumen).
 
 > **Angka route — baca ini sebelum memakai angka lama.** Sumber kebenaran deploy adalah
-> checkout utama (root) di branch `manggar`. Inventory root yang dipakai gate Akademi
-> mencatat **263 route `/api/...` dari 98 file** dengan
-> `python3 scripts/check_deny_by_default.py --enforce --check-inventory` → **0 violation**
-> (bukti: [`akademi/IMPLEMENTASI.md`](akademi/IMPLEMENTASI.md) §4). Angka **282 route**
-> yang sebelumnya tercatat di matriks ini berasal dari **salinan mirror lama
-> `namlah-work/`** (**riwayat; sudah dihapus 28 Nov 2026**, commit `24f3c7a`;
+> checkout utama (root) di branch `manggar`. Inventory root aktual (30 Nov 2026)
+> mencatat **281 route `/api/...` dari 102 file** dengan
+> `python3 scripts/check_deny_by_default.py --enforce --check-inventory --enforce-adr002`
+> → **0 violation**. Angka **282/275 route** berasal dari salinan mirror lama
+> `namlah-work/` (**riwayat; sudah dihapus 28 Nov 2026**, commit `24f3c7a`;
 > sumber sekarang root `namlah-odoo-addons/`, `apps/`, `packages/`, `Docs/`,
-> `scripts/`, `deploy/`) yang dulu memuat katalog template/misi tambahan; **bukan**
-> jumlah route root dan tidak boleh dipakai sebagai angka deploy. Doc Akademi juga
-> mencatat **275 route/100 file** untuk mirror lama itu pada gate Akademi — itu
-> snapshot historis mirror, bukan angka root. Angka root lama
-> **252 route/95 file** adalah baseline sebelum inventory root diregenerasi.
-> Setelah port Aktivitas/Template dan endpoint akses selesai di root, jalankan ulang
-> inventory dari source root: angka root baru menggantikan 263, sedangkan 282/275 tetap
-> catatan historis mirror lama (sudah dihapus). **Catatan terbuka:** angka final pasca-port belum diverifikasi
-> di sesi docs ini; jangan mengarang angka baru.
+> `scripts/`, `deploy/`) — bukan angka root, tidak boleh dipakai sebagai angka deploy.
+> Angka **263 route/98 file** (bukti `akademi/IMPLEMENTASI.md` §4) dan
+> **252 route/95 file** adalah baseline historis sebelum port Aktivitas/Template,
+> endpoint akses, dan perubahan gate ADR-002 selesai di root.
 >
-> Pemeriksaan konsistensi doc: `python3 scripts/check_menu_docs.py --enforce` → 31 doc, 0 masalah.
+> Pemeriksaan konsistensi doc: `python3 scripts/check_menu_docs.py --enforce` →
+> hasil terakhir: 32 doc, 47 masalah, semuanya di luar doc `menus/membership.md`
+> (terkonsentrasi pada doc Scent/ALKaff yang masih ditangani owner lain).
+> Jalankan ulang setelah doc tersebut diperbaiki.
 
 > Hasil smoke ulang 2026-11-27: **46 endpoint read-only → 46 OK, 0 AKSES, 0 DATA, 0 GAGAL**.
 > Cakupan hanya akun `admin (role administrator)`; endpoint write/mutasi dan role selain admin belum diuji.
@@ -83,7 +80,7 @@ Audit statis 2026-11-27: 53 file di `lib/screens`, 51 di antaranya memanggil `Ap
 | 23 | Koloni | Koloni | admin | [`koloni.md`](menus/koloni.md) | teruji sebagian | 8 API kelola koloni & anggota; smoke 2026-11-27 read-only pada 5 route koloni OK |
 | 24 | QR Namlah | Koloni | admin, `instituteOnly` | [`qr-namlah.md`](menus/qr-namlah.md) | teruji sebagian | `QrManagerScreen` + `qr_form_screen.dart`; smoke 2026-11-27 read-only pada `qr`, `qr/categories`, `identity/card` OK |
 | 25 | Tracing Namlah | Koloni | admin, `instituteOnly` | [`tracing-namlah.md`](menus/tracing-namlah.md) | teruji sebagian | `trace_screen`, `trace_batch`, `trace_sheets`; smoke 2026-11-27 read-only pada 4 route trace OK |
-| 26 | Membership | Koloni | semua | [`membership.md`](menus/membership.md) | Alias menu lain | Membuka `AkunScreen` |
+| 26 | Membership | Koloni | semua | [`membership.md`](menus/membership.md) | Alias menu lain + aktivasi membership (backend ADR-002) | Membuka `AkunScreen`; aktivasi/approval anggota & koloni ada di modul `namlah_membership`, bukan di launcher |
 | 27 | Pustaka | Komunitas | semua | [`pustaka.md`](menus/pustaka.md) | Bergantung data/role | 12 API; buku perlu entitlement/akses |
 | 28 | CCTV Kios | Koloni | ratu, admin | [`cctv-kios.md`](menus/cctv-kios.md) | Bergantung data/role | 10 API IoT; snapshot via `/api/iot/*` |
 | 29 | Scent Live Console | Kurasi | semua | [`alkaff-live-console.md`](menus/alkaff-live-console.md) | Statis/simulasi | Satu UI, pilih target **LOKAL** (`scent.lokal.or.id`) atau **ALKAFF** (`alkaff.lokal.or.id`); lewat gateway same-origin `/scent/console/v1/` di `namlah.lokal.or.id`; engine 3D bersama, `capabilities`, batch/preset, `supported:false` untuk fitur LOKAL-only; tanpa API TikTok/auto-DM |
@@ -108,7 +105,7 @@ dokumen menu induknya masing-masing.
 1. **`Kasir` — sudah diperbaiki 2026-11-27.** Route `GET/POST /api/cashier/contacts`,
    `PUT /api/cashier/contacts/<int:contact_id>`, dan `GET /api/cashier/orders/<int:order_id>`
    tersedia di `namlah_api/controllers/cashier.py` (`:321,363,406,450`) serta masuk inventaris
-   (252 route); guard deny-by-default lolos dengan 0 violation. Bukti detail ada di
+   (inventaris root saat ini: 281 route/102 file); guard deny-by-default lolos dengan 0 violation. Bukti detail ada di
    [`menus/kasir.md`](menus/kasir.md). Smoke read-only 2026-11-27 (`cashier/orders`,
    `cashier/contacts` OK) dan uji write dengan akun `uji_kasir` (POST + PUT kontak OK);
    cakupan masih terbatas sehingga status tetap `teruji sebagian`.
@@ -204,11 +201,14 @@ sumber kebenaran deploy. Kontrak lengkap ada di
   `targetRoleCode`, `dataFlow`) dikirim lewat `GET /api/activity/templates` dan
   ditampilkan di klien bersama SOP, `requireActiveTask`, dan status bukti.
 - **Alur keanggotaan lewat template:** `AKT-SEMUT-BARU-01` dan
-  `MIS-SEMUT-BARU-01` menjalankan undangan Semut ID baru; `MIS-KASIR-ID-01` dan
-  `MIS-AGEN-ID-01` memberi/memblokir peran ID. Tombol **Jalankan SOP** di
-  Aktivitas dan tombol **Aksi SOP misi** di Misi memanggil
-  `POST /api/activity/templates/<id>/membership`. Setiap aksi membuat/menautkan
-  misi, lalu menutupnya lewat Service API `namlah_project`.
+  `AKT-KOLONI-BARU-01` menentukan gate membership (fee/course/approval) untuk
+  anggota dan koloni; `MIS-SEMUT-BARU-01` menjalankan undangan Semut ID,
+  sedangkan `MIS-KASIR-ID-01` dan `MIS-AGEN-ID-01` memberi/memblokir peran ID
+  lewat keputusan membership (bukan penulisan role langsung). Tombol
+  **Jalankan SOP** di Aktivitas dan tombol **Aksi SOP misi** di Misi memanggil
+  `POST /api/activity/templates/<id>/membership`; `AKT-KOLONI-BARU-01`
+  dipakai `POST /api/koloni/create`. Setiap aksi membuat/menautkan misi, lalu
+  menutupnya lewat Service API `namlah_project`.
 - Jejak perubahan ditulis ke `x_namlah.event` dengan
   `x_type='membership.*'` untuk keanggotaan dan `x_type='data_access.*'` untuk
   grant, penolakan, pencabutan Ratu/admin, serta pembatalan member, dengan
@@ -218,6 +218,6 @@ sumber kebenaran deploy. Kontrak lengkap ada di
 - Bukti yang tercatat: smoke route Aktivitas/Misi dan aksi template
   `200/ok=true` (39 template terbaca; negatif `400`/`404`), guard selftest 6/6
   (termasuk pemetaan `/api/missions` → `misi-namlah`), dan
-  `check_deny_by_default.py --enforce --check-inventory` **lolos 0 violation pada
-  inventory root 263 route** (bukan 282 milik mirror). **Catatan terbuka:** angka
-  inventory root final setelah penambahan endpoint akses belum diverifikasi.
+  `check_deny_by_default.py --enforce --check-inventory --enforce-adr002` **lolos
+  0 violation pada inventory root 281 route/102 file** (263/282 adalah angka
+  historis).

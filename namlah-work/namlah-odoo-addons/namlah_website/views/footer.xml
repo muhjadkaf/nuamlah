@@ -1,0 +1,61 @@
+<odoo>
+
+    <!-- Namlah copyright bar di footer sendiri — matikan bar "Powered by Odoo" bawaan -->
+    <template id="namlah_website.footer_hide_copyright" inherit_id="website.layout" name="Namlah Hide Odoo Copyright">
+        <xpath expr="//div[hasclass('o_footer_copyright')]" position="replace"><!-- Namlah: copyright in-footer --></xpath>
+    </template>
+
+    <!-- Footer Namlah — tanpa kontak (sesuai keputusan brand) -->
+    <template id="namlah_website.footer" inherit_id="website.footer_custom" name="Namlah Footer">
+        <xpath expr="//div[@id='footer']" position="replace">
+            <div id="footer" class="nm-footer text-break" t-ignore="true" t-if="not no_footer">
+                <div class="container">
+                    <div class="row gy-4">
+                        <div class="col-lg-4">
+                            <a href="/" class="nm-foot-brand" style="text-decoration:none;color:inherit">
+                                <img src="/namlah_website/static/img/queen-ant.svg" alt="Namlah" style="height:52px;width:auto"/>
+                                <span>Namlah<span class="nm-foot-tagline d-block">Sarang Semut</span></span>
+                            </a>
+                            <p class="nm-foot-blurb">Namlah Lokalmart — Produk Lokal Resmi. Kami menghubungkan pembeli, UMKM, kasir, dan kurir dalam satu koloni yang saling mendukung.</p>
+                        </div>
+                        <div class="col-lg-2 offset-lg-1">
+                            <h5 class="nm-foot-heading">Jelajah</h5>
+                            <ul class="nm-foot-links">
+                                <li><a href="/">Beranda</a></li>
+                                <li><a href="/katalog">Katalog</a></li>
+                                <li><a href="/tentang">Tentang Namlah</a></li>
+                                <li><a href="/namlah">Portal Namlah</a></li>
+                                <li><a href="/kontak">Kontak</a></li>
+                                <li><a href="/privasi">Kebijakan Privasi</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-lg-2">
+                            <h5 class="nm-foot-heading">Temukan Kami</h5>
+                            <ul class="nm-foot-links">
+                                <li><a href="/forum">Forum Koloni</a></li>
+                                <li><a href="/blog">Kabar Namlah</a></li>
+                                <li><a href="/slides">Belajar (eLearning)</a></li>
+                                <li><a href="/namlah/komunitas">Komunitas</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-lg-2">
+                            <h5 class="nm-foot-heading">Anggota</h5>
+                            <ul class="nm-foot-links">
+                                <li><a href="/namlah/pin">Masuk (PIN)</a></li>
+                                <li><a href="/web/login">Masuk (Password)</a></li>
+                                <li><a href="/tentang">Cara Bergabung</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="nm-foot-bottom">
+                        <span>© 2026 PT LokalKaryaBakti × Namlah Institute — Produk Lokal Resmi</span>
+                        <span>
+                            <img src="/namlah_website/static/img/ant-worker.svg" alt="semut" style="height:20px;width:auto;vertical-align:-5px;margin-right:8px"/>Sarang Semut — satu koloni, semua sejahtera
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>

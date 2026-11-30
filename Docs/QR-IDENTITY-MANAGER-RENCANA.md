@@ -374,22 +374,45 @@ produk, serial, aktivitas, dan kustom.
   4. QR `revoked` **tidak pernah** dipakai ulang → return kosong (revoke permanen).
   5. QR baru dibuat dengan `x_kind='identity_role'`, `x_status='active'`,
      `x_ref='x_namlah.membership,<id>'`, **tanpa** `x_semut_id` / `x_partner_id`
-     / `x_owner_*` (privacy by design).
+     / `x_owner_*` (privacy by design). Pemanggil kanonik adalah
+     `action_activate()` setelah approval dan gate fee/course terpenuhi; QR
+     role tidak diterbitkan otomatis saat pendaftaran koloni/anggota.
 
 **Scan & privasi**
 
 - `qr_resolve.py`, `identity_shared.py`, `q_landing.py` memeriksa
   `membership.x_status == 'active'`, `x_renewal_state != 'expired'`, dan
   `x_valid_until` masih berlaku. Bila tidak, tier diturunkan ke `public`, aksi
-  dibatasi `open_landing`, dan landing menampilkan "AKSES TIDAK AKTIF".
+  dibatasi `open_landing` (juga untuk Semut-ID yang discan actor admin), dan
+  landing menampilkan "AKSES TIDAK AKTIF".
 - Payload role hanya: role, koloni, status/berlaku, dan (untuk
   `owner|ops|admin` dengan membership aktif) `membershipId`/`detailAccess`.
   `semutId`, `ownerSemutId`, nama, kontak, saldo, dan transaksi **tidak pernah**
   dikirim — juga tidak lewat `qr_snapshot()` / fallback snapshot.
 - `qr_admin.py` tetap admin-only: `GET/POST/PATCH /api/qr` menerima
-  `identityType='role'`; POST/PATCH mewajibkan `membershipId` yang valid dan
+  `identityType='role'`; POST/PATCH mewajibkan `membershipId` yang ada dan
   `identityKey` harus sama dengan `<role>@<koloni>` dari membership (atau
   diisi otomatis bila kosong). `GET /api/qr/<id>/transactions` menolak QR role.
+  **D7 ditutup di modul `namlah_qr`:** `qr_admin._role_identity_vals()` kini
+  memakai `membership_role_access()` dan menolak membership yang tidak
+  `active` (`pending`/`rejected`/`blocked`/expired), jadi QR role buatan manual
+  tidak bisa diterbitkan sebelum aktivasi. Scan tetap menurunkan tier menjadi
+  `public` bila status berubah setelah QR terbit.
+- **Semut-ID tunduk pada gate yang sama (audit final ADR-002):** D3 menetapkan
+  status aktif membership sebagai syarat Semut-ID **dan** role-ID diakui,
+  bukan hanya QR role. `qr_admin._identity_vals()` memanggil
+  `_active_semut_membership()` untuk setiap `identityType='semut'` (termasuk
+  `kind='identity'` default) pada POST/PATCH: `membershipId` bila dikirim,
+  kalau tidak resolusi dari `partnerId`/`semutId` ke membership aktif; keduanya
+  divalidasi `membership_role_access()` (status `active`, `x_active`, renewal,
+  `x_valid_until`) dan ditolak bila tidak ada/tidak aktif. Field
+  `x_membership_id` diisi agar kartu terikat ke membership.
+  `_ensure_identity_qr()` (hook `action_activate()`) juga mengembalikan empty
+  recordset tanpa membership aktif, tetap idempoten, dan tidak memakai QR
+  `revoked`. `identity_shared.ensure_identity()` tidak mengaktifkan kartu tanpa
+  membership aktif; `access_tier()`/`semut_access()` menurunkan tier ke `public`
+  saat status berubah (scan tidak pernah menaikkan akses). QR
+  produk/serial/activity/custom tidak terkena gate ini.
 
 **Uji tanpa DB live**: `python -m py_compile` semua file yang berubah dan
 `python -m unittest discover -s namlah-odoo-addons/namlah_qr/tests -p 'test_*.py'`

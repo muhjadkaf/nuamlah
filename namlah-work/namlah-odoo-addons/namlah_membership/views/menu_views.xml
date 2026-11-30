@@ -1,0 +1,8 @@
+<odoo>
+    <menuitem id="membership_activation_menu"
+              name="Aktivasi Membership"
+              parent="namlah_core.namlah_menu_root"
+              action="membership_activation_action"
+              sequence="12"
+              groups="base.group_system,namlah_security.group_namlah_admin,namlah_security.group_namlah_ratu"/>
+</odoo>

@@ -29,7 +29,15 @@ REMINDER_MONTHS = 1
 PAID_STATES = ('paid', 'in_payment')
 GROUP_RATU = 'namlah_security.group_namlah_ratu'
 GROUP_ADMIN = 'namlah_security.group_namlah_admin'
+GROUP_MEMBER = 'namlah_security.group_namlah_member'
 GROUP_SYSTEM = 'base.group_system'
+GROUP_USER = 'base.group_user'
+GROUP_PORTAL = 'base.group_portal'
+ROLE_GROUP = {
+    'ratu': GROUP_RATU,
+    'admin': GROUP_ADMIN,
+    'member': GROUP_MEMBER,
+}
 
 # Salinan lokal ROLE_COURSE_MAP (namlah_api sengaja tidak dijadikan dependency).
 # Nama channel harus sama persis dengan seed e-learning Namlah.
@@ -132,6 +140,11 @@ def _param_int(params, key, default):
 class XNamlahMembershipActivation(models.Model):
     _inherit = 'x_namlah.membership'
 
+    # Tagihan paid dibuat saat request; gate fee hanya lunas bila invoice ini
+    # sudah posted + paid di satu ledger dengan analytic koloni (D1/D3/§11.4).
+    x_fee_invoice_id = fields.Many2one(
+        'account.move', string='Fee Invoice', index=True, ondelete='set null')
+
     # ------------------------------------------------------------ util internal
     @api.model
     def _safe_vals(self, target, vals):
@@ -177,6 +190,16 @@ class XNamlahMembershipActivation(models.Model):
         course = pick('x_course_code', '', vals.get('x_course_code'))
         approval = pick('x_approval_mode', 'none', vals.get('x_approval_mode'))
         months = pick('x_membership_months', DEFAULT_MONTHS, vals.get('x_membership_months'))
+        required = vals.get('x_membership_required')
+        if required is None and template is not None and \
+                'x_membership_required' in getattr(template, '_fields', {}):
+            required = getattr(template, 'x_membership_required', None)
+        if required is None:
+            required = True
+        creates = vals.get('x_creates_department')
+        if creates is None and template is not None and \
+                'x_creates_department' in getattr(template, '_fields', {}):
+            creates = getattr(template, 'x_creates_department', None)
         return {
             'fee_mode': fee_mode,
             'fee_amount': vals.get('x_fee_amount') or 0.0,
@@ -185,7 +208,8 @@ class XNamlahMembershipActivation(models.Model):
             'course_required': bool(course) or bool(vals.get('x_course_required')),
             'approval_mode': approval or 'none',
             'months': int(months or DEFAULT_MONTHS),
-            'creates_department': bool(pick('x_creates_department', False)),
+            'membership_required': bool(required),
+            'creates_department': bool(creates),
             'koloni_role_code': pick('x_koloni_role_code', 'ratu') or 'ratu',
         }
 
@@ -193,13 +217,85 @@ class XNamlahMembershipActivation(models.Model):
         template = getattr(self, 'x_template_id', None) if 'x_template_id' in self._fields else None
         return self._config_for(template)
 
+    def _ensure_fee_invoice(self):
+        """ADR-002 §11.4: tagih fee paid di SATU ledger + analytic koloni.
+
+        Invoice dibuat draft saat permintaan; gate fee hanya terpenuhi setelah
+        finance memposting dan melunasinya. Idempoten memakai `ref` yang unik.
+        """
+        self.ensure_one()
+        if getattr(self, 'x_fee_invoice_id', None):
+            return self.x_fee_invoice_id
+        mode = getattr(self, 'x_fee_mode', False) or 'free'
+        amount = float(getattr(self, 'x_fee_amount', 0.0) or 0.0)
+        if mode != 'paid' or amount <= 0:
+            return None
+        code = (getattr(self, 'x_koloni_code', False) or '').strip()
+        if not code:
+            return False
+        Move = self.env['account.move'].sudo()
+        if not hasattr(Move, '_namlah_analytic_distribution'):
+            return False
+        distribution = Move._namlah_analytic_distribution(code) or {}
+        if not distribution:
+            return False
+        partner = (getattr(self, 'x_partner_id', None)
+                   or getattr(self, 'x_koloni_partner_id', None))
+        if not partner:
+            return False
+        company = getattr(self.env, 'company', None)
+        company_id = company.id if company else False
+        reference = 'MEMBERSHIP-FEE-%s' % self.id
+        domain = [('ref', '=', reference)]
+        if company_id:
+            domain.append(('company_id', '=', company_id))
+        existing = Move.search(domain, limit=1)
+        if existing:
+            self._safe_write({'x_fee_invoice_id': existing.id})
+            return existing
+        product = getattr(self, 'x_fee_product_id', None)
+        line_vals = {
+            'name': _('Membership fee — %s') % code,
+            'quantity': 1,
+            'price_unit': amount,
+            'analytic_distribution': distribution,
+        }
+        if product:
+            line_vals['product_id'] = product.id
+        else:
+            Account = self.env['account.account'].sudo()
+            account_domain = [('account_type', '=', 'income')]
+            if company_id:
+                account_domain.append(('company_id', '=', company_id))
+            account = Account.search(account_domain, limit=1)
+            if not account:
+                _logger.warning(
+                    'Tidak ada akun pendapatan untuk invoice membership %s', self.id)
+                return False
+            line_vals['account_id'] = account.id
+        invoice_vals = {
+            'move_type': 'out_invoice',
+            'partner_id': partner.id,
+            'ref': reference,
+            'invoice_date': fields.Date.today(),
+            'invoice_line_ids': [(0, 0, line_vals)],
+        }
+        if company_id:
+            invoice_vals['company_id'] = company_id
+        invoice = Move.create(invoice_vals)
+        if invoice and hasattr(invoice, 'id'):
+            self._safe_write({'x_fee_invoice_id': invoice.id})
+        return invoice
+
     def _request_payload(self, vals, kind, config):
         """Payload dasar pendaftaran: selalu pending, tanpa efek aktivasi."""
         payload = dict(vals or {})
         payload.update({
             'x_kind': kind,
             'x_status': 'pending',
-            'x_active': True,
+            # D3: `x_active` mengikuti status; pending belum memberi hak akses.
+            # Flag ini dipakai ACL/QR sebagai gate tambahan, jangan True saat pending.
+            'x_active': False,
             'x_role_code': payload.get('x_role_code') or 'member',
             'x_fee_mode': config['fee_mode'],
             'x_fee_amount': config['fee_amount'],
@@ -218,6 +314,8 @@ class XNamlahMembershipActivation(models.Model):
         vals = dict(vals or {})
         template = self._template_from(vals)
         config = self._config_for(template, vals)
+        if not config['membership_required']:
+            raise AccessError(_('Template ini tidak mengizinkan pendaftaran membership.'))
         semut_id = vals.get('x_semut_id')
         if semut_id and 'x_semut_id' in self._fields:
             existing = self.sudo().search([
@@ -227,7 +325,9 @@ class XNamlahMembershipActivation(models.Model):
             if existing:
                 return existing
         payload = self._request_payload(vals, 'semut', config)
-        return self.sudo().create(self._safe_vals(self, payload))
+        record = self.sudo().create(self._safe_vals(self, payload))
+        record._ensure_fee_invoice()
+        return record
 
     @api.model
     def request_koloni(self, vals):
@@ -240,6 +340,8 @@ class XNamlahMembershipActivation(models.Model):
 
         template = self._template_from(vals)
         config = self._config_for(template, vals)
+        if not config['membership_required']:
+            raise AccessError(_('Template ini tidak mengizinkan pendaftaran koloni.'))
         name = vals.get('x_koloni_name') or vals.get('name') or 'Koloni %s' % code
 
         # Idempoten: kembalikan permintaan yang sudah ada, jangan duplikasi.
@@ -255,7 +357,7 @@ class XNamlahMembershipActivation(models.Model):
 
         Department = self.env['hr.department'].sudo()
         department = Department.search([('x_namlah_koloni_code', '=', code)], limit=1)
-        if not department:
+        if not department and config['creates_department']:
             department = Department.create(self._safe_vals(Department, {
                 'name': name,
                 'x_namlah_koloni_code': code,
@@ -263,6 +365,11 @@ class XNamlahMembershipActivation(models.Model):
                 # Draft = tidak aktif. Diaktifkan hanya oleh action_approve admin.
                 'active': False,
             }))
+        if not department:
+            # D4: template menentukan apakah pendaftaran boleh membuat unit baru.
+            raise AccessError(_(
+                'Template tidak mengizinkan pembuatan koloni baru; '
+                'department dengan kode %s belum ada.') % code)
 
         Partner = self.env['res.partner'].sudo()
         partner = Partner.search([
@@ -291,7 +398,9 @@ class XNamlahMembershipActivation(models.Model):
             payload['x_department_id'] = department.id
         if 'x_template_id' in self._fields and template is not None:
             payload['x_template_id'] = template.id
-        return self.sudo().create(self._safe_vals(self, payload))
+        record = self.sudo().create(self._safe_vals(self, payload))
+        record._ensure_fee_invoice()
+        return record
 
     # ------------------------------------------------------------------- gates
     def _fee_gate(self):
@@ -392,6 +501,21 @@ class XNamlahMembershipActivation(models.Model):
             'ready': fee and course and approval,
         }
 
+    def _namlah_is_active(self, record=None):
+        """Satu definisi membership aktif: status akhir + gate + belum expired.
+
+        Dipakai `action_renew()` dan cron supaya `x_active` tidak pernah
+        menyala hanya karena renewal state `valid` (ADR-002 D3/D5).
+        """
+        rec = record or self
+        if getattr(rec, 'x_status', False) != 'active':
+            return False
+        if getattr(rec, 'x_active', True) is False:
+            return False
+        if self._renewal_state_of(rec) == 'expired':
+            return False
+        return bool(rec._gates_status()['ready'])
+
     # ------------------------------------------------------------- keputusan
     def _check_decision_right(self, mode):
         """User asli (sebelum sudo) harus admin/system atau Ratu sesuai mode."""
@@ -430,9 +554,127 @@ class XNamlahMembershipActivation(models.Model):
             target.sudo().write(good)
         return bool(good)
 
-    def _activate_koloni(self):
-        """Efek approve koloni: department, analytic, grup Ratu, role, QR."""
+    def _sync_employee_membership(self):
+        """D2/D3: employee.x_membership_id mengikuti membership aktif.
+
+        Field mirror di partner sudah dijaga modul namlah_hr; di sini hanya
+        menautkan employee kanonik dan tanggal berlaku role.
+        """
         self.ensure_one()
+        Employee = self.env['hr.employee'].sudo()
+        employee = getattr(self, 'x_employee_id', None)
+        if not employee:
+            semut_id = getattr(self, 'x_semut_id', False)
+            employee = (Employee.search(
+                [('x_namlah_semut_id', '=', semut_id)], limit=1)
+                if semut_id else Employee.browse())
+        if not employee:
+            return False
+        vals = {'x_membership_id': self.id}
+        if getattr(self, 'x_valid_until', False):
+            vals['x_role_valid_until'] = self.x_valid_until
+        # Role koloni ditentukan template (D5), bukan field role anggota.
+        role = (self._config()['koloni_role_code']
+                if getattr(self, 'x_kind', False) == 'koloni'
+                else getattr(self, 'x_role_code', False))
+        if role:
+            vals['x_namlah_role_code'] = role
+        if getattr(self, 'x_koloni_code', False):
+            vals['x_namlah_koloni_code'] = self.x_koloni_code
+        return self._write_target(employee, vals)
+
+    def _namlah_role(self):
+        """Role kanonik anggota: template koloni menentukan role founder."""
+        if (getattr(self, 'x_kind', False) == 'koloni'
+                and 'x_template_id' in self._fields):
+            return self._config()['koloni_role_code'] or 'ratu'
+        return getattr(self, 'x_role_code', False) or 'member'
+
+    def _ensure_employee(self):
+        """D2: pastikan anggota punya `hr.employee` kanonik dan tertaut.
+
+        Helper ini sengaja memakai field check + context skip agar modul tetap
+        aman bila `namlah_hr` belum terpasang. Saat terpasang, write employee
+        otomatis di-mirror ke `res.partner` oleh `namlah_hr`.
+        """
+        self.ensure_one()
+        Employee = self.env['hr.employee'].sudo()
+        if 'x_namlah_semut_id' not in getattr(Employee, '_fields', {}):
+            return False
+        partner = getattr(self, 'x_partner_id', None)
+        employee = getattr(self, 'x_employee_id', None)
+        if not employee and partner:
+            employee = Employee.search([('partner_id', '=', partner.id)], limit=1)
+        if not employee and getattr(self, 'x_semut_id', False):
+            employee = Employee.search(
+                [('x_namlah_semut_id', '=', self.x_semut_id)], limit=1)
+        role = self._namlah_role()
+        vals = {
+            'x_namlah_semut_id': getattr(self, 'x_semut_id', False),
+            'x_namlah_role_code': role,
+            'x_namlah_koloni_code': getattr(self, 'x_koloni_code', False),
+        }
+        if partner and 'partner_id' in Employee._fields:
+            vals['partner_id'] = partner.id
+        department = getattr(self, 'x_department_id', None)
+        if department and 'department_id' in Employee._fields:
+            vals['department_id'] = department.id
+        if getattr(self, 'x_valid_until', False) and 'x_role_valid_until' in Employee._fields:
+            vals['x_role_valid_until'] = self.x_valid_until
+        if 'x_membership_id' in Employee._fields:
+            vals['x_membership_id'] = self.id
+        if employee:
+            employee.write(self._safe_vals(employee, vals))
+        else:
+            if not partner:
+                return False
+            create_vals = dict(vals)
+            if 'name' in Employee._fields:
+                create_vals['name'] = partner.name or self.x_semut_id or _('Semut')
+            employee = Employee.create(self._safe_vals(Employee, create_vals))
+        if employee and 'x_employee_id' in self._fields and self.x_employee_id != employee:
+            self._safe_write({'x_employee_id': employee.id})
+        if (employee and partner and 'x_namlah_employee_id' in getattr(partner, '_fields', {})
+                and partner.x_namlah_employee_id != employee):
+            write_partner = partner.sudo()
+            if hasattr(write_partner, 'with_context'):
+                write_partner = write_partner.with_context(
+                    namlah_skip_employee_partner_sync=True)
+            write_partner.write({'x_namlah_employee_id': employee.id})
+        return employee
+
+    def _set_user_groups(self, user, add=(), remove=()):
+        """Tambah/cabut grup dengan aman (group_user vs portal tidak boleh campur)."""
+        if not user:
+            return
+        commands = []
+        for xmlid in add:
+            group = self.env.ref(xmlid, raise_if_not_found=False)
+            if group:
+                commands.append((4, group.id))
+        for xmlid in remove:
+            group = self.env.ref(xmlid, raise_if_not_found=False)
+            if group:
+                commands.append((3, group.id))
+        if not commands:
+            return
+        try:
+            user.sudo().write({'group_ids': commands})
+        except Exception:
+            _logger.warning('Gagal memperbarui grup user Namlah', exc_info=True)
+
+    def _activate_koloni(self):
+        """Efek approve koloni: department, analytic, grup Ratu, role, QR.
+
+        D3/D5: helper ini hanya boleh berjalan untuk membership yang SUDAH
+        lewat `action_activate()`. Guard ini juga melindungi pemanggilan
+        langsung (mis. dari kode lain) agar pending/rejected/blocked tidak
+        pernah mendapat department aktif, grup Ratu, atau role founder.
+        """
+        self.ensure_one()
+        if (getattr(self, 'x_status', False) != 'active'
+                or getattr(self, 'x_active', True) is False):
+            return False
         code = getattr(self, 'x_koloni_code', False) or ''
         Department = self.env['hr.department'].sudo()
         department = getattr(self, 'x_department_id', None)
@@ -450,13 +692,17 @@ class XNamlahMembershipActivation(models.Model):
             if 'x_department_id' in self._fields and not getattr(self, 'x_department_id', None):
                 self._safe_write({'x_department_id': department.id})
 
-        group = self.env.ref(GROUP_RATU, raise_if_not_found=False)
         user = getattr(self, 'x_user_id', None)
         founder = getattr(self, 'x_partner_id', None)
         if not user and founder:
             user = founder.user_ids.sudo()[:1] if hasattr(founder, 'user_ids') else None
-        if group and user:
-            user.sudo().write({'group_ids': [(4, group.id)]})
+        # D5: Ratu adalah peran INTERNAL. Portal/member dilepas saat approve;
+        # group_user + group_namlah_ratu diberikan (tidak boleh bercampur dengan portal).
+        self._set_user_groups(
+            user,
+            add=(GROUP_USER, GROUP_RATU),
+            remove=(GROUP_MEMBER, GROUP_PORTAL),
+        )
 
         role = self._config()['koloni_role_code'] or 'ratu'
         mirror = {}
@@ -464,13 +710,10 @@ class XNamlahMembershipActivation(models.Model):
             mirror['x_namlah_koloni_code'] = code
         if getattr(self, 'x_semut_id', False):
             mirror['x_namlah_semut_id'] = self.x_semut_id
-        Employee = self.env['hr.employee'].sudo()
-        employee = Employee.search([
-            '|', ('x_namlah_semut_id', '=', getattr(self, 'x_semut_id', False) or '__none__'),
-                 ('partner_id', '=', founder.id if founder else -1),
-        ], limit=1) if founder or self.x_semut_id else Employee.browse()
+        employee = self._ensure_employee()
         if employee:
-            self._write_target(employee, dict(mirror, x_namlah_role_code=role))
+            self._write_target(employee, dict(mirror, x_namlah_role_code=role,
+                                              x_membership_id=self.id))
         if founder:
             kind = 'ratu' if role == 'ratu' else role
             self._write_target(founder, dict(
@@ -479,43 +722,74 @@ class XNamlahMembershipActivation(models.Model):
         return True
 
     def action_activate(self):
-        """Aktifkan membership HANYA bila semua gate terpenuhi (idempoten)."""
+        """Aktifkan membership HANYA bila semua gate terpenuhi (idempoten).
+
+        Re-aktivasi setelah expired juga lewat sini: status masih `active`
+        tetapi `x_active=False`, jadi jangan di-skip sebelum gate dicek ulang
+        (dipakai `action_renew()` setelah `x_valid_until` diperpanjang).
+        """
         result = False
         for rec in self:
-            if rec.x_status == 'active':
+            if (rec.x_status == 'active'
+                    and getattr(rec, 'x_active', True) is not False):
                 result = True
                 continue
             if rec.x_status in ('rejected', 'blocked'):
                 continue
             if not rec._gates_status()['ready']:
                 continue
+            # Membership kedaluwarsa tidak boleh mendapat hak akses kembali
+            # hanya karena status lapangannya masih `active`.
+            if rec._renewal_state_of(rec) == 'expired':
+                continue
             vals = {'x_status': 'active', 'x_active': True}
             if 'x_course_completed' in rec._fields:
                 vals['x_course_completed'] = True
             rec._safe_write(vals)
+            rec._ensure_employee()
+            rec._sync_employee_membership()
+            user = getattr(rec, 'x_user_id', None)
+            if user:
+                rec._set_user_groups(user, add=(GROUP_MEMBER,))
+            rec._call_qr_hook('_ensure_identity_qr', getattr(rec, 'x_partner_id', None))
+            rec._call_qr_hook('_ensure_role_qr', rec)
             result = True
         return result
 
     def action_approve(self, note=None):
-        """Setujui membership; koloni: department/analytic/role/QR (sudo + ACL)."""
+        """Setujui membership; koloni: department/analytic/role/QR (sudo + ACL).
+
+        D3/D5: keputusan HANYA mencatat approval; efek istimewa koloni
+        menyusul SETELAH `action_activate()` berhasil. Bila gate fee/course
+        gagal, membership tetap `pending` dan tidak ada department aktif,
+        group_user/Ratu, tautan employee, maupun role founder yang tertinggal.
+        """
         approver = self.env.user
         for rec in self:
             rec._check_decision_right(getattr(rec, 'x_approval_mode', False) or 'none')
         for rec in self.sudo():
-            if getattr(rec, 'x_approved_by_id', None) and getattr(rec, 'x_approved_at', None):
-                continue  # idempoten: keputusan sudah tercatat
-            rec._safe_write({
-                'x_approved_by_id': approver.id,
-                'x_approved_at': fields.Datetime.now(),
-                'x_decision_note': note or '',
-            })
-            if getattr(rec, 'x_kind', False) == 'koloni':
-                rec._activate_koloni()
+            if getattr(rec, 'x_status', False) in ('rejected', 'blocked'):
+                continue  # keputusan final tidak boleh ditimpa approval
+            already_decided = bool(
+                getattr(rec, 'x_approved_by_id', None)
+                and getattr(rec, 'x_approved_at', None))
+            if not already_decided:
+                rec._safe_write({
+                    'x_approved_by_id': approver.id,
+                    'x_approved_at': fields.Datetime.now(),
+                    'x_decision_note': note or '',
+                })
             # Persetujuan memenuhi gate approval → aktifkan membership bila
             # gate fee/course juga sudah terpenuhi (ADR-002 D3/D5).
+            # action_activate() sudah menerbitkan QR Semut-ID + role secara
+            # idempoten HANYA untuk membership aktif (D7); jangan duplikat.
             rec.action_activate()
-            # QR role hanya diterbitkan untuk membership aktif (D7).
-            rec._call_qr_hook('_ensure_role_qr', rec)
+            # Urutan WAJIB: activate dulu, efek koloni kemudian — dan hanya
+            # bila status akhir benar-benar active.
+            if (getattr(rec, 'x_kind', False) == 'koloni'
+                    and getattr(rec, 'x_status', False) == 'active'
+                    and getattr(rec, 'x_active', True) is not False):
+                rec._activate_koloni()
         return True
 
     def action_reject(self, note=None):
@@ -533,18 +807,41 @@ class XNamlahMembershipActivation(models.Model):
                 'x_status': 'rejected',
                 'x_active': False,
             })
+            rec._revoke_role_access()
+        return True
+
+    def action_block(self, note=None):
+        """Blokir membership (pencabutan hak akses; audit jejak keputusan)."""
+        decider = self.env.user
+        for rec in self:
+            rec._check_decision_right(getattr(rec, 'x_approval_mode', False) or 'none')
+        for rec in self.sudo():
+            rec._safe_write({
+                'x_approved_by_id': decider.id,
+                'x_approved_at': fields.Datetime.now(),
+                'x_decision_note': note or '',
+                'x_status': 'blocked',
+                'x_active': False,
+            })
+            rec._revoke_role_access()
         return True
 
     # --------------------------------------------------------------- perpanjang
     def action_renew(self):
-        """Konfirmasi Semut-ID/role-ID, perpanjang x_valid_until, reset reminder."""
+        """Konfirmasi Semut-ID/role-ID, perpanjang x_valid_until, reset reminder.
+
+        D3/D5: renewal TIDAK pernah menulis `x_status` langsung dan tidak
+        menyalakan `x_active` secara membabi buta. Status hanya bisa berubah
+        lewat `action_activate()`; `x_active` dihitung dari status akhir + gate.
+        """
         now = fields.Datetime.now()
         today = fields.Date.today()
         for rec in self.sudo():
             months = rec._config()['months']
             current = _as_date(getattr(rec, 'x_valid_until', None))
             base = max(today, current) if current else today
-            vals = {
+            was_active = getattr(rec, 'x_active', False) is True
+            rec._safe_write({
                 'x_semut_id_confirmed_at': now,
                 'x_role_id_confirmed_at': now,
                 'x_valid_until': _add_months_date(base, months),
@@ -552,11 +849,13 @@ class XNamlahMembershipActivation(models.Model):
                 'x_last_reminder_at': False,
                 'x_reminder_count': 0,
                 'x_next_reminder_at': _add_months(now, REMINDER_MONTHS),
-                'x_active': True,
-            }
-            if rec.x_status == 'pending' and rec._gates_status()['ready']:
-                vals['x_status'] = 'active'
-            rec._safe_write(vals)
+            })
+            # Satu-satunya jalur aktivasi tetap action_activate() (gate + approval).
+            rec.action_activate()
+            active = rec._namlah_is_active(rec)
+            if not active and was_active:
+                rec._revoke_role_access()
+            rec._safe_write({'x_active': active})
         return True
 
     # --------------------------------------------------------------------- cron
@@ -636,9 +935,13 @@ class XNamlahMembershipActivation(models.Model):
             ('x_namlah_semut_id', '=', getattr(self, 'x_semut_id', False) or '__none__'),
         ])
         for employee in employees:
+            # Putuskan juga tautan membership aktif: ACL/QR tidak boleh lagi
+            # menganggap role ini berlaku setelah expired (D3/D7).
             self._write_target(employee, {
                 'x_namlah_role_code': role,
                 'x_namlah_koloni_code': koloni_code or False,
+                'x_membership_id': False,
+                'x_role_valid_until': False,
             })
         if founder:
             self._write_target(founder, {
@@ -646,8 +949,7 @@ class XNamlahMembershipActivation(models.Model):
                 'x_namlah_partner_kind': role,
             })
             user = getattr(founder, 'user_ids', None)
-            group = self.env.ref(GROUP_RATU, raise_if_not_found=False)
-            if user and group and getattr(self, 'x_kind', False) == 'koloni':
+            if user and getattr(self, 'x_kind', False) == 'koloni':
                 # Lepas grup Ratu hanya bila tidak ada membership koloni aktif lain.
                 today = fields.Date.today()
                 others = self.sudo().search_count([
@@ -658,10 +960,11 @@ class XNamlahMembershipActivation(models.Model):
                     ('x_valid_until', '>=', today),
                 ])
                 if not others:
-                    try:
-                        user.sudo().write({'group_ids': [(3, group.id)]})
-                    except Exception:
-                        _logger.warning('Gagal mencabut grup Ratu', exc_info=True)
+                    self._set_user_groups(
+                        user.sudo()[:1],
+                        add=(GROUP_MEMBER,),
+                        remove=(GROUP_RATU, GROUP_USER),
+                    )
         # QR role: dua nama hook didukung, keduanya opsional.
         self._call_qr_hook('_revoke_role_qr', self)
         self._call_qr_hook('_disable_role_qr', self)
@@ -669,7 +972,12 @@ class XNamlahMembershipActivation(models.Model):
 
     @api.model
     def cron_membership_renewal_state(self):
-        """Cron harian: hitung valid/due/expired;Expired mencabut akses role."""
+        """Cron harian: hitung valid/due/expired; expired mencabut akses role.
+
+        D3/D5: cron TIDAK pernah menyalakan `x_active` — terutama untuk
+        membership `pending`. Renewal state hanya informasi tanggal; aktivasi
+        tetap lewat `action_activate()`/approval.
+        """
         today = fields.Date.today()
         params = self.env['ir.config_parameter'].sudo()
         due_days = _param_int(params, 'namlah.membership.due_days', DEFAULT_DUE_DAYS)
@@ -684,8 +992,11 @@ class XNamlahMembershipActivation(models.Model):
             if state == 'expired' and previous != 'expired':
                 rec._revoke_role_access()
                 vals['x_active'] = False
-            elif state == 'valid' and previous == 'expired':
-                vals['x_active'] = True
+            elif getattr(rec, 'x_active', False) and not rec._namlah_is_active(rec):
+                # Status/gate tidak lagi mendukung (pending yang tersalah
+                # aktifkan, rejected/blocked, atau expired): cabut akses.
+                rec._revoke_role_access()
+                vals['x_active'] = False
             if vals:
                 rec._safe_write(vals)
                 changed += 1

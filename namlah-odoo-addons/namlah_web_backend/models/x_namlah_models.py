@@ -1,33 +1,32 @@
-﻿"""company_id menjadi stored computed yang diturunkan dari kode koloni.
+﻿"""ADR-002 §7.5 transitional: `company_id` di sini HANYA mirror ledger.
 
-Mengapa: record yang dibuat API gateway (`service_env()` = user 2, `su=True`)
-mewarisi `env.company` = root Namlah Institute. Tanpa penurunan otomatis,
-semua data baru akan terbaca sebagai milik Institute dan Ratu koloni tidak
-melihat apa pun di /web. Dengan computed stored:
+Koloni tidak lagi dipetakan ke `res.company` (D1/§11.1). Pembeda koloni aktif
+adalah `hr.department.x_namlah_koloni_code` + membership aktif (D2/D3/D6);
+ACL/record rule memakai kode department, bukan `company_ids`.
 
-* membership/submission/image/review/review_image/chat/comment -> `x_koloni_code`
-* koloni.link -> `x_from_koloni_code` (sisi pengusul = pemilik record)
-* mega.catalog.pick -> `x_source_koloni_code`
-* event -> selalu milik root Namlah Institute (global)
+Field ``company_id`` dipertahankan supaya restriction/record lama Odoo tidak
+putus, dan selalu diisi **satu** company pembukuan (Yayasan) — bukan company
+per koloni. Bukan discriminator utama. Sunset: 2026-12-31.
 
-Record tanpa kode -> milik root Namlah Institute -> hanya user yang company_ids-nya
-memuat root (Administrator Namlah Institute) yang melihatnya.
-
-Tidak ada record `company_id = NULL` di scope ini.
+Kode koloni pada tiap model (`x_koloni_code`, `x_from_koloni_code`,
+`x_source_koloni_code`) tetap dipertahankan sebagai data kanonik untuk ACL.
 """
 from odoo import api, fields, models
 
-from .koloni_scope import koloni_company_map, institute_company_id
+from .koloni_scope import ledger_company_id
 
 
 def _make_koloni_compute(code_field):
+    """Compute mirror ledger; `code_field` hanya trigger recompute lama.
+
+    ADR-002 §7.5 transitional — nilai company TIDAK lagi bergantung pada kode
+    koloni (sunset 2026-12-31). Kode tetap dipakai ACL berbasis department.
+    """
     @api.depends(code_field)
     def _compute_company_id(self):
-        cmap = koloni_company_map(self.env)
-        institute = institute_company_id(self.env)
+        cid = ledger_company_id(self.env)
         for rec in self:
-            code = (getattr(rec, code_field) or '').strip()
-            rec.company_id = cmap.get(code) or institute or False
+            rec.company_id = cid
     return _compute_company_id
 
 
@@ -35,6 +34,8 @@ def _koloni_company_field():
     return fields.Many2one(
         'res.company', string='Company',
         compute='_compute_company_id', store=True, index=True,
+        help='ADR-002 §7.5 transitional: mirror satu company pembukuan; '
+             'bukan pembeda koloni. Sunset: 2026-12-31.',
     )
 
 
@@ -104,14 +105,16 @@ class XNamlahMegaCatalogPick(models.Model):
 class XNamlahEvent(models.Model):
     _inherit = 'x_namlah.event'
 
-    # Event tidak punya kode koloni -> milik root Institute.
+    # Event global: tetap satu company pembukuan (ADR-002 §7.5 transitional).
     company_id = fields.Many2one(
         'res.company', string='Company',
         compute='_compute_company_id', store=True, index=True,
+        help='ADR-002 §7.5 transitional: mirror satu company pembukuan; '
+             'bukan pembeda koloni. Sunset: 2026-12-31.',
     )
 
     @api.depends()
     def _compute_company_id(self):
-        institute = institute_company_id(self.env)
+        cid = ledger_company_id(self.env)
         for rec in self:
-            rec.company_id = institute or False
+            rec.company_id = cid

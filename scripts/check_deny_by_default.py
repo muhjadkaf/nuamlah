@@ -17,7 +17,10 @@ CLI:
   yang ter-scan, exit 1 juga dalam mode warn;
 * ``--write-inventory`` menulis baseline route ke
   ``scripts/api_route_inventory.json``;
-* ``--check-inventory`` membandingkan source dengan baseline tersebut.
+* ``--check-inventory`` membandingkan source dengan baseline tersebut;
+* ``--enforce-adr002`` menganggap temuan company-as-koloni sebagai violation.
+  Tanpa flag ini temuan ADR-002 hanya WARN agar migrate tim lain tidak
+  memecah CI deny-by-default yang sudah ada.
 
 Fungsi publik untuk pemanggil lain (mis. test / CI lain):
 
@@ -31,12 +34,21 @@ import ast
 import glob
 import json
 import os
+import re
 import sys
 from urllib.parse import urlsplit
 
 API_PREFIX = '/api/'
 V0_PREFIX = '/v0/'
 ROUTE_NAMES = {'route', 'namlah_route'}
+
+ADR002_ANNOTATION_RE = re.compile(r'ADR-002\s*(?:§\s*)?7\.5', re.IGNORECASE)
+ADR002_COMPANY_FIELDS = frozenset({'company_id', 'company_ids'})
+ADR002_KOLONI_FIELDS = frozenset({
+    'x_namlah_koloni_code', 'x_koloni_code', 'x_namlah_department_id',
+    'x_namlah_is_koloni',
+})
+ADR002_SCOPE_RE = re.compile(r'koloni.*(company|scope)|(company|scope).*koloni', re.IGNORECASE)
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _REPO_ROOT = os.path.dirname(_SCRIPT_DIR)
@@ -231,6 +243,77 @@ def scan(path):
     return inspect_file(path)[1]
 
 
+# ---------------------------------------------------------------- ADR-002
+
+def _adr002_strings(node):
+    return [child.value for child in ast.walk(node)
+            if isinstance(child, ast.Constant) and isinstance(child.value, str)]
+
+
+def inspect_adr002_file(path, root=None):
+    """Temuan company-as-koloni pada satu controller (AST, bukan regex).
+
+    Fungsi/domain yang mencampur ``company_id``/``company_ids`` dengan kode
+    koloni wajib memuat anotasi transisi ADR-002 §7.5. Company adalah satu
+    ledger; koloni adalah ``hr.department`` + ``x_namlah_koloni_code``.
+    """
+    label = _rel(path, root)
+    try:
+        with open(path, 'r', encoding='utf-8', errors='ignore') as fh:
+            source = fh.read()
+    except OSError:
+        return []
+    if ADR002_ANNOTATION_RE.search(source):
+        return []
+    try:
+        tree = ast.parse(source, filename=label)
+    except SyntaxError:
+        return []
+    findings = []
+    for func in ast.walk(tree):
+        if not isinstance(func, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        if not ADR002_SCOPE_RE.search(func.name):
+            continue
+        constants = set(_adr002_strings(func))
+        if not (constants & ADR002_COMPANY_FIELDS) or not (constants & ADR002_KOLONI_FIELDS):
+            continue
+        findings.append(
+            f'{label}:{func.lineno}: {func.name} memetakan company ke koloni '
+            'tanpa anotasi ADR-002 §7.5')
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.List, ast.Tuple)):
+            continue
+        fields = {
+            item.elts[0].value for item in node.elts
+            if (isinstance(item, ast.Tuple) and len(item.elts) >= 3
+                and isinstance(item.elts[0], ast.Constant)
+                and isinstance(item.elts[0].value, str))
+        }
+        if (fields & ADR002_COMPANY_FIELDS) and (fields & ADR002_KOLONI_FIELDS):
+            findings.append(
+                f'{label}:{node.lineno}: domain menggabungkan company dan koloni '
+                'tanpa anotasi ADR-002 §7.5')
+    return list(dict.fromkeys(findings))
+
+
+def collect_adr002(root=DEFAULT_ROOT):
+    findings = []
+    for path in iter_controller_files(root):
+        findings.extend(inspect_adr002_file(path, root))
+    return findings
+
+
+def scan_adr002(path):
+    """Temuan ADR-002 untuk satu file/directory controller."""
+    if os.path.isdir(path):
+        findings = []
+        for filename in iter_controller_files(path):
+            findings.extend(inspect_adr002_file(filename, path))
+        return findings
+    return inspect_adr002_file(path)
+
+
 # ---------------------------------------------------------------- inventory
 
 def build_inventory(root=DEFAULT_ROOT):
@@ -292,10 +375,15 @@ def main(argv=None):
                         help='tulis inventory route dari source ke --inventory')
     parser.add_argument('--check-inventory', action='store_true',
                         help='laporkan route baru/hilang dibanding baseline')
+    parser.add_argument('--enforce-adr002', action='store_true',
+                        help='hitung temuan company-as-koloni sebagai violation')
     parser.add_argument('--verbose', action='store_true', help='cetak semua violation')
     args = parser.parse_args(argv)
 
     files, routes, violations = collect(args.root)
+    adr002_findings = collect_adr002(args.root)
+    if args.enforce_adr002:
+        violations.extend(adr002_findings)
 
     # Anti-vacuous: mode warn TIDAK boleh hijau karena tidak ada yang di-scan.
     if not files:
@@ -324,15 +412,19 @@ def main(argv=None):
     summary = (f'deny-by-default: {len(violations)} violation(s) pada '
                f'{len(routes)} route {API_PREFIX}... dari {len(files)} file')
     print(summary)
+    if adr002_findings and not args.enforce_adr002:
+        print(f'  adr002: {len(adr002_findings)} warn (--enforce-adr002 untuk enforce)',
+              file=sys.stderr)
+    enforcing = bool(args.enforce or args.enforce_adr002)
     if violations:
-        print('  mode: ' + ('ENFORCE (exit 1)' if args.enforce else 'WARN (exit 0)'))
+        print('  mode: ' + ('ENFORCE (exit 1)' if enforcing else 'WARN (exit 0)'))
         shown = violations if args.verbose else violations[:20]
         for item in shown:
             print('  ' + item, file=sys.stderr)
         if not args.verbose and len(violations) > len(shown):
             print(f'  ... dan {len(violations) - len(shown)} violation lain (--verbose untuk semua)',
                   file=sys.stderr)
-        if args.enforce:
+        if enforcing:
             return 1
     else:
         print('  mode: OK')

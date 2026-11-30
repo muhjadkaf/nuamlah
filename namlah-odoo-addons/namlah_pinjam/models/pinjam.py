@@ -2,6 +2,10 @@
 
 Satu baris = satu transaksi. Setiap transaksi otomatis punya satu project.task
 di project `Pinjam — <koloni>` (riwayat + activities wajib foto & follow-up).
+
+ADR-002 §11.1: koloni = `hr.department` + `x_namlah_koloni_code`; company hanya
+satu ledger. Pemakaian `company_id` di modul ini adalah mirror transisi
+`ADR-002 §7.5 transitional (sunset: 2026-12-31)` dan bukan pembeda koloni.
 """
 import base64
 import logging
@@ -21,6 +25,8 @@ AKTIVITI_VERIFIKASI = 'Pinjam — Verifikasi Kembali (Foto)'
 AKTIVITI_GRATIS = 'Pinjam — Bukti Penyerahan Gratis (Foto)'
 
 ROLE_OPERATOR = ('kasir', 'agen', 'ratu', 'admin')
+# ADR-002 §7.5 transitional — company mirror satu ledger, BUKAN koloni.
+ADR002_TRANSITIONAL = 'ADR-002 §7.5 transitional (sunset: 2026-12-31)'
 
 
 class XNamlahPinjam(models.Model):
@@ -102,7 +108,13 @@ class XNamlahPinjam(models.Model):
     x_stock_note = fields.Char(string='Catatan Stok', readonly=True)
 
     x_notes = fields.Text(string='Catatan')
-    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
+    # ADR-002 §7.5 transitional (sunset: 2026-12-31): company = satu ledger,
+    # bukan koloni. Pembeda koloni ada di x_owner_koloni_code / department.
+    company_id = fields.Many2one(
+        'res.company', string='Company (ledger)',
+        default=lambda self: self.env.company,
+        help=ADR002_TRANSITIONAL + ' — jangan dipakai sebagai scope/ACL koloni.',
+    )
 
     # ------------------------------------------------------------------ helper
     @api.model
@@ -112,6 +124,35 @@ class XNamlahPinjam(models.Model):
             return int(ICP.get_int(key, default))
         except (TypeError, ValueError):
             return default
+
+    @api.model
+    def _namlah_department(self, koloni_code):
+        """ADR-002 §11.1: unit koloni dari `hr.department` (kanonik)."""
+        code = (koloni_code or '').strip()
+        if not code:
+            return None
+        try:
+            Department = self.env['hr.department'].sudo()
+        except Exception:
+            return None
+        if 'x_namlah_koloni_code' not in Department._fields:
+            return None
+        return Department.search([('x_namlah_koloni_code', '=', code)], limit=1)
+
+    @api.model
+    def _namlah_location_koloni_vals(self, code):
+        """ADR-002 D6: lokasi virtual membawa kode koloni + department."""
+        vals = {}
+        try:
+            Location = self.env['stock.location']
+        except Exception:
+            return vals
+        if 'x_namlah_koloni_code' in Location._fields:
+            vals['x_namlah_koloni_code'] = code
+        department = self._namlah_department(code)
+        if department and 'x_namlah_department_id' in Location._fields:
+            vals['x_namlah_department_id'] = department.id
+        return vals
 
     @api.model
     def _namlah_location(self, koloni_code, kind):
@@ -134,16 +175,80 @@ class XNamlahPinjam(models.Model):
         view = Location.search([
             ('name', '=', view_name), ('usage', '=', 'view'), ('location_id', '=', root.id),
         ], limit=1)
+        koloni_vals = self._namlah_location_koloni_vals(code)
         if not view:
-            view = Location.create({'name': view_name, 'usage': 'view', 'location_id': root.id})
-        return Location.create({'name': name, 'usage': 'internal', 'location_id': view.id})
+            view = Location.create({
+                'name': view_name, 'usage': 'view', 'location_id': root.id, **koloni_vals,
+            })
+        return Location.create({
+            'name': name, 'usage': 'internal', 'location_id': view.id, **koloni_vals,
+        })
+
+    @api.model
+    def _namlah_partner_koloni_code(self, partner):
+        """Kode koloni dari membership aktif + employee/department.
+
+        ADR-002 D2/D3/§11.1: `hr.employee`, `hr.department`, dan membership
+        aktif adalah satu-satunya sumber kanonik. Mirror
+        `res.partner.x_namlah_koloni_code` tidak pernah dipakai; tanpa kode
+        kanonik kembalikan '' supaya eligibility menolak peminjam (fail closed).
+        """
+        if not partner:
+            return ''
+        codes = []
+        try:
+            Member = self.env['x_namlah.membership'].sudo()
+            fields = getattr(Member, '_fields', {})
+            domain = [('x_partner_id', '=', partner.id)] if 'x_partner_id' in fields else []
+            if 'x_status' in fields:
+                domain.append(('x_status', '=', 'active'))
+            if 'x_active' in fields:
+                domain.append(('x_active', '=', True))
+            if 'x_renewal_state' in fields:
+                domain.append(('x_renewal_state', '!=', 'expired'))
+            rows = Member.search(domain, limit=10) if domain else Member
+            for row in rows:
+                if (getattr(row, 'x_status', None) or '') != 'active':
+                    continue
+                if getattr(row, 'x_active', True) is False:
+                    continue
+                if (getattr(row, 'x_renewal_state', None) or '') == 'expired':
+                    continue
+                for value in (
+                    getattr(row, 'x_koloni_code', False),
+                    getattr(getattr(row, 'x_koloni_partner_id', None),
+                            'x_namlah_koloni_code', False),
+                    getattr(getattr(row, 'x_department_id', None),
+                            'x_namlah_koloni_code', False),
+                ):
+                    code = (value or '').strip()
+                    if code:
+                        codes.append(code)
+        except Exception:
+            pass
+        try:
+            Employee = self.env['hr.employee'].sudo()
+            employee = Employee.search([('partner_id', '=', partner.id)], limit=1)
+        except Exception:
+            employee = None
+        if employee:
+            for value in (
+                getattr(employee, 'x_namlah_koloni_code', False),
+                getattr(getattr(employee, 'department_id', None),
+                        'x_namlah_koloni_code', False),
+            ):
+                code = (value or '').strip()
+                if code:
+                    codes.append(code)
+        # Tanpa membership/employee+department yang memvalidasi koloni, tolak.
+        return sorted(set(codes))[0] if codes else ''
 
     def _namlah_eligibility_error(self, borrower, owner_code):
         """Peminjam wajib punya Semut-ID, terdaftar di koloni, dan/atau beraliansi."""
         self.ensure_one()
         if not (borrower.x_namlah_semut_id or '').strip():
             return _('Peminjam wajib memiliki Semut-ID.')
-        borrower_code = (borrower.x_namlah_koloni_code or '').strip()
+        borrower_code = self._namlah_partner_koloni_code(borrower)
         if not borrower_code:
             return _('Peminjam belum terdaftar di koloni mana pun (termasuk koloni LokalMart).')
         if borrower_code == owner_code:
@@ -169,15 +274,73 @@ class XNamlahPinjam(models.Model):
         except Exception:
             return self.env.ref('mail.mail_activity_data_todo', raise_if_not_found=False)
 
+    @api.model
+    def _namlah_active_role_domain(self, prefix, roles):
+        """D3: role hanya diakui dari membership aktif (belum expired)."""
+        domain = [(f'{prefix}.x_role_code', 'in', tuple(roles))]
+        try:
+            membership_fields = self.env['x_namlah.membership']._fields
+        except Exception:
+            membership_fields = {}
+        if 'x_status' in membership_fields:
+            domain.append((f'{prefix}.x_status', '=', 'active'))
+        if 'x_active' in membership_fields:
+            domain.append((f'{prefix}.x_active', '=', True))
+        if 'x_renewal_state' in membership_fields:
+            domain.append((f'{prefix}.x_renewal_state', '!=', 'expired'))
+        return domain
+
     def _namlah_users(self, koloni_code, roles):
+        """Operator koloni from hr.employee/department + membership aktif.
+
+        ADR-002 §11.1: `company_ids` tidak dipakai. Mirror `res.partner` hanya
+        dipakai sebagai diagnostik transisi (bukan discriminator aktif).
+        """
         code = (koloni_code or '').strip()
-        users = self.env['res.users'].sudo().search([
-            ('active', '=', True),
-            ('partner_id.x_namlah_koloni_code', '=', code),
-            ('partner_id.x_namlah_role_code', 'in', list(roles)),
-        ]) if code else self.env['res.users'].sudo()
+        User = self.env['res.users'].sudo()
+        fallback = User.browse(2).exists().filtered('active')
+        if not code:
+            return fallback
+        try:
+            Employee = self.env['hr.employee']
+            employee_fields = Employee._fields
+        except Exception:
+            Employee = None
+            employee_fields = {}
+        users = User
+        if Employee is not None and 'employee_id' in User._fields \
+                and 'x_namlah_koloni_code' in employee_fields:
+            try:
+                membership_fields = self.env['x_namlah.membership']._fields
+            except Exception:
+                membership_fields = {}
+            branches = [
+                ('employee_id.x_namlah_koloni_code', '=', code),
+                ('employee_id.department_id.x_namlah_koloni_code', '=', code),
+            ]
+            has_membership = ('x_membership_id' in employee_fields
+                              and membership_fields)
+            if has_membership and 'x_koloni_code' in membership_fields:
+                branches.append(('employee_id.x_membership_id.x_koloni_code', '=', code))
+            # Prefix OR: (employee OR department OR membership) AND role aktif.
+            domain = [('active', '=', True)] + ['|'] * (len(branches) - 1) + branches
+            if has_membership:
+                domain += self._namlah_active_role_domain(
+                    'employee_id.x_membership_id', roles)
+            users = User.search(domain)
         if not users:
-            users = self.env['res.users'].sudo().browse(2).exists().filtered('active')
+            # ADR-002 §7.5 transitional (sunset: 2026-12-31): mirror partner
+            # hanya dilaporkan, tidak dipakai untuk memilih operator.
+            mirror = User.search([
+                ('active', '=', True),
+                ('partner_id.x_namlah_koloni_code', '=', code),
+                ('partner_id.x_namlah_role_code', 'in', tuple(roles)),
+            ]) if 'partner_id' in User._fields else User
+            if mirror:
+                _logger.info(
+                    'namlah_pinjam: %s operator hanya ada di mirror partner (%s); '
+                    'backfill hr.employee/membership diperlukan.', ADR002_TRANSITIONAL, code)
+            users = fallback
         return users
 
     def _namlah_ensure_activity(self, type_name, users, summary, note, deadline):
@@ -287,14 +450,22 @@ class XNamlahPinjam(models.Model):
         if not getattr(product, 'is_storable', False) or not src or not dest:
             return None
         try:
-            move = self.env['stock.move'].sudo().create({
+            Move = self.env['stock.move'].sudo()
+            move_vals = {
                 'name': note or self.x_ref,
                 'product_id': product.id,
                 'product_uom_qty': 1.0,
                 'product_uom': product.uom_id.id,
                 'location_id': src.id,
                 'location_dest_id': dest.id,
-            })
+            }
+            # ADR-002 D6: setiap pergerakan stok ikut kode/department koloni.
+            if 'x_namlah_koloni_code' in Move._fields:
+                move_vals['x_namlah_koloni_code'] = self.x_owner_koloni_code
+            department = self._namlah_department(self.x_owner_koloni_code)
+            if department and 'x_namlah_department_id' in Move._fields:
+                move_vals['x_namlah_department_id'] = department.id
+            move = Move.create(move_vals)
             move._action_confirm()
             move._action_done()
             return move
@@ -351,7 +522,7 @@ class XNamlahPinjam(models.Model):
             rec.write({
                 'x_ref': f'PJ-{rec.id:05d}',
                 'x_semut_id': (borrower.x_namlah_semut_id or '').strip(),
-                'x_borrower_koloni_code': (borrower.x_namlah_koloni_code or '').strip(),
+                'x_borrower_koloni_code': rec._namlah_partner_koloni_code(borrower),
             })
             err = rec._namlah_eligibility_error(borrower, rec.x_owner_koloni_code)
             if err:
@@ -394,6 +565,8 @@ class XNamlahPinjam(models.Model):
             'x_location_loan_id': loan_loc.id,
             'x_location_free_id': free_loc.id,
         })
+        # ADR-002 §7.5 transitional (sunset: 2026-12-31): company = satu ledger;
+        # kunci project tetap x_namlah_koloni_code (bukan company).
         company_id = self.env.company.id or False
         project = self.env['project.project']._namlah_get_pinjam_project(
             self.x_owner_koloni_code,

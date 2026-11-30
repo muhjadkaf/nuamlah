@@ -6,9 +6,10 @@ from odoo.addons.namlah_api.controllers._decorators import namlah_route
 from odoo.http import request
 
 from .helpers import (
-    ROLE_COURSE_MAP, ensure_cashier_project_task, get_actor, is_admin,
-    is_ratu_or_admin, json_error, json_ok, koloni_or_admin, read_json_body,
-    service_env,
+    ROLE_COURSE_MAP, TEMPLATE_SEMUT, decide_membership, ensure_cashier_project_task,
+    ensure_namlah_employee, get_actor, is_admin, is_ratu_or_admin, json_error,
+    json_ok, koloni_or_admin, promote_user_to_role, read_json_body,
+    request_membership, service_env,
 )
 
 _logger = logging.getLogger(__name__)
@@ -112,45 +113,80 @@ def _enroll_role_course(partner_id, role_code):
         _logger.warning('Auto-enroll onboarding gagal (non-fatal)', exc_info=True)
 
 
+_ROLE_TEMPLATE_CODE = {
+    'kasir': 'MIS-KASIR-ID-01',
+    'agen': 'MIS-AGEN-ID-01',
+}
+
+
 def _apply_membership(partner_id, koloni_code, role_code, approved, semut_id=None):
-    """Buat/aktifkan atau nonaktifkan membership + role partner (saat approve)."""
+    """Keputusan role lewat activation gate ADR-002 D3 (bukan write langsung)."""
     if not partner_id:
         return
     env = service_env()
     partner = env['res.partner'].browse(partner_id)
     if not partner.exists():
         return
-    koloni = env['res.partner'].search([('x_namlah_is_koloni', '=', True), ('x_namlah_koloni_code', '=', koloni_code)], limit=1)
-    membership = env['x_namlah.membership'].search([
+    koloni = env['res.partner'].search([
+        ('x_namlah_is_koloni', '=', True), ('x_namlah_koloni_code', '=', koloni_code),
+    ], limit=1)
+    membership = env['x_namlah.membership'].sudo().search([
         ('x_partner_id', '=', partner.id),
         ('x_role_code', '=', role_code),
     ], limit=1)
+    if not approved:
+        decide_membership(env, membership, False, note='Role dicabut via /api/roles')
+        return
+    user = partner.user_ids.sudo()[:1] if getattr(partner, 'user_ids', None) else None
+    vals = {
+        'x_partner_id': partner.id,
+        'x_user_id': user.id if user else False,
+        'x_koloni_partner_id': koloni.id if koloni else False,
+        'x_semut_id': semut_id or partner.x_namlah_semut_id or False,
+        'x_koloni_code': koloni_code,
+        'x_role_code': role_code,
+        'x_template_id': _ROLE_TEMPLATE_CODE.get(role_code, TEMPLATE_SEMUT),
+    }
     if membership:
-        membership.sudo().write({'x_status': 'active' if approved else 'rejected', 'x_active': bool(approved)})
-    elif approved and koloni:
-        user = partner.user_ids.sudo()[:1]
-        env['x_namlah.membership'].sudo().create({
-            'x_partner_id': partner.id,
-            'x_user_id': user.id if user else False,
-            'x_koloni_partner_id': koloni.id,
-            'x_semut_id': partner.x_namlah_semut_id or False,
-            'x_koloni_code': koloni_code,
-            'x_role_code': role_code,
-            'x_status': 'active',
-            'x_active': True,
-        })
-    if approved:
-        partner.sudo().write({'x_namlah_role_code': role_code})
-        _enroll_role_course(partner_id, role_code)
-        if (role_code or '').strip().lower() in CASHIER_ROLES:
-            semut = (semut_id or partner.x_namlah_semut_id or '').strip()
-            kol = (koloni_code or partner.x_namlah_koloni_code or '').strip()
-            if semut and kol:
-                try:
-                    ensure_cashier_project_task(env, kol, semut,
-                                                wilayah=partner.x_lokal_wilayah_code or '')
-                except Exception:
-                    _logger.warning('Gagal menyiapkan semut kasir %s/%s (non-fatal)', kol, semut, exc_info=True)
+        membership.sudo().write({'x_role_code': role_code})
+    else:
+        membership = request_membership(env, vals)
+    # D2/D3: mirror tetap 'member' sebelum keputusan; role diminta hanya ada
+    # di `membership.x_role_code` sampai gate aktif.
+    employee = ensure_namlah_employee(
+        env, partner, vals['x_semut_id'], koloni_code,
+        role_code='member',
+        membership_id=False)
+    decide_membership(env, membership, True, note='Role disetujui via /api/roles')
+    # Role hanya diakui bila membership benar-benar active (fee/course/approval).
+    if not (getattr(membership, 'x_status', False) == 'active'
+            and getattr(membership, 'x_active', True) is not False):
+        _logger.info('Role %s untuk %s masih menunggu gate membership',
+                     role_code, partner.id)
+        return
+    # Blok promosi: employee/partner/user grup ditulis ulang HANYA setelah aktif.
+    partner.sudo().write({'x_namlah_role_code': role_code})
+    if employee:
+        employee.write({'x_namlah_role_code': role_code})
+    if user:
+        promote_user_to_role(env, user, role_code, membership=membership)
+    # D2: helper menautkan membership hanya bila statusnya benar-benar active.
+    # Panggilan awal menjaga employee ada lebih awal; tautan final ini memastikan
+    # record pending tidak pernah menjadi sumber kanonik employee.
+    ensure_namlah_employee(
+        env, partner, vals['x_semut_id'], koloni_code,
+        role_code=role_code, membership_id=membership.id)
+    _enroll_role_course(partner_id, role_code)
+    if (role_code or '').strip().lower() in CASHIER_ROLES:
+        semut = (semut_id or partner.x_namlah_semut_id or '').strip()
+        kol = (koloni_code or partner.x_namlah_koloni_code or '').strip()
+        if semut and kol:
+            try:
+                ensure_cashier_project_task(env, kol, semut,
+                                            wilayah=partner.x_lokal_wilayah_code or '')
+            except Exception:
+                _logger.warning('Gagal menyiapkan semut kasir %s/%s (non-fatal)',
+                                kol, semut, exc_info=True)
 
 
 class NamlahRoles(http.Controller):
@@ -328,7 +364,11 @@ class NamlahRoles(http.Controller):
                 ('x_role_code', '=', role_code),
             ], limit=1)
             if membership:
-                membership.sudo().write({'x_status': 'blocked', 'x_active': False})
+                # D3: cabut hak lewat aksi membership, bukan write status langsung.
+                decide_membership(
+                    env, membership, False,
+                    note=f'Role dicabut oleh {actor["semutId"]}. {reason}'.strip(),
+                )
             if partner.x_namlah_role_code == role_code:
                 partner.sudo().write({'x_namlah_role_code': 'member'})
 

@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Namlah Portal â€” Home koloni (Semut-ID)
+         ============================================================ -->
+    <template id="portal_home" name="Namlah â€” Home">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page" id="wrap">
+
+                <!-- Hero: sapaan + identitas koloni + role -->
+                <section class="namlah-hero">
+                    <div class="namlah-hero__body">
+                        <p class="namlah-hero__eyebrow">Namlah &#8212; Superapp Koloni</p>
+                        <h1 class="namlah-hero__title">Halo, <t t-out="partner.name or 'Semut'"/> 🐜</h1>
+                        <p class="namlah-hero__sub">
+                            Koloni: <strong><t t-out="koloni_name"/></strong>
+                            <t t-if="member_since"> &#160;&#183;&#160; Anggota sejak <t t-out="member_since"/></t>
+                        </p>
+                        <div class="namlah-chips">
+                            <t t-if="semut_id">
+                                <span class="namlah-chip namlah-chip--id"><i class="fa fa-id-badge"/> <t t-out="semut_id"/></span>
+                            </t>
+                            <t t-foreach="role_chips" t-as="chip">
+                                <span t-attf-class="namlah-chip namlah-chip--role namlah-role--{{ chip['code'] }}"><t t-out="chip['label']"/></span>
+                            </t>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Menu utama per-role -->
+                <section class="namlah-section">
+                    <div class="namlah-section__head">
+                        <h2>Menu Namlah</h2>
+                        <span class="namlah-section__hint">Ketuk untuk membuka</span>
+                    </div>
+                    <div class="namlah-grid">
+                        <a class="namlah-card" href="/namlah/peta">
+                            <span class="namlah-card__icon namlah-icon--map"><i class="fa fa-map-marker"/></span>
+                            <span class="namlah-card__label">Peta</span>
+                            <span class="namlah-card__desc">Lokasi toko &amp; koloni sekitar</span>
+                        </a>
+                        <a class="namlah-card" href="/namlah/katalog">
+                            <span class="namlah-card__icon namlah-icon--store"><i class="fa fa-shopping-basket"/></span>
+                            <span class="namlah-card__label">Katalog</span>
+                            <span class="namlah-card__desc">Produk koloni &amp; mega katalog</span>
+                        </a>
+                        <a class="namlah-card" href="/namlah/komunitas">
+                            <span class="namlah-card__icon namlah-icon--forum"><i class="fa fa-comments"/></span>
+                            <span class="namlah-card__label">Komunitas</span>
+                            <span class="namlah-card__desc">Kabar &amp; obrolan koloni</span>
+                        </a>
+                        <a class="namlah-card" href="/namlah/aktivitas">
+                            <span class="namlah-card__icon namlah-icon--activity"><i class="fa fa-bolt"/></span>
+                            <span class="namlah-card__label">Aktivitas</span>
+                            <span class="namlah-card__desc">Task &amp; transaksi terbaru</span>
+                        </a>
+                        <a class="namlah-card" href="/my">
+                            <span class="namlah-card__icon namlah-icon--account"><i class="fa fa-user"/></span>
+                            <span class="namlah-card__label">Profil</span>
+                            <span class="namlah-card__desc">Akun, dokumen &amp; pengaturan</span>
+                        </a>
+
+                        <t t-if="is_kurir">
+                            <a class="namlah-card" href="/namlah/driver">
+                                <span class="namlah-card__icon namlah-icon--driver"><i class="fa fa-truck"/></span>
+                                <span class="namlah-card__label">Driver</span>
+                                <span class="namlah-card__desc">Ambil &amp; selesaikan pekerjaan</span>
+                            </a>
+                        </t>
+                        <t t-if="is_kasir">
+                            <a class="namlah-card" href="/namlah/kasir">
+                                <span class="namlah-card__icon namlah-icon--kasir"><i class="fa fa-calculator"/></span>
+                                <span class="namlah-card__label">Kasir</span>
+                                <span class="namlah-card__desc">Order posko &amp; pembayaran</span>
+                            </a>
+                        </t>
+                        <t t-if="is_umkm">
+                            <a class="namlah-card" href="/namlah/toko">
+                                <span class="namlah-card__icon namlah-icon--umkm"><i class="fa fa-industry"/></span>
+                                <span class="namlah-card__label">Toko</span>
+                                <span class="namlah-card__desc">Kelola produk &amp; etalase</span>
+                            </a>
+                        </t>
+                        <t t-if="is_surveyor">
+                            <a class="namlah-card" href="/namlah/survey/foto">
+                                <span class="namlah-card__icon namlah-icon--survey"><i class="fa fa-check-square-o"/></span>
+                                <span class="namlah-card__label">Survey</span>
+                                <span class="namlah-card__desc">Foto &amp; kurasi produk toko</span>
+                            </a>
+                        </t>
+                        <t t-if="is_ratu">
+                            <a class="namlah-card" href="/namlah/ratu">
+                                <span class="namlah-card__icon namlah-icon--ratu"><i class="fa fa-star"/></span>
+                                <span class="namlah-card__label">Ratu</span>
+                                <span class="namlah-card__desc">Dashboard &amp; moderasi koloni</span>
+                            </a>
+                        </t>
+                    </div>
+                </section>
+
+                <!-- Aktivitas koloni terbaru (live dari Odoo) -->
+                <section class="namlah-section">
+                    <div class="namlah-section__head">
+                        <h2>Aktivitas Koloni</h2>
+                        <a class="namlah-section__hint namlah-link" href="/namlah/aktivitas">Lihat semua &#8594;</a>
+                    </div>
+                    <t t-call="namlah_portal.activity_feed"/>
+                </section>
+
+                <p class="namlah-footnote">Namlah Portal &#183; data langsung dari Odoo &#183; <a href="/web/session/logout">Keluar</a></p>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         Fragment feed aktivitas (dipakai home + halaman aktivitas)
+         ============================================================ -->
+    <template id="activity_feed" name="Namlah â€” Activity feed">
+        <div class="namlah-feed">
+            <t t-if="not activity_tasks and not activity_orders and not activity_elearning">
+                <div class="namlah-empty">
+                    <i class="fa fa-inbox"/>
+                    <p>Belum ada aktivitas tercatat di koloni ini.</p>
+                </div>
+            </t>
+            <t t-foreach="activity_tasks" t-as="task">
+                <a t-attf-href="{{ task['href'] }}" class="namlah-feed__item namlah-feed__item--task">
+                    <span class="namlah-feed__icon"><i class="fa fa-check-square-o"/></span>
+                    <div class="namlah-feed__body">
+                        <p class="namlah-feed__title"><t t-out="task['name']"/></p>
+                        <p class="namlah-feed__meta"><t t-out="task['project']"/><t t-if="task['stage']"> &#183; <t t-out="task['stage']"/></t></p>
+                    </div>
+                    <span class="namlah-feed__time"><t t-out="task['updated']"/></span>
+                </a>
+            </t>
+            <t t-foreach="activity_elearning" t-as="item">
+                <a t-attf-href="{{ item['href'] }}" class="namlah-feed__item namlah-feed__item--elearning">
+                    <span class="namlah-feed__icon"><i class="fa fa-graduation-cap"/></span>
+                    <div class="namlah-feed__body">
+                        <p class="namlah-feed__title"><t t-out="item['title']"/></p>
+                        <p class="namlah-feed__meta"><t t-out="item['meta']"/></p>
+                    </div>
+                    <span class="namlah-feed__time"><t t-out="item['updated']"/></span>
+                </a>
+            </t>
+            <t t-foreach="activity_orders" t-as="order">
+                <a t-attf-href="{{ order['href'] }}" class="namlah-feed__item namlah-feed__item--order">
+                    <span class="namlah-feed__icon"><i class="fa fa-shopping-cart"/></span>
+                    <div class="namlah-feed__body">
+                        <p class="namlah-feed__title"><t t-out="order['name']"/></p>
+                        <p class="namlah-feed__meta"><t t-out="order['amount']"/> &#183; <t t-out="order['state']"/></p>
+                    </div>
+                    <span class="namlah-feed__time"><t t-out="order['updated']"/></span>
+                </a>
+            </t>
+        </div>
+    </template>
+
+    <!-- ============================================================
+         Halaman aktivitas penuh
+         ============================================================ -->
+    <template id="activity_page" name="Namlah â€” Aktivitas">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page" id="wrap">
+                <section class="namlah-section">
+                    <div class="namlah-section__head">
+                        <h2>Aktivitas Koloni â€” <t t-out="koloni_name"/></h2>
+                        <a class="namlah-section__hint namlah-link" href="/namlah">&#8592; Kembali ke beranda</a>
+                    </div>
+                    <t t-call="namlah_portal.activity_feed"/>
+                </section>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         Placeholder "segera hadir" â€” konsisten untuk semua fitur
+         ============================================================ -->
+    <template id="coming_soon" name="Namlah â€” Segera Hadir">
+        <t t-call="portal.frontend_layout">
+            <div class="namlah-page namlah-page--center" id="wrap">
+                <div class="namlah-coming">
+                    <span class="namlah-coming__icon"><i class="fa fa-clock-o"/></span>
+                    <h1><t t-out="feature"/></h1>
+                    <p>Fitur ini sedang dibangun pada tahap berikutnya dari migrasi Namlah &#8594; Odoo.</p>
+                    <a class="namlah-btn" href="/namlah">&#8592; Kembali ke beranda</a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

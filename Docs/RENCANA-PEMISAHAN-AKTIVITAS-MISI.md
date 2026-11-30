@@ -168,7 +168,7 @@ akhirnya tetap `revoked`, tetapi eventnya `data_access.cancelled`. Lihat
 | Template | daftar/detail template pusat; `templateCode` + jenis hasil | hasil template jenis misi membawa `roleCode` |
 | Error umum | `401` tanpa sesi, `403` beda koloni/role, `409` proof belum penuh | `401`/`403` sama, `404` misi tidak ada / di luar koloni |
 | Penulisan | Service API `namlah_project` untuk penugasan Ratu/admin | Service API `namlah_project` + event `misi.*` |
-| Inventaris route | task, template, dan akses aktif; hitung dari source root | `/api/missions*` masuk inventory root (263 route pada snapshot gate; bukan 282 mirror) |
+| Inventaris route | task, template, dan akses aktif; hitung dari source root | `/api/missions*` masuk inventory root (281 route/102 file per 30 Nov 2026; 263/282 adalah angka historis) |
 
 ## 9. Tahapan & kriteria penerimaan
 

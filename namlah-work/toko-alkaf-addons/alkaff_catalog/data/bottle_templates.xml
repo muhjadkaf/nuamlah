@@ -1,0 +1,854 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 50 template botol kanonik untuk theater TikTok LIVE dan bottle editor. -->
+    <record id="bottle_shape_001" model="product.template">
+        <field name="name">Diamond Slim · Mini</field>
+        <field name="default_code">BTL-001</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Diamond Slim · Mini · shape #1 · base diamond. Siluet diamond, finish clear, tutup screw/black. Ukuran 0.2992×0.5808×0.1936. Aroma Bergamot · Lemon · White Musk.</field>
+        <field name="bottle_shape_number">1</field>
+        <field name="bottle_shape_base">diamond</field>
+        <field name="bottle_silhouette">diamond</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">screw</field>
+        <field name="bottle_dye">bening</field>
+    </record>
+    <record id="bottle_shape_002" model="product.template">
+        <field name="name">Kotak Lembut Bening · Mini</field>
+        <field name="default_code">BTL-002</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Kotak Lembut Bening · Mini · shape #2 · base squircleClear. Siluet squircle, finish clear, tutup crown/black. Ukuran 0.4224×0.4576×0.2288. Aroma Sea Salt · Mint · Ambergris.</field>
+        <field name="bottle_shape_number">2</field>
+        <field name="bottle_shape_base">squircleClear</field>
+        <field name="bottle_silhouette">squircle</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">crown</field>
+        <field name="bottle_dye">amber</field>
+    </record>
+    <record id="bottle_shape_003" model="product.template">
+        <field name="name">Silinder Panjang · Mini</field>
+        <field name="default_code">BTL-003</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Panjang · Mini · shape #3 · base tallCylinder. Siluet cylinder, finish clear, tutup cork/silver. Ukuran 0.264×0.9856000000000001×0.264. Aroma Black Pepper · Cedar · Vetiver.</field>
+        <field name="bottle_shape_number">3</field>
+        <field name="bottle_shape_base">tallCylinder</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">silver</field>
+        <field name="bottle_cap_type">cork</field>
+        <field name="bottle_dye">rose</field>
+    </record>
+    <record id="bottle_shape_004" model="product.template">
+        <field name="name">Silinder Bening · Mini</field>
+        <field name="default_code">BTL-004</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Bening · Mini · shape #4 · base cylinderClear. Siluet cylinder, finish clear, tutup pump/black. Ukuran 0.33440000000000003×0.616×0.33440000000000003. Aroma Peony · Rose · Vanilla.</field>
+        <field name="bottle_shape_number">4</field>
+        <field name="bottle_shape_base">cylinderClear</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">pump</field>
+        <field name="bottle_dye">emerald</field>
+    </record>
+    <record id="bottle_shape_005" model="product.template">
+        <field name="name">Silinder Matte · Mini</field>
+        <field name="default_code">BTL-005</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Matte · Mini · shape #5 · base cylinderMatte. Siluet cylinder, finish matte, tutup dropper/black. Ukuran 0.33440000000000003×0.616×0.33440000000000003. Aroma Saffron · Caramel · Sandalwood.</field>
+        <field name="bottle_shape_number">5</field>
+        <field name="bottle_shape_base">cylinderMatte</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">matte</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">dropper</field>
+        <field name="bottle_dye">azure</field>
+    </record>
+    <record id="bottle_shape_006" model="product.template">
+        <field name="name">Kotak Lembut Matte · Mini</field>
+        <field name="default_code">BTL-006</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Kotak Lembut Matte · Mini · shape #6 · base squircleMatte. Siluet squircle, finish matte, tutup magnetic/silver. Ukuran 0.4224×0.4576×0.2288. Aroma Cardamom · Jasmine · Amber.</field>
+        <field name="bottle_shape_number">6</field>
+        <field name="bottle_shape_base">squircleMatte</field>
+        <field name="bottle_silhouette">squircle</field>
+        <field name="bottle_finish">matte</field>
+        <field name="bottle_cap_finish">silver</field>
+        <field name="bottle_cap_type">magnetic</field>
+        <field name="bottle_dye">violet</field>
+    </record>
+    <record id="bottle_shape_007" model="product.template">
+        <field name="name">Persegi Bevel · Mini</field>
+        <field name="default_code">BTL-007</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Persegi Bevel · Mini · shape #7 · base bevelRect. Siluet bevelRect, finish clear, tutup ball/silverRing. Ukuran 0.4224×0.4752×0.2288. Aroma Aldehyde · Cotton · Sand.</field>
+        <field name="bottle_shape_number">7</field>
+        <field name="bottle_shape_base">bevelRect</field>
+        <field name="bottle_silhouette">bevelRect</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">silverRing</field>
+        <field name="bottle_cap_type">ball</field>
+        <field name="bottle_dye">gold</field>
+    </record>
+    <record id="bottle_shape_008" model="product.template">
+        <field name="name">Diamond Slim · 10 ml</field>
+        <field name="default_code">BTL-008</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Diamond Slim · 10 ml · shape #8 · base diamond. Siluet diamond, finish clear, tutup flip/black. Ukuran 0.31110000000000004×0.6039000000000001×0.2013. Aroma Violet · Iris · Musk.</field>
+        <field name="bottle_shape_number">8</field>
+        <field name="bottle_shape_base">diamond</field>
+        <field name="bottle_silhouette">diamond</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">flip</field>
+        <field name="bottle_dye">kopi</field>
+    </record>
+    <record id="bottle_shape_009" model="product.template">
+        <field name="name">Kotak Lembut Bening · 10 ml</field>
+        <field name="default_code">BTL-009</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Kotak Lembut Bening · 10 ml · shape #9 · base squircleClear. Siluet squircle, finish clear, tutup screw/black. Ukuran 0.4392×0.47580000000000006×0.23790000000000003. Aroma Coffee · Leather · Tonka.</field>
+        <field name="bottle_shape_number">9</field>
+        <field name="bottle_shape_base">squircleClear</field>
+        <field name="bottle_silhouette">squircle</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">screw</field>
+        <field name="bottle_dye">smoky</field>
+    </record>
+    <record id="bottle_shape_010" model="product.template">
+        <field name="name">Silinder Panjang · 10 ml</field>
+        <field name="default_code">BTL-010</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Panjang · 10 ml · shape #10 · base tallCylinder. Siluet cylinder, finish clear, tutup crown/silver. Ukuran 0.2745×1.0248000000000002×0.2745. Aroma Green Tea · Fig · Bamboo.</field>
+        <field name="bottle_shape_number">10</field>
+        <field name="bottle_shape_base">tallCylinder</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">silver</field>
+        <field name="bottle_cap_type">crown</field>
+        <field name="bottle_dye">pearl</field>
+    </record>
+    <record id="bottle_shape_011" model="product.template">
+        <field name="name">Silinder Bening · 10 ml</field>
+        <field name="default_code">BTL-011</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Bening · 10 ml · shape #11 · base cylinderClear. Siluet cylinder, finish clear, tutup cork/black. Ukuran 0.3477×0.6405×0.3477. Aroma Bergamot · Lemon · White Musk.</field>
+        <field name="bottle_shape_number">11</field>
+        <field name="bottle_shape_base">cylinderClear</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">cork</field>
+        <field name="bottle_dye">bening</field>
+    </record>
+    <record id="bottle_shape_012" model="product.template">
+        <field name="name">Silinder Matte · 10 ml</field>
+        <field name="default_code">BTL-012</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Matte · 10 ml · shape #12 · base cylinderMatte. Siluet cylinder, finish matte, tutup pump/black. Ukuran 0.3477×0.6405×0.3477. Aroma Sea Salt · Mint · Ambergris.</field>
+        <field name="bottle_shape_number">12</field>
+        <field name="bottle_shape_base">cylinderMatte</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">matte</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">pump</field>
+        <field name="bottle_dye">amber</field>
+    </record>
+    <record id="bottle_shape_013" model="product.template">
+        <field name="name">Kotak Lembut Matte · 10 ml</field>
+        <field name="default_code">BTL-013</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Kotak Lembut Matte · 10 ml · shape #13 · base squircleMatte. Siluet squircle, finish matte, tutup dropper/silver. Ukuran 0.4392×0.47580000000000006×0.23790000000000003. Aroma Black Pepper · Cedar · Vetiver.</field>
+        <field name="bottle_shape_number">13</field>
+        <field name="bottle_shape_base">squircleMatte</field>
+        <field name="bottle_silhouette">squircle</field>
+        <field name="bottle_finish">matte</field>
+        <field name="bottle_cap_finish">silver</field>
+        <field name="bottle_cap_type">dropper</field>
+        <field name="bottle_dye">rose</field>
+    </record>
+    <record id="bottle_shape_014" model="product.template">
+        <field name="name">Persegi Bevel · 10 ml</field>
+        <field name="default_code">BTL-014</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Persegi Bevel · 10 ml · shape #14 · base bevelRect. Siluet bevelRect, finish clear, tutup magnetic/silverRing. Ukuran 0.4392×0.49410000000000004×0.23790000000000003. Aroma Peony · Rose · Vanilla.</field>
+        <field name="bottle_shape_number">14</field>
+        <field name="bottle_shape_base">bevelRect</field>
+        <field name="bottle_silhouette">bevelRect</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">silverRing</field>
+        <field name="bottle_cap_type">magnetic</field>
+        <field name="bottle_dye">emerald</field>
+    </record>
+    <record id="bottle_shape_015" model="product.template">
+        <field name="name">Diamond Slim · 15 ml</field>
+        <field name="default_code">BTL-015</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Diamond Slim · 15 ml · shape #15 · base diamond. Siluet diamond, finish clear, tutup ball/black. Ukuran 0.323×0.627×0.209. Aroma Saffron · Caramel · Sandalwood.</field>
+        <field name="bottle_shape_number">15</field>
+        <field name="bottle_shape_base">diamond</field>
+        <field name="bottle_silhouette">diamond</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">ball</field>
+        <field name="bottle_dye">azure</field>
+    </record>
+    <record id="bottle_shape_016" model="product.template">
+        <field name="name">Kotak Lembut Bening · 15 ml</field>
+        <field name="default_code">BTL-016</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Kotak Lembut Bening · 15 ml · shape #16 · base squircleClear. Siluet squircle, finish clear, tutup flip/black. Ukuran 0.45599999999999996×0.494×0.247. Aroma Cardamom · Jasmine · Amber.</field>
+        <field name="bottle_shape_number">16</field>
+        <field name="bottle_shape_base">squircleClear</field>
+        <field name="bottle_silhouette">squircle</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">flip</field>
+        <field name="bottle_dye">violet</field>
+    </record>
+    <record id="bottle_shape_017" model="product.template">
+        <field name="name">Silinder Panjang · 15 ml</field>
+        <field name="default_code">BTL-017</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Panjang · 15 ml · shape #17 · base tallCylinder. Siluet cylinder, finish clear, tutup screw/silver. Ukuran 0.285×1.064×0.285. Aroma Aldehyde · Cotton · Sand.</field>
+        <field name="bottle_shape_number">17</field>
+        <field name="bottle_shape_base">tallCylinder</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">silver</field>
+        <field name="bottle_cap_type">screw</field>
+        <field name="bottle_dye">gold</field>
+    </record>
+    <record id="bottle_shape_018" model="product.template">
+        <field name="name">Silinder Bening · 15 ml</field>
+        <field name="default_code">BTL-018</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Bening · 15 ml · shape #18 · base cylinderClear. Siluet cylinder, finish clear, tutup crown/black. Ukuran 0.361×0.6649999999999999×0.361. Aroma Violet · Iris · Musk.</field>
+        <field name="bottle_shape_number">18</field>
+        <field name="bottle_shape_base">cylinderClear</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">crown</field>
+        <field name="bottle_dye">kopi</field>
+    </record>
+    <record id="bottle_shape_019" model="product.template">
+        <field name="name">Silinder Matte · 15 ml</field>
+        <field name="default_code">BTL-019</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Matte · 15 ml · shape #19 · base cylinderMatte. Siluet cylinder, finish matte, tutup cork/black. Ukuran 0.361×0.6649999999999999×0.361. Aroma Coffee · Leather · Tonka.</field>
+        <field name="bottle_shape_number">19</field>
+        <field name="bottle_shape_base">cylinderMatte</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">matte</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">cork</field>
+        <field name="bottle_dye">smoky</field>
+    </record>
+    <record id="bottle_shape_020" model="product.template">
+        <field name="name">Kotak Lembut Matte · 15 ml</field>
+        <field name="default_code">BTL-020</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Kotak Lembut Matte · 15 ml · shape #20 · base squircleMatte. Siluet squircle, finish matte, tutup pump/silver. Ukuran 0.45599999999999996×0.494×0.247. Aroma Green Tea · Fig · Bamboo.</field>
+        <field name="bottle_shape_number">20</field>
+        <field name="bottle_shape_base">squircleMatte</field>
+        <field name="bottle_silhouette">squircle</field>
+        <field name="bottle_finish">matte</field>
+        <field name="bottle_cap_finish">silver</field>
+        <field name="bottle_cap_type">pump</field>
+        <field name="bottle_dye">pearl</field>
+    </record>
+    <record id="bottle_shape_021" model="product.template">
+        <field name="name">Persegi Bevel · 15 ml</field>
+        <field name="default_code">BTL-021</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Persegi Bevel · 15 ml · shape #21 · base bevelRect. Siluet bevelRect, finish clear, tutup dropper/silverRing. Ukuran 0.45599999999999996×0.513×0.247. Aroma Bergamot · Lemon · White Musk.</field>
+        <field name="bottle_shape_number">21</field>
+        <field name="bottle_shape_base">bevelRect</field>
+        <field name="bottle_silhouette">bevelRect</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">silverRing</field>
+        <field name="bottle_cap_type">dropper</field>
+        <field name="bottle_dye">bening</field>
+    </record>
+    <record id="bottle_shape_022" model="product.template">
+        <field name="name">Diamond Slim · 20 ml</field>
+        <field name="default_code">BTL-022</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Diamond Slim · 20 ml · shape #22 · base diamond. Siluet diamond, finish clear, tutup magnetic/black. Ukuran 0.33490000000000003×0.6501×0.2167. Aroma Sea Salt · Mint · Ambergris.</field>
+        <field name="bottle_shape_number">22</field>
+        <field name="bottle_shape_base">diamond</field>
+        <field name="bottle_silhouette">diamond</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">magnetic</field>
+        <field name="bottle_dye">amber</field>
+    </record>
+    <record id="bottle_shape_023" model="product.template">
+        <field name="name">Kotak Lembut Bening · 20 ml</field>
+        <field name="default_code">BTL-023</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Kotak Lembut Bening · 20 ml · shape #23 · base squircleClear. Siluet squircle, finish clear, tutup ball/black. Ukuran 0.4728×0.5122×0.2561. Aroma Black Pepper · Cedar · Vetiver.</field>
+        <field name="bottle_shape_number">23</field>
+        <field name="bottle_shape_base">squircleClear</field>
+        <field name="bottle_silhouette">squircle</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">ball</field>
+        <field name="bottle_dye">rose</field>
+    </record>
+    <record id="bottle_shape_024" model="product.template">
+        <field name="name">Silinder Panjang · 20 ml</field>
+        <field name="default_code">BTL-024</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Panjang · 20 ml · shape #24 · base tallCylinder. Siluet cylinder, finish clear, tutup flip/silver. Ukuran 0.2955×1.1032000000000002×0.2955. Aroma Peony · Rose · Vanilla.</field>
+        <field name="bottle_shape_number">24</field>
+        <field name="bottle_shape_base">tallCylinder</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">silver</field>
+        <field name="bottle_cap_type">flip</field>
+        <field name="bottle_dye">emerald</field>
+    </record>
+    <record id="bottle_shape_025" model="product.template">
+        <field name="name">Silinder Bening · 20 ml</field>
+        <field name="default_code">BTL-025</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Bening · 20 ml · shape #25 · base cylinderClear. Siluet cylinder, finish clear, tutup screw/black. Ukuran 0.3743×0.6895×0.3743. Aroma Saffron · Caramel · Sandalwood.</field>
+        <field name="bottle_shape_number">25</field>
+        <field name="bottle_shape_base">cylinderClear</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">screw</field>
+        <field name="bottle_dye">azure</field>
+    </record>
+    <record id="bottle_shape_026" model="product.template">
+        <field name="name">Silinder Matte · 20 ml</field>
+        <field name="default_code">BTL-026</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Matte · 20 ml · shape #26 · base cylinderMatte. Siluet cylinder, finish matte, tutup crown/black. Ukuran 0.3743×0.6895×0.3743. Aroma Cardamom · Jasmine · Amber.</field>
+        <field name="bottle_shape_number">26</field>
+        <field name="bottle_shape_base">cylinderMatte</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">matte</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">crown</field>
+        <field name="bottle_dye">violet</field>
+    </record>
+    <record id="bottle_shape_027" model="product.template">
+        <field name="name">Kotak Lembut Matte · 20 ml</field>
+        <field name="default_code">BTL-027</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Kotak Lembut Matte · 20 ml · shape #27 · base squircleMatte. Siluet squircle, finish matte, tutup cork/silver. Ukuran 0.4728×0.5122×0.2561. Aroma Aldehyde · Cotton · Sand.</field>
+        <field name="bottle_shape_number">27</field>
+        <field name="bottle_shape_base">squircleMatte</field>
+        <field name="bottle_silhouette">squircle</field>
+        <field name="bottle_finish">matte</field>
+        <field name="bottle_cap_finish">silver</field>
+        <field name="bottle_cap_type">cork</field>
+        <field name="bottle_dye">gold</field>
+    </record>
+    <record id="bottle_shape_028" model="product.template">
+        <field name="name">Persegi Bevel · 20 ml</field>
+        <field name="default_code">BTL-028</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Persegi Bevel · 20 ml · shape #28 · base bevelRect. Siluet bevelRect, finish clear, tutup pump/silverRing. Ukuran 0.4728×0.5319×0.2561. Aroma Violet · Iris · Musk.</field>
+        <field name="bottle_shape_number">28</field>
+        <field name="bottle_shape_base">bevelRect</field>
+        <field name="bottle_silhouette">bevelRect</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">silverRing</field>
+        <field name="bottle_cap_type">pump</field>
+        <field name="bottle_dye">kopi</field>
+    </record>
+    <record id="bottle_shape_029" model="product.template">
+        <field name="name">Diamond Slim · 30 ml</field>
+        <field name="default_code">BTL-029</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Diamond Slim · 30 ml · shape #29 · base diamond. Siluet diamond, finish clear, tutup dropper/black. Ukuran 0.34680000000000005×0.6732×0.22440000000000002. Aroma Coffee · Leather · Tonka.</field>
+        <field name="bottle_shape_number">29</field>
+        <field name="bottle_shape_base">diamond</field>
+        <field name="bottle_silhouette">diamond</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">dropper</field>
+        <field name="bottle_dye">smoky</field>
+    </record>
+    <record id="bottle_shape_030" model="product.template">
+        <field name="name">Kotak Lembut Bening · 30 ml</field>
+        <field name="default_code">BTL-030</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Kotak Lembut Bening · 30 ml · shape #30 · base squircleClear. Siluet squircle, finish clear, tutup magnetic/black. Ukuran 0.4896×0.5304×0.2652. Aroma Green Tea · Fig · Bamboo.</field>
+        <field name="bottle_shape_number">30</field>
+        <field name="bottle_shape_base">squircleClear</field>
+        <field name="bottle_silhouette">squircle</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">magnetic</field>
+        <field name="bottle_dye">pearl</field>
+    </record>
+    <record id="bottle_shape_031" model="product.template">
+        <field name="name">Silinder Panjang · 30 ml</field>
+        <field name="default_code">BTL-031</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Panjang · 30 ml · shape #31 · base tallCylinder. Siluet cylinder, finish clear, tutup ball/silver. Ukuran 0.306×1.1424×0.306. Aroma Bergamot · Lemon · White Musk.</field>
+        <field name="bottle_shape_number">31</field>
+        <field name="bottle_shape_base">tallCylinder</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">silver</field>
+        <field name="bottle_cap_type">ball</field>
+        <field name="bottle_dye">bening</field>
+    </record>
+    <record id="bottle_shape_032" model="product.template">
+        <field name="name">Silinder Bening · 30 ml</field>
+        <field name="default_code">BTL-032</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Bening · 30 ml · shape #32 · base cylinderClear. Siluet cylinder, finish clear, tutup flip/black. Ukuran 0.3876×0.714×0.3876. Aroma Sea Salt · Mint · Ambergris.</field>
+        <field name="bottle_shape_number">32</field>
+        <field name="bottle_shape_base">cylinderClear</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">flip</field>
+        <field name="bottle_dye">amber</field>
+    </record>
+    <record id="bottle_shape_033" model="product.template">
+        <field name="name">Silinder Matte · 30 ml</field>
+        <field name="default_code">BTL-033</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Matte · 30 ml · shape #33 · base cylinderMatte. Siluet cylinder, finish matte, tutup screw/black. Ukuran 0.3876×0.714×0.3876. Aroma Black Pepper · Cedar · Vetiver.</field>
+        <field name="bottle_shape_number">33</field>
+        <field name="bottle_shape_base">cylinderMatte</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">matte</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">screw</field>
+        <field name="bottle_dye">rose</field>
+    </record>
+    <record id="bottle_shape_034" model="product.template">
+        <field name="name">Kotak Lembut Matte · 30 ml</field>
+        <field name="default_code">BTL-034</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Kotak Lembut Matte · 30 ml · shape #34 · base squircleMatte. Siluet squircle, finish matte, tutup crown/silver. Ukuran 0.4896×0.5304×0.2652. Aroma Peony · Rose · Vanilla.</field>
+        <field name="bottle_shape_number">34</field>
+        <field name="bottle_shape_base">squircleMatte</field>
+        <field name="bottle_silhouette">squircle</field>
+        <field name="bottle_finish">matte</field>
+        <field name="bottle_cap_finish">silver</field>
+        <field name="bottle_cap_type">crown</field>
+        <field name="bottle_dye">emerald</field>
+    </record>
+    <record id="bottle_shape_035" model="product.template">
+        <field name="name">Persegi Bevel · 30 ml</field>
+        <field name="default_code">BTL-035</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Persegi Bevel · 30 ml · shape #35 · base bevelRect. Siluet bevelRect, finish clear, tutup cork/silverRing. Ukuran 0.4896×0.5508000000000001×0.2652. Aroma Saffron · Caramel · Sandalwood.</field>
+        <field name="bottle_shape_number">35</field>
+        <field name="bottle_shape_base">bevelRect</field>
+        <field name="bottle_silhouette">bevelRect</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">silverRing</field>
+        <field name="bottle_cap_type">cork</field>
+        <field name="bottle_dye">azure</field>
+    </record>
+    <record id="bottle_shape_036" model="product.template">
+        <field name="name">Diamond Slim · 50 ml</field>
+        <field name="default_code">BTL-036</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Diamond Slim · 50 ml · shape #36 · base diamond. Siluet diamond, finish clear, tutup pump/black. Ukuran 0.3587×0.6963×0.2321. Aroma Cardamom · Jasmine · Amber.</field>
+        <field name="bottle_shape_number">36</field>
+        <field name="bottle_shape_base">diamond</field>
+        <field name="bottle_silhouette">diamond</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">pump</field>
+        <field name="bottle_dye">violet</field>
+    </record>
+    <record id="bottle_shape_037" model="product.template">
+        <field name="name">Kotak Lembut Bening · 50 ml</field>
+        <field name="default_code">BTL-037</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Kotak Lembut Bening · 50 ml · shape #37 · base squircleClear. Siluet squircle, finish clear, tutup dropper/black. Ukuran 0.5064×0.5486×0.2743. Aroma Aldehyde · Cotton · Sand.</field>
+        <field name="bottle_shape_number">37</field>
+        <field name="bottle_shape_base">squircleClear</field>
+        <field name="bottle_silhouette">squircle</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">dropper</field>
+        <field name="bottle_dye">gold</field>
+    </record>
+    <record id="bottle_shape_038" model="product.template">
+        <field name="name">Silinder Panjang · 50 ml</field>
+        <field name="default_code">BTL-038</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Panjang · 50 ml · shape #38 · base tallCylinder. Siluet cylinder, finish clear, tutup magnetic/silver. Ukuran 0.31649999999999995×1.1816×0.31649999999999995. Aroma Violet · Iris · Musk.</field>
+        <field name="bottle_shape_number">38</field>
+        <field name="bottle_shape_base">tallCylinder</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">silver</field>
+        <field name="bottle_cap_type">magnetic</field>
+        <field name="bottle_dye">kopi</field>
+    </record>
+    <record id="bottle_shape_039" model="product.template">
+        <field name="name">Silinder Bening · 50 ml</field>
+        <field name="default_code">BTL-039</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Bening · 50 ml · shape #39 · base cylinderClear. Siluet cylinder, finish clear, tutup ball/black. Ukuran 0.4009×0.7384999999999999×0.4009. Aroma Coffee · Leather · Tonka.</field>
+        <field name="bottle_shape_number">39</field>
+        <field name="bottle_shape_base">cylinderClear</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">ball</field>
+        <field name="bottle_dye">smoky</field>
+    </record>
+    <record id="bottle_shape_040" model="product.template">
+        <field name="name">Silinder Matte · 50 ml</field>
+        <field name="default_code">BTL-040</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Matte · 50 ml · shape #40 · base cylinderMatte. Siluet cylinder, finish matte, tutup flip/black. Ukuran 0.4009×0.7384999999999999×0.4009. Aroma Green Tea · Fig · Bamboo.</field>
+        <field name="bottle_shape_number">40</field>
+        <field name="bottle_shape_base">cylinderMatte</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">matte</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">flip</field>
+        <field name="bottle_dye">pearl</field>
+    </record>
+    <record id="bottle_shape_041" model="product.template">
+        <field name="name">Kotak Lembut Matte · 50 ml</field>
+        <field name="default_code">BTL-041</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Kotak Lembut Matte · 50 ml · shape #41 · base squircleMatte. Siluet squircle, finish matte, tutup screw/silver. Ukuran 0.5064×0.5486×0.2743. Aroma Bergamot · Lemon · White Musk.</field>
+        <field name="bottle_shape_number">41</field>
+        <field name="bottle_shape_base">squircleMatte</field>
+        <field name="bottle_silhouette">squircle</field>
+        <field name="bottle_finish">matte</field>
+        <field name="bottle_cap_finish">silver</field>
+        <field name="bottle_cap_type">screw</field>
+        <field name="bottle_dye">bening</field>
+    </record>
+    <record id="bottle_shape_042" model="product.template">
+        <field name="name">Persegi Bevel · 50 ml</field>
+        <field name="default_code">BTL-042</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Persegi Bevel · 50 ml · shape #42 · base bevelRect. Siluet bevelRect, finish clear, tutup crown/silverRing. Ukuran 0.5064×0.5697×0.2743. Aroma Sea Salt · Mint · Ambergris.</field>
+        <field name="bottle_shape_number">42</field>
+        <field name="bottle_shape_base">bevelRect</field>
+        <field name="bottle_silhouette">bevelRect</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">silverRing</field>
+        <field name="bottle_cap_type">crown</field>
+        <field name="bottle_dye">amber</field>
+    </record>
+    <record id="bottle_shape_043" model="product.template">
+        <field name="name">Diamond Slim · 100 ml</field>
+        <field name="default_code">BTL-043</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Diamond Slim · 100 ml · shape #43 · base diamond. Siluet diamond, finish clear, tutup cork/black. Ukuran 0.37060000000000004×0.7194×0.2398. Aroma Black Pepper · Cedar · Vetiver.</field>
+        <field name="bottle_shape_number">43</field>
+        <field name="bottle_shape_base">diamond</field>
+        <field name="bottle_silhouette">diamond</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">cork</field>
+        <field name="bottle_dye">rose</field>
+    </record>
+    <record id="bottle_shape_044" model="product.template">
+        <field name="name">Kotak Lembut Bening · 100 ml</field>
+        <field name="default_code">BTL-044</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Kotak Lembut Bening · 100 ml · shape #44 · base squircleClear. Siluet squircle, finish clear, tutup pump/black. Ukuran 0.5232×0.5668000000000001×0.28340000000000004. Aroma Peony · Rose · Vanilla.</field>
+        <field name="bottle_shape_number">44</field>
+        <field name="bottle_shape_base">squircleClear</field>
+        <field name="bottle_silhouette">squircle</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">pump</field>
+        <field name="bottle_dye">emerald</field>
+    </record>
+    <record id="bottle_shape_045" model="product.template">
+        <field name="name">Silinder Panjang · 100 ml</field>
+        <field name="default_code">BTL-045</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Panjang · 100 ml · shape #45 · base tallCylinder. Siluet cylinder, finish clear, tutup dropper/silver. Ukuran 0.327×1.2208×0.327. Aroma Saffron · Caramel · Sandalwood.</field>
+        <field name="bottle_shape_number">45</field>
+        <field name="bottle_shape_base">tallCylinder</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">silver</field>
+        <field name="bottle_cap_type">dropper</field>
+        <field name="bottle_dye">azure</field>
+    </record>
+    <record id="bottle_shape_046" model="product.template">
+        <field name="name">Silinder Bening · 100 ml</field>
+        <field name="default_code">BTL-046</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Bening · 100 ml · shape #46 · base cylinderClear. Siluet cylinder, finish clear, tutup magnetic/black. Ukuran 0.4142×0.763×0.4142. Aroma Cardamom · Jasmine · Amber.</field>
+        <field name="bottle_shape_number">46</field>
+        <field name="bottle_shape_base">cylinderClear</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">magnetic</field>
+        <field name="bottle_dye">violet</field>
+    </record>
+    <record id="bottle_shape_047" model="product.template">
+        <field name="name">Silinder Matte · 100 ml</field>
+        <field name="default_code">BTL-047</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Silinder Matte · 100 ml · shape #47 · base cylinderMatte. Siluet cylinder, finish matte, tutup ball/black. Ukuran 0.4142×0.763×0.4142. Aroma Aldehyde · Cotton · Sand.</field>
+        <field name="bottle_shape_number">47</field>
+        <field name="bottle_shape_base">cylinderMatte</field>
+        <field name="bottle_silhouette">cylinder</field>
+        <field name="bottle_finish">matte</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">ball</field>
+        <field name="bottle_dye">gold</field>
+    </record>
+    <record id="bottle_shape_048" model="product.template">
+        <field name="name">Kotak Lembut Matte · 100 ml</field>
+        <field name="default_code">BTL-048</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Kotak Lembut Matte · 100 ml · shape #48 · base squircleMatte. Siluet squircle, finish matte, tutup flip/silver. Ukuran 0.5232×0.5668000000000001×0.28340000000000004. Aroma Violet · Iris · Musk.</field>
+        <field name="bottle_shape_number">48</field>
+        <field name="bottle_shape_base">squircleMatte</field>
+        <field name="bottle_silhouette">squircle</field>
+        <field name="bottle_finish">matte</field>
+        <field name="bottle_cap_finish">silver</field>
+        <field name="bottle_cap_type">flip</field>
+        <field name="bottle_dye">kopi</field>
+    </record>
+    <record id="bottle_shape_049" model="product.template">
+        <field name="name">Persegi Bevel · 100 ml</field>
+        <field name="default_code">BTL-049</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Persegi Bevel · 100 ml · shape #49 · base bevelRect. Siluet bevelRect, finish clear, tutup screw/silverRing. Ukuran 0.5232×0.5886000000000001×0.28340000000000004. Aroma Coffee · Leather · Tonka.</field>
+        <field name="bottle_shape_number">49</field>
+        <field name="bottle_shape_base">bevelRect</field>
+        <field name="bottle_silhouette">bevelRect</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">silverRing</field>
+        <field name="bottle_cap_type">screw</field>
+        <field name="bottle_dye">smoky</field>
+    </record>
+    <record id="bottle_shape_050" model="product.template">
+        <field name="name">Diamond Slim · Travel</field>
+        <field name="default_code">BTL-050</field>
+        <field name="categ_id" ref="category_parfum"/>
+        <field name="type">consu</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="True"/>
+        <field name="active" eval="True"/>
+        <field name="description">Diamond Slim · Travel · shape #50 · base diamond. Siluet diamond, finish clear, tutup crown/black. Ukuran 0.3825×0.7425×0.2475. Aroma Green Tea · Fig · Bamboo.</field>
+        <field name="bottle_shape_number">50</field>
+        <field name="bottle_shape_base">diamond</field>
+        <field name="bottle_silhouette">diamond</field>
+        <field name="bottle_finish">clear</field>
+        <field name="bottle_cap_finish">black</field>
+        <field name="bottle_cap_type">crown</field>
+        <field name="bottle_dye">pearl</field>
+    </record>
+</odoo>

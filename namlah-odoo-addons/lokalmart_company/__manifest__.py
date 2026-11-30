@@ -1,25 +1,29 @@
 {
     'name': 'LokalMart Company — LokalMart',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.1.0',
     'category': 'Sales/CRM',
-    'summary': 'Struktur company LokalMart: company branches (wilayah), koloni, dan grup PIC',
+    'summary': 'Satu company pembukuan LokalMart; koloni = hr.department + kode koloni',
     'description': """
-LokalMart Company menyediakan struktur company LokalMart yang terpisah dari Namlah
-(koperasi):
+ADR-002 §11.1: lokalmart_company tidak lagi memetakan koloni ke `res.company`.
+`res.company` adalah satu ledger Yayasan; struktur dan ACL koloni memakai
+`hr.department`, `x_namlah_koloni_code`, dan membership aktif.
 
-* `res.company`: `x_lokalmart_kind` (`institute` / `pt` / `wilayah` / `koloni`),
-  `x_lokalmart_level` (wilayah: 1 parent..4 kecamatan; 0 untuk bukan wilayah),
-  `x_lokal_wilayah_code` (rename dari `x_namlah_wilayah_code`, keputusan 14 Nov 2026).
+Modul ini menyediakan:
+
+* Satu `res.company` pembukuan ("Namlah Institute") yang dinormalisasi `post_init`.
+  Tidak ada company baru per koloni/wilayah; `company_id`/`company_ids` hanya
+  mirror transisional ADR-002 §7.5 (sunset 2026-12-31), bukan discriminator koloni.
 * Grup internal PIC LokalMart: PIC Koloni (`group_lokalmart_pic`, CRU),
   PIC Wilayah (`group_lokalmart_pic_wilayah`, read-only L2-L4),
-  PIC Nasional (`group_lokalmart_pic_nasional`, satu-satunya penulis aliansi/mega),
+  PIC Nasional (`group_lokalmart_pic_nasional`, penulis aliansi/mega),
   dan grup operasional (kasir/kurir/umkm/surveyor/koperasi).
-* Record rule multi-company standar untuk model `x_namlah.*` (company_id required).
-* `post_init`: membuat struktur company pilot (Namlah Institute -> PT Lokal Karya Bakti
-  -> Jawa Timur -> Kabupaten Jember -> Kecamatan Kaliwates + koloni) dan 3 akun pilot
-  (admin Institute, PIC Nasional, PIC Kecamatan Kaliwates).
-
-Implementasi keputusan owner (14 Nov 2026) di Docs/Perencanaan-Lokalmart.md.
+* Record rule berbasis `x_lokalmart_koloni_code` / `x_namlah_koloni_code`
+  dengan fallback global; rule company-based lama tidak dipakai sebagai scope koloni.
+* Pricelist default global (tanpa kode koloni) dan backfill sekali dari mirror
+  company lama ke `x_lokalmart_koloni_code` bila tersedia.
+* Bootstrap admin/root via gate `request_semut` + `action_approve` bila
+  `namlah_membership` terpasang; fallback seed sekali pakai diberi anotasi
+  eksplisit bila modul gate belum terpasang.
 """,
     'depends': ['namlah_core'],
     'data': [

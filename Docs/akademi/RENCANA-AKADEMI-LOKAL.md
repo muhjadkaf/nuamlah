@@ -26,7 +26,7 @@ Keputusan inti:
 
 | Komponen | Kondisi saat ini | Implikasi |
 |---|---|---|
-| Odoo | **20.0 Community**, DB uji `nml`,-versi modul `20.0.<major>.<minor>.<patch>` (`Docs/VERSIONS.md`, 41 modul) | Semua addon baru wajib versi `20.0.x.y.z`; regenerasi VERSIONS.md setelah perubahan manifest |
+| Odoo | **20.0 Community**, DB uji `nml`; versi modul `20.0.<major>.<minor>.<patch>` (`Docs/VERSIONS.md`, turunan manifest; 43 modul saat ini) | Semua addon baru wajib versi `20.0.x.y.z`; regenerasi VERSIONS.md setelah perubahan manifest |
 | eLearning | `website_slides` aktif; 2 kursus di-seed via `seed_elearning_pilot.py` (idempoten) | Pakai `slide.channel`, `slide.slide`, `slide.question`, `slide.answer` |
 | Odoo 20 specifics | Tag = `slide.channel.tag` + **wajib** `slide.channel.tag.group`; section = `slide.slide.is_category=True`; URL `/slides/slide/<seo>-<id>`; progres = `slide.slide.partner.completed`; enrol = `slide.channel.partner.member_status` | Jangan pakai pola Odoo 16/17 |
 | Forum | Native, `forum.forum` + `forum.post`; endpoint `GET\|POST /api/forum/posts`, `GET /api/forum/spaces` | Forum kustom sudah dihapus—jangan dihidupkan lagi |

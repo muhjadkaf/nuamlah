@@ -3,6 +3,8 @@ from markupsafe import Markup, escape
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from .namlah_acl import ALL_KOLONI_CODES, allowed_koloni_codes
+
 _KOLONI_PARTNER_DOMAIN = [('x_namlah_is_koloni', '=', True)]
 _NONE_CODE = '__none__'
 
@@ -10,8 +12,8 @@ _NONE_CODE = '__none__'
 class XNamlahKoloniDashboard(models.TransientModel):
     """Dashboard Ratu — katalog koloninya sendiri.
 
-    Scope dihitung server-side dari `company_ids` user pemanggil (company ->
-    partner.`x_namlah_koloni_code`), fallback ke kode koloni partner user.
+    Scope dihitung server-side dari ACL Namlah (ADR-002 D6): employee ->
+    department/koloni plus membership aktif, bukan `company_ids`.
     Setiap method memverifikasi scope ekspor eksplisit — tidak mengandalkan
     restriction `ir.access` saja. `base.group_system` (Institute) melihat semua
     koloni.
@@ -24,20 +26,14 @@ class XNamlahKoloniDashboard(models.TransientModel):
     @api.model
     def _koloni_codes(self):
         user = self.env.user
-        if user.has_group('base.group_system'):
+        codes = allowed_koloni_codes(user)
+        if codes == ALL_KOLONI_CODES:
             partners = self.env['res.partner'].sudo().search(_KOLONI_PARTNER_DOMAIN)
             codes = [c for c in partners.mapped('x_namlah_koloni_code') if c]
             return codes or [_NONE_CODE]
-        codes = [
-            p.x_namlah_koloni_code
-            for p in user.company_ids.partner_id
-            if p.x_namlah_koloni_code
-        ]
-        if not codes:
-            own = (user.partner_id.x_namlah_koloni_code or '').strip()
-            if own:
-                codes = [own]
-        return codes or [_NONE_CODE]
+        # ADR-002 D3/D6: tanpa scope kanonik (employee/department + membership
+        # aktif) jangan jatuh ke mirror partner — fail closed.
+        return list(codes) or [_NONE_CODE]
 
     @api.model
     def _check_ratu(self):

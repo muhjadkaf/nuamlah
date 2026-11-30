@@ -149,7 +149,8 @@ tata laksana "siapa boleh jual apa, di koloni mana".
   (konsep "Mega pick" di `DASHBOARD-RATU.md`) lalu mengaktifkan jual di LokalMart
   (`x_sell_on_lokalmart`) dan atur harga/stok milik koloni.
 - UMKM/koloni sendiri submit produk → `x_namlah_product_submission` (`x_kind=koloni_umkm`)
-  → antrean Ratu → `product.product` baru milik koloni itu (company_id = koloni).
+  → antrean Ratu → `product.product` untuk koloni itu, dengan analytic koloni pada
+  satu ledger (ADR-002 D1/§11.1 — **bukan** `company_id = koloni`).
 
 ### 4.2 Pipeline impor yang sehat (cegah masalah ini terulang)
 

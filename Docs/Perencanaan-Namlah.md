@@ -11,6 +11,11 @@
 > dan akses record (tugas aktif / grant / **Batalkan** member / **Cabut**
 > Ratu-admin) aktif di root. Catatan terbuka: angka inventory root final
 > pasca-port dan smoke write per role belum diverifikasi ulang.
+>
+> **ADR-002 §11.1 (30 Nov 2026) menggantikan "koloni = `res.company`" dan scope
+> `company_ids` di seluruh dokumen historis ini:** satu company pembukuan;
+> koloni = `hr.department` + `x_namlah_koloni_code` + membership `active`;
+> `company_id`/`company_ids` hanya transitional (§7.5, sunset 2026-12-31).
 
 
 > **Catatan path (26 Nov 2026):** path absolut mesin tertentu sudah diganti placeholder relatif (`<workspace>`, `<config_path>`, `<backup_dir>`, dll.). Prosedur instalasi/backup aktif: [`DEPLOY-LINUX-SELFHOST.md`](DEPLOY-LINUX-SELFHOST.md).
@@ -345,6 +350,9 @@ Dibaca bersama `Perencanaan-Lokalmart.md` §0a (sisi LokalMart).
   **Tidak ada `company_id = NULL` di scope** — record tanpa kode koloni milik root Namlah
   Institute; `res.company` = scope akses tetap berlaku. `namlah_api` tetap `su=True`
   (uid 2) — isolasi hanya untuk sesi `/web`; enforcement di API tetap di kode controller.
+  > **Status: historical/superseded (ADR-002 §11.1, 30 Nov 2026).** Paragraf
+  > "koloni = `res.company`"/"single company per koloni" di bawah adalah
+  > keputusan 14–15 Nov 2026, bukan desain aktif.
 - **Koloni = `res.company` kind=koloni (anak root, BUKAN anak wilayah) — keputusan owner,
   tertulis.** Catatan desain: wilayah adalah otorisasi (bukan badan hukum), Odoo company
   membawa CoA/jurnal/switcher — jadi sadari bahwa skema ini memaksa setiap koloni punya
@@ -520,8 +528,10 @@ Jangan cron menulis ulang item pricelist. Fungsi murni `price_for(product, kind,
 
 1. ~~Entitas hukum pengendali data~~ → **keputusan (14 Nov 2026): PT LKB sebagai
    pengendali data tunggal** — DPIA/consent/Play Console/Developer Console di bawah PT LKB.
-2. Koloni = **single company** (kept, keputusan owner) — dokumentasikan di MoU/MoA bila ada;
-   akuntan koloni review sebelum transaksi nyata.
+2. Koloni = **single company** (keputusan 14 Nov; **superseded** oleh ADR-002 §11.1,
+   30 Nov 2026: koloni = `hr.department` + kode koloni + membership `active`, satu
+   company pembukuan) — dokumentasikan di MoU/MoA bila ada; akuntan koloni review
+   sebelum transaksi nyata.
 3. Satu app vs dua flavor (Konsumen/Staf) — default: satu app, staged rollout.
 4. Domain utama: **lokal.or.id** (keputusan owner 14 Nov 2026) + pilihan VPS (region,
    spek, budget); API disarankan `api.lokal.or.id`; website publik `lokal.or.id` —

@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="namlah_project.GateHealthAutoRefresh">
+        <div class="o_namlah_gate_health_auto_refresh p-3">
+            <div class="alert alert-info">
+                Gate Health auto-refresh aktif (setiap 30 detik). Terakhir muat: <t t-esc="state.last"/>
+            </div>
+        </div>
+    </t>
+</templates>

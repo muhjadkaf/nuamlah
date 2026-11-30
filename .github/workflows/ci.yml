@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, manggar]
   pull_request:
 
 # Monorepo LokalMart — semua kode privat ada di repo ini saja.
@@ -73,6 +73,16 @@ jobs:
       # Catatan: odoo test (@post_install) butuh instance Odoo + PostgreSQL
       # yang berjalan. Jalankan di server / staging, mis:
       #   odoo -c odoo.conf -d namlah --test-tags /lokalmart_company --stop-after-init
+
+  adr-static-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Uji statis ADR-001/ADR-002 (tanpa Odoo live)
+        run: python3 scripts/run_adr_static_tests.py
 
   odoo-tests:
     runs-on: ubuntu-latest
@@ -165,12 +175,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Deny-by-default /api check (ENFORCE)
-        run: python scripts/check_deny_by_default.py --enforce --check-inventory
+      - name: Deny-by-default /api check (ENFORCE + ADR-002)
+        run: python scripts/check_deny_by_default.py --enforce --check-inventory --enforce-adr002
       - name: Selftest guard deny-by-default (positif + negatif)
         run: python scripts/tests/test_guard_deny_by_default.py
-      - name: Project owner (ADR-001 Fase 4)
-        run: python scripts/check_project_owner.py --enforce --enforce-runtime=write
+      - name: Project owner (ADR-001 Fase 4 + ADR-002)
+        run: python scripts/check_project_owner.py --enforce --enforce-runtime=write --enforce-adr002
 
   node-scripts:
     runs-on: ubuntu-latest
@@ -182,7 +192,7 @@ jobs:
       - name: Syntax check semua skrip .cjs/.js
         run: |
           set -e
-          for f in $(git ls-files '*.cjs' '*.js' ':!:' '**/node_modules/**'); do
+          for f in $(git ls-files '*.cjs' '*.js'); do
             case "$f" in
               node_modules/*|*/node_modules/*) continue ;;
             esac

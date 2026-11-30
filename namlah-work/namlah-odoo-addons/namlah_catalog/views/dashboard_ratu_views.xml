@@ -1,0 +1,13 @@
+<odoo>
+    <record id="action_koloni_ratu_dashboard" model="ir.actions.client">
+        <field name="name">Dashboard Koloni Saya</field>
+        <field name="tag">namlah_catalog.koloni_ratu_dashboard</field>
+    </record>
+
+    <menuitem id="namlah_menu_koloni_ratu_dashboard"
+              name="Dashboard Koloni Saya"
+              parent="namlah_core.namlah_menu_root"
+              action="action_koloni_ratu_dashboard"
+              sequence="6"
+              groups="namlah_security.group_namlah_ratu,namlah_security.group_namlah_admin,base.group_system"/>
+</odoo>

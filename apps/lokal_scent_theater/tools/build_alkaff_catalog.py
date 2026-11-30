@@ -110,6 +110,23 @@ def build_products() -> list[dict]:
                 "liquid": liquid,
                 "accent": accent,
                 "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+                # Provenansi Odoo: theater tidak mengarang SKU. `id` dan
+                # `defaultCode` sama-sama berasal dari kolom Internal Reference
+                # pada file import product.template/product.product Odoo.
+                "odoo": {
+                    "model": "product.product",
+                    "templateModel": "product.template",
+                    "defaultCode": ref,
+                    "templateCode": ref,
+                    "source": CATALOG_CSV.name,
+                    "sourceType": "odoo_import_snapshot",
+                    "productCategory": (row.get("Product Category") or "").strip(),
+                    "productType": (row.get("Product Type") or "").strip(),
+                    "active": (row.get("Active") or "").strip().upper() == "TRUE",
+                    "canBeSold": (row.get("Can be Sold") or "").strip().upper() == "TRUE",
+                    "salesPriceVerified": price is not None,
+                    "notesAreIllustrative": True,
+                },
             }
         )
     return products

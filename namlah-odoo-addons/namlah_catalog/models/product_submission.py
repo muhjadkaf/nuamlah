@@ -1,3 +1,10 @@
+"""Kurasi katalog — ADR-002 §11.1.
+
+Koloni adalah `hr.department` (`x_namlah_koloni_code`), bukan `res.company`.
+Task/project kurasi dipisahkan memakai kode koloni + department; `company_id`
+hanya company pembukuan tunggal dan tidak dipakai sebagai pembeda koloni.
+"""
+
 from markupsafe import Markup, escape
 
 from odoo import _, api, fields, models
@@ -43,11 +50,22 @@ class XNamlahProductSubmission(models.Model):
     # ─────────────────────────────────────────────
 
     def _namlah_find_kurator_users(self):
-        """User (portal/internal) yang partner-nya terhubung ke koloni ini; ratu diprioritaskan."""
+        """User yang terhubung ke koloni ini via department/partner; ratu diprioritaskan.
+
+        ADR-002 §11.1: sumber utama adalah `hr.department` + `hr.employee`;
+        kode di `res.partner` tetap dibaca sebagai mirror transisi.
+        """
         self.ensure_one()
         code = (self.x_koloni_code or '').strip()
-        partner_domain = [('x_namlah_koloni_code', '=', code)] if code else []
-        partners = self.env['res.partner'].search(partner_domain)
+        partners = self.env['res.partner'].browse()
+        if code:
+            Department = self.env['hr.department'].sudo()
+            department = Department.search([('x_namlah_koloni_code', '=', code)], limit=1)
+            if department:
+                partners |= department.employee_ids.mapped('partner_id')
+            partners |= self.env['res.partner'].sudo().search([
+                ('x_namlah_koloni_code', '=', code),
+            ])
         users = self.env['res.users'].search([('partner_id', 'in', partners.ids)])
         ratu_group = self.env.ref('namlah_security.group_namlah_ratu', raise_if_not_found=False)
         admin_group = self.env.ref('namlah_security.group_namlah_admin', raise_if_not_found=False)
@@ -62,31 +80,20 @@ class XNamlahProductSubmission(models.Model):
                 return ratu_users[:5]
         return users[:5]
 
-    def _namlah_koloni_company_id(self):
-        """Company koloni pemilik task kurasi.
+    def _namlah_koloni_department_id(self):
+        """Department (`hr.department`) koloni pemilik task kurasi — ADR-002 §11.1.
 
-        Di produksi `namlah_web_backend` mengisi `company_id` submission dari
-        kode koloni. Pada DB yang belum memasang modul itu field masih default
-        company root, sehingga task/project kurasi akan tersembunyi dari Ratu
-        oleh record rule multi-company. Petakan ulang lewat partner koloni
-        yang menjadi `partner_id` company.
+        Tidak lagi ada pemetaan kode koloni -> `res.company`. `company_id`
+        record adalah company pembukuan tunggal (D1) dan bukan scope ACL.
         """
         self.ensure_one()
         code = (self.x_koloni_code or '').strip()
-        company = self.env['res.company']
-        if code:
-            partners = self.env['res.partner'].sudo().search([
-                ('x_namlah_koloni_code', '=', code),
-            ])
-            company = self.env['res.company'].sudo().search([
-                ('partner_id', 'in', partners.ids),
-            ], limit=1)
-        if company:
-            return company.id
-        own = self.company_id
-        if own and code and (own.partner_id.x_namlah_koloni_code or '').strip() == code:
-            return own.id
-        return False
+        if not code:
+            return False
+        department = self.env['hr.department'].sudo().search([
+            ('x_namlah_koloni_code', '=', code),
+        ], limit=1)
+        return department.id or False
 
     def _namlah_ensure_task(self):
         self.ensure_one()
@@ -96,9 +103,7 @@ class XNamlahProductSubmission(models.Model):
             return False
 
         Project = self.env['project.project']
-        company_id = self._namlah_koloni_company_id()
-        project = Project._namlah_get_kurasi_project(
-            self.x_koloni_code, company_id=company_id)
+        project = Project._namlah_get_kurasi_project(self.x_koloni_code)
         stage = project._namlah_kurasi_stage('Diusulkan')
         assignees = self._namlah_find_kurator_users()
         submitted_semut = (
@@ -124,14 +129,13 @@ class XNamlahProductSubmission(models.Model):
             'stage_id': stage.id if stage else False,
             'user_ids': [(6, 0, assignees.ids)],
             'x_namlah_koloni_code': self.x_koloni_code,
+            'x_namlah_department_id': self._namlah_koloni_department_id(),
             'x_namlah_plan_code': 'kurasi_katalog',
             'x_namlah_semut_id': submitted_semut,
             'x_namlah_role_code': 'ratu',
             'description': description,
             'x_submission_id': self.id,
         }
-        if company_id:
-            vals['company_id'] = company_id
         task = self.env['project.task'].namlah_create_mission(vals)
         self.x_task_id = task.id
         task.message_post(body=Markup('Task kurasi dibuat untuk usulan produk <b>%s</b>.') % escape(self.x_name or ''))

@@ -3,6 +3,7 @@ import './styles.css';
 import { getBrand, resolveBrandId } from './brand.js';
 import { createBus } from './bus.js';
 import { COIN_TIERS } from './coin-tiers.js';
+import { PROCESS_STAGES } from './perfume-process.js';
 
 const params = new URLSearchParams(location.search);
 const brand = getBrand(resolveBrandId({ search: location.search, hostname: location.hostname }));
@@ -17,7 +18,7 @@ const bus = createBus({
   source: brand.source,
 });
 
-const SCENES = ['boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks'];
+const SCENES = ['boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks', 'process'];
 const PROMPT_KINDS = {
   'copy-coin-prompt': 'coinPrompt',
   'welcome-viewer': 'welcome',
@@ -173,6 +174,26 @@ function setup() {
     }, brand.source);
   });
 
+  // SOP peracikan: satu tombol menjalankan seluruh tahap di theater.
+  const stageHost = document.querySelector('#process-stages');
+  if (stageHost) {
+    PROCESS_STAGES.forEach((stage, index) => {
+      const chip = document.createElement('span');
+      chip.className = 'process-stage-chip';
+      chip.dataset.stage = stage.id;
+      chip.textContent = `${index + 1} · ${stage.label}`;
+      chip.title = `${stage.title} — ${stage.detail}`;
+      stageHost.append(chip);
+    });
+  }
+  document.querySelector('#process-button')?.addEventListener('click', () => {
+    const username = document.querySelector('#chat-user').value.trim() || 'viewer_demo';
+    void bus.sendCommand('process', {
+      number: Number(document.querySelector('#bottle-number').value) || 1,
+      username,
+    }, brand.source);
+  });
+
   document.querySelector('#channel-apply').addEventListener('click', () => {
     const next = document.querySelector('#channel-input').value.trim() || 'live';
     const query = new URLSearchParams({ brand: brand.id, channel: next });
@@ -207,6 +228,18 @@ function renderState(state) {
   set('dye', state.dye ?? state.dyeName ?? '—');
   set('aroma', state.aroma ?? state.aromaName ?? '—');
   set('mechanism', state.mechanism ?? state.mechanismLabel ?? state.mechanismName ?? '—');
+  set('batch', state.batchId ?? '—');
+  const stage = PROCESS_STAGES.find((item) => item.id === state.process) ?? null;
+  const stageNumber = Number(state.processStage) || 0;
+  set('process', stage || stageNumber
+    ? `${stageNumber || PROCESS_STAGES.indexOf(stage) + 1}/${PROCESS_STAGES.length} · ${stage?.label ?? state.processLabel ?? 'SOP'}`
+    : '—');
+  document.querySelectorAll('.process-stage-chip').forEach((chip, index) => {
+    const done = stageNumber > index + 1;
+    const active = stage?.id === chip.dataset.stage || stageNumber === index + 1;
+    chip.classList.toggle('done', done);
+    chip.classList.toggle('active', active);
+  });
   set('updated', state.updatedAt ? new Date(state.updatedAt).toLocaleTimeString('id-ID') : '—');
 }
 

@@ -74,11 +74,14 @@ Command yang **wajib** diterima bus ALKAFF (selain yang sudah ada):
 ```text
 viewer, bottle, zoom, bottleExit, zoomOut, racks,
 cameraZoomIn, cameraZoomOut, shape, previewBottle, fillBottle,
-serveGift, engagement, inject, shake, dye, cap, aroma, showcase
+serveGift, engagement, inject, shake, dye, cap, aroma, showcase,
+process, processStage
 ```
 
 Command mekanisme botol (`inject`, `shake`, `dye`, `cap`, `aroma`, `showcase`)
 dan adegan `inject`/`shake` diterima oleh kedua brand sebagai efek theater.
+SOP peracikan (`process`, `processStage`) juga diterima kedua brand; eksekusinya
+memakai rig yang sama, jadi tidak ada endpoint tambahan.
 Semua tetap simulasi; menerima command tidak mengaktifkan connector,
 `liveQueue`, atau pembayaran untuk ALKAFF.
 
@@ -92,6 +95,8 @@ Payload yang dikenal theater (semua opsional bila memakai botol aktif):
 | `inject` | `{dye?, number?, username?}` | Buka tutup, turunkan jarum, suntik pewarna. |
 | `shake` | `{dye?, number?}` | Kocok botol; `dye` opsional ikut mengubah warna saat diguncang, warna hasil injeksi tidak di-reset. |
 | `showcase` | `{dye?, number?}` | Ganti model, suntik, lalu kocok. |
+| `process` | `{number?, username?}` | Putar SOP lengkap: formula → dosing → blending → macerate → filter → QC (≈12,8 detik). |
+| `processStage` | `{stage: 0..5}` | Tampilkan satu tahap SOP tanpa menjalankan urutan. |
 
 Katalog hanya berisi turunan dari sepuluh botol fisik asli (`realBottleBaseCount=10`):
 Diamond Slim, Kotak Lembut bening, Silinder Panjang, Silinder bening, Silinder
@@ -207,16 +212,17 @@ Response dinormalisasi:
     "dyeing": true,
     "aromaBoard": true,
     "capMechanisms": true,
-    "bottleModels50": true
+    "bottleModels50": true,
+    "perfumeryProcess": true
   },
   "commands": ["chat", "keyword", "scene", "viewer", "bottle", "bottleExit",
                "zoom", "zoomOut", "racks", "cameraZoomIn", "cameraZoomOut",
                "shape", "previewBottle", "fillBottle", "play", "reset",
                "split", "clearChat", "gift", "serveGift", "variant",
                "engagement", "inject", "shake", "dye", "cap", "aroma",
-               "showcase"],
+               "showcase", "process", "processStage"],
   "scenes": ["boot", "scan", "mix", "analyze", "result", "bottle", "racks",
-             "inject", "shake"],
+             "inject", "shake", "process"],
   "coinTiers": [1, 2, 5, 10, 20],
   "capTypes": [{"id": "screw", "label": "Ulir", "style": "spinLift", "hint": "diputar lalu diangkat"}],
   "capFinishes": [{"id": "black", "label": "Hitam"}, {"id": "silver", "label": "Silver"}, {"id": "silverRing", "label": "Silver + cincin"}, {"id": "blackRim", "label": "Hitam tekstur + rim"}],

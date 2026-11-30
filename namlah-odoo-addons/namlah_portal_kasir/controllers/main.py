@@ -1,3 +1,12 @@
+"""Portal kasir Namlah.
+
+ADR-002 §7.5 transitional (sunset: 2026-12-31): `company_id` yang ditulis di
+project/task hanyalah mirror satu ledger pembukuan, BUKAN pembeda koloni.
+Koloni actor diambil dari `hr.employee`/`hr.department` dan membership aktif
+(D2/D3/§11.1); mirror `res.partner` hanya fallback legacy untuk kode koloni.
+Role akses TIDAK boleh diambil dari mirror `res.partner`: sumbernya wajib
+membership aktif (D2/D3/D5), dengan `hr.employee` hanya setelah validasi itu.
+"""
 import json
 import logging
 import re
@@ -14,6 +23,142 @@ _logger = logging.getLogger(__name__)
 MEGA_CODE = 'mega_lokalkaryabakti'
 BASIS_KOLONI = [MEGA_CODE, 'koloni_mitramart']
 KASIR_ROLES = ('kasir', 'admin', 'ratu')
+
+ADR002_TRANSITIONAL = 'ADR-002 §7.5 transitional (sunset: 2026-12-31)'
+
+
+def _as_int(value, default=0):
+    try:
+        return int(value or default)
+    except (TypeError, ValueError):
+        return default
+
+
+def _clean_koloni_code(value):
+    return (value or '').strip() or ''
+
+
+def _department_of(record):
+    return (getattr(record, 'department_id', None)
+            or getattr(record, 'x_department_id', None)) if record else None
+
+
+def _add_koloni_code(codes, record):
+    code = _clean_koloni_code(getattr(record, 'x_namlah_koloni_code', None)) if record else ''
+    if code:
+        codes.add(code)
+
+
+def _active_memberships(env, actor):
+    """Gate ADR-002 D3: status active + x_active + belum expired."""
+    actor = actor or {}
+    try:
+        Member = env['x_namlah.membership'].sudo()
+    except Exception:
+        return []
+    fields = getattr(Member, '_fields', {})
+    base = []
+    if 'x_status' in fields:
+        base.append(('x_status', '=', 'active'))
+    if 'x_active' in fields:
+        base.append(('x_active', '=', True))
+    ids = set()
+    partner_id = _as_int(actor.get('partnerId'))
+    uid = _as_int(actor.get('uid'))
+    try:
+        if partner_id and 'x_partner_id' in fields:
+            ids.update(Member.search(base + [('x_partner_id', '=', partner_id)], limit=100).ids)
+        if uid and 'x_user_id' in fields:
+            ids.update(Member.search(base + [('x_user_id', '=', uid)], limit=100).ids)
+    except Exception:
+        _logger.debug('ADR-002: membership kasir tidak dapat dibaca', exc_info=True)
+        return []
+    rows = Member.browse(sorted(ids)).exists() if ids else Member
+    active = []
+    for row in rows:
+        if (getattr(row, 'x_status', None) or '') != 'active':
+            continue
+        if getattr(row, 'x_active', True) is False:
+            continue
+        if (getattr(row, 'x_renewal_state', None) or '') == 'expired':
+            continue
+        active.append(row)
+    return active
+
+
+def _actor_employees(env, actor):
+    actor = actor or {}
+    try:
+        Employee = env['hr.employee'].sudo()
+    except Exception:
+        return []
+    ids = set()
+    partner_id = _as_int(actor.get('partnerId'))
+    uid = _as_int(actor.get('uid'))
+    try:
+        if partner_id:
+            ids.update(Employee.search([('partner_id', '=', partner_id)], limit=10).ids)
+        if uid:
+            user = env['res.users'].sudo().browse(uid).exists()
+            employee = getattr(user, 'employee_id', None)
+            if employee:
+                ids.add(employee.id)
+    except Exception:
+        _logger.debug('ADR-002: employee kasir tidak dapat dibaca', exc_info=True)
+    return list(Employee.browse(sorted(ids)).exists())
+
+
+def _actor_koloni_codes(env, actor):
+    codes = set()
+    memberships = _active_memberships(env, actor)
+    for row in memberships:
+        _add_koloni_code(codes, row)
+        _add_koloni_code(codes, getattr(row, 'x_koloni_partner_id', None))
+        department = getattr(row, 'x_department_id', None)
+        _add_koloni_code(codes, department)
+        employee = getattr(row, 'x_employee_id', None)
+        _add_koloni_code(codes, employee)
+        _add_koloni_code(codes, _department_of(employee))
+    if memberships:
+        for employee in _actor_employees(env, actor):
+            _add_koloni_code(codes, employee)
+            _add_koloni_code(codes, _department_of(employee))
+
+    mirror = _clean_koloni_code((actor or {}).get('koloniCode'))
+    if mirror and mirror not in codes:
+        if not codes:
+            # ADR-002 §7.5 transitional (sunset: 2026-12-31): fallback legacy.
+            codes.add(mirror)
+            _logger.info(
+                '%s: sumber kanonik kosong; mirror koloni=%s dipakai sebagai fallback legacy',
+                ADR002_TRANSITIONAL, mirror,
+            )
+        else:
+            _logger.info(
+                '%s: mirror partner koloni=%s diabaikan sebagai discriminator aktif',
+                ADR002_TRANSITIONAL, mirror,
+            )
+    return codes
+
+
+def _actor_roles(env, actor):
+    """ADR-002 D2/D3/D5: role hanya dari membership aktif + employee tervalidasi.
+
+    Mirror `res.partner` bukan sumber role akses. Tanpa membership aktif,
+    kembalikan himpunan kosong agar gate kasir menolak (fail-closed).
+    """
+    roles = set()
+    memberships = _active_memberships(env, actor)
+    for row in memberships:
+        role = _clean_koloni_code(getattr(row, 'x_role_code', None)).lower()
+        if role:
+            roles.add(role)
+    if memberships:
+        for employee in _actor_employees(env, actor):
+            role = _clean_koloni_code(getattr(employee, 'x_namlah_role_code', None)).lower()
+            if role:
+                roles.add(role)
+    return roles
 
 
 def _format_rupiah(amount):
@@ -53,27 +198,24 @@ class NamlahPortalKasir(http.Controller):
     # Context helpers
     # ------------------------------------------------------------------
     def _actor(self):
-        user = request.env.user
+        env = request.env
+        user = env.user
         partner = user.partner_id
-        memberships = request.env['x_namlah.membership'].sudo().search(
-            [('x_user_id', '=', user.id), ('x_status', '=', 'active')], order='id desc',
-        )
-        membership = memberships[:1]
-        koloni_code = (
-            user.x_namlah_active_koloni_code
-            or (membership.x_koloni_code if membership else '')
-            or partner.x_namlah_koloni_code
-            or ''
-        ).strip()
-        roles = []
-        for row in memberships:
-            if row.x_role_code and row.x_role_code not in roles:
-                roles.append(row.x_role_code)
-        if not roles and partner.x_namlah_role_code:
-            roles = [partner.x_namlah_role_code]
+        # Mirror partner dipakai hanya untuk fallback kode koloni legacy;
+        # role akses tidak dimasukkan ke seed (D2/D3/D5).
+        seed = {
+            'uid': user.id,
+            'partnerId': partner.id,
+            'koloniCode': _clean_koloni_code(getattr(partner, 'x_namlah_koloni_code', None)),
+        }
+        codes = _actor_koloni_codes(env, seed)
+        roles = _actor_roles(env, seed)
+        koloni_code = sorted(codes)[0] if codes else ''
+        # Nama koloni hanya untuk tampilan; partner adalah entitas komersial,
+        # bukan sumber status aktif (ADR-002 D2/D3).
         koloni_name = koloni_code
         if koloni_code:
-            koloni = request.env['res.partner'].sudo().search(
+            koloni = env['res.partner'].sudo().search(
                 [('x_namlah_koloni_code', '=', koloni_code), ('x_namlah_is_koloni', '=', True)], limit=1,
             )
             if koloni:
@@ -85,7 +227,7 @@ class NamlahPortalKasir(http.Controller):
             'semut_id': partner.x_namlah_semut_id or partner.ref or '',
             'koloni_code': koloni_code,
             'koloni_name': koloni_name,
-            'roles': [r.lower() for r in roles],
+            'roles': [r.lower() for r in sorted(roles)],
         }
 
     def _is_kasir(self, actor):
@@ -106,6 +248,8 @@ class NamlahPortalKasir(http.Controller):
         return True, None
 
     def _koloni_partner(self, koloni_code):
+        # ADR-002 D2: partner koloni dipakai sebagai entitas komersial/kontak,
+        # bukan penentu koloni aktif (sumbernya hr.department + membership).
         if not koloni_code:
             return request.env['res.partner'].sudo()
         return request.env['res.partner'].sudo().search(
@@ -184,15 +328,16 @@ class NamlahPortalKasir(http.Controller):
         koloni_code = actor['koloni_code']
         semut_id = actor['semut_id']
         company = env.company
+        # ADR-002 §7.5 transitional (sunset: 2026-12-31): company sengaja
+        # TIDAK dipakai sebagai discriminator koloni pada pencarian project.
         domain = [
             ('x_namlah_template_code', '=', 'cashier_transaction_flow'),
             ('x_namlah_koloni_code', '=', koloni_code),
         ]
-        if company:
-            domain.append(('company_id', '=', company.id))
         project = env['project.project'].sudo().search(domain, limit=1)
         wilayah_code = wilayah or koloni_code
         if not project:
+            # ADR-002 §7.5 transitional (sunset: 2026-12-31): mirror ledger.
             project = env['project.project'].namlah_ensure_project({
                 'name': f'Kasir - Wilayah {koloni_code}',
                 'company_id': company.id if company else False,
@@ -204,6 +349,7 @@ class NamlahPortalKasir(http.Controller):
             })
         else:
             patch = {}
+            # ADR-002 §7.5 transitional (sunset: 2026-12-31): mirror ledger.
             if company and not project.company_id:
                 patch['company_id'] = company.id
             if not project.x_lokal_wilayah_code:
@@ -215,6 +361,7 @@ class NamlahPortalKasir(http.Controller):
             ('x_namlah_plan_code', '=', f'cashier_task.{koloni_code}.{semut_id}'),
         ], limit=1)
         if not task:
+            # ADR-002 §7.5 transitional (sunset: 2026-12-31): mirror ledger.
             task = env['project.task'].sudo().namlah_create_mission({
                 'name': f'Kasir {semut_id}',
                 'project_id': project.id,

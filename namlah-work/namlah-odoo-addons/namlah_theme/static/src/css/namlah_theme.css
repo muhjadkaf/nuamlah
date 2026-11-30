@@ -1,0 +1,1050 @@
+/* =============================================================
+   Namlah Theme â€” Sarang Semut v3 (Odoo backend neo-brutalist)
+   Palet: cream #FFF3C9 Â· gold #F0B848 Â· ink #102017 Â· hijau #31A866
+   ============================================================= */
+
+:root {
+    --nm-cream: #FFF3C9;
+    --nm-cream-soft: #FFFDF0;
+    --nm-paper: #FFFDF4;
+    --nm-surface: #FFFEF0;
+    --nm-gold: #F0B848;
+    --nm-gold-deep: #C57A23;
+    --nm-ink: #102017;
+    --nm-green: #31A866;
+    --nm-green-deep: #1F7A4D;
+    --nm-green-dark: #155E39;
+    --nm-line: #102017;
+    --nm-muted: #4E5A50;
+}
+
+/* ---------- Font Namlah (backend) ---------- */
+@font-face {
+    font-family: 'Inter Namlah';
+    src: url('/namlah_theme/static/src/fonts/Inter-400.ttf') format('truetype');
+    font-weight: 400;
+}
+@font-face {
+    font-family: 'Inter Namlah';
+    src: url('/namlah_theme/static/src/fonts/Inter-500.ttf') format('truetype');
+    font-weight: 500;
+}
+@font-face {
+    font-family: 'Inter Namlah';
+    src: url('/namlah_theme/static/src/fonts/Inter-600.ttf') format('truetype');
+    font-weight: 600;
+}
+@font-face {
+    font-family: 'Inter Namlah';
+    src: url('/namlah_theme/static/src/fonts/Inter-700.ttf') format('truetype');
+    font-weight: 700;
+}
+@font-face {
+    font-family: 'Space Grotesk Namlah';
+    src: url('/namlah_theme/static/src/fonts/SpaceGrotesk-500.ttf') format('truetype');
+    font-weight: 500;
+}
+@font-face {
+    font-family: 'Space Grotesk Namlah';
+    src: url('/namlah_theme/static/src/fonts/SpaceGrotesk-700.ttf') format('truetype');
+    font-weight: 700;
+}
+
+body,
+.o_web_client,
+.o_action_manager,
+.o_form_view,
+.o_kanban_view,
+.o_list_view,
+.o_modal {
+    font-family: 'Inter Namlah', system-ui, -apple-system, sans-serif !important;
+}
+
+h1, h2, h3, h4, h5, h6,
+.namlah_wordmark,
+.namlah_kpi_value,
+.namlah_username {
+    font-family: 'Space Grotesk Namlah', 'Inter Namlah', sans-serif !important;
+    letter-spacing: -0.5px;
+}
+
+/* =============================================================
+   HALAMAN LOGIN
+   ============================================================= */
+.o_login_layout,
+.oe_login_form,
+.o_web_login_page,
+.o_website_login_container {
+    background:
+        radial-gradient(circle at 12% 18%, rgba(240, 184, 72, 0.25) 0, transparent 46%),
+        radial-gradient(circle at 88% 82%, rgba(49, 168, 102, 0.18) 0, transparent 44%),
+        var(--nm-cream) !important;
+}
+
+.o_login_layout::before,
+.oe_login_form::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(rgba(16, 32, 23, 0.14) 1.7px, transparent 1.7px);
+    background-size: 46px 46px;
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+.oe_login_form,
+.o_login_layout .card,
+.o_login_layout .oe_login_form,
+.o_web_login_card {
+    background: var(--nm-paper) !important;
+    border: 3px solid var(--nm-ink) !important;
+    border-radius: 28px !important;
+    box-shadow: 12px 12px 0 var(--nm-ink) !important;
+    padding: 2.25rem 2.5rem 2rem !important;
+}
+
+.oe_login_form h1,
+.o_login_layout h1 {
+    font-family: 'Space Grotesk Namlah', sans-serif !important;
+    font-weight: 700 !important;
+    color: var(--nm-ink) !important;
+    letter-spacing: -0.5px;
+    font-size: 1.6rem !important;
+}
+
+.oe_login_form .btn-primary,
+.oe_login_form input.btn-primary {
+    background: var(--nm-ink) !important;
+    border: 3px solid var(--nm-ink) !important;
+    border-radius: 999px !important;
+    color: var(--nm-cream) !important;
+    font-family: 'Space Grotesk Namlah', sans-serif !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0.75rem 1.5rem !important;
+    box-shadow: 5px 5px 0 var(--nm-gold) !important;
+    transition: transform .12s ease, box-shadow .12s ease !important;
+}
+
+.oe_login_form .btn-primary:hover {
+    background: var(--nm-ink) !important;
+    border-color: var(--nm-ink) !important;
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 8px 8px 0 var(--nm-gold) !important;
+    color: var(--nm-cream) !important;
+}
+
+/* =============================================================
+   NAVBAR
+   ============================================================= */
+/* Semua app mendapat navbar ala Sarang Semut (ink + gold) */
+.o_navbar,
+.o_navbar .o_main_navbar,
+nav.o_main_navbar {
+    background: var(--nm-ink) !important;
+    background-color: var(--nm-ink) !important;
+    color: var(--nm-cream) !important;
+    border-bottom: 4px solid var(--nm-gold) !important;
+    box-shadow: none !important;
+    min-height: 58px !important;
+    font-family: 'Inter Namlah', 'Inter', system-ui, sans-serif !important;
+}
+
+.o_navbar .o_menu_brand {
+    color: var(--nm-cream) !important;
+    font-family: 'Space Grotesk Namlah', sans-serif !important;
+    font-weight: 700 !important;
+    letter-spacing: 1.5px !important;
+    text-transform: uppercase !important;
+    font-size: 1rem !important;
+}
+
+.o_navbar .o_menu_brand img {
+    height: 32px !important;
+    width: auto !important;
+    vertical-align: middle;
+    margin-right: 10px !important;
+    background: var(--nm-gold) !important;
+    border: 2px solid var(--nm-gold-deep) !important;
+    border-radius: 8px !important;
+    padding: 4px !important;
+}
+
+.o_navbar .o_menu_sections > button,
+.o_navbar .o_menu_sections .dropdown-toggle {
+    color: var(--nm-cream) !important;
+    background: rgba(255, 243, 201, 0.08) !important;
+    border: 2px solid var(--nm-cream) !important;
+    border-radius: 999px !important;
+    font-family: 'Space Grotesk Namlah', sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1px !important;
+    padding: 5px 15px !important;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45) !important;
+    transition: transform .08s ease, box-shadow .08s ease, background .12s ease !important;
+}
+
+.o_navbar .o_menu_sections > button:hover,
+.o_navbar .o_menu_sections .dropdown-toggle:hover {
+    background: var(--nm-gold) !important;
+    color: var(--nm-ink) !important;
+    border-color: var(--nm-ink) !important;
+    transform: translate(-1px, -1px) !important;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5) !important;
+}
+
+.o_navbar .o_menu_sections > button.active,
+.o_navbar .o_menu_sections .dropdown-toggle.active,
+.o_navbar .o_menu_sections .active {
+    color: var(--nm-ink) !important;
+    background: var(--nm-gold) !important;
+    border-color: var(--nm-gold-deep) !important;
+    border-radius: 999px !important;
+    border-bottom: 0 !important;
+    box-shadow: 3px 3px 0 var(--nm-gold-deep) !important;
+}
+
+.o_navbar .o_menu_systray .o_menu_systray_item {
+    color: var(--nm-cream) !important;
+    border-radius: 10px !important;
+}
+
+.o_navbar .o_menu_systray .o_menu_systray_item:hover {
+    background: var(--nm-gold) !important;
+    color: var(--nm-ink) !important;
+}
+
+.o_navbar .o_menu_toggle,
+.o_navbar .o_app_switcher,
+.o_navbar .o_user_menu {
+    color: var(--nm-cream) !important;
+    border-radius: 12px !important;
+    border: 2px solid transparent !important;
+}
+
+.o_navbar .o_app_switcher:hover,
+.o_navbar .o_menu_toggle:hover,
+.o_navbar .o_user_menu:hover {
+    background: var(--nm-gold) !important;
+    color: var(--nm-ink) !important;
+}
+
+/* =============================================================
+   APP GRID (Home / App Switcher)
+   ============================================================= */
+.o_home_menu,
+.o_apps_menu,
+.o_app_switcher_control_panel {
+    background: var(--nm-cream) !important;
+    background-image: radial-gradient(rgba(16, 32, 23, 0.10) 1.6px, transparent 1.6px) !important;
+    background-size: 44px 44px !important;
+}
+
+.o_home_menu .o_app {
+    border: 3px solid var(--nm-ink) !important;
+    border-radius: 20px !important;
+    background: var(--nm-paper) !important;
+    box-shadow: 5px 5px 0 var(--nm-ink) !important;
+    padding: 10px !important;
+    transition: transform .14s ease, box-shadow .14s ease !important;
+}
+
+.o_home_menu .o_app:hover {
+    background: var(--nm-paper) !important;
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 8px 8px 0 var(--nm-gold) !important;
+}
+
+.o_home_menu .o_app .o_app_icon {
+    filter: none;
+}
+
+.o_home_menu .o_app .o_app_label,
+.o_apps_menu .o_app_label {
+    color: var(--nm-ink) !important;
+    font-weight: 800 !important;
+    font-size: 0.78rem !important;
+}
+
+/* =============================================================
+   TOMBOL
+   ============================================================= */
+.btn-primary,
+.oe_highlight {
+    background: var(--nm-ink) !important;
+    border: 3px solid var(--nm-ink) !important;
+    border-radius: 999px !important;
+    color: var(--nm-cream) !important;
+    font-family: 'Space Grotesk Namlah', sans-serif !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.4px;
+    padding: 0.55rem 1.15rem !important;
+    box-shadow: 4px 4px 0 var(--nm-gold) !important;
+    transition: transform .1s ease, box-shadow .1s ease !important;
+}
+
+.btn-primary:hover,
+.oe_highlight:hover {
+    background: var(--nm-ink) !important;
+    border-color: var(--nm-ink) !important;
+    color: var(--nm-cream) !important;
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 7px 7px 0 var(--nm-gold) !important;
+}
+
+.btn-primary:active,
+.oe_highlight:active,
+.btn-primary:focus,
+.oe_highlight:focus {
+    transform: translate(1px, 1px) !important;
+    box-shadow: 2px 2px 0 var(--nm-gold) !important;
+    outline: 3px solid rgba(240, 184, 72, .55) !important;
+    outline-offset: 2px !important;
+}
+
+.btn-secondary {
+    background: var(--nm-paper) !important;
+    border: 2px solid var(--nm-ink) !important;
+    border-radius: 999px !important;
+    color: var(--nm-ink) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.3px;
+}
+
+.btn-secondary:hover {
+    background: var(--nm-gold) !important;
+    color: var(--nm-ink) !important;
+    border-color: var(--nm-ink) !important;
+}
+
+.btn-outline-primary {
+    border: 2px solid var(--nm-ink) !important;
+    color: var(--nm-ink) !important;
+    border-radius: 999px !important;
+    font-weight: 800 !important;
+}
+
+.btn-outline-primary:hover {
+    background: var(--nm-gold) !important;
+    color: var(--nm-ink) !important;
+}
+
+.btn:disabled,
+.btn[disabled] {
+    opacity: 0.45 !important;
+}
+
+/* =============================================================
+   FORM & FIELD
+   ============================================================= */
+.o_form_sheet {
+    background: var(--nm-paper) !important;
+    border: 3px solid var(--nm-ink) !important;
+    border-radius: 22px !important;
+    box-shadow: 7px 7px 0 var(--nm-ink) !important;
+}
+
+.o_form_view .o_wrap_label,
+.o_form_view .o_td_label,
+.o_form_view label {
+    color: var(--nm-ink) !important;
+    font-weight: 800 !important;
+    font-size: 0.82rem !important;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+}
+
+input.o_input,
+.o_form_view input.o_input,
+.o_form_view select,
+.o_field_widget input:not([type="checkbox"]):not([type="radio"]),
+input.o_datetimepicker_input {
+    border: 2px solid var(--nm-ink) !important;
+    border-radius: 14px !important;
+    background: #ffffff !important;
+    color: var(--nm-ink) !important;
+    padding: 0.5rem 0.75rem !important;
+    font-weight: 600;
+    transition: box-shadow .15s ease !important;
+}
+
+/* --- Internal widget Odoo (span/div .o_input) TIDAK boleh di-theme ---
+   Monetary: span.o_input adalah overlay transparan berisi simbol mata uang +
+   ghost value; harus transparan agar angka harga di <input> terlihat.
+   M2M tags (SALES TAXES dsb.): input tag di dalam container .o_tags_input
+   harus borderless/transparent, bukan kotak berbingkai sendiri. */
+.o_field_monetary span.o_input {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0.5rem 0.75rem !important; /* samakan dengan input agar simbol sejajar */
+}
+
+.o_field_many2many_tags .o_field_many2many_selection .o_input,
+.o_input .o_input {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}
+
+/* --- Baris harga + satuan (form product, dari Odoo core) ---
+   Container .d-flex.align-items-baseline.gap-2 memberi width:100% ke
+   monetary & uom; di flex row keduanya menyusut setara sehingga angka
+   harga (mis. "9,500.00") terpotong. Monetary tidak boleh menyusut,
+   UoM mengambil sisa lebar. */
+.o_form_view .d-flex.align-items-baseline .o_field_monetary {
+    flex: 0 0 auto !important;
+    width: auto !important;
+}
+.o_form_view .d-flex.align-items-baseline .o_field_many2one_uom {
+    flex: 1 1 auto !important;
+    min-width: 0;
+    width: auto !important;
+}
+
+input.o_input:focus,
+.o_form_view input.o_input:focus,
+.o_form_view select:focus,
+.o_field_widget input:not([type="checkbox"]):not([type="radio"]):focus {
+    border-color: var(--nm-ink) !important;
+    box-shadow: 0 0 0 3px var(--nm-gold) !important;
+    outline: none !important;
+}
+
+/* =============================================================
+   BOOLEAN TOGGLE (JUAL DI LOKALMART dsb.)
+   Jangan kena style input pill di atas â€” buat ON/OFF selalu kelihatan
+   ============================================================= */
+.o_form_view .o_field_boolean_toggle .form-check-input,
+.o_form_view .o_boolean_toggle .form-check-input {
+    width: 46px !important;
+    height: 24px !important;
+    border: 2px solid var(--nm-ink) !important;
+    border-radius: 999px !important;
+    background-color: #E8E6DA !important;
+    background-size: 18px 18px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    transition: background-color .18s ease !important;
+}
+
+.o_form_view .o_field_boolean_toggle .form-check-input:checked,
+.o_form_view .o_boolean_toggle .form-check-input:checked {
+    background-color: var(--nm-green) !important;
+    border-color: var(--nm-ink) !important;
+}
+
+.o_form_view .o_field_boolean_toggle .form-check-input:focus,
+.o_form_view .o_boolean_toggle .form-check-input:focus {
+    box-shadow: 0 0 0 3px var(--nm-gold) !important;
+    outline: none !important;
+}
+
+.o_form_view .o_field_boolean_toggle .form-check-input:disabled,
+.o_form_view .o_boolean_toggle .form-check-input:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.o_form_view .o_required_modifier,
+.o_form_view .o_field_widget.o_required {
+    color: var(--nm-gold-deep) !important;
+}
+
+.o_form_view .o_field_widget .o_field_many2one_selection,
+.o_form_view .o_field_widget .dropdown-toggle {
+    border-radius: 14px !important;
+}
+
+.o_form_view .o_horizontal_separator,
+.o_form_view .o_group_title {
+    color: var(--nm-green-deep) !important;
+    font-weight: 800 !important;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    font-size: 0.76rem !important;
+    border-bottom: 3px solid var(--nm-gold) !important;
+    display: inline-block;
+    padding-bottom: 3px;
+}
+
+.o_form_view .o_required_modifier {
+    color: var(--nm-gold-deep) !important;
+}
+
+/* Smart buttons */
+.o_form_view .oe_button_box .oe_stat_button {
+    border: 2px solid var(--nm-ink) !important;
+    border-radius: 16px !important;
+    background: var(--nm-cream-soft) !important;
+    color: var(--nm-green-deep) !important;
+    font-weight: 800 !important;
+}
+
+.o_form_view .oe_button_box .oe_stat_button:hover {
+    border-color: var(--nm-ink) !important;
+    color: var(--nm-ink) !important;
+    background: var(--nm-gold) !important;
+}
+
+/* =============================================================
+   LIST / TABEL
+   ============================================================= */
+.o_list_view .table {
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    border: 3px solid var(--nm-ink) !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    background: var(--nm-paper) !important;
+}
+
+.o_list_view .table thead th {
+    background: var(--nm-ink) !important;
+    color: var(--nm-cream) !important;
+    font-weight: 800 !important;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-size: 0.74rem !important;
+    border-bottom: 3px solid var(--nm-gold) !important;
+    padding-top: 0.7rem !important;
+    padding-bottom: 0.7rem !important;
+}
+
+.o_list_view .table tbody tr:hover {
+    background: var(--nm-cream-soft) !important;
+}
+
+.o_list_view .table tbody tr.o_selected_row td {
+    background: rgba(240, 184, 72, 0.35) !important;
+}
+
+/* =============================================================
+   KANBAN
+   ============================================================= */
+.o_kanban_view {
+    background: var(--nm-surface) !important;
+    background-image: radial-gradient(rgba(16,32,23,.08) 1.5px, transparent 1.5px) !important;
+    background-size: 38px 38px !important;
+}
+
+.o_kanban_view .o_kanban_group {
+    background: rgba(16, 32, 23, 0.05) !important;
+    border: 2px dashed rgba(16, 32, 23, 0.25) !important;
+    border-radius: 18px !important;
+    padding: 0.6rem !important;
+}
+
+.o_kanban_view .o_kanban_header_title,
+.o_kanban_view .o_kanban_record_name,
+.o_kanban_record .o_kanban_name {
+    color: var(--nm-ink) !important;
+    font-weight: 800 !important;
+}
+
+.o_kanban_view .o_kanban_record,
+.o_kanban_view .o_kanban_record .oe_kanban_card,
+.o_kanban_record_details {
+    background: var(--nm-paper) !important;
+    border: 2px solid var(--nm-ink) !important;
+    border-radius: 16px !important;
+    box-shadow: 4px 4px 0 var(--nm-ink) !important;
+}
+
+.o_kanban_view .o_kanban_record:hover {
+    border-color: var(--nm-ink) !important;
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--nm-gold) !important;
+}
+
+.o_kanban_view .o_kanban_clickable .o_tag,
+.o_kanban_view .o_kanban_record .badge {
+    border: 2px solid var(--nm-ink);
+    border-radius: 999px !important;
+    font-weight: 800 !important;
+    font-size: 0.68rem !important;
+}
+
+/* =============================================================
+   MODAL / DIALOG
+   ============================================================= */
+.modal-content {
+    background: var(--nm-paper) !important;
+    border: 3px solid var(--nm-ink) !important;
+    border-radius: 22px !important;
+    box-shadow: 10px 10px 0 var(--nm-ink) !important;
+    overflow: hidden !important;
+}
+
+.modal-header {
+    background: var(--nm-ink) !important;
+    color: var(--nm-cream) !important;
+    border-bottom: 3px solid var(--nm-gold) !important;
+}
+
+.modal-title,
+.modal-header .modal-title {
+    color: var(--nm-gold) !important;
+    font-family: 'Space Grotesk Namlah', sans-serif !important;
+    font-weight: 700 !important;
+}
+
+.modal-footer {
+    background: var(--nm-cream-soft) !important;
+    border-top: 2px solid var(--nm-ink) !important;
+}
+
+/* =============================================================
+   STATUS BAR / BREADCRUMB / TAGS
+   ============================================================= */
+.o_control_panel {
+    background: var(--nm-cream-soft) !important;
+    border-bottom: 3px solid var(--nm-ink) !important;
+}
+
+.o_control_panel .breadcrumb-item.active,
+.o_control_panel .o_breadcrumb .active {
+    color: var(--nm-green-deep) !important;
+    font-weight: 800 !important;
+}
+
+.o_statusbar_status .o_arrow_button {
+    border: 2px solid var(--nm-ink) !important;
+    border-radius: 12px !important;
+    font-weight: 800 !important;
+}
+
+.o_statusbar_status .o_arrow_button.o_arrow_button_current,
+.o_statusbar_status .o_arrow_button.o_arrow_button_current.btn-primary {
+    background: var(--nm-ink) !important;
+    border-color: var(--nm-ink) !important;
+    color: var(--nm-cream) !important;
+    border-radius: 12px !important;
+}
+
+.o_tag {
+    border: 2px solid var(--nm-ink) !important;
+    border-radius: 999px !important;
+    font-weight: 800 !important;
+    padding: 0.25rem 0.65rem !important;
+}
+
+/* Chatter */
+.o_Chatter,
+.o_FormRenderer_chatterContainer {
+    background: var(--nm-surface) !important;
+    border-left: 2px solid var(--nm-ink);
+}
+
+.o_Chatter .o_mail_thread .o_mail_message {
+    background: var(--nm-paper) !important;
+    border-radius: 16px !important;
+    border: 2px solid var(--nm-ink) !important;
+}
+
+/* =============================================================
+   SCROLLBAR
+   ============================================================= */
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: rgba(16, 32, 23, 0.08); }
+::-webkit-scrollbar-thumb { background: var(--nm-gold-deep); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--nm-gold); }
+
+/* =============================================================
+   Catatan (x_notes) â€” textarea tinggi
+   ============================================================= */
+.namlah_notes_tall {
+    min-height: 132px !important;
+    width: 100% !important;
+}
+
+/* =============================================================
+   BERANDA NAMLAH â€” client action
+   ============================================================= */
+.namlah_dashboard {
+    background: var(--nm-cream-soft);
+    background-image: radial-gradient(rgba(16,32,23,.09) 1.5px, transparent 1.5px);
+    background-size: 38px 38px;
+    color: var(--nm-ink);
+}
+
+.namlah_hero {
+    background: var(--nm-cream);
+    background-image: radial-gradient(circle at 12% 18%, rgba(240, 184, 72, .30) 0, transparent 44%),
+                      radial-gradient(circle at 90% 80%, rgba(49, 168, 102, .16) 0, transparent 42%);
+    color: var(--nm-ink);
+    border-bottom: 3px solid var(--nm-ink);
+    border-top: 0;
+}
+
+.namlah_hero_logo {
+    width: 108px;
+    height: 108px;
+    border-radius: 28px;
+    background: var(--nm-paper);
+    border: 3px solid var(--nm-ink);
+    box-shadow: 6px 6px 0 var(--nm-gold);
+    padding: 6px;
+}
+
+.namlah_ant {
+    width: 76px;
+    height: 76px;
+    filter: none;
+}
+
+.namlah_wordmark {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--nm-ink);
+    line-height: 1.1;
+}
+
+.namlah_wordmark span {
+    color: var(--nm-green-deep);
+}
+
+.namlah_tagline {
+    color: var(--nm-muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-top: 6px;
+    letter-spacing: 0.4px;
+}
+
+.namlah_greeting {
+    color: var(--nm-green-deep);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.namlah_username {
+    color: var(--nm-ink);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.namlah_chips {
+    display: flex;
+    gap: 0.4rem;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.namlah_chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    background: var(--nm-paper);
+    border: 2px solid var(--nm-ink);
+    color: var(--nm-ink);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+.namlah_chip_gold {
+    background: var(--nm-gold);
+    border-color: var(--nm-ink);
+    color: var(--nm-ink);
+}
+
+.namlah_kpi_grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.namlah_kpi {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    background: var(--nm-paper);
+    border: 3px solid var(--nm-ink);
+    border-radius: 22px;
+    padding: 0.9rem 1.05rem;
+    box-shadow: 6px 6px 0 var(--nm-ink);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.namlah_kpi:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 9px 9px 0 var(--nm-gold);
+}
+
+.namlah_kpi_icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    color: var(--nm-ink);
+    background: var(--nm-cream);
+    border: 3px solid var(--nm-ink);
+    flex: 0 0 auto;
+}
+
+.namlah_kpi_icon_gold { background: var(--nm-gold); color: var(--nm-ink); }
+.namlah_kpi_icon_leaf { background: var(--nm-green); color: var(--nm-cream-soft); }
+.namlah_kpi_icon_amber { background: var(--nm-cream); color: var(--nm-ink); }
+
+.namlah_kpi_value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--nm-ink);
+    line-height: 1.1;
+}
+
+.namlah_kpi_sub {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--nm-green-deep);
+    margin-top: 1px;
+}
+
+.namlah_kpi_label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--nm-muted);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-top: 2px;
+}
+
+.namlah_section_title {
+    font-family: 'Space Grotesk Namlah', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--nm-ink);
+    letter-spacing: -0.3px;
+    border-bottom: 3px solid var(--nm-gold);
+    display: inline-block;
+    padding-bottom: 4px;
+}
+
+.namlah_shortcuts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.namlah_shortcut {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    text-align: left;
+    background: var(--nm-paper);
+    border: 3px solid var(--nm-ink);
+    border-radius: 20px;
+    padding: 0.75rem 0.85rem;
+    box-shadow: 5px 5px 0 var(--nm-ink);
+    transition: transform .12s ease, box-shadow .12s ease;
+    cursor: pointer;
+    color: var(--nm-ink);
+}
+
+.namlah_shortcut:hover {
+    transform: translate(-2px, -2px);
+    background: var(--nm-paper);
+    border-color: var(--nm-ink);
+    box-shadow: 8px 8px 0 var(--nm-gold);
+}
+
+.namlah_shortcut_icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: var(--nm-ink);
+    color: var(--nm-gold);
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--nm-ink);
+}
+
+.namlah_shortcut_label {
+    font-family: 'Space Grotesk Namlah', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--nm-ink);
+}
+
+.namlah_shortcut_hint {
+    font-size: 0.68rem;
+    color: var(--nm-muted);
+    font-weight: 600;
+}
+
+.namlah_footer {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    justify-content: center;
+    padding-top: 0.5rem;
+}
+
+.namlah_gold_line {
+    display: inline-block;
+    width: 90px;
+    height: 3px;
+    background: var(--nm-gold);
+    border-radius: 2px;
+    border: 1px solid var(--nm-ink);
+}
+
+.namlah_footer_text {
+    color: var(--nm-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+/* =============================================================
+   HOME VIEW â€” grid semua aplikasi (ala Enterprise)
+   ============================================================= */
+.namlah_app_search {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: var(--nm-paper);
+    border: 3px solid var(--nm-ink);
+    border-radius: 18px;
+    padding: 0.55rem 1rem;
+    box-shadow: 5px 5px 0 var(--nm-ink);
+    max-width: 560px;
+}
+
+.namlah_app_search_icon {
+    color: var(--nm-muted);
+    font-size: 1.05rem;
+}
+
+.namlah_app_search_input {
+    flex: 1 1 auto;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--nm-ink) !important;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 0.15rem 0.1rem !important;
+    outline: none !important;
+}
+
+.namlah_app_search_input::placeholder {
+    color: var(--nm-muted);
+    font-weight: 600;
+}
+
+.namlah_app_search_input:focus {
+    box-shadow: none !important;
+}
+
+.namlah_app_search_kbd {
+    border: 2px solid var(--nm-ink);
+    border-bottom-width: 3px;
+    border-radius: 8px;
+    background: var(--nm-cream);
+    color: var(--nm-ink);
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 0.1rem 0.45rem;
+}
+
+.namlah_app_grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.namlah_app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    background: var(--nm-paper);
+    border: 3px solid var(--nm-ink);
+    border-radius: 20px;
+    padding: 0.85rem 0.35rem 0.75rem;
+    box-shadow: 5px 5px 0 var(--nm-ink);
+    transition: transform .12s ease, box-shadow .12s ease;
+    cursor: pointer;
+    color: var(--nm-ink);
+}
+
+.namlah_app:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--nm-gold);
+}
+
+.namlah_app_icon {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--nm-ink);
+    border-radius: 16px;
+    background: var(--nm-cream-soft);
+    overflow: hidden;
+}
+
+.namlah_app_icon img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+}
+
+.namlah_app_icon .oi {
+    font-size: 2rem;
+}
+
+.namlah_app_name {
+    font-size: 0.7rem;
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+    letter-spacing: 0.1px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.5em;
+}
+
+.namlah_app_empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--nm-muted);
+    font-weight: 600;
+    padding: 1.25rem 0.5rem;
+}
+
+@media (max-width: 1200px) {
+    .namlah_app_grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .namlah_app_grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1200px) {
+    .namlah_kpi_grid,
+    .namlah_shortcuts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

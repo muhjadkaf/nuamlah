@@ -184,11 +184,26 @@
         </div>
       </section>
 
+      <section class="card" id="perfume-process-card">
+        <h2>6 · Peracikan standar pabrik / atelier</h2>
+        <p class="muted">Satu klik memutar enam tahap SOP: lembar formula, penimbangan presisi, blending, maserasi, filtrasi, dan QC. Urutan ini juga berjalan otomatis ketika pesanan selesai.</p>
+        <div class="chips">
+          <button id="process-button" type="button" class="primary">Jalankan SOP lengkap</button>
+        </div>
+        <div id="process-stages" class="process-stages" aria-live="polite"></div>
+        <dl class="status-list">
+          <dt>Batch</dt><dd id="status-batch">—</dd>
+          <dt>Tahap SOP</dt><dd id="status-process">—</dd>
+        </dl>
+        <p class="muted">Formula memakai piramida top/heart/base 22/38/35% plus 5% fixatif untuk batch 50 g. Angka gram, tetes, dan kode batch mengikuti disiplin maklon (IFRA · GMP · ISO 22716).</p>
+      </section>
+
       <section class="card" id="mechanism-card">
-        <h2>6 · Cara kerja LIVE (untuk host & penonton)</h2>
+        <h2>7 · Cara kerja LIVE (untuk host & penonton)</h2>
         <ol class="mechanism-list">
           <li><strong>Komentar / keyword</strong> → matcher memilih 3 kandidat parfum; foto + <code>@username</code> langsung menempel di stiker botol.</li>
           <li><strong>Pilih <code>1</code>, <code>2</code>, atau <code>3</code></strong> → botol dipilih, cincin mixer berputar, tetesan bahan jatuh ke leher botol.</li>
+          <li><strong>Peracikan otomatis</strong> → lembar formula batch dipajang, empat ampul esensial diteteskan sesuai gram, konsentrat di-blending, dimaserasi, difiltrasi, lalu lolos QC sebelum quotation.</li>
           <li><strong>Mixing</strong> → cairan naik perlahan di dalam kaca; permukaan tetap rata dan gelembung menunjukkan botol benar-benar terisi. Progressnya terlihat di “Isi botol”.</li>
           <li><strong>Zoom botol</strong> → klik botol di teater, tombol “Zoom botol”, atau perintah <code>bottle</code>. Botol berhenti berputar, stiker membesar, lalu <code>bottleExit</code> / Esc kembali.</li>
           <li><strong>Rak botol 1–50</strong> → nomor yang dikirim penonton menyorot desain di rak kosong; klik botol di rak juga bisa memilih.</li>

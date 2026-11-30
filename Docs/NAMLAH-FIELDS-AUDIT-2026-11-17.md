@@ -19,7 +19,10 @@ mapping ke workflow Namlah, dan daftar field yang tidak/hampir tidak berguna.
 > dibaca lewat `GET /api/activity/templates/<id>/audit`. Selain itu ada model
 > baru **`x_namlah.data_access`** untuk grant akses record (detail §Addendum).
 > Angka "0 baris/RUSAK" di bagian 2–7 adalah **snapshot 17 Nov 2026**, bukan
-> keadaan root saat ini.
+> keadaan root saat ini. **ADR-002 §11.1 (30 Nov 2026)** juga menggantikan
+> pemetaan lama "koloni = `company_id`": satu company pembukuan; koloni =
+> `hr.department` + `x_namlah_koloni_code` + membership `active`; `x_active`
+> saja bukan activation gate.
 
 ---
 
@@ -331,6 +334,10 @@ tanpa data), `x_namlah.cctv.site/camera` (baru, belum install?), `x_namlah.ebook
 ---
 
 ## 6. Lampiran — daftar ringkas SEMUA field kustom → fungsi workflow
+
+> Status: historical/superseded (ADR-002 §11.1, 30 Nov 2026). Inventaris
+> `company_id`/`res.company` dan catatan `x_active` di lampiran ini adalah
+> snapshot 17 Nov; lihat addendum di atas untuk status terkini.
 
 > Spesifikasi lengkap tipe/selection/default ada di `%TEMP%\opencode\inventory_fields.md`.
 > Di bawah: field → fungsi di workflow (kelompok audit-trail ditulis sekali).

@@ -114,7 +114,7 @@ UI widget (form kios/kamera pada tab Kelola)
 | UI | `iot_screen.dart:100-154,325-378,530,725-873,1219-1413`; `beranda_screen.dart:424-431,648-649` |
 | Klien | `pustaka_iot.dart:7-40,42-261` |
 | Route backend | `api_cctv.py:275,300,322,343,357,375,389,408,422,440,451,472,497` |
-| Inventaris route | `scripts/api_route_inventory.json`: 242 route total, 13 entri `/api/iot` (3 baca + 10 kelola) |
+| Inventaris route | `scripts/api_route_inventory.json`: 281 route/102 file total per 30 Nov 2026 (242 adalah snapshot historis), 13 entri `/api/iot` (3 baca + 10 kelola) |
 | Commit terakhir terkait | `4b7a144` (commit terakhir yang menyentuh grup berkas CCTV Kios) |
 | Smoke test | belum ada |
 

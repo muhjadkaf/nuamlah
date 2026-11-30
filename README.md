@@ -78,7 +78,7 @@ Untuk Odoo: instance sendiri + PostgreSQL 17; lihat `namlah-odoo-addons/README.m
 ## Status & panduan operasional
 
 - **Versi modul Odoo:** sumber kebenaran adalah `__manifest__.py` tiap modul;
-  tabel turunannya (41 modul) ada di `Docs/VERSIONS.md`. Ringkasan di README ini
+  tabel turunannya (43 modul) ada di `Docs/VERSIONS.md`. Ringkasan di README ini
   dan di `namlah-odoo-addons/README.md` tidak memuat angka versi bebas. Versi rilis
   Flutter (`v0.4.0+5`) adalah label terpisah, bukan versi modul Odoo.
 - Deploy self-host Linux (satu-satunya panduan instalasi aktif):

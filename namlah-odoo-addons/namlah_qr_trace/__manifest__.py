@@ -1,6 +1,6 @@
 {
     'name': 'Namlah QR Trace — Serial Produk Namlah',
-    'version': '20.0.1.0.0',
+    'version': '20.0.2.0.0',
     'category': 'Website/Website',
     'summary': 'Serialisasi & pelacakan produk Namlah per unit & per kardus/koli — batch produksi, expiry, pemilik, ledger perpindahan',
     'description': """\
@@ -16,8 +16,12 @@ Namlah QR Trace membawa **serialisasi tingkat-unit** untuk produk Namlah:
 * **Flutter**: menu **Tracing** di web app `/app/` (Admin Institute) — dashboard, list serial, detail passport, scan, cetak serial (reuse `qr_exporter`).
 
 Dibuat 19 Nov 2026 sebagai extension `namlah_qr` (stiker pemasaran tetap berdiri sendiri).
+
+ADR-002 §11.1: pemilik koloni adalah `hr.department` + `x_namlah_koloni_code`.
+Field company pada owner tetap sebagai ADR-002 §7.5 transitional mirror satu
+ledger Yayasan (bukan discriminator koloni; sunset 2026-12-31).
 """,
-    'depends': ['namlah_api', 'sale'],
+    'depends': ['namlah_api', 'namlah_hr', 'sale'],
     'data': [
         'security/ir.access.csv',
     ],

@@ -649,7 +649,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/checkout.py",
-      "line": 248,
+      "line": 349,
       "decorator": "namlah_route",
       "handler": "checkout"
     },
@@ -659,7 +659,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 632,
+      "line": 692,
       "decorator": "namlah_route",
       "handler": "koloni_member_options"
     },
@@ -669,7 +669,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 686,
+      "line": 747,
       "decorator": "namlah_route",
       "handler": "koloni_roles"
     },
@@ -679,7 +679,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 708,
+      "line": 769,
       "decorator": "namlah_route",
       "handler": "koloni_members"
     },
@@ -689,7 +689,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 783,
+      "line": 853,
       "decorator": "namlah_route",
       "handler": "koloni_invite_member"
     },
@@ -699,7 +699,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 895,
+      "line": 966,
       "decorator": "namlah_route",
       "handler": "koloni_member_set_role"
     },
@@ -709,7 +709,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 975,
+      "line": 1047,
       "decorator": "namlah_route",
       "handler": "koloni_member_remove"
     },
@@ -719,7 +719,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1016,
+      "line": 1090,
       "decorator": "namlah_route",
       "handler": "colonies"
     },
@@ -729,7 +729,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1061,
+      "line": 1135,
       "decorator": "namlah_route",
       "handler": "colonies_join"
     },
@@ -739,7 +739,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1119,
+      "line": 1193,
       "decorator": "namlah_route",
       "handler": "colonies_requests"
     },
@@ -749,7 +749,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1137,
+      "line": 1211,
       "decorator": "namlah_route",
       "handler": "colonies_request_approve"
     },
@@ -759,7 +759,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1141,
+      "line": 1215,
       "decorator": "namlah_route",
       "handler": "colonies_request_reject"
     },
@@ -769,7 +769,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1185,
+      "line": 1259,
       "decorator": "namlah_route",
       "handler": "colonies_parent_request"
     },
@@ -779,7 +779,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1189,
+      "line": 1263,
       "decorator": "namlah_route",
       "handler": "colonies_parent_approval"
     },
@@ -789,7 +789,7 @@
         "PATCH"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1193,
+      "line": 1267,
       "decorator": "namlah_route",
       "handler": "colonies_policy"
     },
@@ -799,7 +799,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1198,
+      "line": 1272,
       "decorator": "namlah_route",
       "handler": "joinable"
     },
@@ -809,7 +809,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1228,
+      "line": 1302,
       "decorator": "namlah_route",
       "handler": "cities"
     },
@@ -819,7 +819,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1256,
+      "line": 1330,
       "decorator": "namlah_route",
       "handler": "network"
     },
@@ -829,7 +829,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1309,
+      "line": 1383,
       "decorator": "namlah_route",
       "handler": "network_propose"
     },
@@ -839,7 +839,7 @@
         "PATCH"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1351,
+      "line": 1425,
       "decorator": "namlah_route",
       "handler": "network_review"
     },
@@ -849,7 +849,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1387,
+      "line": 1461,
       "decorator": "namlah_route",
       "handler": "mega_picks"
     },
@@ -859,7 +859,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/colonies.py",
-      "line": 1422,
+      "line": 1496,
       "decorator": "namlah_route",
       "handler": "mega_picks_toggle"
     },
@@ -1109,7 +1109,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 56,
+      "line": 60,
       "decorator": "namlah_route",
       "handler": "buyers_list"
     },
@@ -1119,7 +1119,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 75,
+      "line": 81,
       "decorator": "namlah_route",
       "handler": "buyers_create"
     },
@@ -1130,7 +1130,7 @@
         "PATCH"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 106,
+      "line": 114,
       "decorator": "namlah_route",
       "handler": "buyers_update"
     },
@@ -1140,7 +1140,7 @@
         "DELETE"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 141,
+      "line": 150,
       "decorator": "namlah_route",
       "handler": "buyers_delete"
     },
@@ -1150,7 +1150,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 158,
+      "line": 168,
       "decorator": "namlah_route",
       "handler": "compare_product"
     },
@@ -1160,7 +1160,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 179,
+      "line": 189,
       "decorator": "namlah_route",
       "handler": "cs_contacts"
     },
@@ -1170,7 +1170,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 208,
+      "line": 218,
       "decorator": "namlah_route",
       "handler": "forum_posts_list"
     },
@@ -1180,7 +1180,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 245,
+      "line": 255,
       "decorator": "namlah_route",
       "handler": "forum_posts_create"
     },
@@ -1190,7 +1190,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 294,
+      "line": 304,
       "decorator": "namlah_route",
       "handler": "forum_spaces"
     },
@@ -1200,7 +1200,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 318,
+      "line": 328,
       "decorator": "namlah_route",
       "handler": "profile_get"
     },
@@ -1210,7 +1210,7 @@
         "PATCH"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 337,
+      "line": 347,
       "decorator": "namlah_route",
       "handler": "profile_update"
     },
@@ -1220,7 +1220,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 371,
+      "line": 381,
       "decorator": "namlah_route",
       "handler": "avatar"
     },
@@ -1230,7 +1230,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 384,
+      "line": 394,
       "decorator": "namlah_route",
       "handler": "transport_service"
     },
@@ -1240,7 +1240,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 431,
+      "line": 443,
       "decorator": "namlah_route",
       "handler": "store_profile_get"
     },
@@ -1250,7 +1250,7 @@
         "PATCH"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 458,
+      "line": 470,
       "decorator": "namlah_route",
       "handler": "store_profile_patch"
     },
@@ -1261,7 +1261,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 498,
+      "line": 510,
       "decorator": "namlah_route",
       "handler": "umkm_store_create"
     },
@@ -1271,7 +1271,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 562,
+      "line": 610,
       "decorator": "namlah_route",
       "handler": "umkm_onboard"
     },
@@ -1281,7 +1281,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 583,
+      "line": 631,
       "decorator": "namlah_route",
       "handler": "blog_posts"
     },
@@ -1291,7 +1291,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 620,
+      "line": 668,
       "decorator": "namlah_route",
       "handler": "schema_audit"
     },
@@ -1301,7 +1301,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 634,
+      "line": 682,
       "decorator": "namlah_route",
       "handler": "portal_login"
     },
@@ -1311,7 +1311,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 642,
+      "line": 690,
       "decorator": "namlah_route",
       "handler": "catalog_jastip"
     },
@@ -1321,7 +1321,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/misc.py",
-      "line": 657,
+      "line": 705,
       "decorator": "namlah_route",
       "handler": "projects_from_template"
     },
@@ -1341,7 +1341,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/partner.py",
-      "line": 32,
+      "line": 66,
       "decorator": "namlah_route",
       "handler": "search"
     },
@@ -1351,7 +1351,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/partner.py",
-      "line": 65,
+      "line": 99,
       "decorator": "namlah_route",
       "handler": "surveyors"
     },
@@ -1361,7 +1361,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/partner.py",
-      "line": 98,
+      "line": 132,
       "decorator": "namlah_route",
       "handler": "locations"
     },
@@ -1371,7 +1371,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/partner.py",
-      "line": 150,
+      "line": 187,
       "decorator": "namlah_route",
       "handler": "locations_update"
     },
@@ -1581,7 +1581,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/roles.py",
-      "line": 158,
+      "line": 194,
       "decorator": "namlah_route",
       "handler": "roles_list"
     },
@@ -1591,7 +1591,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/roles.py",
-      "line": 183,
+      "line": 219,
       "decorator": "namlah_route",
       "handler": "roles_apply"
     },
@@ -1601,7 +1601,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/roles.py",
-      "line": 237,
+      "line": 273,
       "decorator": "namlah_route",
       "handler": "roles_approve"
     },
@@ -1611,7 +1611,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/roles.py",
-      "line": 277,
+      "line": 313,
       "decorator": "namlah_route",
       "handler": "roles_cancel"
     },
@@ -1621,7 +1621,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/roles.py",
-      "line": 302,
+      "line": 338,
       "decorator": "namlah_route",
       "handler": "roles_revoke"
     },
@@ -1631,7 +1631,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/roles.py",
-      "line": 345,
+      "line": 385,
       "decorator": "namlah_route",
       "handler": "roles_task_decide"
     },
@@ -1641,7 +1641,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/semut.py",
-      "line": 177,
+      "line": 178,
       "decorator": "namlah_route",
       "handler": "register"
     },
@@ -1651,7 +1651,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/semut.py",
-      "line": 370,
+      "line": 411,
       "decorator": "namlah_route",
       "handler": "koloni_create"
     },
@@ -1812,7 +1812,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/transport_app.py",
-      "line": 133,
+      "line": 154,
       "decorator": "namlah_route",
       "handler": "transport_profile"
     },
@@ -1822,7 +1822,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/transport_app.py",
-      "line": 143,
+      "line": 164,
       "decorator": "namlah_route",
       "handler": "transport_profile_save"
     },
@@ -1832,7 +1832,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/transport_app.py",
-      "line": 171,
+      "line": 192,
       "decorator": "namlah_route",
       "handler": "transport_online"
     },
@@ -1842,7 +1842,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/transport_app.py",
-      "line": 198,
+      "line": 237,
       "decorator": "namlah_route",
       "handler": "transport_gps"
     },
@@ -1852,7 +1852,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/transport_app.py",
-      "line": 243,
+      "line": 282,
       "decorator": "namlah_route",
       "handler": "transport_book"
     },
@@ -1862,7 +1862,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/transport_app.py",
-      "line": 351,
+      "line": 390,
       "decorator": "namlah_route",
       "handler": "transport_history"
     },
@@ -1872,7 +1872,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_api/controllers/transport_app.py",
-      "line": 424,
+      "line": 463,
       "decorator": "namlah_route",
       "handler": "transport_rate"
     },
@@ -2392,7 +2392,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
-      "line": 76,
+      "line": 81,
       "decorator": "namlah_route",
       "handler": "items"
     },
@@ -2402,7 +2402,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
-      "line": 127,
+      "line": 132,
       "decorator": "namlah_route",
       "handler": "request_loan"
     },
@@ -2412,7 +2412,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
-      "line": 198,
+      "line": 207,
       "decorator": "namlah_route",
       "handler": "mine"
     },
@@ -2422,7 +2422,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
-      "line": 210,
+      "line": 219,
       "decorator": "namlah_route",
       "handler": "queue"
     },
@@ -2432,7 +2432,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
-      "line": 226,
+      "line": 238,
       "decorator": "namlah_route",
       "handler": "upload_photo"
     },
@@ -2442,7 +2442,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
-      "line": 264,
+      "line": 278,
       "decorator": "namlah_route",
       "handler": "confirm"
     },
@@ -2452,7 +2452,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
-      "line": 275,
+      "line": 289,
       "decorator": "namlah_route",
       "handler": "return_loan"
     },
@@ -2462,7 +2462,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
-      "line": 287,
+      "line": 301,
       "decorator": "namlah_route",
       "handler": "lost"
     },
@@ -2472,7 +2472,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_pinjam/controllers/api_pinjam.py",
-      "line": 299,
+      "line": 313,
       "decorator": "namlah_route",
       "handler": "serial_history"
     },
@@ -2482,7 +2482,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_qr/controllers/identity_api.py",
-      "line": 28,
+      "line": 36,
       "decorator": "namlah_route",
       "handler": "my_card"
     },
@@ -2492,7 +2492,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_qr/controllers/identity_api.py",
-      "line": 40,
+      "line": 48,
       "decorator": "namlah_route",
       "handler": "scan_card"
     },
@@ -2502,7 +2502,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
-      "line": 163,
+      "line": 526,
       "decorator": "namlah_route",
       "handler": "list_qr"
     },
@@ -2512,7 +2512,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
-      "line": 201,
+      "line": 592,
       "decorator": "namlah_route",
       "handler": "create_qr"
     },
@@ -2522,69 +2522,9 @@
         "PATCH"
       ],
       "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
-      "line": 268,
+      "line": 673,
       "decorator": "namlah_route",
       "handler": "update_qr"
-    },
-    {
-      "path": "/api/qr/<int:qr_id>",
-      "method": [
-        "DELETE"
-      ],
-      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
-      "line": 348,
-      "decorator": "namlah_route",
-      "handler": "delete_qr"
-    },
-    {
-      "path": "/api/qr/categories",
-      "method": [
-        "GET"
-      ],
-      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
-      "line": 361,
-      "decorator": "namlah_route",
-      "handler": "list_qr_categories"
-    },
-    {
-      "path": "/api/qr/categories",
-      "method": [
-        "POST"
-      ],
-      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
-      "line": 370,
-      "decorator": "namlah_route",
-      "handler": "create_qr_category"
-    },
-    {
-      "path": "/api/qr/categories/<int:category_id>",
-      "method": [
-        "PATCH"
-      ],
-      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
-      "line": 395,
-      "decorator": "namlah_route",
-      "handler": "update_qr_category"
-    },
-    {
-      "path": "/api/qr/categories/<int:category_id>",
-      "method": [
-        "DELETE"
-      ],
-      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
-      "line": 426,
-      "decorator": "namlah_route",
-      "handler": "delete_qr_category"
-    },
-    {
-      "path": "/api/qr/resolve",
-      "method": [
-        "GET"
-      ],
-      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_resolve.py",
-      "line": 147,
-      "decorator": "namlah_route",
-      "handler": "resolve"
     },
     {
       "path": "/api/qr/<int:qr_id>/transactions",
@@ -2592,7 +2532,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
-      "line": 626,
+      "line": 774,
       "decorator": "namlah_route",
       "handler": "qr_transactions"
     },
@@ -2602,7 +2542,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
-      "line": 649,
+      "line": 800,
       "decorator": "namlah_route",
       "handler": "revoke_qr"
     },
@@ -2612,7 +2552,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
-      "line": 668,
+      "line": 819,
       "decorator": "namlah_route",
       "handler": "lookup_identity"
     },
@@ -2622,9 +2562,69 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
-      "line": 691,
+      "line": 842,
       "decorator": "namlah_route",
       "handler": "export_registry"
+    },
+    {
+      "path": "/api/qr/<int:qr_id>",
+      "method": [
+        "DELETE"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 883,
+      "decorator": "namlah_route",
+      "handler": "delete_qr"
+    },
+    {
+      "path": "/api/qr/categories",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 898,
+      "decorator": "namlah_route",
+      "handler": "list_qr_categories"
+    },
+    {
+      "path": "/api/qr/categories",
+      "method": [
+        "POST"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 907,
+      "decorator": "namlah_route",
+      "handler": "create_qr_category"
+    },
+    {
+      "path": "/api/qr/categories/<int:category_id>",
+      "method": [
+        "PATCH"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 932,
+      "decorator": "namlah_route",
+      "handler": "update_qr_category"
+    },
+    {
+      "path": "/api/qr/categories/<int:category_id>",
+      "method": [
+        "DELETE"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_admin.py",
+      "line": 963,
+      "decorator": "namlah_route",
+      "handler": "delete_qr_category"
+    },
+    {
+      "path": "/api/qr/resolve",
+      "method": [
+        "GET"
+      ],
+      "file": "namlah-odoo-addons/namlah_qr/controllers/qr_resolve.py",
+      "line": 165,
+      "decorator": "namlah_route",
+      "handler": "resolve"
     },
     {
       "path": "/api/trace/summary",
@@ -2632,7 +2632,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 253,
+      "line": 429,
       "decorator": "namlah_route",
       "handler": "summary"
     },
@@ -2642,7 +2642,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 284,
+      "line": 460,
       "decorator": "namlah_route",
       "handler": "list_batches"
     },
@@ -2652,7 +2652,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 307,
+      "line": 483,
       "decorator": "namlah_route",
       "handler": "create_batch"
     },
@@ -2662,7 +2662,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 349,
+      "line": 523,
       "decorator": "namlah_route",
       "handler": "batch_detail"
     },
@@ -2672,7 +2672,7 @@
         "PATCH"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 360,
+      "line": 534,
       "decorator": "namlah_route",
       "handler": "update_batch"
     },
@@ -2682,7 +2682,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 424,
+      "line": 598,
       "decorator": "namlah_route",
       "handler": "generate_serials"
     },
@@ -2692,7 +2692,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 487,
+      "line": 655,
       "decorator": "namlah_route",
       "handler": "create_carton"
     },
@@ -2702,7 +2702,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 520,
+      "line": 686,
       "decorator": "namlah_route",
       "handler": "carton_detail"
     },
@@ -2712,7 +2712,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 532,
+      "line": 698,
       "decorator": "namlah_route",
       "handler": "lookup"
     },
@@ -2722,7 +2722,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 550,
+      "line": 716,
       "decorator": "namlah_route",
       "handler": "transfer"
     },
@@ -2732,7 +2732,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 629,
+      "line": 791,
       "decorator": "namlah_route",
       "handler": "list_units"
     },
@@ -2742,7 +2742,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 645,
+      "line": 807,
       "decorator": "namlah_route",
       "handler": "unit_passport"
     },
@@ -2752,7 +2752,7 @@
         "PATCH"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 656,
+      "line": 818,
       "decorator": "namlah_route",
       "handler": "update_unit"
     },
@@ -2762,7 +2762,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 704,
+      "line": 864,
       "decorator": "namlah_route",
       "handler": "bulk_edit_units"
     },
@@ -2772,7 +2772,7 @@
         "GET"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 762,
+      "line": 920,
       "decorator": "namlah_route",
       "handler": "partners_lookup"
     },
@@ -2782,7 +2782,7 @@
         "POST"
       ],
       "file": "namlah-odoo-addons/namlah_qr_trace/controllers/trace_admin.py",
-      "line": 776,
+      "line": 934,
       "decorator": "namlah_route",
       "handler": "seed_demo"
     },

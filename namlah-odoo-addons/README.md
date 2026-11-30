@@ -8,9 +8,9 @@ Panduan instalasi Linux/self-host (satu-satunya panduan instalasi aktif):
 proxy/TLS, health check, backup). `PILOT-LOCAL-VERCEL.md` adalah catatan historis
 pilot lama — proxy Vercel sudah dipensiunkan (`../Docs/API-BASE-URL.md`).
 
-> **Sumber versi:** `__manifest__.py` tiap modul. Tabel lengkap 41 modul ada di
+> **Sumber versi:** `__manifest__.py` tiap modul. Tabel lengkap 43 modul ada di
 > **`../Docs/VERSIONS.md`** (turunan manifest, tanggal generasi tercantum); README
-> ini sengaja **tidak** memuat angka versi bebas. Dari 41 modul, hanya 13 yang
+> ini sengaja **tidak** memuat angka versi bebas. Dari 43 modul, hanya 13 yang
 > punya README per-modul — pola/templatnya ada di
 > `../Docs/MODULE-README-TEMPLATE.md`.
 > **Status:** `terpasang & terverifikasi di uji lokal` hanya untuk tujuh modul
@@ -180,7 +180,7 @@ Repo kosong (belum di-port ke 20.0) otomatis di-skip Odoo.
 
 **Kondisi OCA untuk Odoo 20 (per Nov 2026):** mayoritas modul akuntansi belum
 di-port. Tabel berikut adalah catatan historis pemasangan di DB lokal, **bukan**
-bagian dari 41 modul Namlah dan tidak diverifikasi ulang pada sesi Wave 1–3;
+bagian dari 43 modul Namlah dan tidak diverifikasi ulang pada sesi Wave 1–3;
 status produksinya tetap mengikuti checklist cutover milik owner. Versi modul OCA
 dibaca dari manifest masing-masing di `<oca_addons_dir>`, bukan dari README ini.
 

@@ -1,0 +1,115 @@
+/* Dashboard Produk Koloni — tambahan di atas kelas .namlah_* dari namlah_theme.
+   Palet: kGold #F0B848 · kInk #102017 · kGreen #1F7A4D (disamakan dengan tema). */
+
+.namlah_koloni_dashboard .namlah_kpi_grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.namlah_dashboard_error {
+    background: #FDE2E1;
+    border: 2px solid #C0392B;
+    border-radius: 14px;
+    color: #8E2B1F;
+    font-weight: 700;
+    padding: 0.65rem 1rem;
+}
+
+.namlah_dashboard_loading {
+    color: var(--nm-muted, #4E5A50);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.4px;
+}
+
+.namlah_table_wrap {
+    border: 3px solid var(--nm-ink, #102017);
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--nm-paper, #FFFDF4);
+    box-shadow: 6px 6px 0 var(--nm-ink, #102017);
+}
+
+.namlah_table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    color: var(--nm-ink, #102017);
+    background: transparent;
+}
+
+.namlah_table thead th {
+    background: var(--nm-ink, #102017);
+    color: var(--nm-cream, #FFF3C9);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 3px solid var(--nm-gold, #F0B848);
+}
+
+.namlah_table tbody td {
+    padding: 0.55rem 0.9rem;
+    border-bottom: 2px solid rgba(16, 32, 23, 0.12);
+    vertical-align: middle;
+}
+
+.namlah_table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.namlah_table tbody tr:hover {
+    background: rgba(240, 184, 72, 0.25);
+}
+
+.namlah_koloni_name {
+    font-weight: 800;
+}
+
+.namlah_koloni_code {
+    font-size: 0.7rem;
+    color: var(--nm-muted, #4E5A50);
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.namlah_pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.1rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    border: 2px solid var(--nm-ink, #102017);
+    background: var(--nm-cream, #FFF3C9);
+    font-weight: 800;
+    font-size: 0.78rem;
+}
+
+.namlah_pill_ok {
+    background: var(--nm-green, #31A866);
+    color: #FFFDF0;
+}
+
+.namlah_pill_warn {
+    background: var(--nm-gold, #F0B848);
+    color: var(--nm-ink, #102017);
+}
+
+.namlah_empty {
+    text-align: center;
+    color: var(--nm-muted, #4E5A50);
+    font-weight: 600;
+    padding: 1.1rem 0.9rem !important;
+}
+
+a.namlah_shortcut {
+    text-decoration: none;
+}
+
+@media (max-width: 1200px) {
+    .namlah_koloni_dashboard .namlah_kpi_grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

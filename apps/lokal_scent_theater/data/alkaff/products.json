@@ -34,7 +34,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MCB0001",
+      "templateCode": "MCB0001",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "LZ0037",
@@ -72,7 +86,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "LZ0037",
+      "templateCode": "LZ0037",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "MCB0067",
@@ -111,7 +139,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MCB0067",
+      "templateCode": "MCB0067",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0079",
@@ -149,7 +191,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0079",
+      "templateCode": "IBC0079",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-005",
@@ -189,7 +245,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-005",
+      "templateCode": "ALK-P-005",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-006",
@@ -226,7 +296,21 @@
     "color": "#c99352",
     "liquid": "#6b4423",
     "accent": "#f2d29b",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-006",
+      "templateCode": "ALK-P-006",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Gourmand",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "KV0002",
@@ -264,7 +348,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "KV0002",
+      "templateCode": "KV0002",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "LZ0019",
@@ -303,7 +401,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "LZ0019",
+      "templateCode": "LZ0019",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-009",
@@ -338,7 +450,21 @@
     "color": "#9fc7d8",
     "liquid": "#416577",
     "accent": "#d6eaf3",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-009",
+      "templateCode": "ALK-P-009",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Laundry",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "EXPS0018",
@@ -377,7 +503,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "EXPS0018",
+      "templateCode": "EXPS0018",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-011",
@@ -415,7 +555,21 @@
     "color": "#8a6a4f",
     "liquid": "#3f2d20",
     "accent": "#d6b394",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-011",
+      "templateCode": "ALK-P-011",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Attar & Oud",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-012",
@@ -449,7 +603,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-012",
+      "templateCode": "ALK-P-012",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0006",
@@ -487,7 +655,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0006",
+      "templateCode": "IBC0006",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ORI00150",
@@ -525,7 +707,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ORI00150",
+      "templateCode": "ORI00150",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "PG004",
@@ -562,7 +758,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "PG004",
+      "templateCode": "PG004",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "SRT009",
@@ -599,7 +809,21 @@
     "color": "#8a6a4f",
     "liquid": "#3f2d20",
     "accent": "#d6b394",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "SRT009",
+      "templateCode": "SRT009",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Attar & Oud",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "MANE0031",
@@ -638,7 +862,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MANE0031",
+      "templateCode": "MANE0031",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-018",
@@ -677,7 +915,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-018",
+      "templateCode": "ALK-P-018",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ESEN0002",
@@ -715,7 +967,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ESEN0002",
+      "templateCode": "ESEN0002",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "BELL0029",
@@ -757,7 +1023,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "BELL0029",
+      "templateCode": "BELL0029",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-022",
@@ -795,7 +1075,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-022",
+      "templateCode": "ALK-P-022",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "GCF0012",
@@ -833,7 +1127,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "GCF0012",
+      "templateCode": "GCF0012",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "MCB0006",
@@ -871,7 +1179,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MCB0006",
+      "templateCode": "MCB0006",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ESEN0009",
@@ -909,7 +1231,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ESEN0009",
+      "templateCode": "ESEN0009",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ESEN0054",
@@ -949,7 +1285,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ESEN0054",
+      "templateCode": "ESEN0054",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "GCF002",
@@ -987,7 +1337,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "GCF002",
+      "templateCode": "GCF002",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "LZ0120",
@@ -1028,7 +1392,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "LZ0120",
+      "templateCode": "LZ0120",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0027",
@@ -1064,7 +1442,21 @@
     "color": "#c99352",
     "liquid": "#6b4423",
     "accent": "#f2d29b",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0027",
+      "templateCode": "IBC0027",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Gourmand",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0028",
@@ -1100,7 +1492,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0028",
+      "templateCode": "IBC0028",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-032",
@@ -1137,7 +1543,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-032",
+      "templateCode": "ALK-P-032",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-033",
@@ -1174,7 +1594,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-033",
+      "templateCode": "ALK-P-033",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "MANE0015",
@@ -1212,7 +1646,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MANE0015",
+      "templateCode": "MANE0015",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-035",
@@ -1246,7 +1694,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-035",
+      "templateCode": "ALK-P-035",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "PG008",
@@ -1284,7 +1746,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "PG008",
+      "templateCode": "PG008",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "PRFX0013",
@@ -1323,7 +1799,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "PRFX0013",
+      "templateCode": "PRFX0013",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0031",
@@ -1360,7 +1850,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0031",
+      "templateCode": "IBC0031",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0032",
@@ -1394,7 +1898,21 @@
     "color": "#c99352",
     "liquid": "#6b4423",
     "accent": "#f2d29b",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0032",
+      "templateCode": "IBC0032",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Gourmand",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "LZ0130",
@@ -1430,7 +1948,21 @@
     "color": "#c99352",
     "liquid": "#6b4423",
     "accent": "#f2d29b",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "LZ0130",
+      "templateCode": "LZ0130",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Gourmand",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0034",
@@ -1468,7 +2000,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0034",
+      "templateCode": "IBC0034",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0035",
@@ -1506,7 +2052,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0035",
+      "templateCode": "IBC0035",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ORI0088",
@@ -1541,7 +2101,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ORI0088",
+      "templateCode": "ORI0088",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "GIV0045",
@@ -1582,7 +2156,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "GIV0045",
+      "templateCode": "GIV0045",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0037",
@@ -1618,7 +2206,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0037",
+      "templateCode": "IBC0037",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ESEN00102",
@@ -1657,7 +2259,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ESEN00102",
+      "templateCode": "ESEN00102",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-047",
@@ -1696,7 +2312,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-047",
+      "templateCode": "ALK-P-047",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-048",
@@ -1736,7 +2366,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-048",
+      "templateCode": "ALK-P-048",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "LBRFB",
@@ -1775,7 +2419,21 @@
     "color": "#8a6a4f",
     "liquid": "#3f2d20",
     "accent": "#d6b394",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "LBRFB",
+      "templateCode": "LBRFB",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Attar & Oud",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-050",
@@ -1813,7 +2471,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-050",
+      "templateCode": "ALK-P-050",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0041",
@@ -1854,7 +2526,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0041",
+      "templateCode": "IBC0041",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "GCF051",
@@ -1891,7 +2577,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "GCF051",
+      "templateCode": "GCF051",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-053",
@@ -1928,7 +2628,21 @@
     "color": "#c99352",
     "liquid": "#6b4423",
     "accent": "#f2d29b",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-053",
+      "templateCode": "ALK-P-053",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Gourmand",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0046",
@@ -1962,7 +2676,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0046",
+      "templateCode": "IBC0046",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-056",
@@ -2000,7 +2728,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-056",
+      "templateCode": "ALK-P-056",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-057",
@@ -2039,7 +2781,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-057",
+      "templateCode": "ALK-P-057",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-060",
@@ -2078,7 +2834,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-060",
+      "templateCode": "ALK-P-060",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-061",
@@ -2116,7 +2886,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-061",
+      "templateCode": "ALK-P-061",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0089",
@@ -2154,7 +2938,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0089",
+      "templateCode": "IBC0089",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-063",
@@ -2191,7 +2989,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-063",
+      "templateCode": "ALK-P-063",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-064",
@@ -2228,7 +3040,21 @@
     "color": "#8a6a4f",
     "liquid": "#3f2d20",
     "accent": "#d6b394",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-064",
+      "templateCode": "ALK-P-064",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Attar & Oud",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-065",
@@ -2265,7 +3091,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-065",
+      "templateCode": "ALK-P-065",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "GA0018",
@@ -2304,7 +3144,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "GA0018",
+      "templateCode": "GA0018",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-068",
@@ -2341,7 +3195,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-068",
+      "templateCode": "ALK-P-068",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "MCB0050",
@@ -2382,7 +3250,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MCB0050",
+      "templateCode": "MCB0050",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-070",
@@ -2419,7 +3301,21 @@
     "color": "#8a6a4f",
     "liquid": "#3f2d20",
     "accent": "#d6b394",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-070",
+      "templateCode": "ALK-P-070",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Attar & Oud",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "CRB0030",
@@ -2457,7 +3353,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "CRB0030",
+      "templateCode": "CRB0030",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-072",
@@ -2495,7 +3405,21 @@
     "color": "#8a6a4f",
     "liquid": "#3f2d20",
     "accent": "#d6b394",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-072",
+      "templateCode": "ALK-P-072",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Attar & Oud",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "CRB0031",
@@ -2532,7 +3456,21 @@
     "color": "#8a6a4f",
     "liquid": "#3f2d20",
     "accent": "#d6b394",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "CRB0031",
+      "templateCode": "CRB0031",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Attar & Oud",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "PG002",
@@ -2569,7 +3507,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "PG002",
+      "templateCode": "PG002",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-075",
@@ -2604,7 +3556,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-075",
+      "templateCode": "ALK-P-075",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0057",
@@ -2637,7 +3603,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0057",
+      "templateCode": "IBC0057",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-077",
@@ -2675,7 +3655,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-077",
+      "templateCode": "ALK-P-077",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "GCF008",
@@ -2715,7 +3709,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "GCF008",
+      "templateCode": "GCF008",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-080",
@@ -2753,7 +3761,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-080",
+      "templateCode": "ALK-P-080",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-081",
@@ -2791,7 +3813,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-081",
+      "templateCode": "ALK-P-081",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-082",
@@ -2830,7 +3866,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-082",
+      "templateCode": "ALK-P-082",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-083",
@@ -2868,7 +3918,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-083",
+      "templateCode": "ALK-P-083",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "BELL0018",
@@ -2905,7 +3969,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "BELL0018",
+      "templateCode": "BELL0018",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-085",
@@ -2942,7 +4020,21 @@
     "color": "#9fc7d8",
     "liquid": "#416577",
     "accent": "#d6eaf3",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-085",
+      "templateCode": "ALK-P-085",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Laundry",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-086",
@@ -2982,7 +4074,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-086",
+      "templateCode": "ALK-P-086",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "MANE0030",
@@ -3021,7 +4127,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MANE0030",
+      "templateCode": "MANE0030",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ESEN0089",
@@ -3061,7 +4181,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ESEN0089",
+      "templateCode": "ESEN0089",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-089",
@@ -3100,7 +4234,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-089",
+      "templateCode": "ALK-P-089",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-090",
@@ -3139,7 +4287,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-090",
+      "templateCode": "ALK-P-090",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-091",
@@ -3175,7 +4337,21 @@
     "color": "#8a6a4f",
     "liquid": "#3f2d20",
     "accent": "#d6b394",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-091",
+      "templateCode": "ALK-P-091",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Attar & Oud",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0078",
@@ -3212,7 +4388,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0078",
+      "templateCode": "IBC0078",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-093",
@@ -3251,7 +4441,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-093",
+      "templateCode": "ALK-P-093",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "MCB0045",
@@ -3289,7 +4493,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MCB0045",
+      "templateCode": "MCB0045",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-095",
@@ -3327,7 +4545,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-095",
+      "templateCode": "ALK-P-095",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "GCF013",
@@ -3366,7 +4598,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "GCF013",
+      "templateCode": "GCF013",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "PRFX0072",
@@ -3404,7 +4650,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "PRFX0072",
+      "templateCode": "PRFX0072",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0069",
@@ -3445,7 +4705,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0069",
+      "templateCode": "IBC0069",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "MCB0053",
@@ -3481,7 +4755,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MCB0053",
+      "templateCode": "MCB0053",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "PG003",
@@ -3517,7 +4805,21 @@
     "color": "#8a6a4f",
     "liquid": "#3f2d20",
     "accent": "#d6b394",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "PG003",
+      "templateCode": "PG003",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Attar & Oud",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-103",
@@ -3552,7 +4854,21 @@
     "color": "#9fc7d8",
     "liquid": "#416577",
     "accent": "#d6eaf3",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-103",
+      "templateCode": "ALK-P-103",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Laundry",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "BELL0049",
@@ -3591,7 +4907,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "BELL0049",
+      "templateCode": "BELL0049",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "MCB0051",
@@ -3631,7 +4961,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MCB0051",
+      "templateCode": "MCB0051",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-106",
@@ -3669,7 +5013,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-106",
+      "templateCode": "ALK-P-106",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-107",
@@ -3706,7 +5064,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-107",
+      "templateCode": "ALK-P-107",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0074",
@@ -3742,7 +5114,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0074",
+      "templateCode": "IBC0074",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "LZ0104",
@@ -3781,7 +5167,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "LZ0104",
+      "templateCode": "LZ0104",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "MANE0035",
@@ -3818,7 +5218,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MANE0035",
+      "templateCode": "MANE0035",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "EXPS0028",
@@ -3853,7 +5267,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "EXPS0028",
+      "templateCode": "EXPS0028",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-112",
@@ -3889,7 +5317,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-112",
+      "templateCode": "ALK-P-112",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-113",
@@ -3924,7 +5366,21 @@
     "color": "#9fc7d8",
     "liquid": "#416577",
     "accent": "#d6eaf3",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-113",
+      "templateCode": "ALK-P-113",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Laundry",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "MCB0058",
@@ -3962,7 +5418,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MCB0058",
+      "templateCode": "MCB0058",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "MANE0037",
@@ -4000,7 +5470,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MANE0037",
+      "templateCode": "MANE0037",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IBC0083",
@@ -4034,7 +5518,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IBC0083",
+      "templateCode": "IBC0083",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-117",
@@ -4072,7 +5570,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-117",
+      "templateCode": "ALK-P-117",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ORI0051",
@@ -4108,7 +5620,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ORI0051",
+      "templateCode": "ORI0051",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "MCB0061",
@@ -4146,7 +5672,21 @@
     "color": "#8a6a4f",
     "liquid": "#3f2d20",
     "accent": "#d6b394",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MCB0061",
+      "templateCode": "MCB0061",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Attar & Oud",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "IFF0040",
@@ -4181,7 +5721,21 @@
     "color": "#c99352",
     "liquid": "#6b4423",
     "accent": "#f2d29b",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "IFF0040",
+      "templateCode": "IFF0040",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Gourmand",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "PRFX0074",
@@ -4219,7 +5773,21 @@
     "color": "#c99352",
     "liquid": "#6b4423",
     "accent": "#f2d29b",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "PRFX0074",
+      "templateCode": "PRFX0074",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Gourmand",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-122",
@@ -4259,7 +5827,21 @@
     "color": "#c99352",
     "liquid": "#6b4423",
     "accent": "#f2d29b",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-122",
+      "templateCode": "ALK-P-122",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Gourmand",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "DLBRG019",
@@ -4295,7 +5877,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "DLBRG019",
+      "templateCode": "DLBRG019",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "MANE0040",
@@ -4332,7 +5928,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MANE0040",
+      "templateCode": "MANE0040",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "PG012",
@@ -4372,7 +5982,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "PG012",
+      "templateCode": "PG012",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-P-127",
@@ -4411,7 +6035,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-P-127",
+      "templateCode": "ALK-P-127",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "MCB0073",
@@ -4449,7 +6087,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "MCB0073",
+      "templateCode": "MCB0073",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-001",
@@ -4487,7 +6139,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-001",
+      "templateCode": "ALK-L-001",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-002",
@@ -4525,7 +6191,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-002",
+      "templateCode": "ALK-L-002",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-003",
@@ -4564,7 +6244,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-003",
+      "templateCode": "ALK-L-003",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-004",
@@ -4603,7 +6297,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-004",
+      "templateCode": "ALK-L-004",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-005",
@@ -4642,7 +6350,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-005",
+      "templateCode": "ALK-L-005",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-006",
@@ -4682,7 +6404,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-006",
+      "templateCode": "ALK-L-006",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-007",
@@ -4723,7 +6459,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-007",
+      "templateCode": "ALK-L-007",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-008",
@@ -4764,7 +6514,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-008",
+      "templateCode": "ALK-L-008",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-009",
@@ -4805,7 +6569,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-009",
+      "templateCode": "ALK-L-009",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-010",
@@ -4844,7 +6622,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-010",
+      "templateCode": "ALK-L-010",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-011",
@@ -4884,7 +6676,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-011",
+      "templateCode": "ALK-L-011",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-012",
@@ -4923,7 +6729,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-012",
+      "templateCode": "ALK-L-012",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-013",
@@ -4960,7 +6780,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-013",
+      "templateCode": "ALK-L-013",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-014",
@@ -4999,7 +6833,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-014",
+      "templateCode": "ALK-L-014",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-015",
@@ -5038,7 +6886,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-015",
+      "templateCode": "ALK-L-015",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-016",
@@ -5077,7 +6939,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-016",
+      "templateCode": "ALK-L-016",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-017",
@@ -5116,7 +6992,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-017",
+      "templateCode": "ALK-L-017",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-018",
@@ -5156,7 +7046,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-018",
+      "templateCode": "ALK-L-018",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-019",
@@ -5196,7 +7100,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-019",
+      "templateCode": "ALK-L-019",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-020",
@@ -5235,7 +7153,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-020",
+      "templateCode": "ALK-L-020",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-021",
@@ -5275,7 +7207,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-021",
+      "templateCode": "ALK-L-021",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-022",
@@ -5314,7 +7260,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-022",
+      "templateCode": "ALK-L-022",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-023",
@@ -5352,7 +7312,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-023",
+      "templateCode": "ALK-L-023",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-024",
@@ -5392,7 +7366,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-024",
+      "templateCode": "ALK-L-024",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Bahan Baku / Bibit Parfum",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-025",
@@ -5433,7 +7421,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-025",
+      "templateCode": "ALK-L-025",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-026",
@@ -5474,7 +7476,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-026",
+      "templateCode": "ALK-L-026",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-027",
@@ -5515,7 +7531,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-027",
+      "templateCode": "ALK-L-027",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-028",
@@ -5556,7 +7586,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-028",
+      "templateCode": "ALK-L-028",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-029",
@@ -5596,7 +7640,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-029",
+      "templateCode": "ALK-L-029",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-030",
@@ -5635,7 +7693,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-030",
+      "templateCode": "ALK-L-030",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-031",
@@ -5673,7 +7745,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-031",
+      "templateCode": "ALK-L-031",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-032",
@@ -5711,7 +7797,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-032",
+      "templateCode": "ALK-L-032",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-033",
@@ -5749,7 +7849,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-033",
+      "templateCode": "ALK-L-033",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-034",
@@ -5786,7 +7900,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-034",
+      "templateCode": "ALK-L-034",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-035",
@@ -5831,7 +7959,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-035",
+      "templateCode": "ALK-L-035",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-036",
@@ -5872,7 +8014,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-036",
+      "templateCode": "ALK-L-036",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-037",
@@ -5913,7 +8069,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-037",
+      "templateCode": "ALK-L-037",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-038",
@@ -5953,7 +8123,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-038",
+      "templateCode": "ALK-L-038",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-039",
@@ -5995,7 +8179,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-039",
+      "templateCode": "ALK-L-039",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": false,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-040",
@@ -6035,7 +8233,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-040",
+      "templateCode": "ALK-L-040",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-041",
@@ -6074,7 +8286,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-041",
+      "templateCode": "ALK-L-041",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-042",
@@ -6113,7 +8339,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-042",
+      "templateCode": "ALK-L-042",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-043",
@@ -6153,7 +8393,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-043",
+      "templateCode": "ALK-L-043",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-044",
@@ -6191,7 +8445,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-044",
+      "templateCode": "ALK-L-044",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-045",
@@ -6231,7 +8499,21 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-045",
+      "templateCode": "ALK-L-045",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   },
   {
     "id": "ALK-L-046",
@@ -6270,6 +8552,20 @@
     "color": "#b6a58b",
     "liquid": "#584e40",
     "accent": "#e2d6c0",
-    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik."
+    "caveat": "Notes adalah gambaran keluarga wewangian, bukan komposisi resmi pabrik.",
+    "odoo": {
+      "model": "product.product",
+      "templateModel": "product.template",
+      "defaultCode": "ALK-L-046",
+      "templateCode": "ALK-L-046",
+      "source": "katalog_parfum_alkaff_odoo.csv",
+      "sourceType": "odoo_import_snapshot",
+      "productCategory": "Parfum / Lokal Indonesia",
+      "productType": "Consumable",
+      "active": true,
+      "canBeSold": true,
+      "salesPriceVerified": true,
+      "notesAreIllustrative": true
+    }
   }
 ]

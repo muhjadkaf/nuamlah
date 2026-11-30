@@ -147,5 +147,13 @@ Keputusan desain disetujui owner teknis 22 Nov 2026:
 Prasyarat operasional yang **wajib dipenuhi sebelum Fase 3** (bukan syarat
 status `Accepted`):
 
-- [ ] Environment produksi memiliki backup DB sebelum Fase 3.
+- [ ] Environment produksi memiliki backup DB sebelum Fase 3. Uji restore ke
+      staging juga belum tercatat; artefak lokal bukan pengganti backup produksi.
 - [ ] Jendela `-u` modul disepakati (perubahan Python cukup restart, XML butuh `-u`).
+- [ ] Smoke kredensial pasca deploy/`-u` belum dijalankan (login per peran,
+      401/403, scope koloni, 2FA `/code`). Jangan menulis nilai kredensial di repo.
+
+Catatan audit 30 Nov 2026: guard `check_project_owner.py` memiliki flag
+`--enforce-adr002` untuk temuan company-as-koloni dan flag tersebut kini
+dijalankan di CI bersama `check_deny_by_default.py --enforce-adr002`. Status
+`Accepted` ADR-001 tidak berubah; verifikasi DB/live tetap menjadi blocker owner.

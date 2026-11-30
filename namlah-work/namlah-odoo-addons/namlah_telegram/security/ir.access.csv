@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+namlah_tg_message_user,x_namlah.telegram.message user crud,x_namlah.telegram.message,base.group_user,crud,
+namlah_tg_link_user,x_namlah.telegram.link user read,x_namlah.telegram.link,base.group_user,r,
+namlah_tg_link_system,x_namlah.telegram.link system full,x_namlah.telegram.link,base.group_system,crud,
+namlah_tg_faq_user,x_namlah.telegram.faq user crud,x_namlah.telegram.faq,base.group_user,crud,

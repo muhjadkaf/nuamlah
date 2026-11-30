@@ -9,6 +9,11 @@
 **Status: RANCANGAN — BELUM DIEKSEKUSI.**  
 Dibuat 26 Nov 2026. Menunggu perintah final `GO` dari owner setelah rancangan ini disetujui.
 
+> ADR-002 §11.1 (30 Nov 2026): company 1/2 dan jurnal/analytic multi-company di
+> bawah adalah kondisi pilot 26 Nov 2026, bukan model koloni. Satu `res.company`
+> pembukuan untuk Namlah; koloni = `hr.department` + `x_namlah_koloni_code` +
+> membership `active`; `company_ids` transitional (§7.5, sunset 2026-12-31).
+
 ---
 
 ## 1. Tujuan
@@ -165,6 +170,9 @@ Akun `1145`/`2195` tetap `active=False` sampai 1 Jan 2027 sesuai keputusan Y-5.
 ---
 
 ## 6. Template analytic multi-company
+
+> Status: historical/superseded oleh ADR-002 §11.1 (30 Nov 2026) — `LokalMart Entity`
+> per-company bukan pembeda koloni; satu ledger Namlah dengan analytic koloni.
 
 Dua plan tetap dipertahankan, satu ditambahkan:
 

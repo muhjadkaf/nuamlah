@@ -35,6 +35,10 @@
 - **Error state:** `fetchCatalogPage` mencoba snapshot lokal saat `DioException`; bila cache/snapshot tidak ada, UI menampilkan pesan gagal muat dan opsi tarik-refresh. Kategori gagal dimuat tidak menggagalkan daftar produk.
 - **Batas kewenangan:** Katalog hanya menampilkan produk `x_sell_on_lokalmart=True` dan mengecualikan `x_kind='jastip'`. Ratu/admin tanpa koloni aktif mendapat cakupan lintas koloni; member biasa terikat `x_koloni_code` aktif + basis koloni.
 
+  > ADR-002 §11.1 (30 Nov 2026): "koloni aktif" di sini = `hr.department` +
+  > `x_namlah_koloni_code` + membership `active`; `company`/`company_ids` bukan
+  > pembeda koloni (§7.5 transitional, sunset 2026-12-31).
+
 ## 3. Arsitektur (alur data)
 
 ```text

@@ -27,6 +27,40 @@ def _text(value, fallback=''):
     return str(value).strip()
 
 
+def _active_membership_roles(env, partner_ids):
+    """ADR-002 D3: role tampilan dari membership aktif, bukan mirror partner.
+
+    Membership aktif = ``x_status='active'``, ``x_active`` tidak False, dan
+    belum kedaluwarsa (``x_valid_until`` / ``x_renewal_state``). Field yang
+    belum terpasang di DB lama dilewati, bukan diasumsikan aktif.
+    """
+    partner_ids = list(partner_ids or [])
+    if not partner_ids:
+        return {}
+    try:
+        Member = env['x_namlah.membership'].sudo()
+    except Exception:
+        return {}
+    fields_map = getattr(Member, '_fields', {})
+    domain = [('x_partner_id', 'in', partner_ids), ('x_status', '=', 'active')]
+    if 'x_active' in fields_map:
+        domain.append(('x_active', '=', True))
+    if 'x_valid_until' in fields_map:
+        domain += ['|', ('x_valid_until', '=', False),
+                   ('x_valid_until', '>=', fields.Date.today())]
+    if 'x_renewal_state' in fields_map:
+        domain.append(('x_renewal_state', '!=', 'expired'))
+    roles = {}
+    for membership in Member.search(domain, limit=500):
+        partner = membership.x_partner_id
+        if not partner or partner.id in roles:
+            continue
+        role_code = (membership.x_role_code or '').strip().lower()
+        if role_code:
+            roles[partner.id] = role_code
+    return roles
+
+
 class NamlahPartners(http.Controller):
     # ---------------------------------------------------------- search
     @namlah_route('/api/partners/search', type='http', auth='none', methods=['GET'], csrf=False, peran=['member'], scope=['koloni'])
@@ -112,6 +146,9 @@ class NamlahPartners(http.Controller):
         rows = env['res.partner'].search([
             '|', ('x_namlah_latitude', '!=', False), ('x_namlah_longitude', '!=', False),
         ], limit=120, order='write_date desc')
+        # ADR-002 D3: source role tampilan adalah membership aktif, bukan
+        # mirror `x_namlah_role_code` yang bisa tertinggal dari masa pending.
+        active_roles = _active_membership_roles(env, rows.ids)
 
         pins = []
         for row in rows:
@@ -130,7 +167,7 @@ class NamlahPartners(http.Controller):
                 'latitude': lat,
                 'longitude': lng,
                 'partnerKind': row.x_namlah_partner_kind or ('koloni' if is_company else 'semut'),
-                'roleCode': (row.x_namlah_role_code or ('koloni' if is_company else 'semut')),
+                'roleCode': active_roles.get(row.id) or ('' if is_company else 'pending'),
                 'semutId': row.x_namlah_semut_id or row.ref or '',
                 'koloniCode': row.x_namlah_koloni_code or (row.ref if is_company else ''),
                 'isCompany': is_company,
@@ -151,18 +188,18 @@ class NamlahPartners(http.Controller):
     def locations_update(self):
         body = read_json_body()
         semut_id = str(body.get('semutId') or '').strip()
-        portal_login = str(body.get('portalLogin') or '').strip()
         pin = str(body.get('pin') or '').strip()
-        role_code = str(body.get('roleCode') or 'member').strip().lower()
-        koloni_code = str(body.get('koloniCode') or '').strip()
         latitude = _to_float(body.get('latitude'))
         longitude = _to_float(body.get('longitude'))
         label = str(body.get('label') or '').strip()
         source = str(body.get('source') or 'namlah-superapp').strip()
         transport_route = str(body.get('transportRoute') or '').strip()
 
-        if not semut_id or len(pin) < 4 or not koloni_code:
-            return json_error(400, 'semutId, PIN portal, dan koloniCode wajib diisi.')
+        # ADR-002 D2/D3: roleCode/koloniCode dari body sengaja diabaikan.
+        # Mirror role/koloni berasal dari hr.employee + membership aktif;
+        # endpoint ini HANYA menulis data lokasi/profil non-role.
+        if not semut_id or len(pin) < 4:
+            return json_error(400, 'semutId dan PIN portal wajib diisi.')
         if latitude is None or longitude is None:
             return json_error(400, 'latitude dan longitude wajib valid.')
 
@@ -183,10 +220,7 @@ class NamlahPartners(http.Controller):
             'x_namlah_latitude': latitude,
             'x_namlah_longitude': longitude,
             'x_namlah_lokasi_gps': f'{latitude},{longitude}',
-            'x_namlah_partner_kind': 'angkutan' if role_code == 'angkutan' else ('kurir' if role_code == 'kurir' else 'semut'),
             'x_namlah_semut_id': semut_id,
-            'x_namlah_role_code': role_code,
-            'x_namlah_koloni_code': koloni_code,
             'x_namlah_location_source': source,
             'x_namlah_location_updated_at': now,
         }
@@ -204,12 +238,13 @@ class NamlahPartners(http.Controller):
             'partner': {
                 'id': f'partner_{partner.id}',
                 'odooId': partner.id,
-                'semutId': semut_id,
+                'semutId': partner.x_namlah_semut_id or semut_id,
                 'portalLogin': portal_login,
                 'latitude': latitude,
                 'longitude': longitude,
-                'roleCode': role_code,
-                'koloniCode': koloni_code,
+                # Baca mirror kanonik, jangan echokan nilai dari body.
+                'roleCode': partner.x_namlah_role_code or '',
+                'koloniCode': partner.x_namlah_koloni_code or '',
                 'updatedAt': now.strftime('%Y-%m-%d %H:%M:%S'),
                 'transportRoute': transport_route or None,
                 'transportActive': bool(body.get('transportActive')) if body.get('transportActive') is not None else None,

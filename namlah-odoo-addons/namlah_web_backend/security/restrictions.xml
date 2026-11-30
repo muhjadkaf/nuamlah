@@ -1,80 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Restrictions global untuk model custom x_namlah.* (group_id = False
-         => and-ed ke SEMUA user, termasuk admin).
-         Pola sama seperti bawaan Project (project_comp_rule), tapi TANPA '+ [False]':
-         NULL tidak diizinkan di scope ini — record global dimiliki company ROOT
-         Namlah Institute (lihat post_init), sehingga hanya user yang company_ids-nya
-         memuat root yang melihatnya: Administrator Namlah Institute.
+    <!-- ADR-002 §11.1 — restriction global model custom x_namlah.*.
+         Satu ledger (Yayasan) berarti `company_ids`/`company_id` TIDAK boleh lagi
+         dipakai sebagai pembeda koloni. Scope diambil dari ACL kanonik
+         `allowed_koloni_codes()` (hr.department + kode koloni + membership aktif)
+         lewat adapter `user.x_namlah_allowed_koloni_codes()`, ditambah kode aktif
+         hasil activation gate. Record tanpa kode tetap global Institute.
 
-         * Ratu (base.group_user, company_ids = koloni ybs): hanya record company-nya.
-         * Administrator Institute (root + semua company pilot): semuanya — dan hanya dia.
+         Rule lama "multi-company" dihapus, bukan dipertahankan sebagai mirror:
+         company_id kini hanya pembukuan (ADR-002 §7.5 transitional), bukan ACL.
 
-         Sejak Fase 4 ADR-001, rule multi-company `project.*` — termasuk deaktivasi
-         rule bawaan Project — dimiliki `namlah_project/security/project_rules.xml`.
-         File ini hanya mengatur model custom `x_namlah.*`.
-         Portal tidak terpengaruh pembatasan *tambahan* selain restriksi ini; namun tiap
-         user portal juga diberi company koloni-nya di post_init. API (su=True) bypass. -->
+         Sejak Fase 4 ADR-001, rule `project.*` dimiliki
+         `namlah_project/security/project_rules.xml`; file ini hanya x_namlah.*. -->
 
-    <!-- Custom x_namlah.*: belum punya built-in restriction -->
     <record id="restrict_x_namlah_membership" model="ir.access">
-        <field name="name">Namlah: multi-company (membership)</field>
+        <field name="name">ADR-002 §11.1: membership berbasis kode koloni</field>
         <field name="model_id" ref="namlah_core.model_x_namlah_membership"/>
         <field name="operation">crud</field>
-        <field name="domain">[('company_id', 'in', company_ids)]</field>
+        <field name="domain">['|', ('x_koloni_code', 'in', user.x_namlah_allowed_koloni_codes() + [user.x_namlah_active_koloni_code]), ('x_koloni_code', '=', False)]</field>
     </record>
     <record id="restrict_x_namlah_product_submission" model="ir.access">
-        <field name="name">Namlah: multi-company (product.submission)</field>
+        <field name="name">ADR-002 §11.1: product.submission berbasis kode koloni</field>
         <field name="model_id" ref="namlah_core.model_x_namlah_product_submission"/>
         <field name="operation">crud</field>
-        <field name="domain">[('company_id', 'in', company_ids)]</field>
+        <field name="domain">['|', ('x_koloni_code', 'in', user.x_namlah_allowed_koloni_codes() + [user.x_namlah_active_koloni_code]), ('x_koloni_code', '=', False)]</field>
     </record>
     <record id="restrict_x_namlah_product_image" model="ir.access">
-        <field name="name">Namlah: multi-company (product.image)</field>
+        <field name="name">ADR-002 §11.1: product.image berbasis kode koloni</field>
         <field name="model_id" ref="namlah_core.model_x_namlah_product_image"/>
         <field name="operation">crud</field>
-        <field name="domain">[('company_id', 'in', company_ids)]</field>
+        <field name="domain">['|', ('x_koloni_code', 'in', user.x_namlah_allowed_koloni_codes() + [user.x_namlah_active_koloni_code]), ('x_koloni_code', '=', False)]</field>
     </record>
     <record id="restrict_x_namlah_product_review" model="ir.access">
-        <field name="name">Namlah: multi-company (product.review)</field>
+        <field name="name">ADR-002 §11.1: product.review berbasis kode koloni</field>
         <field name="model_id" ref="namlah_core.model_x_namlah_product_review"/>
         <field name="operation">crud</field>
-        <field name="domain">[('company_id', 'in', company_ids)]</field>
+        <field name="domain">['|', ('x_koloni_code', 'in', user.x_namlah_allowed_koloni_codes() + [user.x_namlah_active_koloni_code]), ('x_koloni_code', '=', False)]</field>
     </record>
     <record id="restrict_x_namlah_product_review_image" model="ir.access">
-        <field name="name">Namlah: multi-company (product.review.image)</field>
+        <field name="name">ADR-002 §11.1: product.review.image berbasis kode koloni</field>
         <field name="model_id" ref="namlah_core.model_x_namlah_product_review_image"/>
         <field name="operation">crud</field>
-        <field name="domain">[('company_id', 'in', company_ids)]</field>
+        <field name="domain">['|', ('x_koloni_code', 'in', user.x_namlah_allowed_koloni_codes() + [user.x_namlah_active_koloni_code]), ('x_koloni_code', '=', False)]</field>
     </record>
     <record id="restrict_x_namlah_chat_message" model="ir.access">
-        <field name="name">Namlah: multi-company (chat.message)</field>
+        <field name="name">ADR-002 §11.1: chat.message berbasis kode koloni</field>
         <field name="model_id" ref="namlah_core.model_x_namlah_chat_message"/>
         <field name="operation">crud</field>
-        <field name="domain">[('company_id', 'in', company_ids)]</field>
+        <field name="domain">['|', ('x_koloni_code', 'in', user.x_namlah_allowed_koloni_codes() + [user.x_namlah_active_koloni_code]), ('x_koloni_code', '=', False)]</field>
     </record>
     <record id="restrict_x_namlah_article_comment" model="ir.access">
-        <field name="name">Namlah: multi-company (article.comment)</field>
+        <field name="name">ADR-002 §11.1: article.comment berbasis kode koloni</field>
         <field name="model_id" ref="namlah_core.model_x_namlah_article_comment"/>
         <field name="operation">crud</field>
-        <field name="domain">[('company_id', 'in', company_ids)]</field>
+        <field name="domain">['|', ('x_koloni_code', 'in', user.x_namlah_allowed_koloni_codes() + [user.x_namlah_active_koloni_code]), ('x_koloni_code', '=', False)]</field>
     </record>
     <record id="restrict_x_namlah_koloni_link" model="ir.access">
-        <field name="name">Namlah: multi-company (koloni.link)</field>
+        <field name="name">ADR-002 §11.1: koloni.link berbasis kode koloni asal</field>
         <field name="model_id" ref="namlah_core.model_x_namlah_koloni_link"/>
         <field name="operation">crud</field>
-        <field name="domain">[('company_id', 'in', company_ids)]</field>
+        <field name="domain">['|', ('x_from_koloni_code', 'in', user.x_namlah_allowed_koloni_codes() + [user.x_namlah_active_koloni_code]), ('x_from_koloni_code', '=', False)]</field>
     </record>
     <record id="restrict_x_namlah_mega_catalog_pick" model="ir.access">
-        <field name="name">Namlah: multi-company (mega.catalog.pick)</field>
+        <field name="name">ADR-002 §11.1: mega.catalog.pick berbasis kode koloni sumber</field>
         <field name="model_id" ref="namlah_core.model_x_namlah_mega_catalog_pick"/>
         <field name="operation">crud</field>
-        <field name="domain">[('company_id', 'in', company_ids)]</field>
+        <field name="domain">['|', ('x_source_koloni_code', 'in', user.x_namlah_allowed_koloni_codes() + [user.x_namlah_active_koloni_code]), ('x_source_koloni_code', '=', False)]</field>
     </record>
     <record id="restrict_x_namlah_event" model="ir.access">
-        <field name="name">Namlah: multi-company (event)</field>
+        <field name="name">ADR-002 §11.1: event berbasis kode koloni</field>
         <field name="model_id" ref="namlah_core.model_x_namlah_event"/>
         <field name="operation">crud</field>
-        <field name="domain">[('company_id', 'in', company_ids)]</field>
+        <field name="domain">['|', ('x_koloni', 'in', user.x_namlah_allowed_koloni_codes() + [user.x_namlah_active_koloni_code]), ('x_koloni', '=', False)]</field>
     </record>
 </odoo>

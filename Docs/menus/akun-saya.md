@@ -5,6 +5,11 @@
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
 
+> ADR-002 §11.1 (30 Nov 2026): "koloni aktif" = `hr.department` +
+> `x_namlah_koloni_code` + membership `active`. Buat koloni baru menunggu
+> approval admin; founder belum mendapat role `ratu` aktif sebelum approve.
+> `company`/`company_ids` hanya transitional (§7.5, sunset 2026-12-31).
+
 ## 1. Identitas & akses
 
 | Field | Nilai |
@@ -36,7 +41,7 @@
 | 6 | Ganti Koloni | `joinKoloni` → butuh persetujuan ratu tujuan | [`koloni.md`](koloni.md) |
 | 7 | Validasi Ratu | `RatuScreen` → antrean produk | [`validasi-produk.md`](validasi-produk.md) |
 | 8 | Jejaring Koloni | `NetworkScreen` | [`jejaring-koloni.md`](jejaring-koloni.md) |
-| 9 | Buat Koloni Baru | `CreateKoloniScreen`; founder jadi Ratu Semut | [`koloni.md`](koloni.md) |
+| 9 | Buat Koloni Baru | `CreateKoloniScreen`; membership `pending`, founder menjadi `ratu` hanya setelah approval admin (ADR-002 §11.1) | [`koloni.md`](koloni.md) |
 | 10 | Kurasi Mega | **Bersyarat** koloni `mega_lokalkaryabakti` → `MegaScreen` | [`kurasi-mega.md`](kurasi-mega.md) |
 | 11 | Sesi terverifikasi Odoo | `checkSession()` → `GET /api/auth/session` | [`../API-SESSION-TENANT.md`](../API-SESSION-TENANT.md) |
 | 12 | Isi keranjang | `CartScreen` | [`katalog-koloni.md`](katalog-koloni.md), [`katalog-jastip.md`](katalog-jastip.md) |
@@ -71,7 +76,7 @@ UI widget (AkunScreen)
 | Route | `POST /api/auth/identity` | `auth.py:230`, ganti role aktif |
 | Route | `POST /api/colonies/<string:koloni_code>/join` | `colonies.py:792`, statuses `pending` sampai disetujui ratu |
 | Controller | `namlah_api/controllers/{misc,auth,colonies}.py` | guard deny-by-default + scope koloni |
-| Model | `res.users`, `res.partner`, membership role/koloni | ACL/company scope |
+| Model | `res.users`, `res.partner`, membership role/koloni | ACL berbasis koloni aktif (`hr.department` + kode + membership `active`); `company` hanya transitional (ADR-002 §11.1) |
 | Eksternal | tidak ada | — |
 
 ## 4. Kontrak data ringkas
@@ -90,7 +95,7 @@ UI widget (AkunScreen)
 
 ## 5. Prasyarat & konfigurasi
 
-- Seed/data minimum: akun dengan minimal satu membership role & koloni; untuk `Kurasi Mega` perlu `koloniCode='mega_lokalkaryabakti'`.
+- Seed/data minimum: akun dengan minimal satu membership `active` (fee/course/approval terpenuhi) & koloni aktif; untuk `Kurasi Mega` perlu `koloniCode='mega_lokalkaryabakti'`.
 - Parameter `ir.config_parameter`: konfigurasi sesi/tenant umum (nama saja; nilai tidak dicantumkan di sini).
 - Layanan eksternal: tidak ada. Kredensial “Ingat saya” disimpan terenkripsi di Keystore perangkat (`akun_screen.dart:322`).
 

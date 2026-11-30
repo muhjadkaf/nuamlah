@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Data supplier/brand owner; kontak wajib diverifikasi ulang. -->
+    <record id="supplier_001_mykonos" model="alkaff.parfum.supplier">
+        <field name="sequence">1</field>
+        <field name="brand">MyKonos</field>
+        <field name="peringkat">1 (Databoks/Compas)</field>
+        <field name="pangsa">6,75%</field>
+        <field name="perusahaan">PT Mykonos Parfume Indonesia</field>
+        <field name="jenis">Brand owner (pendiri/CEO: Koyal Shankar Harjani, 2019)</field>
+        <field name="alamat">Kawasan Industri Pulogadung, Blok III, Jl. Rawagatel No.2-2A, RW.3, Jatinegara, Cakung</field>
+        <field name="kota">Jakarta Timur 13920</field>
+        <field name="kontak">+62 816-609-189</field>
+        <field name="email">form kontak di situs resmi</field>
+        <field name="website">officialmykonos.com</field>
+        <field name="kanal">Website resmi, toko fisik, Shopee/TikTok</field>
+        <field name="sertifikasi">BPOM (klaim brand), diproduksi di fasilitas bersertifikat, no animal testing</field>
+        <field name="catatan">Populer Gen Alpha; strategi scarcity + kolaborasi e-sports. Harga resmi Marbella/Sorrento mulai Rp449.000 (50/100 ml). Toko fisik Purworejo &amp; eceran Bandung tercatat di peta (bukan pusat).</field>
+        <field name="sumber">officialmykonos.com; officialmykonos.com/pages/contact; facebook.com/Officialmykonos; suara.com 11/07/2026</field>
+    </record>
+    <record id="supplier_002_scarlett" model="alkaff.parfum.supplier">
+        <field name="sequence">2</field>
+        <field name="brand">Scarlett</field>
+        <field name="peringkat">2 (Databoks/Compas)</field>
+        <field name="pangsa">5,43%</field>
+        <field name="perusahaan">PT Sinar Alfa Omega</field>
+        <field name="jenis">Brand owner</field>
+        <field name="alamat">HQ: Jakarta Barat; mitra operasional/produksi tercatat di Kp. Cibejog, Girimekar, Cilengkrang</field>
+        <field name="kota">Jakarta Barat / Bandung, Jawa Barat 40619</field>
+        <field name="kontak">melalui situs &amp; reseller resmi</field>
+        <field name="email">cs@scarlett.id</field>
+        <field name="website">scarlett.co.id; scarlettofficial.id</field>
+        <field name="kanal">Website, Shopee, Tokopedia, TikTok Shop, Lazada, Zalora, minimarket &amp; modern trade</field>
+        <field name="sertifikasi">BPOM</field>
+        <field name="catatan">Sejak 2017. 21 aroma parfum, Extrait de Parfum 30 ml. Ada program "Reseller Resmi Scarlett" &amp; "Official Partner" — jalur yang tepat untuk toko. Harga resmi Garden of Whisper 30 ml Rp60.900.</field>
+        <field name="sumber">scarlett.co.id/about; scarlett.co.id; linkedin.com/company/scarlett-indonesia</field>
+    </record>
+    <record id="supplier_003_hmns" model="alkaff.parfum.supplier">
+        <field name="sequence">3</field>
+        <field name="brand">HMNS</field>
+        <field name="peringkat">3 (Databoks/Compas)</field>
+        <field name="pangsa">5,06%</field>
+        <field name="perusahaan">PT Hadir Mengharumkan Nusantara</field>
+        <field name="jenis">Brand owner (CEO/founder: Rizky Prakoso, 2019)</field>
+        <field name="alamat">Mastro Center, Jl. Kebon Sirih No.63, RT.4/RW.2, Kb. Sirih, Menteng</field>
+        <field name="kota">Jakarta Pusat 10340</field>
+        <field name="kontak">+62 813-9555-3352 (+62 813-1558-3002 untuk komplain internasional)</field>
+        <field name="email">care@madeforhmns.com; hmnsperfume@gmail.com</field>
+        <field name="website">hmnsperfume.com; madeforhmns.com</field>
+        <field name="kanal">Website, Shopee, Tokopedia, TikTok Shop; offline store Grand Indonesia, Margocity Depok, Paskal23 &amp; Summarecon Bandung</field>
+        <field name="sertifikasi">BPOM (produk terdaftar)</field>
+        <field name="catatan">Teknik "Soliflore" (menonjolkan satu jenis bunga) dengan bahan lokal. Farhampton 100 ml Rp563.343 di situs resmi. Alpha 100 ml best seller.</field>
+        <field name="sumber">hmnsperfume.com/pages/terms-conditions-revamp (29/06/2026); hmnsperfume.com/pages/about; Glints</field>
+    </record>
+    <record id="supplier_004_saff_co" model="alkaff.parfum.supplier">
+        <field name="sequence">4</field>
+        <field name="brand">Saff &amp; Co</field>
+        <field name="peringkat">4 (Databoks/Compas)</field>
+        <field name="pangsa">3,52%</field>
+        <field name="perusahaan">PT Flexo Solusi Indonesia (alamat retur/operasional)</field>
+        <field name="jenis">Brand owner (didirikan 2019/2020)</field>
+        <field name="alamat">Jl. Tanjung Duren Raya, Grogol Petamburan; ruko Kota Indah A14, Jl. Pangeran Jayakarta, Taman Sari</field>
+        <field name="kota">Jakarta Barat 11470</field>
+        <field name="kontak">+62 851-7440-7675</field>
+        <field name="email">customerservice@saffnco.com; partnership@saffnco.com (bisnis); hello@saffnco.com</field>
+        <field name="website">saffnco.com</field>
+        <field name="kanal">Website, marketplace resmi, 9 offline store official partner</field>
+        <field name="sertifikasi">BPOM; halal (seri Heavenly Potion sudah bersertifikat halal, lainnya dalam proses)</field>
+        <field name="catatan">100+ authorized reseller. Berkolaborasi dengan master perfumer Shyamala Maisondieu. Harga resmi Rp249.000–Rp409.000. Gunakan email partnership@ untuk kerja sama reseller.</field>
+        <field name="sumber">saffnco.com/pages/contact; saffnco.com/pages/returns-exchanges; saffnco.com/pages/offline-store; linkedin.com/company/saffnco</field>
+    </record>
+    <record id="supplier_005_octarine" model="alkaff.parfum.supplier">
+        <field name="sequence">5</field>
+        <field name="brand">Octarine</field>
+        <field name="peringkat">5 (Databoks/Compas)</field>
+        <field name="pangsa">2,98%</field>
+        <field name="perusahaan">PT Octarine Creativescent Indonesia</field>
+        <field name="jenis">Brand owner (didirikan Mei 2022)</field>
+        <field name="alamat">Cluster The Cliff No.68, Kec. Mulyaharja, Bogor Selatan</field>
+        <field name="kota">Bogor, Jawa Barat</field>
+        <field name="kontak">0851-2123-0946 / +62 851-2330-0738</field>
+        <field name="email">customercare@octarine.co.id; octarineperfume@gmail.com</field>
+        <field name="website">octarine.co.id</field>
+        <field name="kanal">Website, Shopee, Tokopedia, TikTok Shop, Mewwa Beauty Bogor</field>
+        <field name="sertifikasi">BPOM (contoh: NA18250600337 untuk Vanilla Laice)</field>
+        <field name="catatan">Konsep "inspired perfume" playful/klasik + edisi terbatas. Harga resmi 50 ml Rp73.800, 20 ml Rp29.900–Rp34.000. Pernah kolaborasi dengan Dust La Stella &amp; Kadam Sidik.</field>
+        <field name="sumber">octarine.co.id; octarineparfume.com; linkedin.com/company/99422236</field>
+    </record>
+    <record id="supplier_006_macbrame" model="alkaff.parfum.supplier">
+        <field name="sequence">6</field>
+        <field name="brand">Macbrame</field>
+        <field name="peringkat">6 (Databoks/Compas)</field>
+        <field name="pangsa">1,57%</field>
+        <field name="perusahaan">PT Macbramindo Harum Abadi / Maharum Group</field>
+        <field name="jenis">Supplier bibit &amp; konsentrat wewangian (B2B)</field>
+        <field name="alamat">Kantor: Ruko ICE Business Park Blok E/15, Pagedangan. Operasional: Taman Tekno Sektor XI Blok J1 No.5, BSD, Setu. Pabrik: Taman Tekno Blok H08 No.23 (BSD) &amp; Kawasan Blessindo Blok O 11, Jl. H. Tabri No.228, Legok</field>
+        <field name="kota">Tangerang / Tangerang Selatan, Banten 15339 / 15314</field>
+        <field name="kontak">0811-8881-7899; 021-756-85303</field>
+        <field name="email">cs@maharumgroup.com; hary@macbrame.com</field>
+        <field name="website">macbrame.com; maharum.group</field>
+        <field name="kanal">B2B langsung, agen/distributor area</field>
+        <field name="sertifikasi">Halal (konsentrat); GMP</field>
+        <field name="catatan">PENTING UNTUK ALKAFF: sudah terdaftar sebagai "factory" di nota toko untuk banyak aroma (ameer al oud, aqua di gio, dll.). 900+ aroma, kemasan 100 gr–25 kg. Pricelist &amp; sampel via form maharum.group/sample-request. Pabrik kedua diresmikan 20/11/2026.</field>
+        <field name="sumber">macbrame.com; maharum.group/macbrame; kompas.com 20/11/2026; kc.umn.ac.id/id/eprint/38720</field>
+    </record>
+    <record id="supplier_007_morris" model="alkaff.parfum.supplier">
+        <field name="sequence">7</field>
+        <field name="brand">Morris</field>
+        <field name="peringkat">7 (Databoks/Compas)</field>
+        <field name="pangsa">1,49%</field>
+        <field name="perusahaan">PT Aroma Prima Livindo</field>
+        <field name="jenis">Brand owner (CEO: Olivia Regina)</field>
+        <field name="alamat">Kantor pusat: Rukan Crown, Jl. Green Lake City Boulevard No.28-30 Blok A, Petir, Cipondoh. Pabrik: Graha Industrial Balaraja Estate Kav. B2</field>
+        <field name="kota">Tangerang 15147 / 15610, Banten</field>
+        <field name="kontak">021-5433-0013</field>
+        <field name="email">morristalenthire@gmail.com (email rekrutmen — CS perlu dikonfirmasi)</field>
+        <field name="website">livindo.co.id</field>
+        <field name="kanal">Website, Shopee, Guardian, supermarket &amp; retail nasional</field>
+        <field name="sertifikasi">BPOM</field>
+        <field name="catatan">Harga retail Guardian Rp28.500–Rp52.500. Varian: Frosted Edition, Black Edition, Travel Edition, Teen, pocket. Tahun berdiri disebut 2004/2007/2009 di berbagai sumber — perlu konfirmasi.</field>
+        <field name="sumber">livindo.co.id/morris; livindo.co.id/brands; guardianindonesia.co.id/brand/morris.html; infobrand.id 17/10/2023</field>
+    </record>
+    <record id="supplier_008_velixir" model="alkaff.parfum.supplier">
+        <field name="sequence">8</field>
+        <field name="brand">Velixir</field>
+        <field name="peringkat">8 (Databoks/Compas, ditulis "Velixlr")</field>
+        <field name="pangsa">1,36%</field>
+        <field name="perusahaan">Velixir Parfums (badan hukum belum dikonfirmasi)</field>
+        <field name="jenis">Brand owner (didirikan 2025 oleh dua bersaudara)</field>
+        <field name="alamat">Jakarta (alamat lengkap belum dipublikasikan di situs resmi)</field>
+        <field name="kota">Jakarta</field>
+        <field name="kontak">+62 851-3636-3657</field>
+        <field name="email">info@velixirparfums.com</field>
+        <field name="website">velixirparfums.com</field>
+        <field name="kanal">Website resmi, marketplace, 172 toko retail (klaim brand)</field>
+        <field name="sertifikasi">BPOM (perlu dicek per SKU)</field>
+        <field name="catatan">Klaim brand: 10+ negara &amp; 172 toko retail di Indonesia; angka 350.000+ botol berasal dari distributor UK, bukan situs resmi. Harga di situs resmi USD 30–60 (region-dependent) — belum ada harga IDR terverifikasi. Ada menu "Become Our Partner".</field>
+        <field name="sumber">velixirparfums.com/pages/about-us; velixirparfums.com/pages/contact; velixirparfums.com/pages/faq; fragrantica.com/designers/Velixir</field>
+    </record>
+    <record id="supplier_009_fres_natural" model="alkaff.parfum.supplier">
+        <field name="sequence">9</field>
+        <field name="brand">Fres &amp; Natural</field>
+        <field name="peringkat">9 (Databoks/Compas)</field>
+        <field name="pangsa">1,26%</field>
+        <field name="perusahaan">PT Wings Surya (WINGS Care)</field>
+        <field name="jenis">Brand owner / produsen</field>
+        <field name="alamat">Head office: Jl. Tipar Cakung Kav. F5-7, Cakung Barat. Surabaya: Jl. Embong Malang No.61-65 Lt.7</field>
+        <field name="kota">Jakarta Timur 13910 / Surabaya 60261</field>
+        <field name="kontak">021-460-2696; bebas pulsa 0-800-18-18-818; 031-532-5005</field>
+        <field name="email">layanan konsumen via situs wingscorp.com</field>
+        <field name="website">wingscorp.com</field>
+        <field name="kanal">Watsons, Guardian, supermarket &amp; marketplace resmi</field>
+        <field name="sertifikasi">BPOM (contoh NA18230602907); halal MUI pada seri BT21</field>
+        <field name="catatan">Diproduksi oleh Wings. Harga retail Rp11.900–Rp28.000. Notes Ocean Secrets tercantum resmi di Watsons. Ini brand mass-market, bukan parfum refill — cocok sebagai pelengkap katalog.</field>
+        <field name="sumber">wingscorp.com/brand-detail/fres-natural-soap; watsons.co.id/id/fres-natural-spray-eau-de-toilette-ocean-secrets-100ml/p/BP_42451; guardianindonesia.co.id/brand/fres-natural.html</field>
+    </record>
+    <record id="supplier_010_evangeline" model="alkaff.parfum.supplier">
+        <field name="sequence">10</field>
+        <field name="brand">Evangeline</field>
+        <field name="peringkat">10 (Databoks/Compas)</field>
+        <field name="pangsa">0,93%</field>
+        <field name="perusahaan">PT Griff Prima Abadi</field>
+        <field name="jenis">Brand owner (pemilik: Jimmy Liong; CEO: Gilbert Liong; sejak 1993, brand 2008)</field>
+        <field name="alamat">Gandaria 8 Office Tower 21-D, Jl. Sultan Iskandar Muda No.8, RT.10/RW.6, Gandaria, Kebayoran Lama</field>
+        <field name="kota">Jakarta Selatan 12240</field>
+        <field name="kontak">+62 21 5239-1603</field>
+        <field name="email">info@griff.co.id</field>
+        <field name="website">griff.co.id</field>
+        <field name="kanal">Shopee, Tokopedia, Lazada, TikTok Shop; Alfamart, Indomaret, Indogrosir, Guardian, Century; eksporAsia/Pasifik</field>
+        <field name="sertifikasi">BPOM, Halal MUI, GMP</field>
+        <field name="catatan">Merek terdaftar DJKI kelas 3 sejak 24/02/2006. Harga EDP Rp35.000 (2023). Varian terlaris: Baby Powder, Black Vanilla, White Musk, Black Sakura. Juga memiliki brand Braven &amp; Musk by Lilian Ashley.</field>
+        <field name="sumber">griff.co.id/about-us; antaranews.com 22/08/2023; inews.id 18/12/2024; kosmetikpedia.co.id</field>
+    </record>
+    <record id="supplier_011_parfarome_tambahan" model="alkaff.parfum.supplier">
+        <field name="sequence">11</field>
+        <field name="brand">Parfarome (tambahan)</field>
+        <field name="peringkat">9 (GoodStats, bukan daftar Databoks)</field>
+        <field name="pangsa">1,49%</field>
+        <field name="perusahaan">Brand owner belum terverifikasi</field>
+        <field name="jenis">Supplier bibit parfum / pendatang baru</field>
+        <field name="alamat">Distributor terdeteksi: Jl. Banteng No.108 B, Turangga, Lengkong</field>
+        <field name="kota">Bandung 40264, Jawa Barat</field>
+        <field name="kontak">+62 838-7885-6975 (distributor Bandung)</field>
+        <field name="email">tidak tersedia</field>
+        <field name="website">tidak ada situs resmi terverifikasi</field>
+        <field name="kanal">Marketplace (repack 100 gr Rp52.000–Rp76.998)</field>
+        <field name="sertifikasi">Perlu verifikasi BPOM/halal per produk</field>
+        <field name="catatan">Sudah dipakai sebagai "factory" di nota toko Alkaff (aqua kiss, fantasy, gissah, dll.). Data ini adalah DISTRIBUTOR, bukan pabrik/brand owner — konfirmasi sebelum order besar.</field>
+        <field name="sumber">data.goodstats.id (Q2 2026); google maps distributor Bandung; tokopedia.com/find/chemarome</field>
+    </record>
+    <record id="supplier_012_ashar_grosir_parfum_referensi_grosir" model="alkaff.parfum.supplier">
+        <field name="sequence">12</field>
+        <field name="brand">Ashar Grosir Parfum (referensi grosir)</field>
+        <field name="peringkat">—</field>
+        <field name="pangsa">—</field>
+        <field name="perusahaan">Ashar Grosir Parfum</field>
+        <field name="jenis">Grosir/refill (bukan brand owner), sejak 2004</field>
+        <field name="alamat">Bekasi, Jawa Barat</field>
+        <field name="kota">Bekasi</field>
+        <field name="kontak">melalui situs/chat</field>
+        <field name="email">melalui situs</field>
+        <field name="website">ashargrosirparfum.com</field>
+        <field name="kanal">Website, chat</field>
+        <field name="sertifikasi">Perlu verifikasi</field>
+        <field name="catatan">Contoh harga grosir: 1000 Bunga 100 ml Rp63.000. Situs gagal diakses saat validasi (HTTP 403) — alamat &amp; kontak lengkap WAJIB dikonfirmasi sebelum transaksi.</field>
+        <field name="sumber">ashargrosirparfum.com (hasil pencarian 2026-11-26)</field>
+    </record>
+</odoo>

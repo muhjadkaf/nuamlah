@@ -93,7 +93,7 @@ for p in sorted(glob.glob('namlah-odoo-addons/*/__manifest__.py')):
 PY
 ```
 
-Bandingkan output butir 4 dengan `VERSIONS.md` (41 baris). Bandingkan angka/status
+Bandingkan output butir 4 dengan `VERSIONS.md` (43 baris). Bandingkan angka/status
 dari butir 2–3 dengan `RELEASE-CHECKLIST.md`; jangan menyalin angka guard yang
 dapat berubah ke dokumen permanen.
 

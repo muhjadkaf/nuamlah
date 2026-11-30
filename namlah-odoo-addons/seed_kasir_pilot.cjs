@@ -53,6 +53,10 @@ const KASIR_SEMUT = 'SMT-KASIR-LOCAL';
     console.log('kasir user sudah ada', kasirUserId);
   }
 
+  // BYPASS SEED / FIXTURE DB LOKAL-UJI SAJA (bukan jalur pendaftaran produksi).
+  // create x_status='active' di bawah melewati gate ADR-002 request_semut →
+  // action_approve (fee/course/approval). Disetujui hanya untuk seed ini
+  // supaya uji /api/cashier/orders punya role aktif; produksi WAJIB pending → Ratu/admin.
   const existing = await kw('x_namlah.membership', 'search', [[['x_partner_id', '=', kasirPartnerId], ['x_role_code', '=', 'kasir'], ['x_status', '=', 'active']]]);
   if (!existing.length) {
     await kw('x_namlah.membership', 'create', [{ x_partner_id: kasirPartnerId, x_user_id: kasirUserId, x_koloni_partner_id: koloniPartnerId, x_koloni_code: KOLONI, x_semut_id: KASIR_SEMUT, x_role_code: 'kasir', x_status: 'active', x_active: true }]);

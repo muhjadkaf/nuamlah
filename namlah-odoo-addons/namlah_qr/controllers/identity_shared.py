@@ -26,7 +26,11 @@ from odoo.addons.namlah_api.controllers.helpers import (
     service_env,
 )
 
-from ..models.x_namlah_qr import membership_role_access, role_payload
+from ..models.x_namlah_qr import (
+    active_membership_for_partner,
+    membership_role_access,
+    role_payload,
+)
 
 _logger = logging.getLogger(__name__)
 
@@ -84,6 +88,25 @@ def role_access(rec):
     return membership_role_access(field(rec, 'x_membership_id', False))
 
 
+def is_semut_identity_qr(rec):
+    """QR Semut-ID = identityType `semut` ATAU kind lama `identity`."""
+    return (field(rec, 'x_identity_type', '') == 'semut'
+            or field(rec, 'x_kind', '') == 'identity')
+
+
+def semut_access(rec):
+    """Gate Semut-ID saat scan: QR aktif saja tidak cukup (ADR-002 D3/§11.3)."""
+    if not is_semut_identity_qr(rec):
+        return True, 'active'
+    membership = field(rec, 'x_membership_id', False)
+    if not membership:
+        env = getattr(rec, 'env', None) or service_env()
+        partner = field(rec, 'x_partner_id', False) or field(rec, 'x_owner_partner_id', False)
+        membership = active_membership_for_partner(
+            env, partner, field(rec, 'x_semut_id', ''))
+    return membership_role_access(membership)
+
+
 def rupiah_text(value):
     try:
         number = int(round(float(value or 0)))
@@ -130,12 +153,22 @@ def find_identity(env, code):
 
 
 def ensure_identity(env, actor):
-    """Pastikan actor memiliki kartu identitas; return record (bisa kosong)."""
+    """Pastikan actor memiliki kartu identitas; return record (bisa kosong).
+
+    ADR-002 D3: actor tanpa membership aktif tidak boleh mendapatkan QR
+    Semut-ID aktif, walaupun field Semut-ID sudah terisi di partner.
+    """
+    empty = env['x_namlah.qr'].sudo().browse()
     if not actor:
-        return env['x_namlah.qr'].sudo().browse()
+        return empty
     partner = env['res.partner'].sudo().browse(actor['partnerId']).exists()
     if not partner:
-        return env['x_namlah.qr'].sudo().browse()
+        return empty
+    membership = active_membership_for_partner(
+        env, partner, field(partner, 'x_namlah_semut_id', ''))
+    allowed, _reason = membership_role_access(membership)
+    if not allowed:
+        return empty
     return env['x_namlah.qr'].sudo()._ensure_identity_qr(partner)
 
 
@@ -148,7 +181,14 @@ def access_tier(actor, rec):
     ops          -> kasir/agen/ratu koloni pemilik kartu
     owner        -> pemilik kartu sendiri
     admin        -> Administrator Institute lintas koloni
+
+    Scan HANYA menurunkan tier: bila membership Semut-ID tidak aktif lagi,
+    tier diturunkan ke `public` (bukan menaikkan akses walau actor admin).
     """
+    if is_semut_identity_qr(rec):
+        allowed, _reason = semut_access(rec)
+        if not allowed:
+            return 'public'
     if not actor:
         return 'public'
     if is_admin(actor):
@@ -499,7 +539,8 @@ def identity_payload(env, rec, tier, include_transactions=False, transaction_lim
     partner = rec.x_partner_id.sudo() if rec.x_partner_id else rec.x_partner_id
     semut_id = (rec.x_semut_id or (partner.x_namlah_semut_id if partner else '') or '').strip()
     role = (partner.x_namlah_role_code or 'member').strip().lower() if partner else 'member'
-    active = rec.x_status == 'active' and bool(partner and partner.active)
+    active = (rec.x_status == 'active' and bool(partner and partner.active)
+              and semut_access(rec)[0])
     payload = {
         'kind': 'identity',
         'code': rec.x_code or '',

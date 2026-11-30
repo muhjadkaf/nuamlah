@@ -22,7 +22,7 @@ boleh disebut, tetapi **nilainya** (kredensial, secret, pepper, URL privat) haru
 berasal dari secret store / variabel lingkungan, bukan hardcode atau dokumen.
 
 > **Versi modul:** selalu ambil dari `__manifest__.py`, bukan dari teks README.
-> Contoh terverifikasi: `namlah_core` = `20.0.9.0.1`. Dari 41 modul, hanya 13 yang
+> Contoh terkini: `namlah_core` = `20.0.10.0.0`. Dari 43 modul, hanya 13 yang
 > memiliki README per-modul — README bukan sumber kebenaran versi.
 
 ## Tiga call site lama yang perlu diperbarui

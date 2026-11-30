@@ -1,21 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Restriction global domain Project (group_id = False => and-ed ke SEMUA
-         user, termasuk admin). Pindah dari namlah_web_backend pada Fase 4
-         ADR-001 agar schema + perilaku project.* dimiliki satu modul.
+    <!-- ADR-002 §11.1 — Y4 diamandemen: koloni = hr.department, bukan res.company.
+         Rule di bawah memakai kode koloni kanonik (`x_namlah_koloni_code`) yang
+         diisi dari department/membership aktif. `company_ids` tidak lagi menjadi
+         pembeda koloni: satu company pembukuan (Yayasan) dipakai semua koloni.
 
-         Pola sama seperti bawaan Project (project_comp_rule), tapi TANPA '+ [False]':
-         NULL tidak diizinkan di scope ini — record global dimiliki company ROOT
-         Namlah Institute (lihat post_init), sehingga hanya user yang company_ids-nya
-         memuat root yang melihatnya: Administrator Namlah Institute.
+         Record tanpa kode adalah record global Institute; tetap terlihat sebagai
+         fallback. Untuk modul yang memasang namlah_catalog, ACL department + role
+         membership aktif tersedia lewat `allowed_koloni_codes()` /
+         `user.x_namlah_stock_acl_domain()`; modul ini sengaja bergantung hanya
+         pada namlah_core + project sehingga domainnya memakai field core yang
+         disinkronkan oleh activation gate. -->
 
-         * Ratu (base.group_user, company_ids = koloni ybs): hanya record company-nya.
-         * Administrator Institute (root + semua company pilot): semuanya — dan hanya dia.
-
-         Portal tidak terpengaruh pembatasan *tambahan* selain restriksi ini; namun tiap
-         user portal juga diberi company koloni-nya di post_init. API (su=True) bypass. -->
-
-    <!-- Ganti built-in multi-company restrictions project (hapus + False) -->
+    <!-- Nonaktifkan rule multi-company bawaan Project (legacy company-as-koloni).
+         Bukan lagi pembeda koloni; satu ledger berarti tidak ada lagi company
+         per koloni. -->
     <record id="project.project_comp_rule" model="ir.access">
         <field name="active" eval="False"/>
     </record>
@@ -27,21 +26,21 @@
     </record>
 
     <record id="restrict_project_project" model="ir.access">
-        <field name="name">Namlah: multi-company (project, ketat)</field>
+        <field name="name">ADR-002 §11.1: project berbasis kode koloni (bukan company)</field>
         <field name="model_id" ref="project.model_project_project"/>
         <field name="operation">crud</field>
-        <field name="domain">[('company_id', 'in', company_ids)]</field>
+        <field name="domain">['|', ('x_namlah_koloni_code', '=', user.x_namlah_active_koloni_code), ('x_namlah_koloni_code', '=', False)]</field>
     </record>
     <record id="restrict_project_task" model="ir.access">
-        <field name="name">Namlah: multi-company (project.task, ketat)</field>
+        <field name="name">ADR-002 §11.1: task berbasis kode koloni (bukan company)</field>
         <field name="model_id" ref="project.model_project_task"/>
         <field name="operation">crud</field>
-        <field name="domain">[('company_id', 'in', company_ids)]</field>
+        <field name="domain">['|', ('x_namlah_koloni_code', '=', user.x_namlah_active_koloni_code), ('x_namlah_koloni_code', '=', False)]</field>
     </record>
     <record id="restrict_project_milestone" model="ir.access">
-        <field name="name">Namlah: multi-company (project.milestone, ketat)</field>
+        <field name="name">ADR-002 §11.1: milestone berbasis kode koloni (bukan company)</field>
         <field name="model_id" ref="project.model_project_milestone"/>
         <field name="operation">crud</field>
-        <field name="domain">[('project_id.company_id', 'in', company_ids)]</field>
+        <field name="domain">['|', ('x_namlah_koloni_code', '=', user.x_namlah_active_koloni_code), ('x_namlah_koloni_code', '=', False)]</field>
     </record>
 </odoo>

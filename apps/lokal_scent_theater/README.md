@@ -41,6 +41,42 @@ Teater: "DM KATA KUNCI COFFEE"
 State machine: `Idle → ProductShown → WaitingChoice → Mixing → QuoteReady → DMCaptured`,
 TTL 60 detik dan +15 detik per interaksi, satu sesi per `userId`.
 
+### SOP peracikan pabrik/atelier (tampil otomatis)
+
+Babak `Mixing` kini memutar enam tahap yang seluruhnya berupa benda fisik di frame,
+bukan teks mengambang:
+
+| # | Tahap | Yang terlihat |
+|---:|---|---|
+| 1 | `formula` | Lembar batch record: kode batch, produk, variant, target 50,00 g, standar IFRA · GMP · ISO 22716 |
+| 2 | `dose` | Empat ampul esensial terangkat, tetesan berwarna jatuh, timbangan digital menghitung gram |
+| 3 | `blend` | Cincin berputar cepat, cairan menyatu di dalam botol |
+| 4 | `macerate` | Cahaya hangat, gelembung halus, cairan stabil |
+| 5 | `filter` | Corong + kertas filter + labu takar; endapan dipisah |
+| 6 | `qc` | Lampu UV menyapu, percikan, cap **QC PASS** di lembar formula |
+
+Formula memakai piramida atelier Prancis top/heart/base **22/38/35%** plus **5%**
+fixatif/ethanol untuk batch 50 g; material diambil dari `notes` produk katalog.
+Untuk brand Alkaff, katalog dibangun dari file export Odoo
+`toko-alkaf/data/katalog-alkaff-odoo/katalog_parfum_alkaff_odoo.csv` melalui
+`tools/build_alkaff_catalog.py`. Setiap produk membawa provenansi
+`odoo.defaultCode` (`Internal Reference` / `default_code`), model
+`product.product` / `product.template`, kategori, dan penanda bahwa notes adalah
+gambaran keluarga wewangian, bukan komposisi pabrik. Lembar formula menampilkan
+baris `ODOO product.product · <defaultCode>`, dan `GET /alkaff/api/catalog`
+mengumumkan sumber serta tanggal generate katalog. Data murni dan fungsi gambar
+ada di `src/perfume-process.js`, rig ada di `src/world.js`.
+Perintah `process` memutar SOP secara manual; `processStage` menampilkan satu tahap.
+Keduanya tersedia di `/console.html` dan di kontrak `/api/capabilities`.
+Tombol lama `inject`, `shake`, dan `showcase` tetap berfungsi.
+
+Progres enam tahap memakai jam nyata (`performance.now()` + interval ringan), jadi
+status dan angka timbangan tetap tepat walau WebGL lambat di mesin OBS. Untuk bukti
+visual 9:16 (390×844), jalankan `node tools/capture-sop.mjs`; hasilnya enam PNG di
+`/tmp/opencode/sop-01-formula.png` … `sop-06-qc.png` beserta status DOM tiap tahap.
+Pakai `BASE_URL=https://scent.lokal.or.id` untuk memverifikasi host publik dan
+`CAPTURE_DIR` untuk mengubah folder keluaran.
+
 ### Papan paket koin (penonton baru)
 
 Papan fisik di sisi kiri teater tampil pada adegan `boot`/`scan`. Isinya:
@@ -169,6 +205,7 @@ Pagar penting:
 | `/quote/<id>` | Halaman quotation publik (link dikirim manual oleh viewer/host) |
 | `/api/health` | Health check layanan (LOKAL; termasuk status connector) |
 | `GET /api/capabilities` | Deskripsi statis feature/command/limit theater LOKAL (dipakai gateway konsol) |
+| `GET /api/catalog` | Katalog lengkap + provenansi sumber (LOKAL/ALKAFF via prefix) |
 | `/api/recommendations?keyword=...` | Rekomendasi dari katalog LOKAL |
 | `/api/quote` (POST) | Membuat quotation LOKAL (`LOK-...`) |
 | `/api/gift-queue` (GET/POST) | Membaca antrian / menambah gift simulasi dari konsol (LOKAL) |

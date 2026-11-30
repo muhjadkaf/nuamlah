@@ -45,10 +45,13 @@
   harga siang/malam, pricelist per koloni, DPIA target 1 Jan 2027, dst.
 - **Dokumen lama ditandai `SUPERSEDED`** (banner di atas file masing-masing), tidak
   dihapus — histori git tetap ada.
-- Yang **tidak** berubah sama sekali: domain **lokal.or.id**, satu DB + scoping
-  `company_ids` (dibaca: `koloni_ids`), `x_namlah.*`, alur checkout → `sale.order`,
+- Yang **tidak** berubah sama sekali: domain **lokal.or.id**, satu DB, `x_namlah.*`,
+  alur checkout → `sale.order`,
   app `namlah_app` + `packages/namlah_shared`, Odoo 20 Community di PC Windows +
   Cloudflare Tunnel, offline-first wajib, backup harian, target legal 1 Jan 2027.
+  **Scoping koloni tidak termasuk daftar "tidak berubah" ini:** sejak ADR-002
+  (30 Nov 2026) pembeda koloni adalah `hr.department` + `x_namlah_koloni_code`,
+  bukan `company_ids` (baca juga §4.2 dan glosarium).
 
 ---
 
@@ -301,9 +304,11 @@ YAYASAN NAMLAH INSTITUTE        kind=yayasan  (root; tanpa transaksi; akun admin
   dipakai); label field jadi "Koloni kind"; data seed: yayasan + koperasi +
   2 koloni pilot (bukan PT/wilayah); mail template & server action undangan PIC
   diperbarui (nama entitas baru); pricelist global kini milik **koperasi**.
-- `namlah_web_backend`: kebijakan tetap (global restriction `company_ids` tanpa
-  `[False]`; tidak ada record "global" terlihat selain root-yayasan) — hanya
-  label/konteks komentar yang disesuaikan ("koloni scoping").
+- `namlah_web_backend`: restriction lama `company_ids` tanpa `[False]` masih
+  dipertahankan sementara sebagai transisi (ADR-002 §7.5), tetapi **bukan lagi**
+  pembeda koloni. Scoping koloni memakai `hr.department` +
+  `x_namlah_koloni_code` dan ACL Namlah (employee + role dari membership aktif).
+  Tidak ada record "global" yang terlihat selain root-yayasan.
 - `namlah_api`, `namlah_website`, `lokalmart_web`, `namlah_quotation*`: hanya
   copy/footer + template identitas penerbit.
 - Semua kebutuhan Odoo baru tetap = **owner** (agent hanya repo/docs).
@@ -602,8 +607,8 @@ badan hukum berdiri (invoice/NPWP/NIB harus valid pada dokumen resmi).
 | **PIC operasional** | Kasir/Kurir/UMKM/Surveyor/Koperasi-koloni; internal; eLearning-gated |
 | **Pembina Koloni** | (Opsional) read-only lintas koloni yang ditugaskan; bukan level |
 | **Pengurus Yayasan** | Organ yayasan; `group_system`; satu-satunya akses lintas semua |
-| **company_ids / koloni_ids** | Scope scoping (teknis Odoo tetap `company_ids`; dibaca "koloni yang ditugaskan") |
-| **res.company** | Mesin scoping Odoo (internal); di bahasa manusia selalu "koloni"/"koperasi"/"yayasan" |
+| **company_ids / koloni_ids** | Penanda entity legal/transisi (ADR-002 §7.5); **bukan lagi** pembeda koloni. Scoping koloni = `hr.department` + `x_namlah_koloni_code` |
+| **res.company** | Satu company pembukuan (satu ledger, ADR-002 D1); di bahasa manusia selalu "koloni"/"koperasi"/"yayasan" |
 | **SHU** | Sisa hasil usaha koperasi; ke anggota + dana cadangan; bukan ke yayasan/perorangan di luar anggota |
 | **Harga siang/malam** | Markup otomatis berbasis jam buka toko; identitas penerbit = Koperasi |
 

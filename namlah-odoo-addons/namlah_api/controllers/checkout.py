@@ -28,6 +28,11 @@ Response sukses::
 
   {ok, saleOrderId, saleOrderName, clientRef, total, currency, priceKind, state,
    payment: {method, status, label, reference?, redirectUrl?}, invoices: [...]}
+
+ADR-002 (D1/§11.1): pembukuan memakai SATU company (Yayasan). Pricelist
+LokalMart dipilih dari kode koloni/department + membership aktif, bukan dari
+company koloni. ``x_lokalmart_company_id`` hanya mirror transisi §7.5
+(sunset 2026-12-31) dan bukan discriminator koloni.
 """
 import logging
 import re
@@ -73,11 +78,22 @@ def _sanitize_xmlid_name(value):
     return re.sub(r'[^a-z0-9_]', '_', (value or '').lower()).strip('_')[:60]
 
 
-def _price_kind_now(env, koloni_partner):
+def _ledger_company(env):
+    """Satu company pembukuan (Yayasan) — ADR-002 D1/§11.1.
+
+    ADR-002 §7.5 transitional: dipakai sebagai mirror ledger, BUKAN pembeda
+    koloni. Sunset: 2026-12-31.
+    """
+    return (env.ref('base.main_company', raise_if_not_found=False)
+            or env.company
+            or env['res.company'].sudo().search([], limit=1))
+
+
+def _price_kind_now(env, koloni_partner, ledger=None):
     """Tentukan siang/malam server-side (klien tidak dipercaya)."""
     now_utc = datetime.utcnow()  # Datetime Odoo = UTC naive
     now = now_utc + timedelta(hours=GMT_JAKARTA_OFFSET_HOURS)
-    company = env.company
+    company = ledger or _ledger_company(env)
     mode, open_hour, close_hour, maint_start, maint_end, _note = _effective(koloni_partner, company)
     if mode == 'always_open':
         return 'siang'
@@ -89,17 +105,71 @@ def _price_kind_now(env, koloni_partner):
     return 'siang' if is_open else 'malam'
 
 
-def _resolve_pricelist(env, company, kind):
-    """Pricelist siang/malam per (1) company order, (2) global PT LKB, (3) apa pun yang ada."""
+def _koloni_context(env, koloni_code):
+    """ADR-002 D2/D3/D6: kode koloni dari department + membership aktif.
+
+    Return ``(code, department, active_membership)``. Tidak memakai
+    ``company_id``/``company_ids`` sebagai pembeda koloni.
+    """
+    code = (koloni_code or '').strip()
+    Department = env.get('hr.department')
+    department = None
+    if Department is not None:
+        department = (Department.sudo().search(
+            [('x_namlah_koloni_code', '=', code)], limit=1)[:1]
+            if code else Department.browse())
+    if department and 'x_namlah_status' in department._fields:
+        if department.x_namlah_status not in (False, 'active'):
+            department = department.browse()
+    active_membership = False
+    Membership = env.get('x_namlah.membership')
+    if code and Membership is not None and 'x_koloni_code' in Membership._fields:
+        domain = [('x_koloni_code', '=', code), ('x_status', '=', 'active')]
+        if 'x_active' in Membership._fields:
+            domain.append(('x_active', '=', True))
+        if 'x_renewal_state' in Membership._fields:
+            domain.append(('x_renewal_state', '!=', 'expired'))
+        active_membership = bool(Membership.sudo().search_count(domain))
+    return code, department, active_membership
+
+
+def _resolve_pricelist(env, kind, koloni_code='', department=None,
+                       active_membership=False):
+    """Pilih pricelist siang/malam — BUKAN berdasarkan company koloni.
+
+    Urutan: (1) kode koloni / department (bila field tersedia dan membership
+    aktif), (2) mirror ledger ``x_lokalmart_company_id`` — ADR-002 §7.5
+    transitional, sunset 2026-12-31 —, (3) pricelist global (mirror kosong),
+    (4) apa pun yang tersedia. Mirror tidak pernah jadi discriminator utama.
+    """
     domain = [('x_lokalmart_pricelist_kind', '=', kind), ('active', '=', True)]
-    pricelist = env['product.pricelist'].search(
-        domain + [('x_lokalmart_company_id', '=', company.id)], limit=1)
-    if not pricelist:
-        pricelist = env['product.pricelist'].search(
+    Pricelist = env['product.pricelist']
+    fields_map = Pricelist._fields
+    if active_membership and koloni_code:
+        for code_field in ('x_namlah_koloni_code', 'x_koloni_code'):
+            if code_field in fields_map:
+                found = Pricelist.sudo().search(
+                    domain + [(code_field, '=', koloni_code)], limit=1)
+                if found:
+                    return found
+    if active_membership and department:
+        for dept_field in ('x_namlah_department_id', 'x_department_id'):
+            if dept_field in fields_map:
+                found = Pricelist.sudo().search(
+                    domain + [(dept_field, '=', department.id)], limit=1)
+                if found:
+                    return found
+    ledger = _ledger_company(env)
+    if ledger and 'x_lokalmart_company_id' in fields_map:
+        found = Pricelist.sudo().search(
+            domain + [('x_lokalmart_company_id', '=', ledger.id)], limit=1)
+        if found:
+            return found
+        found = Pricelist.sudo().search(
             domain + [('x_lokalmart_company_id', '=', False)], limit=1)
-    if not pricelist:
-        pricelist = env['product.pricelist'].search(domain, limit=1)
-    return pricelist
+        if found:
+            return found
+    return Pricelist.sudo().search(domain, limit=1)
 
 
 def _koloni_scopes(koloni_code):
@@ -243,6 +313,37 @@ def _maybe_create_xendit_tx(env, order, partner, client_ref, channel, order_comp
     }
 
 
+def _create_sale_order(env, vals, partner, ledger, shipping_partner):
+    """Buat SO di satu ledger; fallback company lama hanya bila perlu.
+
+    ADR-002 §7.5 transitional: ``partner.company_id`` yang masih menunjuk
+    company warisan boleh dipakai sebagai fallback bila constraint company
+    Odoo menolak ledger baru. Ini bukan pembeda koloni. Sunset: 2026-12-31.
+    """
+    try:
+        return env['sale.order'].create(vals)
+    except Exception as exc:  # noqa: BLE001 — fallback dicatat di log
+        legacy = partner.company_id if partner else None
+        message = str(exc).lower()
+        company_error = any(k in message for k in ('company', 'perusahaan', 'cabang'))
+        if not legacy or (ledger and legacy == ledger) or not company_error:
+            raise
+        _logger.warning(
+            'ADR-002 §7.5 transitional: partner %s masih company lama %s; '
+            'fallback SO ke company itu (sunset 2026-12-31). Error: %s',
+            partner.id, legacy.id, exc)
+        fallback = dict(vals)
+        fallback['company_id'] = legacy.id
+        warehouse = env['stock.warehouse'].sudo().search(
+            [('company_id', '=', legacy.id)], limit=1)
+        fallback['warehouse_id'] = warehouse.id if warehouse else False
+        if (shipping_partner and shipping_partner != partner
+                and 'company_id' in shipping_partner._fields
+                and shipping_partner.company_id != legacy):
+            shipping_partner.sudo().write({'company_id': legacy.id})
+        return env['sale.order'].create(fallback)
+
+
 class NamlahCheckout(http.Controller):
 
     @namlah_route('/api/checkout', type='http', auth='none', methods=['POST'], csrf=False, peran=['member'], scope=['koloni'])
@@ -285,6 +386,10 @@ class NamlahCheckout(http.Controller):
 
         koloni_code = actor.get('koloniCode') or ''
         semut_id = actor.get('semutId') or 'unknown'
+        # ADR-002: koloni aktif dari department + membership, bukan company.
+        ledger = _ledger_company(env)
+        koloni_code, koloni_department, membership_active = _koloni_context(
+            env, koloni_code)
 
         # ---------------- idempotensi: clientRef yang sama -> balas order yang sama
         if client_ref:
@@ -316,9 +421,15 @@ class NamlahCheckout(http.Controller):
 
         # ---------------- partner penagihan & pengiriman
         partner = env['res.partner'].browse(actor['partnerId'])
-        # SO company-konsisten dengan partner (aturan _check_company Odoo):
-        # member membeli ke company koloninya; partner mega -> company PT LKB.
-        order_company = partner.company_id or env.company
+        # ADR-002 D1/§7.5: satu company pembukuan. `partner.company_id`
+        # hanyalah mirror lama; bukan penentu koloni. Fallback bila constraint
+        # company Odoo masih menolak ada di _create_sale_order().
+        order_company = ledger or partner.company_id
+        if partner.company_id and ledger and partner.company_id != ledger:
+            _logger.warning(
+                'ADR-002 §7.5 transitional: partner %s masih mirror company %s; '
+                'SO memakai ledger %s (sunset 2026-12-31)',
+                partner.id, partner.company_id.id, ledger.id)
         shipping_partner = partner
         guest_name = (body.get('newCustomerName') or '').strip()
         guest_phone = (body.get('newCustomerPhone') or '').strip()
@@ -337,14 +448,20 @@ class NamlahCheckout(http.Controller):
             })
 
         # ---------------- harga siang/malam: pilih pricelist di AWAL order (aturan server)
-        order_warehouse = env['stock.warehouse'].search(
+        Warehouse = env.get('stock.warehouse')
+        order_warehouse = (Warehouse.search(
             [('company_id', '=', order_company.id)], limit=1)
+            if Warehouse is not None and order_company else None)
+        # Partner koloni tetap dipakai jam buka (mirror kode department D2).
         koloni_partner = env['res.partner'].search([
             ('x_namlah_koloni_code', '=', koloni_code),
             ('x_namlah_is_koloni', '=', True),
         ], limit=1) if koloni_code else env['res.partner']
-        price_kind = _price_kind_now(env, koloni_partner)
-        pricelist = _resolve_pricelist(env, order_company, price_kind)
+        price_kind = _price_kind_now(env, koloni_partner, ledger=order_company)
+        # Pricelist: kode/department koloni + membership aktif, BUKAN company.
+        pricelist = _resolve_pricelist(
+            env, price_kind, koloni_code=koloni_code,
+            department=koloni_department, active_membership=membership_active)
 
         # ---------------- baris order + harga dari pricelist (per kelompok qty)
         price_map = {}
@@ -407,7 +524,7 @@ class NamlahCheckout(http.Controller):
             'note': full_note,
             'order_line': lines,
         }
-        order = env['sale.order'].create(order_vals)
+        order = _create_sale_order(env, order_vals, partner, ledger, shipping_partner)
         if payment_method == 'ewallet':
             ewallet_error = _apply_ewallet(env, order)
             if ewallet_error:
@@ -426,7 +543,7 @@ class NamlahCheckout(http.Controller):
         if payment_method in XENDIT_METHODS:
             channel = payment_channel or 'qris'
             payment = _maybe_create_xendit_tx(env, order, partner, _sanitize_ref(client_ref),
-                                              channel, order_company=order_company)
+                                              channel, order_company=order.company_id)
         elif payment_method == 'ewallet':
             # Saldo sudah dipotong saat action_confirm (_add_loyalty_history_lines).
             payment = {'method': 'ewallet', 'status': 'paid', 'label': payment_label}

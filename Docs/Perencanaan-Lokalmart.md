@@ -14,6 +14,11 @@
 > `lokalmart_company`, harga siang/malam, keputusan 14–15 Nov 2026) dan **bukan lagi
 > acuan**. Lihat spec baru §4 (pohon entitas), §5–§6 (akun/grup), §11 (migrasi PT →
 > Koperasi), §12 (keputusan terkunci Y1–Y17).
+>
+> **ADR-002 §11.1 (30 Nov 2026) menggantikan pohon company/scope `company_ids` di
+> bawah ini:** satu `res.company` pembukuan untuk seluruh Namlah; koloni =
+> `hr.department` + `x_namlah_koloni_code` + membership `active`; `company_ids`
+> hanya transitional (§7.5, sunset 2026-12-31), bukan company per koloni.
 
 Dokumen kerja internal. Berpasangan dengan **`Perencanaan-Namlah.md`** (jangan dicampur).
 Keputusan terkunci dari diskusi 14 Nov 2026 sudah masuk (lihat §2). Tujuan: marketplace
@@ -287,6 +292,12 @@ operasional = ACL sempit per fungsi. Satu nama keluarga tampilan "PIC LokalMart"
 tapi ACL dibedakan per grup. Semuanya internal.
 
 ## 5. Grup & ACL (dua sumbu)
+
+> **Status: historical/superseded (ADR-002 §11.1, 30 Nov 2026).** "Sumbu company"
+> (§5–§8) dan Opsi A `company_ids` per PIC adalah desain 14–15 Nov 2026. Kini satu
+> `res.company` pembukuan; batas koloni aktif = `hr.department` +
+> `x_namlah_koloni_code` + membership `active`; `company_ids` transitional
+> (§7.5, sunset 2026-12-31) dan tidak boleh menambah company per koloni.
 
 Sumbu 1 — **company** (`company_ids` / `company_id` aktif): batas baris. Record rule
 standar multi-company `['|', ('company_id','=',False), ('company_id','in',company_ids)]`

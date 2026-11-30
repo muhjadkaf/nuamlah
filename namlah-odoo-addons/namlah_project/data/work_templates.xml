@@ -517,6 +517,30 @@
         <field name="x_koloni_role_code">ratu</field>
     </record>
 
+    <!-- ADR-002 D4/D5: pendaftaran unit koloni baru memakai jalur membership
+         yang sama dan WAJIB divalidasi admin Namlah. Template inilah yang
+         mengizinkan pembuatan hr.department baru (x_creates_department). -->
+    <record id="template_pendaftaran_koloni" model="x_namlah.work.template">
+        <field name="x_code">AKT-KOLONI-BARU-01</field>
+        <field name="x_name">Pendaftaran koloni baru</field>
+        <field name="x_kind">aktivitas</field>
+        <field name="x_menu_code">koloni</field>
+        <field name="x_role_code">admin</field>
+        <field name="x_step_codes">pengajuan,validasi,aktivasi</field>
+        <field name="x_required_proof">required</field>
+        <field name="x_sop">Founder mengajukan koloni; admin Namlah memvalidasi sebelum department aktif, role Ratu, dan QR diterbitkan.</field>
+        <field name="x_metadata">{"sopVersion": "1.2", "menuCode": "koloni", "kind": "aktivitas", "roleCodes": ["admin"], "actionCode": "request_koloni", "auditScope": "membership"}</field>
+        <field name="x_require_active_task" eval="False"/>
+        <field name="x_sequence">5</field>
+        <field name="x_membership_required" eval="True"/>
+        <field name="x_membership_fee_mode">free</field>
+        <field name="x_course_code"></field>
+        <field name="x_approval_mode">admin</field>
+        <field name="x_membership_months">12</field>
+        <field name="x_creates_department" eval="True"/>
+        <field name="x_koloni_role_code">ratu</field>
+    </record>
+
     <record id="template_misi_semut_baru" model="x_namlah.work.template">
         <field name="x_code">MIS-SEMUT-BARU-01</field>
         <field name="x_name">Undang Semut ID baru (misi)</field>

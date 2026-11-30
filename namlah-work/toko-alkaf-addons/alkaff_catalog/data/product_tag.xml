@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tag klasifikasi parfum Alkaff. Warna per grup, emoji per nilai. -->
+    <!-- cat -->
+    <record id="tag_cat_parfum" model="product.tag">
+        <field name="name">💠 Parfum</field>
+        <field name="color">#CDD110</field>
+        <field name="sequence">11</field>
+    </record>
+    <record id="tag_cat_lokal_indonesia" model="product.tag">
+        <field name="name">🇮🇩 Lokal Indonesia</field>
+        <field name="color">#CDD110</field>
+        <field name="sequence">12</field>
+    </record>
+    <record id="tag_cat_attar_oud" model="product.tag">
+        <field name="name">🪵 Attar &amp; Oud</field>
+        <field name="color">#CDD110</field>
+        <field name="sequence">13</field>
+    </record>
+    <record id="tag_cat_laundry" model="product.tag">
+        <field name="name">🧺 Laundry</field>
+        <field name="color">#CDD110</field>
+        <field name="sequence">14</field>
+    </record>
+    <record id="tag_cat_bibit_parfum" model="product.tag">
+        <field name="name">🧪 Bibit Parfum</field>
+        <field name="color">#CDD110</field>
+        <field name="sequence">15</field>
+    </record>
+    <!-- fam -->
+    <record id="tag_fam_citrus_segar" model="product.tag">
+        <field name="name">🍋 Citrus Segar</field>
+        <field name="color">#8E7DBE</field>
+        <field name="sequence">21</field>
+    </record>
+    <record id="tag_fam_aquatik_laut" model="product.tag">
+        <field name="name">🌊 Aquatik</field>
+        <field name="color">#8E7DBE</field>
+        <field name="sequence">22</field>
+    </record>
+    <record id="tag_fam_floral_putih_bouquet" model="product.tag">
+        <field name="name">🌸 Floral Putih</field>
+        <field name="color">#8E7DBE</field>
+        <field name="sequence">23</field>
+    </record>
+    <record id="tag_fam_floral_fruity" model="product.tag">
+        <field name="name">🌷 Floral Fruity</field>
+        <field name="color">#8E7DBE</field>
+        <field name="sequence">24</field>
+    </record>
+    <record id="tag_fam_fruity" model="product.tag">
+        <field name="name">🍎 Fruity</field>
+        <field name="color">#8E7DBE</field>
+        <field name="sequence">25</field>
+    </record>
+    <record id="tag_fam_gourmand" model="product.tag">
+        <field name="name">🍫 Gourmand</field>
+        <field name="color">#8E7DBE</field>
+        <field name="sequence">26</field>
+    </record>
+    <record id="tag_fam_woody" model="product.tag">
+        <field name="name">🪵 Woody</field>
+        <field name="color">#8E7DBE</field>
+        <field name="sequence">27</field>
+    </record>
+    <record id="tag_fam_amber_oriental" model="product.tag">
+        <field name="name">🧡 Amber/Oriental</field>
+        <field name="color">#8E7DBE</field>
+        <field name="sequence">28</field>
+    </record>
+    <record id="tag_fam_musk_powdery" model="product.tag">
+        <field name="name">🧸 Musk/Powdery</field>
+        <field name="color">#8E7DBE</field>
+        <field name="sequence">29</field>
+    </record>
+    <record id="tag_fam_aromatic_herbal" model="product.tag">
+        <field name="name">🌿 Aromatic Herbal</field>
+        <field name="color">#8E7DBE</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="tag_fam_spicy_leather" model="product.tag">
+        <field name="name">🌶️ Spicy Leather</field>
+        <field name="color">#8E7DBE</field>
+        <field name="sequence">31</field>
+    </record>
+    <record id="tag_fam_attar_oud" model="product.tag">
+        <field name="name">🪷 Attar &amp; Oud</field>
+        <field name="color">#8E7DBE</field>
+        <field name="sequence">32</field>
+    </record>
+    <record id="tag_fam_laundry_clean" model="product.tag">
+        <field name="name">🧺 Laundry &amp; Clean</field>
+        <field name="color">#8E7DBE</field>
+        <field name="sequence">33</field>
+    </record>
+    <record id="tag_fam_bibit_konsentrat" model="product.tag">
+        <field name="name">🧪 Bibit/Konsentrat</field>
+        <field name="color">#8E7DBE</field>
+        <field name="sequence">34</field>
+    </record>
+    <!-- gen -->
+    <record id="tag_gen_wanita" model="product.tag">
+        <field name="name">♀ Wanita</field>
+        <field name="color">#56A5DB</field>
+        <field name="sequence">31</field>
+    </record>
+    <record id="tag_gen_pria" model="product.tag">
+        <field name="name">♂ Pria</field>
+        <field name="color">#56A5DB</field>
+        <field name="sequence">32</field>
+    </record>
+    <record id="tag_gen_unisex" model="product.tag">
+        <field name="name">⚧ Unisex</field>
+        <field name="color">#56A5DB</field>
+        <field name="sequence">33</field>
+    </record>
+    <!-- conc -->
+    <record id="tag_conc_extrait" model="product.tag">
+        <field name="name">💎 Extrait</field>
+        <field name="color">#F7A440</field>
+        <field name="sequence">41</field>
+    </record>
+    <record id="tag_conc_edp" model="product.tag">
+        <field name="name">🧴 EDP</field>
+        <field name="color">#F7A440</field>
+        <field name="sequence">42</field>
+    </record>
+    <record id="tag_conc_edt" model="product.tag">
+        <field name="name">💧 EDT</field>
+        <field name="color">#F7A440</field>
+        <field name="sequence">43</field>
+    </record>
+    <record id="tag_conc_edc" model="product.tag">
+        <field name="name">🫧 EDC</field>
+        <field name="color">#F7A440</field>
+        <field name="sequence">44</field>
+    </record>
+    <record id="tag_conc_body_mist" model="product.tag">
+        <field name="name">🌫️ Body Mist</field>
+        <field name="color">#F7A440</field>
+        <field name="sequence">45</field>
+    </record>
+    <!-- time -->
+    <record id="tag_time_pagi" model="product.tag">
+        <field name="name">☀️ Pagi</field>
+        <field name="color">#FCCF00</field>
+        <field name="sequence">51</field>
+    </record>
+    <record id="tag_time_siang" model="product.tag">
+        <field name="name">🌤️ Siang</field>
+        <field name="color">#FCCF00</field>
+        <field name="sequence">52</field>
+    </record>
+    <record id="tag_time_malam" model="product.tag">
+        <field name="name">🌙 Malam</field>
+        <field name="color">#FCCF00</field>
+        <field name="sequence">53</field>
+    </record>
+    <record id="tag_time_kantor" model="product.tag">
+        <field name="name">🏢 Kantor</field>
+        <field name="color">#FCCF00</field>
+        <field name="sequence">54</field>
+    </record>
+    <record id="tag_time_sehari_hari" model="product.tag">
+        <field name="name">🔁 Sehari-hari</field>
+        <field name="color">#FCCF00</field>
+        <field name="sequence">55</field>
+    </record>
+    <record id="tag_time_hangout" model="product.tag">
+        <field name="name">🛍️ Hangout</field>
+        <field name="color">#FCCF00</field>
+        <field name="sequence">56</field>
+    </record>
+    <record id="tag_time_kencan" model="product.tag">
+        <field name="name">💐 Kencan</field>
+        <field name="color">#FCCF00</field>
+        <field name="sequence">57</field>
+    </record>
+    <record id="tag_time_formal" model="product.tag">
+        <field name="name">🎩 Formal</field>
+        <field name="color">#FCCF00</field>
+        <field name="sequence">58</field>
+    </record>
+    <record id="tag_time_olahraga" model="product.tag">
+        <field name="name">🏃 Olahraga</field>
+        <field name="color">#FCCF00</field>
+        <field name="sequence">59</field>
+    </record>
+    <record id="tag_time_ibadah" model="product.tag">
+        <field name="name">🕌 Ibadah</field>
+        <field name="color">#FCCF00</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="tag_time_workshop_produksi" model="product.tag">
+        <field name="name">🧑‍🏭 Workshop/Produksi</field>
+        <field name="color">#FCCF00</field>
+        <field name="sequence">61</field>
+    </record>
+    <!-- season -->
+    <record id="tag_season_semi" model="product.tag">
+        <field name="name">🌱 Semi</field>
+        <field name="color">#71BF44</field>
+        <field name="sequence">61</field>
+    </record>
+    <record id="tag_season_panas" model="product.tag">
+        <field name="name">🏖️ Panas</field>
+        <field name="color">#71BF44</field>
+        <field name="sequence">62</field>
+    </record>
+    <record id="tag_season_hujan" model="product.tag">
+        <field name="name">🌧️ Hujan</field>
+        <field name="color">#71BF44</field>
+        <field name="sequence">63</field>
+    </record>
+    <record id="tag_season_dingin" model="product.tag">
+        <field name="name">❄️ Dingin</field>
+        <field name="color">#71BF44</field>
+        <field name="sequence">64</field>
+    </record>
+    <!-- note -->
+    <record id="tag_note_top" model="product.tag">
+        <field name="name">🔺 Top</field>
+        <field name="color">#36C5AD</field>
+        <field name="sequence">46</field>
+    </record>
+    <record id="tag_note_heart" model="product.tag">
+        <field name="name">❤️ Heart</field>
+        <field name="color">#36C5AD</field>
+        <field name="sequence">47</field>
+    </record>
+    <record id="tag_note_base" model="product.tag">
+        <field name="name">🔻 Base</field>
+        <field name="color">#36C5AD</field>
+        <field name="sequence">48</field>
+    </record>
+    <!-- mat -->
+    <record id="tag_mat_musk" model="product.tag">
+        <field name="name">🧸 Musk</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">81</field>
+    </record>
+    <record id="tag_mat_jasmine" model="product.tag">
+        <field name="name">🌼 Jasmine</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">82</field>
+    </record>
+    <record id="tag_mat_bergamot" model="product.tag">
+        <field name="name">🍋 Bergamot</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">83</field>
+    </record>
+    <record id="tag_mat_amber" model="product.tag">
+        <field name="name">🟠 Amber</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">84</field>
+    </record>
+    <record id="tag_mat_rose" model="product.tag">
+        <field name="name">🌹 Rose</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">85</field>
+    </record>
+    <record id="tag_mat_vanilla" model="product.tag">
+        <field name="name">🍦 Vanilla</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">86</field>
+    </record>
+    <record id="tag_mat_woody_accord" model="product.tag">
+        <field name="name">🪵 Woody Accord</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">87</field>
+    </record>
+    <record id="tag_mat_citrus_accord" model="product.tag">
+        <field name="name">🍊 Citrus Accord</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">88</field>
+    </record>
+    <record id="tag_mat_cedar" model="product.tag">
+        <field name="name">🌲 Cedar</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">89</field>
+    </record>
+    <record id="tag_mat_sandalwood" model="product.tag">
+        <field name="name">🪵 Sandalwood</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">90</field>
+    </record>
+    <record id="tag_mat_pear" model="product.tag">
+        <field name="name">🍐 Pear</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">91</field>
+    </record>
+    <record id="tag_mat_lemon" model="product.tag">
+        <field name="name">🍋 Lemon</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">92</field>
+    </record>
+    <record id="tag_mat_peach" model="product.tag">
+        <field name="name">🍑 Peach</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">93</field>
+    </record>
+    <record id="tag_mat_saffron" model="product.tag">
+        <field name="name">🌺 Saffron</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">94</field>
+    </record>
+    <record id="tag_mat_oud" model="product.tag">
+        <field name="name">🟫 Oud</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">95</field>
+    </record>
+    <record id="tag_mat_spices" model="product.tag">
+        <field name="name">🌶️ Spices</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">96</field>
+    </record>
+    <record id="tag_mat_raspberry" model="product.tag">
+        <field name="name">🫐 Raspberry</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">97</field>
+    </record>
+    <record id="tag_mat_tonka" model="product.tag">
+        <field name="name">🫘 Tonka</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">98</field>
+    </record>
+    <record id="tag_mat_lily" model="product.tag">
+        <field name="name">🌸 Lily</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">99</field>
+    </record>
+    <record id="tag_mat_cardamom" model="product.tag">
+        <field name="name">🌿 Cardamom</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">100</field>
+    </record>
+    <record id="tag_mat_lavender" model="product.tag">
+        <field name="name">💜 Lavender</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">101</field>
+    </record>
+    <record id="tag_mat_leather" model="product.tag">
+        <field name="name">🧥 Leather</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">102</field>
+    </record>
+    <record id="tag_mat_marine_sea_notes" model="product.tag">
+        <field name="name">🌊 Marine</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">103</field>
+    </record>
+    <record id="tag_mat_pink_pepper" model="product.tag">
+        <field name="name">🌶️ Pink Pepper</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">104</field>
+    </record>
+    <record id="tag_mat_mandarin" model="product.tag">
+        <field name="name">🍊 Mandarin</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">105</field>
+    </record>
+    <record id="tag_mat_green_notes" model="product.tag">
+        <field name="name">🍃 Green Notes</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">106</field>
+    </record>
+    <record id="tag_mat_apple" model="product.tag">
+        <field name="name">🍎 Apple</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">107</field>
+    </record>
+    <record id="tag_mat_iris" model="product.tag">
+        <field name="name">🪷 Iris</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">108</field>
+    </record>
+    <record id="tag_mat_caramel" model="product.tag">
+        <field name="name">🍮 Caramel</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">109</field>
+    </record>
+    <record id="tag_mat_white_musk" model="product.tag">
+        <field name="name">🤍 White Musk</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">110</field>
+    </record>
+    <record id="tag_mat_patchouli" model="product.tag">
+        <field name="name">🍃 Patchouli</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">111</field>
+    </record>
+    <record id="tag_mat_coffee" model="product.tag">
+        <field name="name">☕ Coffee</field>
+        <field name="color">#FF7BA9</field>
+        <field name="sequence">112</field>
+    </record>
+</odoo>

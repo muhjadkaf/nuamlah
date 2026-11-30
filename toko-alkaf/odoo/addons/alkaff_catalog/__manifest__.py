@@ -1,6 +1,6 @@
 {
     'name': 'Alkaff Catalog — Fondasi Import Parfum',
-    'version': '20.0.4.1.0',
+    'version': '20.0.5.2.0',
     'category': 'Sales/Catalog',
     'summary': 'Fondasi katalog parfum Toko Alkaff: kategori, field aroma, dan wizard import CSV.',
     'description': """
@@ -29,6 +29,7 @@ Harga kosong sengaja tidak diisi, dan data supplier tidak disentuh oleh import i
         'data/product_category.xml',
         'data/product_tag.xml',
         'data/product_tag_icons.xml',
+        'data/bottle_templates.xml',
         'views/product_template_views.xml',
         'wizards/catalog_import_wizard_views.xml',
         'wizards/classify_perfume_wizard_views.xml',

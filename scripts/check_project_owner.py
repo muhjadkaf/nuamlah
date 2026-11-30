@@ -33,6 +33,8 @@ CLI:
 * ``--enforce-runtime=none|read|write`` (default ``write``): menentukan
   kategori runtime yang dihitung sebagai violation. ``none`` menurunkan
   `read`/`write` ke warn; `force_fold` tetap violation di luar owner;
+* ``--enforce-adr002`` menganggap temuan company-as-koloni sebagai violation
+  (default WARN agar migrasi tim lain tidak memecah CI ADR-001);
 * ``--write-baseline`` menulis temuan saat ini ke baseline JSON;
 * anti-vacuous: kalau tidak ada file yang ter-scan, guard GAGAL walaupun
   dalam mode warn.
@@ -49,13 +51,23 @@ import sys
 
 OWNER_MODULE = 'namlah_project'
 
+ADR002_ANNOTATION_RE = re.compile(r'ADR-002\s*(?:§\s*)?7\.5', re.IGNORECASE)
+ADR002_COMPANY_FIELDS = frozenset({'company_id', 'company_ids'})
+ADR002_KOLONI_FIELDS = frozenset({
+    'x_namlah_koloni_code', 'x_koloni_code', 'x_namlah_department_id',
+    'x_namlah_is_koloni',
+})
+ADR002_SCOPE_RE = re.compile(r'koloni.*(company|scope)|(company|scope).*koloni', re.IGNORECASE)
+
 # Modul konsumen `_inherit` yang sah. Setiap entri WAJIB punya alasan singkat.
 ALLOWLIST = {
     'namlah_catalog': 'field usulan produk + sinkronisasi stage task kurasi',
     'namlah_pinjam': 'field transaksi pinjam pada project/task',
     'namlah_accounting': 'field akuntansi (accrual/revenue) pada task',
     'namlah_api': 'mail.activity otomatis saat task dibuat/stage selesai',
-    'namlah_web_backend': 'compute company_id project dari pemetaan koloni',
+    'namlah_web_backend': (
+        'ADR-002 §7.5 transitional (sunset: 2026-12-31): compute '
+        'company_id project sebagai mirror ledger, BUKAN pemetaan koloni'),
     'namlah_whatsapp': 'hook _namlah_on_mission_event (Fase 2)',
     'namlah_telegram': 'hook _namlah_on_mission_event (Fase 2)',
     'pandu_abi_prokercab': 'field dokumen PROKERCAB (modul terpisah)',
@@ -220,6 +232,71 @@ def _validate_allowlists(addons):
                     f'RUNTIME_WRITE_ALLOWLIST: entri {entry!r} tanpa alasan di '
                     f'RUNTIME_WRITE_REASONS')
     return problems
+
+
+# ---------------------------------------------------------------- ADR-002
+
+def _adr002_strings(node):
+    return [child.value for child in ast.walk(node)
+            if isinstance(child, ast.Constant) and isinstance(child.value, str)]
+
+
+def inspect_adr002_file(path, addons=DEFAULT_ADDONS):
+    """Temuan company-as-koloni pada satu file Python addon.
+
+    Fungsi/domain yang mencampur ``company_id``/``company_ids`` dengan kode
+    koloni wajib memuat anotasi transisi ADR-002 §7.5.
+    """
+    label = _rel(path, addons)
+    try:
+        with open(path, 'r', encoding='utf-8-sig', errors='ignore') as fh:
+            source = fh.read()
+    except OSError:
+        return []
+    if ADR002_ANNOTATION_RE.search(source):
+        return []
+    try:
+        tree = ast.parse(source, filename=label)
+    except SyntaxError:
+        return []
+    findings = []
+    for func in ast.walk(tree):
+        if not isinstance(func, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        if not ADR002_SCOPE_RE.search(func.name):
+            continue
+        constants = set(_adr002_strings(func))
+        if not (constants & ADR002_COMPANY_FIELDS) or not (constants & ADR002_KOLONI_FIELDS):
+            continue
+        findings.append(
+            f'{label}:{func.lineno}: {func.name} memetakan company ke koloni '
+            'tanpa anotasi ADR-002 §7.5')
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.List, ast.Tuple)):
+            continue
+        fields = {
+            item.elts[0].value for item in node.elts
+            if (isinstance(item, ast.Tuple) and len(item.elts) >= 3
+                and isinstance(item.elts[0], ast.Constant)
+                and isinstance(item.elts[0].value, str))
+        }
+        if (fields & ADR002_COMPANY_FIELDS) and (fields & ADR002_KOLONI_FIELDS):
+            findings.append(
+                f'{label}:{node.lineno}: domain menggabungkan company dan koloni '
+                'tanpa anotasi ADR-002 §7.5')
+    return list(dict.fromkeys(findings))
+
+
+def collect_adr002(addons=DEFAULT_ADDONS):
+    findings = []
+    for path in iter_addon_files(addons):
+        findings.extend(inspect_adr002_file(path, addons))
+    return findings
+
+
+def scan_adr002(path):
+    """Temuan ADR-002 untuk satu file addon."""
+    return inspect_adr002_file(path)
 
 
 # ---------------------------------------------------------------- runtime AST
@@ -543,6 +620,8 @@ def main(argv=None):
                         help='root addons yang di-scan')
     parser.add_argument('--baseline', default=DEFAULT_BASELINE,
                         help='baseline temuan yang disetujui (JSON)')
+    parser.add_argument('--enforce-adr002', action='store_true',
+                        help='hitung temuan company-as-koloni sebagai violation')
     parser.add_argument('--write-baseline', action='store_true',
                         help='tulis temuan runtime saat ini ke --baseline, lalu '
                              'pakai baseline tersebut dalam run ini')
@@ -558,6 +637,7 @@ def main(argv=None):
         hard.append(f'{_rel(addons)}:0: tidak ada file models/**/*.py yang '
                     'ter-scan (anti-vacuous; guard tidak boleh dilewati)')
     runtime_files, findings, parse_errors = collect_runtime(addons)
+    adr002_findings = collect_adr002(addons)
     hard.extend(parse_errors)
     if not runtime_files:
         hard.append(f'{_rel(addons)}:0: tidak ada file **/*.py yang ter-scan '
@@ -645,6 +725,9 @@ def main(argv=None):
             else:
                 warnings.append(text)
 
+    if args.enforce_adr002:
+        violations.extend(adr002_findings)
+
     # Baseline usang wajib di-regenerate (tidak boleh diamankan diam-diam).
     if baseline:
         for entry in baseline['findings']:
@@ -667,11 +750,15 @@ def main(argv=None):
                f'write={counts["write"]} force_fold={counts["force_fold"]} '
                f'({len(consumers)} konsumen _inherit terdaftar)')
     print(summary)
+    if adr002_findings and not args.enforce_adr002:
+        print(f'  adr002: {len(adr002_findings)} warn (--enforce-adr002 untuk enforce)',
+              file=sys.stderr)
 
+    enforcing = bool(args.enforce or args.enforce_adr002)
     all_items = hard + violations + warnings
     if all_items:
-        mode = ('ENFORCE (exit 1)' if args.enforce and (violations or hard)
-                else 'ENFORCE (clean)' if args.enforce else 'WARN (exit 0)')
+        mode = ('ENFORCE (exit 1)' if enforcing and (violations or hard)
+                else 'ENFORCE (clean)' if enforcing else 'WARN (exit 0)')
         print('  mode: ' + mode + (' + hard failures' if hard else ''),
               file=sys.stderr)
         shown = all_items if args.verbose else all_items[:20]
@@ -690,7 +777,7 @@ def main(argv=None):
         print('\nSolusi: pindahkan mutasi ke Service API namlah_project, '
               'atau tambahkan field+alasan ke RUNTIME_WRITE_ALLOWLIST / '
               'baseline (--write-baseline).', file=sys.stderr)
-        if args.enforce:
+        if enforcing:
             return 1
     return 0
 

@@ -154,11 +154,11 @@ lokalmart_account_move_line_pic,LokalMart account move line PIC,account.move.lin
 lokalmart_account_move_line_pic_wilayah,LokalMart account move line PIC Wilayah,account.move.line,lokalmart_company.group_lokalmart_pic_wilayah,r,
 lokalmart_account_move_line_koperasi,LokalMart account move line koperasi,account.move.line,lokalmart_company.group_lokalmart_koperasi,r,
 lokalmart_account_move_line_admin,LokalMart account move line admin,account.move.line,base.group_system,crud,
-lokalmart_membership_company_rule,x_namlah.membership - multi-company,x_namlah.membership,,crud,"[('company_id', 'in', company_ids)]"
-lokalmart_product_company_rule_147,x_namlah.product.submission - multi-company,x_namlah.product.submission,,crud,"[('company_id', 'in', company_ids)]"
-lokalmart_product_company_rule_148,x_namlah.product.image - multi-company,x_namlah.product.image,,crud,"[('company_id', 'in', company_ids)]"
-lokalmart_product_company_rule_149,x_namlah.product.review - multi-company,x_namlah.product.review,,crud,"[('company_id', 'in', company_ids)]"
-lokalmart_product_company_rule_150,x_namlah.product.review.image - multi-company,x_namlah.product.review.image,,crud,"[('company_id', 'in', company_ids)]"
-lokalmart_chat_company_rule,x_namlah.chat.message - multi-company,x_namlah.chat.message,,crud,"[('company_id', 'in', company_ids)]"
-lokalmart_article_company_rule,x_namlah.article.comment - multi-company,x_namlah.article.comment,,crud,"[('company_id', 'in', company_ids)]"
-lokalmart_pricelist_company_rule,product.pricelist - multi-company (LokalMart),product.pricelist,,crud,"[('x_lokalmart_company_id', 'in', company_ids)]"
+lokalmart_membership_company_rule,ADR-002 §11.1 membership by koloni code (was company),x_namlah.membership,,crud,"['|', '|', ('x_koloni_code', '=', user.x_namlah_active_koloni_code), ('x_koloni_code', '=', user.partner_id.x_namlah_koloni_code), ('x_koloni_code', '=', False)]"
+lokalmart_product_company_rule_147,ADR-002 §11.1 submission by koloni code (was company),x_namlah.product.submission,,crud,"['|', '|', ('x_koloni_code', '=', user.x_namlah_active_koloni_code), ('x_koloni_code', '=', user.partner_id.x_namlah_koloni_code), ('x_koloni_code', '=', False)]"
+lokalmart_product_company_rule_148,ADR-002 §11.1 product image by koloni code (was company),x_namlah.product.image,,crud,"['|', '|', ('x_koloni_code', '=', user.x_namlah_active_koloni_code), ('x_koloni_code', '=', user.partner_id.x_namlah_koloni_code), ('x_koloni_code', '=', False)]"
+lokalmart_product_company_rule_149,ADR-002 §11.1 review by koloni code (was company),x_namlah.product.review,,crud,"['|', '|', ('x_koloni_code', '=', user.x_namlah_active_koloni_code), ('x_koloni_code', '=', user.partner_id.x_namlah_koloni_code), ('x_koloni_code', '=', False)]"
+lokalmart_product_company_rule_150,ADR-002 §11.1 review image by koloni code (was company),x_namlah.product.review.image,,crud,"['|', '|', ('x_koloni_code', '=', user.x_namlah_active_koloni_code), ('x_koloni_code', '=', user.partner_id.x_namlah_koloni_code), ('x_koloni_code', '=', False)]"
+lokalmart_chat_company_rule,ADR-002 §11.1 chat by koloni code (was company),x_namlah.chat.message,,crud,"['|', '|', ('x_koloni_code', '=', user.x_namlah_active_koloni_code), ('x_koloni_code', '=', user.partner_id.x_namlah_koloni_code), ('x_koloni_code', '=', False)]"
+lokalmart_article_company_rule,ADR-002 §11.1 article comment by koloni code (was company),x_namlah.article.comment,,crud,"['|', '|', ('x_koloni_code', '=', user.x_namlah_active_koloni_code), ('x_koloni_code', '=', user.partner_id.x_namlah_koloni_code), ('x_koloni_code', '=', False)]"
+lokalmart_pricelist_company_rule,ADR-002 §11.1 pricelist by koloni code (was company),product.pricelist,,crud,"['|', '|', ('x_lokalmart_koloni_code', '=', user.x_namlah_active_koloni_code), ('x_lokalmart_koloni_code', '=', user.partner_id.x_namlah_koloni_code), ('x_lokalmart_koloni_code', '=', False)]"

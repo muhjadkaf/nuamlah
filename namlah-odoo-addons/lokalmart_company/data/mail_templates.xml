@@ -6,7 +6,7 @@
         <record id="mail_template_pic_invitation" model="mail.template">
             <field name="name">LokalMart: Undangan PIC (PT Lokal Karya Bakti)</field>
             <field name="model_id" ref="base.model_res_users"/>
-            <field name="subject">Undangan resmi — Anda diangkat menjadi PIC LokalMart, {{ object.company_id.name }}</field>
+            <field name="subject">Undangan resmi — Anda diangkat menjadi PIC LokalMart, {{ object.partner_id.x_namlah_koloni_code or object.x_namlah_active_koloni_code or 'Namlah Institute' }}</field>
             <field name="email_from">{{ object.company_id.email_formatted or 'LokalMart &lt;no-reply@lokal.or.id&gt;' }}</field>
             <field name="description">Undangan untuk PIC LokalMart/PT Lokal Karya Bakti: aktivasi akun, login, dan panduan mulai.</field>
             <field name="email_layout_xmlid">mail.mail_notification_layout</field>
@@ -15,10 +15,12 @@
             <field name="lang">{{ object.lang }}</field>
             <field name="auto_delete" eval="True"/>
             <field name="body_html" type="html"><t>
-<t t-set="company_name" t-value="object.company_id.name or 'PT Lokal Karya Bakti'"/>
+<!-- ADR-002 §11.1: label koloni berasal dari kode/department, bukan company. -->
+<t t-set="company_name" t-value="'Namlah Institute'"/>
 <t t-set="website_url" t-value="object.get_base_url()"/>
 <t t-set="pic_role" t-value="object.x_lokalmart_pic_role or 'PIC LokalMart'"/>
-<t t-set="pic_branch" t-value="object.company_id.name or ''"/>
+<t t-set="pic_koloni" t-value="object.partner_id.x_namlah_koloni_code or object.x_namlah_active_koloni_code or ''"/>
+<t t-set="pic_branch" t-value="pic_koloni or 'Namlah Institute'"/>
 
 Yth. <b t-out="object.name">Bpk/Ibu</b>,<br/><br/>
 

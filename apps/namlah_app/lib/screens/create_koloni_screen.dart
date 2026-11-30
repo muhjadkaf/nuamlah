@@ -115,7 +115,7 @@ class _CreateKoloniScreenState extends State<CreateKoloniScreen> {
               children: [
                 TextFormField(
                   controller: _founder,
-                  decoration: const InputDecoration(labelText: 'Nama founder (Ratu)'),
+                  decoration: const InputDecoration(labelText: 'Nama founder (calon Ratu)'),
                   validator: (v) => (v == null || v.trim().length < 2) ? 'Isi nama founder.' : null,
                 ),
                 const SizedBox(height: 12),

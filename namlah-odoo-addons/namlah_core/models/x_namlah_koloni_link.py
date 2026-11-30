@@ -10,6 +10,9 @@ class XNamlahKoloniLink(models.Model):
     _name = 'x_namlah.koloni.link'
     _description = 'Namlah Koloni Link — keterkaitan/approval antar koloni'
     _order = 'id desc'
+    # ADR-002 §7.5 transitional: mirror satu company pembukuan, BUKAN pembeda
+    # koloni (koloni = hr.department + x_namlah_koloni_code + membership aktif).
+    # Sunset: 2026-12-31.
     company_id = fields.Many2one('res.company', string='Company', index=True, default=lambda self: self.env.company)
 
     x_name = fields.Char(string='Nama', default='Koloni Link')

@@ -42,7 +42,7 @@ UI widget (MapScreen._loadPins)
   → ApiClient.fetchPins(koloni)
   → GET /api/partners/locations?koloniCode=<code>
   → NamlahPartners.locations (partner.py:98)
-  → res.partner (x_namlah_latitude/longitude, roleCode, koloniCode, phone)
+  → res.partner (x_namlah_latitude/longitude, koloniCode, phone); roleCode tampilan dari membership aktif, bukan mirror (ADR-002 D3)
   → tidak ada
 
 UI widget (lapisan angkot/rel)
@@ -79,7 +79,7 @@ UI widget (sheet pin → telepon/WhatsApp)
 | Method | Request | Respons sukses | Gagal umum |
 | --- | --- | --- | --- |
 | `GET /api/partners/locations` | `koloniCode` opsional (default koloni actor) | `source`, `pins[]`, `createdFields` | `403` sesi/koloni lain; `401` anonim |
-| `POST /api/partners/locations` (di luar menu ini) | `semutId`, `pin`, `koloniCode`, `latitude`, `longitude`, `roleCode`, opsional `transportRoute` | `partner` dengan koordinat terbaru | `400` field wajib; `401` PIN salah; `404` partner tidak ada |
+| `POST /api/partners/locations` (di luar menu ini) | `semutId`, `pin`, `koloniCode`, `latitude`, `longitude`, opsional `transportRoute`; `roleCode` dari body **diabaikan/deprecated** (ADR-002 D3) | `partner` dengan koordinat terbaru | `400` field wajib; `401` PIN salah; `404` partner tidak ada |
 
 ## 5. Prasyarat & konfigurasi
 

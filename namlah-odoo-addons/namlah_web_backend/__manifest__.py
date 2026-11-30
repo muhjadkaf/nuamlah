@@ -2,7 +2,7 @@
     'name': 'Namlah Web Backend',
     'version': '20.0.1.0.0',
     'category': 'Website/Website',
-    'summary': 'Webapp Namlah di /web untuk Ratu koloni — scope res.company + per-role views',
+    'summary': 'Webapp Namlah di /web untuk Ratu koloni — scope ACL transisi + per-role views',
     'description': """
 Namlah Web Backend — lapisan keamanan & tampilan untuk backend /web Suite Namlah
 (scope: **Namlah Koloni + Misi Project dulu**, sesuai keputusan 14 Nov 2026).
@@ -11,6 +11,8 @@ Policy akses (WAJIB dipahami sebelum mengubah):
 
 * **Ratu (internal)** HANYA melihat record yang `company_id`-nya ada di
   `user.company_ids` — yaitu koloni yang ditugaskan padanya (biasanya satu koloni).
+  Ini adalah **restriction transisi** (ADR-002 §7.5); pembeda koloni kanonik
+  adalah `hr.department.x_namlah_koloni_code` + ACL membership aktif.
 * **Administrator Namlah Institute** (company root Namlah Institute, umumnya
   `base.group_system`) satu-satunya pihak yang bisa mengakses record di LUAR
   kode koloni: ia memegang root + semua company pilot.
@@ -27,7 +29,9 @@ Policy akses (WAJIB dipahami sebelum mengubah):
 
 Mekanisme scope (keputusan §4.5 `Docs/Perencanaan-Namlah.md`):
 
-* Koloni = `res.company` (`kind=koloni`, anak root Namlah Institute).
+* Pemetaan lama: koloni dicerminkan ke `res.company` (`kind=koloni`, anak root
+  Namlah Institute) untuk restriction /web. Sesuai ADR-002 D1/§11.1 ini hanya
+  transisi; koloni kanonik adalah `hr.department` dan ada satu company pembukuan.
 * `x_namlah.*` company_id menjadi **stored computed** yang diturunkan dari
   `x_koloni_code` (atau `x_from_koloni_code` / `x_source_koloni_code` untuk
   `koloni.link` / `mega.catalog.pick`); tanpa kode → root Institute.

@@ -5,9 +5,9 @@ namlah_sec_portal_image,portal product image read,x_namlah.product.image,base.gr
 namlah_sec_portal_review,portal review read,x_namlah.product.review,base.group_portal,r,
 namlah_sec_portal_review_image,portal review image read,x_namlah.product.review.image,base.group_portal,r,
 namlah_sec_portal_chat,portal chat read,x_namlah.chat.message,base.group_portal,r,
-namlah_sec_portal_chat_own,portal chat create-update own conversation,x_namlah.chat.message,base.group_portal,cru,"[('company_id','in',company_ids), '|', ('x_from_partner_id','=',user.partner_id.id), ('x_to_partner_id','=',user.partner_id.id)]"
+namlah_sec_portal_chat_own,ADR-002 §11.1 portal chat own conversation (bukan company),x_namlah.chat.message,base.group_portal,cru,"['|', '|', ('x_koloni_code','=',user.x_namlah_active_koloni_code), ('x_from_partner_id','=',user.partner_id.id), ('x_to_partner_id','=',user.partner_id.id)]"
 namlah_sec_portal_comment,portal comment read,x_namlah.article.comment,base.group_portal,r,
-namlah_sec_portal_comment_own,portal comment create-update own koloni,x_namlah.article.comment,base.group_portal,cru,"[('company_id','in',company_ids), '|', ('x_koloni_code','=',user.x_namlah_active_koloni_code), ('x_from_partner_id','=',user.partner_id.id)]"
+namlah_sec_portal_comment_own,ADR-002 §11.1 portal comment own koloni (bukan company),x_namlah.article.comment,base.group_portal,cru,"['|', '|', ('x_koloni_code','=',user.x_namlah_active_koloni_code), ('x_from_partner_id','=',user.partner_id.id), ('x_koloni_code','=',False)]"
 namlah_sec_portal_link,portal koloni link read,x_namlah.koloni.link,base.group_portal,r,
 namlah_sec_portal_pick,portal mega pick read,x_namlah.mega.catalog.pick,base.group_portal,r,
 namlah_sec_ratu_membership,ratu membership read-create-update,x_namlah.membership,namlah_security.group_namlah_ratu,cru,

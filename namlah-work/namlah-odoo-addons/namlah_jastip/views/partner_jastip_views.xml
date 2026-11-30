@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Page "Jastip (Toko Eksternal)" di form partner: aktif + chain + BUKTI IZIN TOKO -->
+    <record id="view_partner_form_jastip" model="ir.ui.view">
+        <field name="name">res.partner.form.jastip</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='internal_notes']" position="after">
+                <page name="jastip" string="Jastip (Toko Eksternal)" invisible="x_namlah_partner_kind != 'toko_jastip'">
+                    <group string="Aktivasi &amp; chain">
+                        <group>
+                            <field name="x_jastip_active" widget="boolean_toggle"/>
+                            <field name="x_jastip_chain"/>
+                            <field name="x_jastip_store_code" placeholder="mis. MRD-2013"/>
+                        </group>
+                        <group string="Status izin (wajib untuk dipakai)">
+                            <field name="x_jastip_permit_status"/>
+                            <field name="x_jastip_permit_date"/>
+                            <field name="x_jastip_permit_ref" placeholder="No. surat / kontak / link chat WA"/>
+                        </group>
+                    </group>
+                    <group string="Bukti izin toko">
+                        <field name="x_jastip_permit_note" nolabel="1" placeholder="Isi persetujuan, lingkup (gerai / seluruh kota / nasional), syarat khusus toko…"/>
+                        <field name="x_jastip_permit_file" filename="x_jastip_permit_filename"/>
+                        <field name="x_jastip_permit_filename" invisible="1"/>
+                        <field name="x_jastip_permit_noted_by" readonly="1"/>
+                        <field name="x_jastip_permit_noted_at" readonly="1"/>
+                    </group>
+                    <div class="alert alert-warning" role="alert">
+                        Isi status izin + unggah bukti SEBELUM mengaktifkan toko. Tanpa izin, toko tidak bisa dipakai
+                        untuk pesanan jastip (bila gerbang izin aktif di Pengaturan Jastip). Bukti: lisan (min. dicatat),
+                        tertulis (WA/email/surat), atau MOU/kontrak.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Action daftar toko jastip -->
+    <record id="jastip_stores_action" model="ir.actions.act_window">
+        <field name="name">Toko Jastip (Toko Eksternal)</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[('x_namlah_partner_kind', '=', 'toko_jastip')]</field>
+        <field name="context">{'default_x_namlah_partner_kind': 'toko_jastip', 'default_is_company': True}</field>
+    </record>
+
+</odoo>

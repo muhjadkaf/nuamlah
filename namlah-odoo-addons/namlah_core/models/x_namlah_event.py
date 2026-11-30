@@ -5,6 +5,9 @@ class XNamlahEvent(models.Model):
     _name = 'x_namlah.event'
     _description = 'Namlah Event Log - append-only'
     _order = 'id desc'
+    # ADR-002 §7.5 transitional: mirror satu company pembukuan, BUKAN pembeda
+    # koloni (koloni = hr.department + x_namlah_koloni_code + membership aktif).
+    # Sunset: 2026-12-31.
     company_id = fields.Many2one('res.company', string='Company', index=True, default=lambda self: self.env.company)
 
     x_event_id = fields.Char(string='Event ID', required=True, index=True)

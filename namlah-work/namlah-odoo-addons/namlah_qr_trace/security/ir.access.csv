@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+namlah_access_qr_trace_batch,x_namlah.qr.batch crud,x_namlah.qr.batch,base.group_user,crud,
+namlah_access_qr_trace_unit,x_namlah.qr.unit crud,x_namlah.qr.unit,base.group_user,crud,
+namlah_access_qr_trace_carton,x_namlah.qr.carton crud,x_namlah.qr.carton,base.group_user,crud,
+namlah_access_qr_trace_ledger,x_namlah.qr.ledger cru,x_namlah.qr.ledger,base.group_user,cr,

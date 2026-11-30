@@ -69,6 +69,11 @@ Rekomendasi: buat addon baru **`namlah_transport`** untuk model + controller + A
 
 ### 3.2 Definisi model
 
+> ADR-002 §11.1 (30 Nov 2026): `company_id` pada tabel di bawah adalah field
+> company pembukuan tunggal / transitional (§7.5, sunset 2026-12-31), **bukan**
+> discriminator koloni; scope koloni aktif = `hr.department` +
+> `x_namlah_koloni_code` + membership `active`.
+
 | Model | Field utama | Constraint / catatan | Sumber data lama |
 | --- | --- | --- | --- |
 | `x_namlah.transport.route` | `x_code`, `x_relation`, `x_mode` (`angkot`/`akdp`/`rail`), `x_color`, `x_lines_json`, `x_distance_km_cache`, `x_duration_min_cache`, `x_source`, `x_license`, `x_source_url`, `x_active`, `x_effective_from`, `x_effective_to`, `company_id`, `x_koloni_code` | Unik `(x_source, x_code, x_mode)`. `x_lines_json` wajib array koordinat valid. `x_license` wajib diisi untuk jejak atribusi. Polyline jangan dikirim di endpoint list; kirim di endpoint detail. | `packages/namlah_shared/lib/src/transport_routes.dart:3-4,14,76-101`; rel OSM di `namlah_angkot/views/angkot.xml:34,67`. |
@@ -85,7 +90,7 @@ Trip on-demand (ojek/kurir) **tidak** dibuat model baru; terus pakai field `proj
 - Pola ACL: portal `r` pada katalog/stasiun/kereta/stop/fare; ratu `cru`; admin `crud`, mengikuti pola `ir.access.csv:2-30`.
 - Untuk `x_namlah.rail.booking`, member hanya `c` + `r` atas datanya sendiri; ratu/admin sesuai kebijakan koloni.
 - **Jangan** menganggap ACL sebagai pembatas. Endpoint wajib membangun domain dengan helper scope: actor tanpa koloni dan bukan admin mendapat domain mustahil; koloni lain ditolak (`namlah_api/controllers/helpers.py:177-204`; `Docs/API-SESSION-TENANT.md:53-60`).
-- Data referensi bersifat global tetapi akses API tetap memakai `peran=['member'], scope=['koloni']` agar actor harus memiliki koloni aktif. Apakah data boleh `company_id=False` global atau wajib per-company: **perlu verifikasi** ke owner.
+- Data referensi bersifat global tetapi akses API tetap memakai `peran=['member'], scope=['koloni']` agar actor harus memiliki koloni aktif. Sesuai ADR-002 §11.1, "koloni aktif" = `hr.department` + `x_namlah_koloni_code` + membership `active`; `company_id`/`company_ids` hanya transitional (§7.5, sunset 2026-12-31), bukan pembeda koloni — jangan menambah company per koloni.
 
 ## 4. Kontrak API baru & alur target
 

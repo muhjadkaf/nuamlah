@@ -5,6 +5,9 @@
 > implementasi terkini memakai scrypt + salt per user dengan fallback legacy sekali
 > pakai. Pengganti teknis: `API-SESSION-TENANT.md` §2–4 dan `PRODUCTION-CUTOVER.md`.
 > Status draf hukum/NDA tetap belum final dan bukan nasihat hukum.
+> **ADR-002 §11.1 (30 Nov 2026):** klaim draf ini yang menyamakan koloni dengan
+> `res.company`/scope `company_ids` juga superseded — satu company pembukuan;
+> koloni = `hr.department` + `x_namlah_koloni_code` + membership `active`.
 
 > **Catatan path (26 Nov 2026):** path absolut mesin tertentu sudah diganti placeholder relatif (`<workspace>`, `<config_path>`, `<backup_dir>`, dll.). Prosedur instalasi/backup aktif: [`DEPLOY-LINUX-SELFHOST.md`](DEPLOY-LINUX-SELFHOST.md).
 
@@ -79,7 +82,7 @@ penerimaan S&K umum).
 | Risiko | Dampak | Mitigasi | Status |
 |---|---|---|---|
 | Kebocoran PIN (pepper di DB yang sama) | Akun dambil alih | pindah pepper ke env/secret file; rate limit; lockout; device coach | rencana, belum |
-| Kebocoran lintas koloni | Reputasi, kepercayaan koperasi | record rules + suite isolasi tenant; stop uid 2 | parsial (company_id backfill OK, tes belum) |
+| Kebocoran lintas koloni | Reputasi, kepercayaan koperasi | record rules + suite isolasi tenant; stop uid 2 | parsial (dulu company_id backfill; ADR-002 §11.1 sekarang `hr.department` + kode koloni + membership `active`; tes belum) |
 | Retensi terlalu lama | Pelanggaran PP 33/2026 | tulis kebijakan retensi + purge terjadwal | belum |
 | Akses internal berlebihan | Insider threat | PIC grup minimum, 2FA admin/PIC (rencana), audit log | parsial |
 | DPIA tidak dipasang sebelum go-live | Kegagalan regulasi | dokumen ini + review penasihat hukum + DPO + ROPA final | draf |
@@ -130,4 +133,6 @@ penerimaan S&K umum).
 - **DPIA = kerangka/contoh** — final menunggu review penasihat hukum/DPO.
 - **Pricelists per company branch/koloni** otomatis dibuat dengan ACL editable oleh PIC
   masing-masing cabang (PIC nasional CRU, wilayah read-only on branches lain; PT LKB
-  owns global defaults Siang/Malam).
+  owns global defaults Siang/Malam). **Status: historical/superseded (ADR-002 §11.1,
+  30 Nov 2026)** — company bukan pembeda koloni; pricelist mengikuti entitas/analytic
+  koloni pada satu ledger, `company_ids` transitional (§7.5, sunset 2026-12-31).

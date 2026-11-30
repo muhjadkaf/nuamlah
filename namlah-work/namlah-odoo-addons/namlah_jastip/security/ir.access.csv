@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+jastip_config_system,jastip config system crud,x_namlah.jastip.config,base.group_system,crud,
+jastip_config_admin,jastip config admin cru,x_namlah.jastip.config,namlah_security.group_namlah_admin,cru,
+jastip_config_user,jastip config user r,x_namlah.jastip.config,base.group_user,r,

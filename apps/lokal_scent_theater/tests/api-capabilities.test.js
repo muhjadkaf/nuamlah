@@ -67,17 +67,29 @@ test('GET /api/capabilities menggambarkan brand Lokal dengan kontrak nested', as
   for (const key of LIVE_ONLY_FEATURES) assert.equal(json.features[key], true, key);
   for (const key of ['chat', 'scene', 'coinTiers', 'bottleShapes', 'bottlePreview',
     'racks', 'zoom', 'quote', 'variant', 'catalog', 'batch', 'presets',
-    'injection', 'shaking', 'dyeing', 'aromaBoard', 'capMechanisms', 'bottleModels50']) {
+    'injection', 'shaking', 'dyeing', 'aromaBoard', 'capMechanisms', 'bottleModels50',
+    'perfumeryProcess']) {
     assert.equal(json.features[key], true, key);
   }
 
   for (const command of THEATER_COMMANDS) assert.ok(json.commands.includes(command), command);
-  for (const command of ['inject', 'shake', 'dye', 'cap', 'aroma', 'showcase']) {
+  for (const command of ['inject', 'shake', 'dye', 'cap', 'aroma', 'showcase',
+    'process', 'processStage']) {
     assert.ok(json.commands.includes(command), command);
   }
   assert.deepEqual(json.scenes, [
-    'boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks', 'inject', 'shake',
+    'boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks', 'inject', 'shake', 'process',
   ]);
+  assert.equal(json.perfumeryProcess.standard, 'IFRA · GMP · ISO 22716');
+  assert.equal(json.perfumeryProcess.batchGrams, 50);
+  assert.deepEqual(json.perfumeryProcess.pyramid, { top: 22, heart: 38, base: 35, fix: 5 });
+  assert.deepEqual(json.perfumeryProcess.stages.map((stage) => stage.id), [
+    'formula', 'dose', 'blend', 'macerate', 'filter', 'qc',
+  ]);
+  assert.equal(
+    json.perfumeryProcess.totalDurationMs,
+    json.perfumeryProcess.stages.reduce((sum, stage) => sum + stage.durationMs, 0),
+  );
   assert.deepEqual(json.coinTiers, [1, 2, 5, 10, 20]);
   assert.equal(json.shapeCount, 100);
   assert.equal(json.emptyRackCount, 50);
@@ -152,6 +164,24 @@ test('alias /alkaff/api/capabilities tetap flat dan menonaktifkan fitur LOKAL-on
     if (previousUsername === undefined) delete process.env.TIKTOK_USERNAME;
     else process.env.TIKTOK_USERNAME = previousUsername;
   }
+});
+
+test('katalog Alkaff mengumumkan provenansi snapshot Odoo', async () => {
+  const catalog = await request('/alkaff/api/catalog');
+  assert.equal(catalog.status, 200);
+  assert.equal(catalog.json.brand, 'alkaff');
+  assert.equal(catalog.json.provenance.type, 'odoo_import_snapshot');
+  assert.equal(catalog.json.provenance.model, 'product.product');
+  assert.equal(catalog.json.provenance.templateModel, 'product.template');
+  assert.equal(catalog.json.provenance.productSource, 'toko-alkaf/data/katalog-alkaff-odoo/katalog_parfum_alkaff_odoo.csv');
+  assert.equal(catalog.json.provenance.productCount, catalog.json.products.length);
+  assert.equal(catalog.json.provenance.odooLinkedCount, catalog.json.products.length);
+  assert.ok(catalog.json.products.every((item) => item.odoo?.defaultCode === item.id));
+
+  const recommendations = await request('/alkaff/api/recommendations?keyword=kopi');
+  assert.equal(recommendations.status, 200);
+  assert.ok(recommendations.json.products.length > 0);
+  assert.ok(recommendations.json.products.every((item) => item.odoo?.defaultCode));
 });
 
 test('endpoint lama tidak berubah perilakunya', async () => {

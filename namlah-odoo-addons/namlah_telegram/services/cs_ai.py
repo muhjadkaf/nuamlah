@@ -44,11 +44,12 @@ def _guard_account_claim(env, answer, question, partner, chat_id, messages=None)
         args['email'] = email
     result = _tool_register_member(env, partner, args, chat_id=chat_id)
     if result.get('ok'):
-        return (f'✅ Akun sudah dibuat, {name}!\n\n'
-                f'Login: {result.get("login")}\n'
+        return (f'✅ Pendaftaran diterima, {name}!\n\n'
+                f'Login portal: {result.get("login")}\n'
+                'Status: menunggu persetujuan Ratu/admin — role aktif setelah membership disetujui.\n'
                 f'PIN 6 digit {"sudah dikirim ke chat ini" if result.get("pinSent") else "belum terkirim — ketik /pin untuk kirim ulang"}. '
                 f'Jangan sebarkan PIN Anda.')
-    return f'❌ Akun belum bisa dibuat: {result.get("error")}'
+    return f'❌ Akun belum bisa diajukan: {result.get("error")}'
 
 
 _logger = logging.getLogger(__name__)
@@ -64,8 +65,9 @@ _SYSTEM_PROMPT = (
     '- Gunakan DATA FAQ / KONTEKS TOKO sebagai sumber utama bila relevan.\n'
     '- Jika informasi tidak ada di konteks, jujur bilang tidak tahu dan arahkan ke admin/ratu koloni.\n'
     '- Jangan membocorkan data pelanggan lain. Jangan mengarang janji/angka.\n'
-    '- Pendaftaran member BISA diselesaikan langsung di chat ini (tool register_member) — \n'
-    '  JANGAN menyuruh pelanggan membuka aplikasi/web untuk daftar.\n'
+    '- Pendaftaran member DIAJUKAN langsung di chat ini (tool register_member): akun portal dibuat, \n'
+    '  membership menunggu persetujuan Ratu/admin. JANGAN menyuruh pelanggan membuka aplikasi/web untuk daftar,\n'
+    '  dan JANGAN mengklaim role aktif sebelum ada persetujuan.\n'
     '- Untuk role: member bisa mengajukan lewat chat ini (tool apply_role) atau lewat aplikasi — sama-sama masuk task Pengajuan Role untuk Ratu/Admin.'
     '- Balas singkat (maks ~4 kalimat bila cukup).'
 )
@@ -196,13 +198,14 @@ def answer_question(env, question, history=None, partner=None, chat_id=None, all
 
     if allow_tools:
         messages[0]['content'] += (
-            '\n\nTools yang tersedia: `register_member` — mendaftarkan member LokalMart BARU '
-            'langsung dari chat ini (partner + akun portal + membership + PIN 6 digit dikirim via Telegram ke chat ini). '
+            '\n\nTools yang tersedia: `register_member` — mengajukan pendaftaran member LokalMart BARU '
+            'langsung dari chat ini (partner + akun portal + membership PENDING + PIN 6 digit dikirim via Telegram ke chat ini). '
+            'Role member aktif hanya setelah Ratu/admin menyetujui membership; JANGAN mengklaim akun sudah aktif. '
             'Gunakan HANYA jika pelanggan meminta DIDAFTARKAN dan data sudah lengkap; konfirmasi dulu sebelum memanggil.\n'
             '`apply_role` — membuat task "Pengajuan Role" (UMKM / Kasir(Agen) / Kurir / dll) untuk member yang sudah terdaftar; '
             'diputuskan Ratu/Admin. Gunakan HANYA jika member mengajukan role-nya sendiri dan role-nya jelas disebut; konfirmasi dulu. '
             'JANGAN panggil tool untuk pertanyaan biasa. JANGAN arahkan ke aplikasi untuk mendaftar atau mengajukan role. '
-            'Laporkan apa yang benar-benar dilakukan tool (ok/pinSent/login/taskId).'
+            'Laporkan apa yang benar-benar dilakukan tool (ok/status/pinSent/login/membershipId).'
         )
 
     model = str(icp.get_str('namlah_telegram.ollama_model', 'qwen2.5:3b') or 'qwen2.5:3b').strip()
@@ -408,9 +411,10 @@ def _within_limit(key, limit, window_seconds):
 _TOOL_SCHEMAS = [
     {'type': 'function', 'function': {
         'name': 'register_member',
-        'description': ('Daftarkan member LokalMart BARU langsung dari chat ini — tanpa aplikasi/web: '
+        'description': ('Ajukan pendaftaran member LokalMart BARU langsung dari chat ini — tanpa aplikasi/web: '
                         'kontak pelanggan + akun portal (login = nomor WA ternormalisasi 628xx) '
-                        '+ membership koloni + PIN 6 digit dikirim via Telegram ke chat ini. '
+                        '+ membership PENDING (role aktif setelah disetujui Ratu/admin) '
+                        '+ PIN 6 digit dikirim via Telegram ke chat ini. '
                         'Gunakan HANYA jika pelanggan meminta DIDAFTARKAN dan data sudah lengkap '
                         '(nama, no HP/WA; email opsional). Konfirmasi dulu sebelum memanggil tool ini.'),
         'parameters': {'type': 'object', 'properties': {
@@ -469,8 +473,104 @@ def _set_icp(env, key, value):
         icp.create({'key': key, 'value': value})
 
 
+# `namlah_api` bukan dependency manifest modul ini, jadi helper ADR-002 D2
+# diimplementasikan lokal dengan perilaku setara
+# (namlah_api.controllers.helpers.ensure_namlah_employee).
+_EMPLOYEE_SYNC_CONTEXT = 'namlah_skip_employee_partner_sync'
+MEMBERSHIP_TEMPLATE_SEMUT = 'AKT-SEMUT-BARU-01'
+
+
+def _ensure_employee_local(env, partner, semut_id, koloni_code, role_code=False):
+    """ADR-002 D2/D3: pastikan partner punya `hr.employee` kanonik.
+
+    Role tidak ditebakan/default `member`: employee dibuat sebelum gate
+    membership selesai, jadi `x_namlah_role_code` sengaja dikosongkan sampai
+    modul `namlah_membership` menetapkan role setelah membership aktif.
+    Tidak menulis `x_membership_id`: field itu hanya menerima membership
+    `active` (dibuat modul `namlah_membership` lewat `action_approve`).
+    Aman saat `namlah_hr`/`hr` belum terpasang.
+    """
+    try:
+        Employee = env['hr.employee'].sudo()
+    except Exception:
+        return None
+    fields_map = getattr(Employee, '_fields', {})
+    if 'x_namlah_semut_id' not in fields_map:
+        return None
+    employee = Employee.search([('partner_id', '=', partner.id)], limit=1)
+    if not employee and semut_id:
+        employee = Employee.search([('x_namlah_semut_id', '=', semut_id)], limit=1)
+    vals = {
+        'x_namlah_semut_id': semut_id or False,
+        'x_namlah_role_code': role_code or False,
+        'x_namlah_koloni_code': koloni_code or False,
+    }
+    if 'partner_id' in fields_map:
+        vals['partner_id'] = partner.id
+    if employee:
+        employee.write({key: value for key, value in vals.items() if key in fields_map})
+    else:
+        create_vals = dict(vals)
+        if 'name' in fields_map:
+            create_vals['name'] = partner.name or semut_id or 'Semut'
+        employee = Employee.create({
+            key: value for key, value in create_vals.items() if key in fields_map
+        })
+    if (employee and 'x_namlah_employee_id' in getattr(partner, '_fields', {})
+            and partner.x_namlah_employee_id != employee):
+        target = partner.sudo()
+        if hasattr(target, 'with_context'):
+            target = target.with_context(**{_EMPLOYEE_SYNC_CONTEXT: True})
+        target.write({'x_namlah_employee_id': employee.id})
+    return employee
+
+
+def _membership_request_gate(env, vals):
+    """ADR-002 D3: ajukan membership lewat gate `namlah_membership` bila ada.
+
+    Modul `namlah_membership` menyediakan `request_semut` untuk pengajuan dan
+    `action_approve`/`action_reject`/`action_block` untuk keputusan Ratu/admin.
+    Bot CS HANYA mengajukan: gate fee/course/approval, sinkronisasi role dan
+    penerbitan QR dijalankan modul itu setelah membership benar-benar active.
+    Fallback DB lama (modul belum terpasang) sengaja pending, bukan active.
+    Bila `request_semut` tersedia tapi menolak (template/gate), keputusan itu
+    TIDAK dilewati: exception diteruskan ke pemanggil, bukan di-fallback.
+    """
+    Membership = env['x_namlah.membership']
+    request_semut = getattr(Membership, 'request_semut', None)
+    decision_actions = tuple(
+        name for name in ('action_approve', 'action_reject', 'action_block')
+        if hasattr(Membership, name)
+    )
+    _logger.debug('ADR-002 gate: request_semut=%s decision_actions=%s',
+                  bool(request_semut), decision_actions)
+    if request_semut:
+        # Jangan menelan AccessError/gate lain dari modul membership: itu
+        # berarti template menolak pendaftaran, bukan sinyal untuk fallback.
+        membership = request_semut(dict(vals))
+        if membership:
+            return membership, 'request_semut'
+        _logger.warning('request_semut tidak mengembalikan record; pakai fallback pending')
+    fallback = dict(vals)
+    fallback.pop('x_template_id', None)  # kode template bukan Many2one di DB lama
+    fallback.update({
+        'x_status': 'pending',
+        'x_active': False,
+        'x_approval_mode': 'ratu_or_admin',
+    })
+    known = getattr(Membership, '_fields', None)
+    if known is not None:
+        fallback = {key: value for key, value in fallback.items() if key in known}
+    return Membership.sudo().create(fallback), 'pending_fallback'
+
+
 def _tool_register_member(env, user_partner, args, chat_id=None):
-    """Registrasi member penuh dari chat: partner + portal user + membership + PIN via Telegram.
+    """Pengajuan member dari chat: partner + portal user + membership pending + PIN.
+
+    ADR-002 D2/D3: employee kanonik dibuat/ambil, membership diajukan lewat
+    `request_semut` (fallback pending bila modul belum terpasang). Grup member,
+    role aktif, dan QR BUKAN diterbitkan di sini — semuanya menyusul setelah
+    Ratu/admin menyetujui fee/course/approval di `namlah_membership`.
 
     user_partner: partner yang terikat ke chat Telegram (bisa None bila belum linked).
     chat_id: chat Telegram asal — dipakai untuk mengirim PIN & menautkan akun.
@@ -514,10 +614,12 @@ def _tool_register_member(env, user_partner, args, chat_id=None):
         if existing_user:
             return {'ok': False, 'error': 'Nomor WhatsApp ini sudah terdaftar. Silakan masuk dengan nomor & PIN Anda, atau ketik /pin.'}
         semut_id = existing_partner.x_namlah_semut_id or _make_semut_id(name)
+        # ADR-002 D2/D3: pendaftaran ulang belum melewati gate. Jangan bawa
+        # role lama (ratu/admin/umkm/...) ke mirror — paksa ke 'member' netral.
         partner_vals = {
             'customer_rank': max(existing_partner.customer_rank or 0, 1),
-            'x_namlah_role_code': existing_partner.x_namlah_role_code or 'member',
-            'x_namlah_partner_kind': existing_partner.x_namlah_partner_kind or 'member',
+            'x_namlah_role_code': 'member',
+            'x_namlah_partner_kind': 'member',
             'x_namlah_koloni_code': existing_partner.x_namlah_koloni_code or koloni_code,
             'x_namlah_semut_id': semut_id,
             'ref': existing_partner.ref or semut_id,
@@ -551,11 +653,10 @@ def _tool_register_member(env, user_partner, args, chat_id=None):
         partner = env['res.partner'].sudo().create(partner_vals)
 
     portal_group = env.ref('base.group_portal', raise_if_not_found=False)
-    member_group = env.ref('namlah_security.group_namlah_member', raise_if_not_found=False)
-    group_ids = [g.id for g in [portal_group, member_group] if g]
-    if not group_ids:
-        return {'ok': False, 'error': 'Grup portal/member Namlah belum ada. Hubungi admin.'}
+    if not portal_group:
+        return {'ok': False, 'error': 'Grup portal belum ada. Hubungi admin.'}
 
+    # D3: sebelum approval, user hanya portal — tidak diberi group member/role.
     password = _secrets.token_urlsafe(24)
     user = env['res.users'].with_context(no_reset_password=True, tracking_disable=True).sudo().create({
         'name': name,
@@ -563,20 +664,33 @@ def _tool_register_member(env, user_partner, args, chat_id=None):
         'partner_id': partner.id,
         'password': password,
         'active': True,
-        'group_ids': [(6, 0, group_ids)],
+        'group_ids': [(6, 0, [portal_group.id])],
     })
     user.write({'x_namlah_active_koloni_code': koloni_code})
 
-    membership = env['x_namlah.membership'].sudo().create({
+    # Template menentukan fee/course/approval (D3/D4). Jangan mengirim
+    # x_status/x_active/x_fee_mode: gate yang memutuskan, bukan tool chat.
+    membership, gate = _membership_request_gate(env, {
         'x_partner_id': partner.id,
         'x_user_id': user.id,
         'x_koloni_partner_id': koloni.id,
         'x_semut_id': semut_id,
         'x_koloni_code': koloni_code,
         'x_role_code': 'member',
-        'x_status': 'active',
-        'x_active': True,
+        'x_template_id': MEMBERSHIP_TEMPLATE_SEMUT,
     })
+
+    # D2: employee kanonik (namlah_hr melakukan mirror ke partner). Tautan
+    # employee ↔ membership aktif dibuat modul membership saat approve.
+    # D2: employee kanonik dibuat tanpa role aktif; tautan employee ↔
+    # membership aktif dibuat modul membership saat approval, bukan di sini.
+    employee = _ensure_employee_local(
+        env, partner, semut_id, koloni_code, role_code=False)
+    if employee and 'x_employee_id' in getattr(membership, '_fields', {}):
+        try:
+            membership.sudo().write({'x_employee_id': employee.id})
+        except Exception:
+            _logger.warning('register_member: gagal menautkan employee ke membership', exc_info=True)
 
     # PIN 6 digit → hash disimpan, isi dikirim di chat ini (chat sudah terhubung)
     pin_sent = False
@@ -594,12 +708,16 @@ def _tool_register_member(env, user_partner, args, chat_id=None):
             _logger.warning('register_member: kirim PIN Telegram gagal', exc_info=True)
             pin_note = 'telegram_error'
 
-    return {'ok': True, 'partner_id': partner.id, 'user_id': user.id,
-            'membership_id': membership.id,
+    message_pin = ('PIN dikirim ke chat ini.' if pin_sent
+                   else 'PIN belum terkirim — ketik /pin untuk kirim ulang.')
+    return {'ok': True, 'status': 'pending', 'approvalRequired': True,
+            'partner_id': partner.id, 'user_id': user.id,
+            'membership_id': membership.id, 'gate': gate,
+            'membershipStatus': getattr(membership, 'x_status', 'pending') or 'pending',
             'semutId': semut_id, 'login': digits,
             'pinSent': bool(pin_sent), 'pinNote': pin_note,
-            'message': ('Akun member dibuat. PIN dikirim ke chat ini.' if pin_sent
-                        else 'Akun member dibuat, tapi PIN belum terkirim — ketik /pin untuk kirim ulang.')}
+            'message': ('Pendaftaran diterima; membership menunggu persetujuan Ratu/admin. '
+                        + message_pin)}
 
 
 _TOOL_DISPATCH = {

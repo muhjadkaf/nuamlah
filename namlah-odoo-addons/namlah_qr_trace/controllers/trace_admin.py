@@ -2,6 +2,12 @@
 
 Auth: `get_actor()` + `is_admin()` — HANYA Administrator Institute (pola sama
 dengan `namlah_qr`). Ratu koloni ditolak 403 untuk endpoint admin.
+
+ADR-002 §11.1: pemilik koloni kanonik = `hr.department` +
+`x_namlah_koloni_code`. Input `toCompanyId`/`x_owner_company_id` dan field
+mirror company hanya ADR-002 §7.5 transitional (satu ledger Yayasan), dipakai
+sebagai sumber backfill/kompatibilitas, BUKAN pembeda koloni aktif.
+Sunset mirror: 2026-12-31 setelah verifikasi staging.
 """
 import logging
 from datetime import datetime, timedelta
@@ -87,6 +93,10 @@ def _unit_dict(rec, include_ledger=False, ledger_limit=20):
         'ownerKind': rec.x_owner_kind or '',
         'ownerName': rec.owner_label(),
         'ownerPartnerId': rec.x_owner_partner_id.id if rec.x_owner_partner_id else 0,
+        'ownerDepartmentId': rec.x_owner_department_id.id if rec.x_owner_department_id else 0,
+        'ownerKoloniCode': rec.x_owner_koloni_code or '',
+        'ownerDepartmentName': rec.x_owner_department_id.name if rec.x_owner_department_id else '',
+        # ADR-002 §7.5 transitional: legacy mirror, bukan scope koloni.
         'ownerCompanyId': rec.x_owner_company_id.id if rec.x_owner_company_id else 0,
         'status': rec.x_status or 'in_stock',
         'location': (rec.x_location_name or '').strip(),
@@ -140,6 +150,10 @@ def _batch_dict(rec, include_units=False):
         'firstOwnerKind': rec.x_first_owner_kind or 'factory',
         'firstOwnerPartnerId': rec.x_first_owner_partner_id.id if rec.x_first_owner_partner_id else 0,
         'firstOwnerPartnerName': rec.x_first_owner_partner_id.name if rec.x_first_owner_partner_id else '',
+        'firstOwnerDepartmentId': rec.x_first_owner_department_id.id if rec.x_first_owner_department_id else 0,
+        'firstOwnerKoloniCode': rec.x_first_owner_koloni_code or '',
+        'firstOwnerDepartmentName': rec.x_first_owner_department_id.name if rec.x_first_owner_department_id else '',
+        # ADR-002 §7.5 transitional: legacy mirror, bukan scope koloni.
         'firstOwnerCompanyId': rec.x_first_owner_company_id.id if rec.x_first_owner_company_id else 0,
         'firstOwnerCompanyName': rec.x_first_owner_company_id.name if rec.x_first_owner_company_id else '',
         'status': rec.x_status or 'draft',
@@ -163,6 +177,10 @@ def _carton_dict(rec, include_units=True):
         'ownerKind': rec.x_owner_kind or '',
         'ownerName': rec.x_owner_name or '',
         'ownerPartnerId': rec.x_owner_partner_id.id if rec.x_owner_partner_id else 0,
+        'ownerDepartmentId': rec.x_owner_department_id.id if rec.x_owner_department_id else 0,
+        'ownerKoloniCode': rec.x_owner_koloni_code or '',
+        'ownerDepartmentName': rec.x_owner_department_id.name if rec.x_owner_department_id else '',
+        # ADR-002 §7.5 transitional: legacy mirror, bukan scope koloni.
         'ownerCompanyId': rec.x_owner_company_id.id if rec.x_owner_company_id else 0,
         'location': (rec.x_location_name or '').strip(),
         'unitCount': int(rec.x_unit_count or 0),
@@ -212,20 +230,178 @@ def _filter_expiry(items, expiry_filter):
     return out
 
 
-def _resolve_to_party(env, to_kind, to_partner_id, to_company_id):
+def _clean_code(value):
+    return (value or '').strip()
+
+
+def _department_by_code(env, code):
+    code = _clean_code(code)
+    if not code:
+        return env['hr.department'].sudo()
+    return env['hr.department'].sudo().search(
+        [('x_namlah_koloni_code', '=', code)], limit=1)
+
+
+def _legacy_company_code(env, company_id):
+    """ADR-002 §7.5 transitional: company lama → kode koloni (mirror/backfill)."""
+    company = env['res.company'].sudo().browse(_to_int(company_id)).exists()
+    if not company:
+        return None, ''
+    partner = company.partner_id
+    return company, _clean_code(getattr(partner, 'x_namlah_koloni_code', False))
+
+
+def _default_koloni_code(env):
+    """Kode Institute untuk owner awal tanpa pabrik (ADR-002 §7.5 transitional)."""
+    partner = getattr(getattr(env, 'company', None), 'partner_id', None)
+    return _clean_code(getattr(partner, 'x_namlah_koloni_code', False)) or 'namlah_institute'
+
+
+def _resolve_to_party(env, to_kind, to_partner_id=None, to_company_id=None,
+                      to_department_id=None, to_koloni_code=None):
+    """Resolve penerima transfer ADR-002 §11.1.
+
+    Koloni wajib punya `hr.department` dan/atau `x_namlah_koloni_code`.
+    `to_company_id` diterima hanya untuk kompatibilitas ADR-002 §7.5
+    transitional: dipakai sebagai sumber kode koloni dari partner company,
+    lalu hasil tulis tetap memakai department/kode + mirror satu ledger.
+    """
     if to_kind == 'partner':
         partner = env['res.partner'].sudo().browse(_to_int(to_partner_id)).exists()
         if not partner:
             return None, 'Mitra/PT tidak ditemukan.'
-        return {'kind': 'partner', 'partner_id': partner.id, 'company_id': False, 'name': partner.name}, None
+        return {
+            'kind': 'partner', 'partner_id': partner.id,
+            'department_id': False, 'koloni_code': '',
+            'company_id': False, 'name': partner.name,
+        }, None
     if to_kind == 'koloni':
-        company = env['res.company'].sudo().browse(_to_int(to_company_id)).exists()
-        if not company:
-            return None, 'Koloni tidak ditemukan.'
-        return {'kind': 'koloni', 'partner_id': False, 'company_id': company.id, 'name': company.name}, None
+        department = env['hr.department'].sudo()
+        dept_id = _to_int(to_department_id)
+        if dept_id:
+            department = department.browse(dept_id).exists()
+            if not department:
+                return None, 'Department koloni tidak ditemukan.'
+        code = _clean_code(to_koloni_code)
+        if department and not code:
+            code = _clean_code(department.x_namlah_koloni_code)
+        elif code and not department:
+            department = _department_by_code(env, code)
+        if not code and not department and _to_int(to_company_id):
+            company, legacy_code = _legacy_company_code(env, to_company_id)
+            if not company:
+                return None, 'Company legacy tidak ditemukan.'
+            code = legacy_code
+            if code:
+                department = _department_by_code(env, code)
+        if not code and not department:
+            return None, 'Koloni tidak ditemukan: isi toDepartmentId atau toKoloniCode.'
+        code = code or _clean_code(department.x_namlah_koloni_code)
+        company = getattr(env, 'company', None)
+        return {
+            'kind': 'koloni', 'partner_id': False,
+            'department_id': department.id if department else False,
+            'koloni_code': code,
+            # ADR-002 §7.5 transitional: mirror satu ledger, bukan scope koloni.
+            'company_id': company.id if company else False,
+            'name': (department.name if department else code) or 'Koloni ?',
+        }, None
     if to_kind == 'konsumen':
-        return {'kind': 'konsumen', 'partner_id': False, 'company_id': False, 'name': 'Konsumen'}, None
+        return {
+            'kind': 'konsumen', 'partner_id': False,
+            'department_id': False, 'koloni_code': '',
+            'company_id': False, 'name': 'Konsumen',
+        }, None
     return None, 'to_kind tidak valid (partner|koloni|konsumen).'
+
+
+def _owner_vals(party):
+    """Nilai field owner unit/kardus (ADR-002 §11.1 + mirror §7.5)."""
+    return {
+        'x_owner_kind': party['kind'],
+        'x_owner_partner_id': party.get('partner_id') or False,
+        'x_owner_department_id': party.get('department_id') or False,
+        'x_owner_koloni_code': party.get('koloni_code') or '',
+        'x_owner_company_id': party.get('company_id') or False,
+    }
+
+
+def _record_owner_vals(rec):
+    """Salin owner dari unit/kardus lain tanpa mengubah koloni."""
+    return {
+        'x_owner_kind': rec.x_owner_kind,
+        'x_owner_partner_id': rec.x_owner_partner_id.id if rec.x_owner_partner_id else False,
+        'x_owner_department_id': rec.x_owner_department_id.id if rec.x_owner_department_id else False,
+        'x_owner_koloni_code': rec.x_owner_koloni_code or '',
+        'x_owner_company_id': rec.x_owner_company_id.id if rec.x_owner_company_id else False,
+    }
+
+
+def _first_owner_vals(env, body):
+    """Val `x_first_owner_*` ADR-002 §11.1 (legacy company hanya input §7.5)."""
+    kind = (body.get('firstOwnerKind') or 'factory').strip().lower()
+    if kind not in ('factory', 'buyer'):
+        kind = 'factory'
+    vals = {
+        'x_first_owner_kind': kind,
+        'x_first_owner_partner_id': _to_int(body.get('firstOwnerPartnerId')) or False,
+        'x_first_owner_department_id': False,
+        'x_first_owner_koloni_code': False,
+        'x_first_owner_company_id': False,
+    }
+    dept_id = body.get('firstOwnerDepartmentId')
+    code = body.get('firstOwnerKoloniCode')
+    legacy_company_id = body.get('firstOwnerCompanyId')
+    if _to_int(dept_id) or _clean_code(code) or _to_int(legacy_company_id):
+        party, err = _resolve_to_party(
+            env, 'koloni', None, legacy_company_id, dept_id, code)
+        if err:
+            return None, err
+        vals.update({
+            'x_first_owner_department_id': party['department_id'],
+            'x_first_owner_koloni_code': party['koloni_code'],
+            'x_first_owner_company_id': party['company_id'],
+        })
+    return vals, None
+
+
+def _first_owner_from_batch(env, batch):
+    """Owner awal untuk serial baru; company lama hanya fallback §7.5."""
+    partner = batch.x_first_owner_partner_id
+    department = batch.x_first_owner_department_id
+    code = _clean_code(batch.x_first_owner_koloni_code)
+    legacy_company_id = batch.x_first_owner_company_id.id if batch.x_first_owner_company_id else False
+    if partner:
+        return {
+            'kind': 'partner', 'partner_id': partner.id,
+            'department_id': False, 'koloni_code': '',
+            'company_id': False, 'name': partner.name,
+        }, None
+    if department or code or legacy_company_id:
+        party, err = _resolve_to_party(
+            env, 'koloni', None, legacy_company_id,
+            department.id if department else None, code)
+        if err:
+            return None, err
+        return party, None
+    if (batch.x_first_owner_kind or '').strip().lower() == 'factory':
+        factory = batch.x_factory_partner_id
+        if factory:
+            return {
+                'kind': 'partner', 'partner_id': factory.id,
+                'department_id': False, 'koloni_code': '',
+                'company_id': False, 'name': factory.name,
+            }, None
+        party, err = _resolve_to_party(
+            env, 'koloni', None, None, None, _default_koloni_code(env))
+        if not err:
+            return party, None
+        _logger.warning('QR Trace: default koloni tidak tersedia: %s', err)
+    return {
+        'kind': 'konsumen', 'partner_id': False,
+        'department_id': False, 'koloni_code': '',
+        'company_id': False, 'name': 'Konsumen',
+    }, None
 
 
 def _write_ledger(env, unit, frm, to, method, actor_partner_id, actor_name, location, note, document_ref=''):
@@ -325,9 +501,9 @@ class NamlahTraceApi(http.Controller):
 
         production = _parse_date(body.get('productionDate')) or fields.Date.today()
         expiry = _parse_date(body.get('expiryDate'))
-        first_owner_kind = (body.get('firstOwnerKind') or 'factory').strip().lower()
-        if first_owner_kind not in ('factory', 'buyer'):
-            first_owner_kind = 'factory'
+        owner_vals, err = _first_owner_vals(env, body)
+        if err:
+            return json_error(400, err)
 
         vals = {
             'x_code': (body.get('code') or '').strip().upper(),
@@ -337,12 +513,10 @@ class NamlahTraceApi(http.Controller):
             'x_production_date': production,
             'x_expiry_date': expiry or False,
             'x_qty_planned': max(_to_int(body.get('qtyPlanned'), 100), 0),
-            'x_first_owner_kind': first_owner_kind,
-            'x_first_owner_partner_id': _to_int(body.get('firstOwnerPartnerId')) or False,
-            'x_first_owner_company_id': _to_int(body.get('firstOwnerCompanyId')) or False,
             'x_status': (body.get('status') or 'draft').strip().lower() if (body.get('status') or '') in ('draft', 'printing', 'active', 'closed') else 'draft',
             'x_notes': (body.get('notes') or '').strip(),
         }
+        vals.update(owner_vals)
         batch = env['x_namlah.qr.batch'].sudo().create(vals)
         return json_ok({'item': _batch_dict(batch)}, status=201)
 
@@ -392,32 +566,32 @@ class NamlahTraceApi(http.Controller):
             status = (body.get('status') or '').strip().lower()
             if status in ('draft', 'printing', 'active', 'closed'):
                 vals['x_status'] = status
-        if 'firstOwnerKind' in body:
-            kind = (body.get('firstOwnerKind') or '').strip().lower()
-            if kind in ('factory', 'buyer'):
-                vals['x_first_owner_kind'] = kind
-        if 'firstOwnerPartnerId' in body:
-            vals['x_first_owner_partner_id'] = _to_int(body.get('firstOwnerPartnerId')) or False
-        if 'firstOwnerCompanyId' in body:
-            vals['x_first_owner_company_id'] = _to_int(body.get('firstOwnerCompanyId')) or False
+        first_owner_keys = {
+            'firstOwnerKind', 'firstOwnerPartnerId', 'firstOwnerDepartmentId',
+            'firstOwnerKoloniCode', 'firstOwnerCompanyId',
+        }
+        if first_owner_keys & set(body):
+            owner_vals, err = _first_owner_vals(env, body)
+            if err:
+                return json_error(400, err)
+            vals.update(owner_vals)
         if vals:
             batch.write(vals)
 
         # Owner bulk untuk semua unit batch (opsional)
         bulk = body.get('bulkOwner')
         if isinstance(bulk, dict):
-            party, err = _resolve_to_party(env, (bulk.get('kind') or '').strip().lower(),
-                                           bulk.get('partnerId'), bulk.get('companyId'))
+            party, err = _resolve_to_party(
+                env, (bulk.get('kind') or '').strip().lower(),
+                bulk.get('partnerId'), bulk.get('companyId'),
+                bulk.get('departmentId'), bulk.get('koloniCode'))
             if err:
                 return json_error(400, err)
+            owner_vals = _owner_vals(party)
             unit_model = env['x_namlah.qr.unit'].sudo()
             units = unit_model.search([('batch_id', '=', batch.id)])
             for unit in units:
-                unit.write({
-                    'x_owner_kind': party['kind'],
-                    'x_owner_partner_id': party['partner_id'],
-                    'x_owner_company_id': party['company_id'],
-                })
+                unit.write(owner_vals)
             return json_ok({'item': _batch_dict(batch, include_units=True), 'updatedUnits': len(units)})
         return json_ok({'item': _batch_dict(batch, include_units=True)})
 
@@ -443,14 +617,10 @@ class NamlahTraceApi(http.Controller):
         month = batch.serial_month()
         seq = batch.next_serial_seq()
         partner_id = _actor_partner_id(actor)
-        if batch.x_first_owner_kind == 'factory':
-            first_kind = 'partner' if batch.x_factory_partner_id else 'koloni'
-            first_partner = batch.x_factory_partner_id.id if batch.x_factory_partner_id else False
-            first_company = False if batch.x_factory_partner_id else env.user.company_id.id
-        else:
-            first_kind = 'partner' if batch.x_first_owner_partner_id else ('koloni' if batch.x_first_owner_company_id else 'konsumen')
-            first_partner = batch.x_first_owner_partner_id.id if batch.x_first_owner_partner_id else False
-            first_company = batch.x_first_owner_company_id.id if batch.x_first_owner_company_id else False
+        first_owner, err = _first_owner_from_batch(env, batch)
+        if err:
+            return json_error(400, err)
+        first_vals = _owner_vals(first_owner)
 
         created = []
         for i in range(qty):
@@ -460,17 +630,15 @@ class NamlahTraceApi(http.Controller):
                 'x_serial': serial,
                 'batch_id': batch.id,
                 'x_seq': unit_seq,
-                'x_owner_kind': first_kind,
-                'x_owner_partner_id': first_partner,
-                'x_owner_company_id': first_company,
                 'x_status': 'in_stock',
+                **first_vals,
             })
             env['x_namlah.qr.ledger'].sudo().create({
                 'unit_id': unit.id,
                 'x_method': 'print',
                 'x_from_kind': '',
                 'x_from_name': '',
-                'x_to_kind': first_kind,
+                'x_to_kind': first_owner['kind'],
                 'x_to_name': unit.owner_label(),
                 'x_actor_partner_id': partner_id,
                 'x_note': 'Serial terbit dari batch ' + (batch.x_code or ''),
@@ -509,10 +677,8 @@ class NamlahTraceApi(http.Controller):
             'x_factory_partner_id': factory_id,
             'x_product_id': product_id,
             'x_status': 'sealed',
-            'x_owner_kind': first.x_owner_kind,
-            'x_owner_partner_id': first.x_owner_partner_id.id if first.x_owner_partner_id else False,
-            'x_owner_company_id': first.x_owner_company_id.id if first.x_owner_company_id else False,
             'x_location_name': first.x_location_name or '',
+            **_record_owner_vals(first),
         })
         units.write({'x_carton_id': carton.id})
         return json_ok({'item': _carton_dict(carton)}, status=201)
@@ -558,7 +724,9 @@ class NamlahTraceApi(http.Controller):
         if not code:
             return json_error(400, 'code wajib diisi.')
         to_kind = (body.get('toKind') or '').strip().lower()
-        party, err = _resolve_to_party(env, to_kind, body.get('toPartnerId'), body.get('toCompanyId'))
+        party, err = _resolve_to_party(
+            env, to_kind, body.get('toPartnerId'), body.get('toCompanyId'),
+            body.get('toDepartmentId'), body.get('toKoloniCode'))
         if err:
             return json_error(400, err)
         location = (body.get('location') or '').strip()
@@ -567,19 +735,18 @@ class NamlahTraceApi(http.Controller):
         if new_status and new_status not in _UNIT_STATUSES:
             return json_error(400, 'status tidak valid.')
         partner_id = _actor_partner_id(actor)
+        owner_vals = _owner_vals(party)
 
         # 1) Unit tunggal
         unit = env['x_namlah.qr.unit'].sudo().search([('x_serial', '=', code)], limit=1)
         if unit:
             frm = _unit_from_name(unit)
-            vals = {
-                'x_owner_kind': party['kind'],
-                'x_owner_partner_id': party['partner_id'],
-                'x_owner_company_id': party['company_id'],
+            vals = dict(owner_vals)
+            vals.update({
                 'x_last_scan_at': fields.Datetime.now(),
                 'x_last_scan_by_id': partner_id,
                 'x_location_name': location or unit.x_location_name,
-            }
+            })
             if new_status == 'sold':
                 vals['x_sold_at'] = fields.Datetime.now()
             if new_status:
@@ -596,14 +763,12 @@ class NamlahTraceApi(http.Controller):
         moved = 0
         for unit in carton.x_unit_ids:
             frm = _unit_from_name(unit)
-            vals = {
-                'x_owner_kind': party['kind'],
-                'x_owner_partner_id': party['partner_id'],
-                'x_owner_company_id': party['company_id'],
+            vals = dict(owner_vals)
+            vals.update({
                 'x_last_scan_at': fields.Datetime.now(),
                 'x_last_scan_by_id': partner_id,
                 'x_location_name': location or unit.x_location_name,
-            }
+            })
             if new_status == 'sold':
                 vals['x_sold_at'] = fields.Datetime.now()
             if new_status:
@@ -612,12 +777,9 @@ class NamlahTraceApi(http.Controller):
             _write_ledger(env, unit, frm, party, 'scan_carton', partner_id, '', location,
                           note or ('via kardus ' + (carton.x_code or '')))
             moved += 1
-        carton.write({
-            'x_owner_kind': party['kind'],
-            'x_owner_partner_id': party['partner_id'],
-            'x_owner_company_id': party['company_id'],
-            'x_location_name': location or carton.x_location_name,
-        })
+        carton_vals = dict(owner_vals)
+        carton_vals['x_location_name'] = location or carton.x_location_name
+        carton.write(carton_vals)
         return json_ok({
             'kind': 'carton',
             'moved': moved,
@@ -677,15 +839,13 @@ class NamlahTraceApi(http.Controller):
             vals['x_so_id'] = _to_int(body.get('soId')) or False
         if 'owner' in body and isinstance(body['owner'], dict):
             owner = body['owner']
-            party, err = _resolve_to_party(env, (owner.get('kind') or '').strip().lower(),
-                                           owner.get('partnerId'), owner.get('companyId'))
+            party, err = _resolve_to_party(
+                env, (owner.get('kind') or '').strip().lower(),
+                owner.get('partnerId'), owner.get('companyId'),
+                owner.get('departmentId'), owner.get('koloniCode'))
             if err:
                 return json_error(400, err)
-            vals.update({
-                'x_owner_kind': party['kind'],
-                'x_owner_partner_id': party['partner_id'],
-                'x_owner_company_id': party['company_id'],
-            })
+            vals.update(_owner_vals(party))
         frm_name = unit.owner_label()
         if vals:
             unit.write(vals)
@@ -733,15 +893,13 @@ class NamlahTraceApi(http.Controller):
                 vals['x_location_name'] = (set_values.get('location') or '').strip()
             owner = set_values.get('owner')
             if isinstance(owner, dict):
-                party, err = _resolve_to_party(env, (owner.get('kind') or '').strip().lower(),
-                                               owner.get('partnerId'), owner.get('companyId'))
+                party, err = _resolve_to_party(
+                    env, (owner.get('kind') or '').strip().lower(),
+                    owner.get('partnerId'), owner.get('companyId'),
+                    owner.get('departmentId'), owner.get('koloniCode'))
                 if err:
                     return json_error(400, err)
-                vals.update({
-                    'x_owner_kind': party['kind'],
-                    'x_owner_partner_id': party['partner_id'],
-                    'x_owner_company_id': party['company_id'],
-                })
+                vals.update(_owner_vals(party))
             if vals:
                 frm = _unit_from_name(unit)
                 unit.write(vals)

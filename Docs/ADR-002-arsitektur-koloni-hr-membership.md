@@ -19,9 +19,14 @@
 4. **Warehouse/fields wajib tampil dan terintegrasi penuh dengan ACL Namlah.**
 5. **Koloni sebatas record field yang diatur `hr.employee`**; sumber datanya dari struktur `hr.employee`.
 
-## 2. Kondisi saat ini (baseline)
+## 2. Kondisi saat baseline (historis, sebelum ADR-002 30 Nov 2026)
 
-| Area | Fakta |
+> **Catatan 30 Nov 2026:** tabel di bawah adalah **snapshot historis** sebelum
+> ADR-002 diimplementasikan. Pernyataan "auto-approve", "company = koloni", dan
+> "belum ada" sudah diselesaikan oleh §4, §10, dan §11.1 (Accepted). Jangan
+> membaca tabel ini sebagai status saat ini.
+
+| Area | Fakta (saat baseline) |
 |------|-------|
 | Akuntansi | Y-1 hybrid: 1 `res.company` pembukuan + analytic account per koloni; `analytic_distribution` wajib di `account.move.line` (`AKUNTANSI…`, §2/§12). |
 | Spesifikasi | Y4 menyatakan "koloni tetap `res.company` (mesin scoping internal)" (`Spesifikasi…`, §4.1/§4.2). |
@@ -35,13 +40,16 @@
 
 ## 3. Pemetaan keputusan vs rencana yang ada
 
+> Status di bawah adalah **hasil keputusan ADR-002 (30 Nov 2026)**, bukan
+> kondisi baseline historis di §2.
+
 | Keputusan | Status | Catatan |
 |-----------|--------|---------|
-| Satu ledger | **Selaras** | Mengunci Y-1 hybrid; menolak "satu `res.company` per koloni" untuk akuntansi. |
-| HR sebagai struktur + membership activation | **Geser arah** | Saat ini sumber identitas = `res.partner` + membership pasif. Perlu ADR baru; Y4/§4 perlu amandemen. |
-| Koloni baru via membership + validasi admin | **Bertabrakan** | Endpoint auto-approve saat ini; UI dan kontrak API harus diubah. |
-| Warehouse + ACL penuh | **Lanjutan** | Lokasi virtual sudah ada, tapi belum membawa kode koloni/department dan belum ada record rule berbasis ACL Namlah. |
-| Koloni = record `hr.department` | **Bertabrakan dengan Y4** | Y4 memetakan koloni ke `res.company` internal. Perlu keputusan terbuka §11.1. |
+| Satu ledger | **Diterima (D1)** | Mengunci Y-1 hybrid; menolak "satu `res.company` per koloni" untuk akuntansi. |
+| HR sebagai struktur + membership activation | **Diterima (D2/D3)** | Sumber struktur = `hr.employee`/`hr.department`; `res.partner` mirror; membership gate aktif. Y4/§4 diamandemenkan lewat ADR ini. |
+| Koloni baru via membership + validasi admin | **Diterima (D4/D5)** | Endpoint tidak auto-approve; `status='pending'` + `approvalRequired=true`; founder tidak langsung ratu. UI dan kontrak API sudah diselaraskan. |
+| Warehouse + ACL penuh | **Diterima (D6)** | `stock.*` membawa kode koloni/department; scope dari membership aktif + ACL Namlah, bukan `company_ids`. |
+| Koloni = record `hr.department` | **Diterima (§11.1)** | Y4 diputuskan diamandemenkan: koloni = `hr.department` + `x_namlah_koloni_code`; bukan `res.company`. |
 
 ## 4. Keputusan
 
@@ -151,6 +159,21 @@ mencabut akses role (QR role tidak berlaku) sampai diperbarui.
 6. Update UI copy `create-koloni-screen.dart` / `create-koloni-screen.md` (hapus "disetujui otomatis"),
    kontrak `POST /api/koloni/create`, dan docs menu `Membership` (bukan alias AkunScreen saja).
 
+### 7.5 Transisi `company_ids` (ADR-002 §7.5 transitional)
+
+Sesuai §11.1, `res.company` tetap **satu** company pembukuan yayasan. Field
+`company_id` / `company_ids` pada rule lama, field mirror, dan hook bootstrap
+boleh bertahan hanya sebagai **ADR-002 §7.5 transitional compatibility**,
+bukan pembeda koloni aktif. Setiap penggunaan yang tersisa wajib memenuhi:
+
+- berlabel eksplisit `ADR-002 §7.5 transitional` di kode/komentar atau nama rule;
+- tidak menjadi satu-satunya filter koloni — filter aktif memakai
+  `hr.department` + `x_namlah_koloni_code` + membership `active`;
+- tidak menambah `res.company` baru per koloni;
+- memiliki target sunset **2026-12-31** setelah verifikasi/staging; penghapusan
+  rule mirror dan backfill final tetap memerlukan jendela `-u` + backup yang
+  disetujui owner (Y12).
+
 ## 8. Alternatif yang ditolak
 
 | Alternatif | Alasan |
@@ -171,31 +194,104 @@ UI; pelatihan Ratu/admin; risiko privacy pada QR role.
 
 ## 10. Status implementasi (30 Nov 2026)
 
-Implementasi repo selesai pada 5 jalur paralel (schema/migrasi, activation module, API koloni,
-warehouse/ACL, QR role) dengan **file ownership terpisah**. Belum ada perubahan live Odoo/DB
-dan belum ada commit. Ringkasan:
+Implementasi ADR-001/ADR-002 di repo dikerjakan lintas jalur dengan **file ownership
+terpisah**. Commit `fd62b6e` di branch `manggar` merekam baseline awal; seluruh
+penguatan berikut masih berupa perubahan **uncommitted** di working tree branch
+`manggar`. **Tidak ada install/update, migrasi, `odoo --test-enable`, atau perubahan
+DB/live Odoo** yang dilakukan. `namlah-work/` (stale, untracked) tidak dipakai sebagai
+sumber implementasi maupun deployment.
 
-- Schema & migration: `namlah_core` 20.0.10.0.0, `namlah_hr` 20.0.2.0.0,
-  `namlah_project` 20.0.5.0.0 — field §5 + backfill idempoten.
-- Activation gate: modul baru `namlah_membership` 20.0.1.0.0 — `request_semut`,
-  `request_koloni`, fee/course/approval, cron reminder + renewal, ACL berbasis koloni.
-- API: `POST /api/koloni/create` pending + validasi admin; `/api/semut/register` juga lewat
-  `request_semut` + `action_activate` (fallback kompatibilitas bila modul belum terpasang).
-- Warehouse/ACL: `namlah_catalog` 20.0.5.0.0 — field koloni/department di `stock.*`,
-  lokasi virtual, dan record rule `user.x_namlah_stock_acl_domain()`.
-- QR role: `namlah_qr` 20.0.1.4.0 — `identity_type='role'`, `_ensure_role_qr()`,
-  scan cek status membership, payload publik tanpa Semut-ID.
-- UI/doc: `create_koloni_screen.dart`, `Docs/layar/create-koloni-screen.md`,
-  `Docs/GATE-MATRIX.md`, `Docs/menus/membership.md`, `Docs/QR-IDENTITY-MANAGER-RENCANA.md`.
+**D1 / §11.1 — satu ledger, koloni = department.** `tenant_env()`, `koloni_scope.py`,
+checkout, accounting, catalog, Project, LocalMart, QR Trace, dan aturan keamanan tidak
+lagi memetakan koloni ke `res.company`. Ruang lingkup aktif memakai
+`hr.department` + `x_namlah_koloni_code` + membership `active`. Field
+`company_id`/`company_ids` yang tersisa hanya mirror satu company pembukuan dan wajib
+beranotasi **ADR-002 §7.5 transitional** dengan sunset **2026-12-31**; tidak ada
+`res.company` baru per koloni.
 
-Verifikasi statis: 60 unit/static test lulus (10 core + 7 HR + 6 membership + 9 koloni-create
-+ 7 warehouse-ACL + 21 QR = 60); `py_compile` semua file Python yang berubah lulus, dan
-`dart analyze` pada `api_contract.dart`, `fase2_validasi_kurasi.dart`, serta
-`create_koloni_screen.dart` → **No issues found**. Kontrak `ApiClient.createKoloni` di
-`namlah_shared` sudah ikut mengembalikan `status`, `approvalRequired`, `membershipId`,
-`departmentId`, `message`; UI tidak lagi membaca `ApiClient.dio` langsung. Test Odoo berbasis DB
-(`odoo --test-enable`) **belum** dijalankan sesuai keputusan Y12 — owner yang melakukan
-install/update di environment staging.
+**D2/D3 — employee kanonik + activation gate.** `res.partner` ↔ `hr.employee`
+menggunakan constraint dan mirror turunan; `hr.employee.x_membership_id` hanya boleh
+menautkan membership `active` (helper `ensure_namlah_employee()` memvalidasi status,
+penautan akhir dilakukan ulang setelah keputusan aktif). Semua jalur pendaftaran dan
+keputusan memakai `request_semut`/`request_koloni` serta
+`action_approve`/`action_reject`/`action_block`; **tidak ada fallback write langsung**
+`x_status='active'|'rejected'|'blocked'`. Pending memakai `x_active=False`;
+`decide_membership()` gagal tertutup bila aksi model tidak tersedia. Migrasi
+`namlah_core` 20.0.10.0.0 menormalkan record lama `pending|rejected|blocked` yang
+flag `x_active`-nya masih `True`. Satu-satunya pengecualian tertulis adalah seed
+bootstrap `base.user_admin`/root Institute di `lokalmart_company/hooks.py`,
+berlabel **`ADR-002 D3 BYPASS`**, hanya bila `namlah_membership` benar-benar tidak
+terpasang (status modul dicek lewat `ir.module.module`). Bila modul terpasang,
+jalur tetap `request_semut()` + `action_approve()`; bila aksi model tidak tersedia,
+seed ditolak (fail closed), bukan jatuh ke bypass.
+
+**D4/D5 — template dan kontrak API.** `AKT-SEMUT-BARU-01` dan
+`AKT-KOLONI-BARU-01` mengatur fee/course/approval. `POST /api/koloni/create`
+menghasilkan `status='pending'`, `approvalRequired=true`, `membershipId`,
+`departmentId` dan menunggu persetujuan admin; founder tidak menjadi Ratu dan tidak
+mendapat grup member sebelum aktif. `/api/semut/register`, join koloni, UMKM store,
+role revoke, dan tool `register_member` Telegram memakai gate yang sama; seed/fixture
+lokal diberi anotasi bypass eksplisit. Role actor (API, portal kasir, transport)
+hanya berasal dari membership aktif — `roleCode` dari body atau mirror partner
+tidak boleh menaikkan role, dan mirror partner bukan discriminator akses.
+
+**D6/D7 — ACL gudang dan QR role/Semut-ID.** ACL `stock.*`, dashboard, dan rule
+project/`x_namlah.*` memakai kode koloni/department dari membership aktif.
+`namlah_qr` menerbitkan QR role **dan QR Semut-ID** hanya lewat approval dan
+kini menolak `POST/PATCH /api/qr` untuk `identityType='role'|'semut'` dengan
+membership tidak aktif memakai `membership_role_access()`; `_ensure_identity_qr()`
+juga fail-closed tanpa membership aktif. `roleCode`/`koloniCode` QR dan payload
+scan **hanya** bersumber dari membership aktif; body klien, mirror QR, dan
+`identityKey` tidak boleh mengganti role. Cabang role global pada domain gudang
+juga dihapus: scope tetap koloni/department tervalidasi. Payload publik QR tidak
+memuat Semut-ID atau data pribadi; scan menurunkan tier **dan daftar aksi** bila status berubah —
+QR role maupun Semut-ID tidak aktif hanya menawarkan `open_landing`, walau actor
+admin (backend tetap menolak transaksi/edit/revoke).
+
+**Dokumen/UI/CI.** Kontrak `ApiClient.createKoloni` di `namlah_shared` mengembalikan
+`status`, `approvalRequired`, `membershipId`, `departmentId`, `message`; UI sudah
+memakainya (bukan `ApiClient.dio`). Copy `create_koloni_screen`, `akun_screen`,
+`GATE-MATRIX`, `MENU-MATRIX`, `menus/membership.md`, doc layar, dan
+`QR-IDENTITY-MANAGER-RENCANA.md` diselaraskan. `Docs/VERSIONS.md` disinkronkan dengan
+manifest (`lokalmart_company` 20.0.1.1.0, `namlah_qr_trace` 20.0.2.0.0). Runner
+`scripts/run_adr_static_tests.py` dan langkah CI `adr-static-tests`,
+`deny-by-default` (termasuk `--check-inventory --enforce-adr002`, dengan langkah
+`project-owner` `--enforce-runtime=write --enforce-adr002` di dalamnya), serta
+`node-scripts` tetap aktif.
+
+### Verifikasi yang sudah dijalankan
+
+- `python3 scripts/run_adr_static_tests.py`: **183 tes statis, 0 berkas gagal**;
+  guard AST `x_status`, `template`, `company_scope`: **0 temuan**. Cakupan
+  mencakup gate actor role API/portal kasir/transport, mirror role/koloni,
+  QR Semut-ID, role QR kanonik dari membership, dan scope gudang/jastip/pinjam
+  bermembership aktif.
+- `python3 scripts/check_project_owner.py --enforce --enforce-runtime=write --enforce-adr002`:
+  **0 violation** (85 warning bukan pelanggaran).
+- `python3 -m compileall -q namlah-odoo-addons`, `py_compile` file yang diubah,
+  manifest sanity (43 modul), XML (133 file), CSV (20 file), dan `node --check`
+  seluruh skrip `.cjs`/`.js` yang ter-track: **lolos**. `git diff --check`: bersih.
+- `python3 scripts/check_deny_by_default.py --enforce --check-inventory --enforce-adr002`:
+  **0 violation** pada 281 route / 102 file; baseline inventory sudah disinkronkan
+  dengan source saat ini.
+- `dart analyze` tidak dijalankan di sesi ini karena biner Flutter/Dart tidak tersedia;
+  job CI `flutter-app` dan `namlah-shared` tetap menjadi pemeriksa resmi.
+- Test Odoo berbasis DB (`odoo --test-enable`) **belum** dijalankan sesuai Y12.
+
+### Blocker yang perlu keputusan owner / jendela deploy
+
+1. Owner menyetujui backup + jendela `-u`/install untuk `namlah_core`, `namlah_hr`,
+   `namlah_membership`, `namlah_project`, `namlah_catalog`, `namlah_api`, `namlah_qr`,
+   dan modul turunan, lalu menjalankan `odoo --test-enable` pada staging.
+2. Owner mengonfirmasi satu company ledger (`res.company` id 1 / Institute), kode
+   default `namlah_institute` + `hr.department` pendamping, dan backfill live mirror
+   QR Trace/pricelist ke kode koloni/department.
+3. Owner menyetujui kontrak API QR Trace yang diperluas (`toDepartmentId`,
+   `toKoloniCode`, `firstOwnerDepartmentId`, `firstOwnerKoloniCode`) dan sunset
+   2026-12-31 untuk field/rule mirror company.
+4. Checklist produksi ADR-001 (`backup`, jendela `-u`) dan item `[isi]` kredensial
+   smoke di `Docs/PRODUCTION-CUTOVER.md` masih harus dicentang/isi owner.
+5. Branch `manggar` belum di-commit/di-push/di-merge; keputusan rilis ada di owner.
 
 ## 11. Keputusan pendamping (dikonfirmasi owner 30 Nov 2026)
 

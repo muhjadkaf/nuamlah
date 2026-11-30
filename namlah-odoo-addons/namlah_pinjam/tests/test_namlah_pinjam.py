@@ -17,6 +17,52 @@ class TestNamlahPinjam(TransactionCase):
             'x_namlah_role_code': role or 'member',
         })
 
+    def _department(self, code):
+        """ADR-002 D2/D5: satu department = satu unit koloni kanonik."""
+        if not hasattr(self, '_departments'):
+            self._departments = {}
+        if code not in self._departments:
+            self._departments[code] = self.env['hr.department'].create({
+                'name': f'Koloni {code} (Test Pinjam)',
+                'x_namlah_koloni_code': code,
+                'x_namlah_status': 'active',
+                'active': True,
+                'company_id': self.env.company.id,
+            })
+        return self._departments[code]
+
+    def _canonical_member(self, partner, code, role='member', semut=None):
+        """ADR-002 D2/D3: membership aktif + employee/department untuk partner.
+
+        Field mirror di ``res.partner`` hanyalah turunan employee; eligibility
+        pinjam membaca membership/employee ini, bukan mirror partner.
+        """
+        semut = semut if semut is not None else (partner.x_namlah_semut_id or '')
+        department = self._department(code)
+        membership = self.env['x_namlah.membership'].create({
+            'x_partner_id': partner.id,
+            'x_koloni_partner_id': self.koloni.id if code == self.code else False,
+            'x_koloni_code': code,
+            'x_semut_id': semut,
+            'x_role_code': role,
+            'x_status': 'active',
+            'x_active': True,
+            'x_renewal_state': 'valid',
+            'x_department_id': department.id,
+        })
+        employee = self.env['hr.employee'].create({
+            'name': partner.name,
+            'partner_id': partner.id,
+            'department_id': department.id,
+            'company_id': self.env.company.id,
+            'x_namlah_semut_id': semut,
+            'x_namlah_koloni_code': code,
+            'x_namlah_role_code': role,
+            'x_membership_id': membership.id,
+        })
+        membership.write({'x_employee_id': employee.id})
+        return membership, employee
+
     def setUp(self):
         self.code = 'koloni_pinjam_' + uuid.uuid4().hex[:6]
         self.koloni = self.env['res.partner'].create({
@@ -27,6 +73,9 @@ class TestNamlahPinjam(TransactionCase):
         })
         self.operator = self._partner('Kasir ' + self.code, self.code, 'OP-' + self.code, 'kasir')
         self.borrower = self._partner('Peminjam', self.code, 'SMT-PINJAM-1')
+        # Role/koloni pada partner hanya mirror; sumber kanoniknya di sini.
+        self._canonical_member(self.operator, self.code, role='kasir')
+        self._canonical_member(self.borrower, self.code, semut='SMT-PINJAM-1')
         self.product = self.env['product.product'].create({
             'name': 'Mainan Mobil Uji',
         })
@@ -137,6 +186,7 @@ class TestNamlahPinjam(TransactionCase):
     def test_need_alliance_for_other_colony(self):
         other = 'koloni_lain_' + uuid.uuid4().hex[:6]
         borrower = self._partner('Anggota Koloni Lain', other, 'SMT-LAIN-1')
+        self._canonical_member(borrower, other, semut='SMT-LAIN-1')
         with self.assertRaises(ValidationError):
             self._new_loan(x_borrower_partner_id=borrower.id)
         self.env['x_namlah.koloni.link'].create({
@@ -149,6 +199,8 @@ class TestNamlahPinjam(TransactionCase):
 
     def test_need_semut_id(self):
         borrower = self._partner('Tanpa Semut', self.code, None)
+        # Tetap anggota koloni kanonik; yang hilang hanya Semut-ID.
+        self._canonical_member(borrower, self.code)
         with self.assertRaises(ValidationError):
             self._new_loan(x_borrower_partner_id=borrower.id)
 

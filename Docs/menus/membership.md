@@ -1,7 +1,7 @@
 # `Membership` — Arsitektur & Review
 
-> Status: Alias menu lain
-> Review terakhir: 2026-11-27
+> Status: Alias menu lain + aktivasi membership (backend ADR-002)
+> Review terakhir: 2026-11-30
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
 
@@ -30,10 +30,10 @@
 
 ## 2. Perilaku semestinya
 
-- **Happy path:** Pengguna mengetuk launcher `Membership` → `BerandaScreen._open()` menjatuhkan kasus ke `AkunScreen()` → layar menampilkan kartu profil, Semut-ID, kode koloni, role aktif, status verifikasi sesi, dan submenu akun. Submenu `Kurasi Mega` hanya tampil bila `identity?.koloniCode == 'mega_lokalkaryabakti'` (`akun_screen.dart:274-283`). Tidak ada daftar anggota khusus bernama "Membership"; yang tampil adalah identitas keanggotaan akun yang sedang login.
+- **Happy path:** Pengguna mengetuk launcher `Membership` → `BerandaScreen._open()` menjatuhkan kasus ke `AkunScreen()` → layar menampilkan kartu profil, Semut-ID, kode koloni, role aktif, status verifikasi sesi, dan submenu akun. "Role aktif" di sini adalah `roleCode` dari `/api/auth/identity`, bukan bukti membership aktif: untuk anggota/koloni baru, role dan QR hanya diakui setelah gate fee/course/approval (ADR-002 D3/D7). Submenu `Kurasi Mega` hanya tampil bila `identity?.koloniCode == 'mega_lokalkaryabakti'` (`akun_screen.dart:274-283`). Tidak ada daftar anggota khusus bernama "Membership"; yang tampil adalah identitas keanggotaan akun yang sedang login.
 - **Empty state:** Bila identitas belum termuat, nama jatuh ke `Semut`/`Semut Koloni`, Semut-ID jatuh ke teks "Kartu Anggota Koperasi Namlah", dan tag koloni/role tidak tampil. Bila Odoo tidak terjangkau, status verifikasi ditandai "Sesi tidak terverifikasi" dengan opsi periksa ulang.
 - **Error state:** `checkSession()` mengembalikan `authenticated: false` → identitas diubah menjadi `SessionIdentity.unauthenticated()`. Kegagalan `/api/auth/identity` ditelan dengan aman: cookie tetap dianggap valid, tetapi `verified = false` dan pengguna dapat mengetuk status untuk mencoba lagi (`api_client_base.dart:125-167`).
-- **Batas kewenangan:** Alias tidak menambah izin. Aksi lanjutan di dalam `AkunScreen` tetap memakai aturan masing-masing: ubah role aktif dan ajukan role, ganti koloni, validasi ratu, jejaring, buat koloni, serta Kurasi Mega (hanya Ratu/admin di backend). Launcher `Membership` sendiri terlihat oleh semua role.
+- **Batas kewenangan:** Alias tidak menambah izin. Aksi lanjutan di dalam `AkunScreen` tetap memakai aturan masing-masing: ubah role aktif dan ajukan role, ganti koloni, validasi ratu, jejaring, buat koloni, serta Kurasi Mega (hanya Ratu/admin di backend). Submenu **Buat Koloni Baru** kini berlabel "Menunggu validasi admin; Ratu aktif setelah persetujuan" (`akun_screen.dart:511-514`); pendaftaran tidak menjadikan founder Ratu otomatis. Launcher `Membership` sendiri terlihat oleh semua role.
 
 ## 3. Arsitektur (alur data)
 
@@ -94,14 +94,16 @@ UI submenu "Kurasi Mega" (hanya koloni Mega) di layar tujuan
 | UI tujuan | `akun_screen.dart:100-283` (kartu identitas, submenu, syarat Kurasi Mega `:274-283`) |
 | Klien | `api_client_base.dart:125-167`; `fase1_parity.dart:298-318`; `fase2_validasi_kurasi.dart:425-452` |
 | Route backend | `auth.py:189,206`; `colonies.py:747,1118,1151` |
-| Commit terakhir terkait | `4b7a144` (commit terakhir yang menyentuh grup berkas Akun/Koloni) |
-| Smoke test | belum ada |
+| Commit terakhir terkait | `4b7a144` (grup berkas Akun/Koloni); `fd62b6e` (baseline ADR-002) |
+| Aktivasi ADR-002 | `namlah_membership/models/x_namlah_membership.py` — `request_semut`, `request_koloni`, gate fee/course/approval, cron reminder/renewal, ACL koloni |
+| Uji statis | `python3 scripts/run_adr_static_tests.py` → lulus (jalankan ulang untuk jumlah terkini; mencakup `namlah_membership/tests/test_membership_activation.py`) |
+| Smoke test | belum ada (live Odoo/DB menunggu owner, ADR-002 Y12) |
 
 ## 7. Gap, risiko & keputusan owner
 
-- Gap: label `Membership` menyiratkan daftar anggota, tetapi alias ini membuka halaman profil akun sendiri; tidak ada endpoint `/api/membership` yang dipakai launcher.
+- Gap: label `Membership` masih menyiratkan daftar anggota, tetapi launcher membuka halaman profil akun sendiri; tidak ada endpoint `/api/membership` yang dipakai launcher. ADR-002 menambah menu backend **Aktivasi Membership**, sehingga "membership" kini bukan sekadar alias.
 - Risiko: bila sesi Odoo tidak terjangkau, `verified = false` walaupun cookie masih valid; pengguna bisa salah mengira akun tidak terdaftar. Submenu Kurasi Mega juga bergantung pada `identity.koloniCode` yang berasal dari `/api/auth/identity`.
-- Perlu keputusan owner: apakah `Membership` perlu diarahkan ke daftar anggota koloni (`/api/koloni/members`, Ratu/admin) atau tetap menjadi alias ke `Akun Saya`.
+- Perlu keputusan owner: apakah launcher `Membership` perlu diarahkan ke daftar anggota koloni (`/api/koloni/members`, Ratu/admin) atau tetap menjadi alias ke `Akun Saya`. Aktivasi/approval backend sudah mengikuti ADR-002; smoke test live masih menunggu staging + kredensial.
 
 ## 8. Checklist smoke test
 
@@ -126,7 +128,11 @@ UI submenu "Kurasi Mega" (hanya koloni Mega) di layar tujuan
 Menu backend `Aktivasi Membership` (modul `namlah_membership`) melengkapi alias
 `Akun Saya`: `x_status='active'` kini hanya ditulis lewat `action_activate()`
 bila gate fee (satu ledger + analytic koloni), course (`member_status='completed'`),
-dan approval terpenuhi. Pendaftaran koloni baru menunggu approval admin Namlah
-sebelum department, role `ratu`, dan QR role aktif. Status `due`/`expired`
-dihitung cron harian; pengingat bulanan dikirim via WA/Telegram bila terpasang.
-Rincian gate: [`../GATE-MATRIX.md#7-catatan-membership-activation-adr-002`](../GATE-MATRIX.md).
+dan approval terpenuhi. Pendaftaran koloni baru memakai template
+`AKT-KOLONI-BARU-01` (`x_membership_required=True`, `x_creates_department=True`,
+`x_approval_mode=admin`) dan menunggu approval admin Namlah sebelum department,
+role `ratu`, dan QR role aktif. `hr.employee.x_membership_id` ikut disinkronkan
+saat approve dan diputus saat revoke/expired, sehingga ACL gudang dan QR role
+mengikuti membership aktif. Status `due`/`expired` dihitung cron harian; pengingat
+bulanan dikirim via WA/Telegram bila terpasang. Rincian gate:
+[`../GATE-MATRIX.md#7-catatan-membership-activation-adr-002`](../GATE-MATRIX.md).

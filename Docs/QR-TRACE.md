@@ -8,6 +8,11 @@ lokasi/kepemilikan/kadaluarsa. Bukan sekadar kode acak: pola serial adalah
 
 ## Keputusan (19 Nov 2026)
 
+> ADR-002 §11.1 (30 Nov 2026): owner "koloni" di bawah bukan `res.company` —
+> koloni = `hr.department` + `x_namlah_koloni_code` + membership `active`.
+> `res.company`/`toCompanyId` yang tersisa adalah company pembukuan tunggal
+> transitional (§7.5, sunset 2026-12-31), bukan company per koloni.
+
 - **Granularitas**: serial per unit produk fisik. Produk dgn stiker = 1 QR unik.
 - **Kelompok**: bisa dikelompokkan per **batch produksi**, per **etalase/toko**,
   maupun per **pemilik** — data batch/pemilik/lokasi editable massal dari web app.
@@ -18,8 +23,9 @@ lokasi/kepemilikan/kadaluarsa. Bukan sekadar kode acak: pola serial adalah
 - **Terjual**: status `sold` + link ke SO/kasir; owner akhir label **Konsumen**
   (tanpa identitas perorangan).
 - **Pemilik polymorphic**: `res.partner` (mitra/PT eksternal / pabrik) **atau**
-  `res.company` (koloni/PT/koperasi Namlah — termasuk konsumen? tidak; konsumen
-  pseudo-state tanpa record).
+  `res.company` (company pembukuan tunggal; **bukan** koloni — ADR-002 §11.1:
+  koloni = `hr.department` + kode koloni + membership `active`; koperasi
+  sebagai partner). Konsumen tetap pseudo-state tanpa record.
 - **Struktur kode terbaca** (pabrik+periode terlihat), kebenaran tetap di DB
   (anti-palsu = lookup DB).
 - **Scope v1 (Tahap 1, sudah jadi)**: model + API + ledger append-only + serial

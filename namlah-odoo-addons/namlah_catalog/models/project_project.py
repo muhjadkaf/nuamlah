@@ -12,39 +12,54 @@ class ProjectProject(models.Model):
     _inherit = 'project.project'
 
     x_namlah_is_kurasi = fields.Boolean(string='Project Kurasi Katalog', default=False, copy=False)
+    # ADR-002 §11.1: koloni = hr.department, bukan company.
+    x_namlah_department_id = fields.Many2one(
+        'hr.department', string='Koloni (hr.department)', index=True, ondelete='set null')
 
     @api.model
     def _namlah_get_kurasi_project(self, koloni_code, company_id=None, wilayah_code=None):
-        """Cari/buat project kurasi khusus wilayah (idempoten)."""
+        """Cari/buat project kurasi khusus koloni (idempoten).
+
+        ADR-002 §11.1 — scope = `x_namlah_koloni_code` + `hr.department`.
+        `company_id` adalah argumen legacy yang DITERIMA untuk kompatibilitas
+        caller lama tetapi TIDAK dipakai sebagai discriminator (ADR-002 §7.5
+        transitional; sunset: setelah semua caller memakai kode/department).
+        """
         code = (koloni_code or '').strip() or False
         domain = [
             ('x_namlah_is_kurasi', '=', True),
             ('x_namlah_koloni_code', '=', code),
         ]
-        if company_id:
-            domain.append(('company_id', '=', company_id))
         project = self.sudo().search(domain, limit=1)
+        department = self.env['hr.department'].sudo().search([
+            ('x_namlah_koloni_code', '=', code),
+        ], limit=1) if code else self.env['hr.department']
         vals = {
             'name': f'Kurasi Katalog - Wilayah {code or "Umum"}',
             'x_namlah_koloni_code': code,
+            'x_namlah_department_id': department.id or False,
             'x_lokal_wilayah_code': (wilayah_code or code or False),
             'x_namlah_source_app': 'namlah-catalog',
             'x_namlah_template_code': 'kurasi_katalog',
             'x_namlah_plan_code': f'kurasi_katalog.{code or "umum"}',
             'x_namlah_is_kurasi': True,
         }
-        if company_id:
-            vals['company_id'] = company_id
         if not project:
             project = self.namlah_ensure_project(vals)
         else:
             patch = {k: v for k, v in vals.items() if k != 'name' and not project[k]}
-            if company_id and not project.company_id:
-                patch['company_id'] = company_id
             if patch:
                 project.namlah_patch_project(patch)
         project._namlah_ensure_kurasi_stages()
         return project
+
+
+class ProjectTask(models.Model):
+    _inherit = 'project.task'
+
+    # ADR-002 §11.1 — department koloni untuk task kurasi (bukan company koloni).
+    x_namlah_department_id = fields.Many2one(
+        'hr.department', string='Koloni (hr.department)', index=True, ondelete='set null')
 
     def _namlah_ensure_kurasi_stages(self):
         Stage = self.env['project.task.type']

@@ -54,6 +54,10 @@ const SUR_SEMUT = 'SMT-MEMBER-LOCAL';
     console.log('member user sudah ada', surUserId);
   }
 
+  // BYPASS SEED / FIXTURE DB LOKAL-UJI SAJA (bukan jalur pendaftaran produksi).
+  // create x_status='active' di bawah melewati gate ADR-002 request_semut →
+  // action_approve (fee/course/approval). Disetujui hanya untuk seed ini
+  // supaya uji onboarding eLearning punya member aktif; produksi WAJIB pending → Ratu/admin.
   const existing = await kw('x_namlah.membership', 'search', [[['x_partner_id', '=', surPartnerId], ['x_role_code', '=', 'member'], ['x_status', '=', 'active']]]);
   if (!existing.length) {
     await kw('x_namlah.membership', 'create', [{ x_partner_id: surPartnerId, x_user_id: surUserId, x_koloni_partner_id: koloniPartnerId, x_koloni_code: KOLONI, x_semut_id: SUR_SEMUT, x_role_code: 'member', x_status: 'active', x_active: true }]);

@@ -9,7 +9,8 @@ from ._decorators import namlah_route
 from odoo.http import request
 
 from .helpers import (
-    ensure_external_id, json_error, json_ok, rate_check, rate_record,
+    TEMPLATE_KOLONI, TEMPLATE_SEMUT, ensure_external_id,
+    ensure_namlah_employee, json_error, json_ok, rate_check, rate_record,
     read_json_body, service_env, set_pin,
 )
 
@@ -244,12 +245,16 @@ class NamlahSemut(http.Controller):
 
         if existing_partner:
             # Lengkapi partner lama (mis. pembeli kasir) yang belum punya portal user.
+            # ADR-002 D2/D3: saat baru mendaftar ulang, mirror role/kind dipaksa
+            # ke 'member' (netral). Role lama — termasuk ratu/admin/umkm — tidak
+            # boleh dipertahankan sebelum membership aktif; sumber kanoniknya
+            # adalah hr.employee + membership aktif.
             partner = existing_partner
             partner_vals = {
                 'customer_rank': max(partner.customer_rank or 0, 1),
                 'x_namlah_koloni_code': partner.x_namlah_koloni_code or koloni_code,
-                'x_namlah_role_code': partner.x_namlah_role_code or 'member',
-                'x_namlah_partner_kind': partner.x_namlah_partner_kind or 'member',
+                'x_namlah_role_code': 'member',
+                'x_namlah_partner_kind': 'member',
             }
             if not partner.x_namlah_semut_id:
                 partner_vals['x_namlah_semut_id'] = semut_id
@@ -281,7 +286,9 @@ class NamlahSemut(http.Controller):
 
         # Password Odoo acak tak diketahui siapa pun — autentikasi via PIN.
         odoo_password = password or secrets.token_urlsafe(24)
-        user = _create_portal_user(env, display_name, identity['login'], partner.id, odoo_password, ['namlah_security.group_namlah_member'])
+        # D3: akses portal ada, tetapi role-ID/group member baru diberikan
+        # setelah membership aktif (request_semut + gate fee/course/approval).
+        user = _create_portal_user(env, display_name, identity['login'], partner.id, odoo_password, ['base.group_portal'])
         user.write({'x_namlah_active_koloni_code': koloni_code})
         ensure_external_id('namlah_portal', identity['user_external'], 'res.users', user.id)
 
@@ -323,41 +330,47 @@ class NamlahSemut(http.Controller):
                 _logger.warning('kirim OTP reset PIN fallback gagal', exc_info=True)
                 pin_fallback = False
 
-        # ADR-002 D3: pendaftaran Semut juga lewat activation gate membership.
-        # Bila modul namlah_membership terpasang, request_semut + action_activate
-        # menentukan status (free/course/approval). Fallback menjaga kompatibilitas
-        # saat modul tersebut belum di-install.
+        # ADR-002 D3/D4: pendaftaran Semut masuk activation gate membership.
+        # Template menentukan fee/course/approval; status aktif HANYA setelah
+        # gate terpenuhi — endpoint publik tidak boleh mengaktifkan sendiri.
         Membership = env['x_namlah.membership']
+        membership_vals = {
+            'x_partner_id': partner.id,
+            'x_user_id': user.id,
+            'x_koloni_partner_id': koloni.id,
+            'x_semut_id': semut_id,
+            'x_koloni_code': koloni_code,
+            'x_role_code': 'member',
+            'x_fee_mode': 'free',
+            'x_template_id': TEMPLATE_SEMUT,
+        }
         request_semut = getattr(Membership, 'request_semut', None)
         membership = None
         if request_semut:
             try:
-                membership = request_semut({
-                    'x_partner_id': partner.id,
-                    'x_user_id': user.id,
-                    'x_koloni_partner_id': koloni.id,
-                    'x_semut_id': semut_id,
-                    'x_koloni_code': koloni_code,
-                    'x_role_code': 'member',
-                    'x_fee_mode': 'free',
-                })
-                action_activate = getattr(membership, 'action_activate', None)
-                if action_activate:
-                    action_activate()
+                membership = request_semut(dict(membership_vals))
             except Exception:
                 _logger.warning('request_semut gagal; pakai membership fallback', exc_info=True)
                 membership = None
         if not membership:
-            membership = Membership.create({
-                'x_partner_id': partner.id,
-                'x_user_id': user.id,
-                'x_koloni_partner_id': koloni.id,
-                'x_semut_id': semut_id,
-                'x_koloni_code': koloni_code,
-                'x_role_code': 'member',
-                'x_status': 'active',
-                'x_active': True,
+            fallback = dict(membership_vals)
+            fallback.update({
+                'x_status': 'pending',
+                'x_active': False,
+                'x_approval_mode': 'ratu_or_admin',
             })
+            membership = Membership.create(fallback)
+
+        # ADR-002 D3: employee dibuat lebih awal tanpa role aktif; role dan
+        # tautan x_membership_id menyusul setelah gate membership terpenuhi.
+        employee = ensure_namlah_employee(
+            env, partner, semut_id, koloni_code, role_code=False)
+        if (employee and membership
+                and 'x_employee_id' in getattr(Membership, '_fields', {})):
+            try:
+                membership.sudo().write({'x_employee_id': employee.id})
+            except Exception:
+                _logger.warning('gagal menautkan employee ke membership', exc_info=True)
 
         email_sent = False
         if email:
@@ -378,6 +391,9 @@ class NamlahSemut(http.Controller):
             pin_delivery = 'PIN belum terkirim. Hubungi Ratu Koloni (atau ketik /pin di bot Telegram setelah menghubungkan akun).'
 
         return json_ok({
+            'status': 'pending',
+            'approvalRequired': True,
+            'message': 'Pendaftaran diterima. Semut-ID aktif setelah validasi Ratu/admin Namlah.',
             'semutId': semut_id,
             'portalLogin': identity['login'],
             'pinSent': pin_sent,
@@ -489,13 +505,17 @@ class NamlahSemut(http.Controller):
                 dept_vals['x_namlah_koloni_code'] = koloni_code
             if 'x_namlah_status' in Department._fields:
                 dept_vals['x_namlah_status'] = 'draft'
+            # D5: draft = department tidak aktif sampai admin menyetujui.
+            if 'active' in Department._fields:
+                dept_vals['active'] = False
             department_id = Department.create(dept_vals).id
         except Exception:
             _logger.warning('gagal membuat hr.department draft untuk %s', koloni_code, exc_info=True)
 
-        # Portal user terbatas: member saja. Password disimpan untuk login dasar.
+        # D5: sebelum persetujuan admin, founder hanya punya login portal —
+        # TIDAK ada grup member/Ratu dan belum ada role-ID yang diakui.
         identity = _portal_identity(founder_semut)
-        user = _create_portal_user(env, founder_name, identity['login'], founder_partner.id, password, ['namlah_security.group_namlah_member'])
+        user = _create_portal_user(env, founder_name, identity['login'], founder_partner.id, password, ['base.group_portal'])
         user.write({'x_namlah_active_koloni_code': koloni_code})
         ensure_external_id('namlah_portal', identity['user_external'], 'res.users', user.id)
 
@@ -527,6 +547,8 @@ class NamlahSemut(http.Controller):
             'x_koloni_partner_id': koloni_partner.id,
             'x_semut_id': founder_semut,
             'x_department_id': department_id,
+            # ADR-002 D4/D5: alur pendaftaran koloni ditentukan template pusat.
+            'x_template_id': TEMPLATE_KOLONI,
             'email': founder_email,
             'phone': founder_phone,
         }
@@ -539,6 +561,8 @@ class NamlahSemut(http.Controller):
             'x_role_code': 'member',
             'x_status': 'pending',
             'x_active': False,
+            'x_approval_mode': 'admin',
+            'x_template_id': TEMPLATE_KOLONI,
         }
         fn = getattr(Membership, 'request_koloni', None)
         membership = fn(request_vals) if fn else None
@@ -547,6 +571,18 @@ class NamlahSemut(http.Controller):
         membership_id = getattr(membership, 'id', False)
         if not membership_id and isinstance(membership, dict):
             membership_id = membership.get('id') or membership.get('membershipId') or False
+
+        # D5: founder masih pending persetujuan admin — jangan beri role aktif.
+        employee = ensure_namlah_employee(
+            env, founder_partner, founder_semut, koloni_code,
+            role_code=False, department_id=department_id,
+            membership_id=membership_id)
+        if (employee and membership
+                and 'x_employee_id' in getattr(Membership, '_fields', {})):
+            try:
+                membership.sudo().write({'x_employee_id': employee.id})
+            except Exception:
+                _logger.warning('gagal menautkan employee founder', exc_info=True)
 
         email_sent = False
         if founder_email:

@@ -1,3 +1,9 @@
+"""Batch QR Trace — ADR-002 §11.1.
+
+Koloni adalah `hr.department` + `x_namlah_koloni_code`. Field company pada
+owner awal hanya ADR-002 §7.5 transitional mirror (satu ledger Yayasan),
+bukan discriminator koloni. Sunset 2026-12-31 setelah migrasi live.
+"""
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -34,8 +40,20 @@ class XNamlahQrBatch(models.Model):
         string='Owner Awal', default='factory', required=True)
     x_first_owner_partner_id = fields.Many2one('res.partner', string='Owner Awal (Mitra/PT)',
                                                ondelete='set null')
-    x_first_owner_company_id = fields.Many2one('res.company', string='Owner Awal (Koloni/PT Namlah)',
-                                               ondelete='set null')
+    # ADR-002 §11.1: owner koloni kanonik = hr.department + kode koloni.
+    x_first_owner_department_id = fields.Many2one(
+        'hr.department', string='Owner Awal (Koloni/Department)',
+        ondelete='set null', index=True)
+    x_first_owner_koloni_code = fields.Char(
+        string='Owner Awal — Kode Koloni', index=True,
+        help='Kode koloni kanonik dari hr.department.x_namlah_koloni_code.')
+    # ADR-002 §7.5 transitional: mirror satu ledger Yayasan, BUKAN koloni.
+    # Dipakai hanya sebagai sumber backfill data lama; sunset 2026-12-31.
+    x_first_owner_company_id = fields.Many2one(
+        'res.company', string='Owner Awal (Company, legacy mirror)',
+        ondelete='set null', index=True,
+        help='ADR-002 §7.5 transitional: mirror pembukuan satu company. '
+             'Scope koloni memakai department/kode koloni di atas.')
     x_status = fields.Selection(
         [('draft', 'Draft'), ('printing', 'Mencetak'), ('active', 'Aktif'), ('closed', 'Selesai')],
         string='Status Batch', default='draft', required=True, index=True)

@@ -1,0 +1,68 @@
+<odoo>
+    <!-- ═══════════ hr.employee form: page Namlah ═══════════ -->
+    <record id="view_employee_form_namlah" model="ir.ui.view">
+        <field name="name">hr.employee.form.namlah</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="namlah" string="Namlah">
+                    <group string="Identitas Semut-ID">
+                        <group>
+                            <field name="x_namlah_semut_id"/>
+                            <field name="x_namlah_role_code"/>
+                        </group>
+                        <group>
+                            <field name="x_namlah_koloni_code"/>
+                        </group>
+                    </group>
+                    <group string="Membership (ADR-002)">
+                        <group>
+                            <field name="x_membership_id"/>
+                            <field name="x_role_valid_until"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ═══════════ hr.employee list: kolom semut/koloni ═══════════ -->
+    <record id="hr_employee_list_view_namlah" model="ir.ui.view">
+        <field name="name">hr.employee.list.namlah</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.hr_employee_list_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='department_id']" position="after">
+                <field name="x_namlah_semut_id" string="Semut-ID" optional="hide"/>
+                <field name="x_namlah_koloni_code" string="Koloni" optional="hide"/>
+                <field name="x_membership_id" string="Membership" optional="hide"/>
+                <field name="x_role_valid_until" string="Role s.d." optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ═══════════ Membership: relasi HR (field milik namlah_hr) ═══════════ -->
+    <record id="x_namlah_membership_view_form_hr" model="ir.ui.view">
+        <field name="name">x_namlah.membership.form.hr</field>
+        <field name="model">x_namlah.membership</field>
+        <field name="inherit_id" ref="namlah_core.x_namlah_membership_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='x_user_id']" position="after">
+                <field name="x_employee_id"/>
+                <field name="x_department_id"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="x_namlah_membership_view_list_hr" model="ir.ui.view">
+        <field name="name">x_namlah.membership.list.hr</field>
+        <field name="model">x_namlah.membership</field>
+        <field name="inherit_id" ref="namlah_core.x_namlah_membership_view_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='x_partner_id']" position="after">
+                <field name="x_employee_id" optional="hide"/>
+                <field name="x_department_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

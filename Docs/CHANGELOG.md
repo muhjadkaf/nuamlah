@@ -9,7 +9,7 @@ milik owner.
 ## [Unreleased]
 
 ### Docs
-- Added: `VERSIONS.md` (41 modul, turunan manifest), `API-SESSION-TENANT.md`,
+- Added: `VERSIONS.md` (43 modul, turunan manifest), `API-SESSION-TENANT.md`,
   `RUNBOOK-LOKAL.md`, `RUNBOOK-PRODUKSI.md`, `TROUBLESHOOTING.md`,
   `RELEASE-CHECKLIST.md`, `MODULE-README-TEMPLATE.md`.
 - Changed: indeks `Docs/README.md`, README root & addons diselaraskan dengan
@@ -17,6 +17,27 @@ milik owner.
   `DEPLOY-LINUX-SELFHOST.md`; `.gitignore` memperjelas artefak sesi lokal.
 - Superseded: dokumen lama yang masih menyebut submodule/`--recurse-submodules`
   atau proxy aktif diberi penanda tanggal + pengganti; tidak ada file dihapus.
+- Changed: komponen Docs diselaraskan dengan ADR-002 §11.1 (30 Nov 2026) —
+  anotasi `company`=koloni / `company_ids` sebagai scope / auto-approve dan
+  role aktif sebelum approval ditandai historis atau diperbaiki minimum;
+  arsip sejarah dipertahankan.
+
+### Security (ADR-002 final audit, 30 Nov 2026)
+- Role actor (API, portal kasir, transport, QR Semut-ID/role) hanya diakui dari
+  membership aktif; `roleCode` dari body dan mirror `res.partner` tidak lagi
+  menaikkan role. Pending memakai `x_active=False` dan tidak memberi grup/QR.
+- Fallback bootstrap root admin berlabel `ADR-002 D3 BYPASS`, hanya bila
+  `namlah_membership` tidak terpasang; bila terpasang tetap
+  `request_semut()` + `action_approve()`, dan fail closed bila aksi tidak ada.
+
+### Fixed
+- Company-scope, template, employee/partner mirror, migration, QR Trace,
+  LocalMart, Project, kasir, pinjam, dan jastip diselaraskan dengan
+  `hr.department` + `x_namlah_koloni_code` + membership aktif; sisa
+  `company_id`/`company_ids` beranotasi ADR-002 §7.5 dengan sunset
+  2026-12-31.
+- CI menjalankan runner uji statis ADR serta guard deny-by-default dan
+  project-owner dengan `--enforce-adr002`; inventory route disinkronkan.
 
 ## [2026-11-26] — Wave 1–3 (perbaikan & dokumentasi)
 
@@ -36,6 +57,11 @@ milik owner.
   `setup`/`enable`/`disable`/`activate` kini wajib step-up login ≤5 menit.
 - ACL multi-company diperketat; scope koloni server-side; route `/api/*` wajib
   mendeklarasikan `peran` + `scope` lewat `@namlah_route` (deny-by-default).
+
+  > ADR-002 §11.1 (30 Nov 2026): entri 26 Nov di atas merangkum ACL lama.
+  > `company_ids` kini hanya transitional (§7.5, sunset 2026-12-31), bukan scope
+  > koloni; scope aktif = `hr.department` + `x_namlah_koloni_code` + membership
+  > `active`.
 
 ### Fixed
 - `namlah_discuss` tidak bisa di-install karena ACL `slide.channel.partner`

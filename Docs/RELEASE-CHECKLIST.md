@@ -18,7 +18,7 @@ keputusan `[isi]` owner di `PRODUCTION-CUTOVER.md` dan
 ## Sebelum rilis
 
 - [ ] Manifest modul yang berubah sudah di-bump sesuai aturan di atas.
-- [ ] Regenerasi `VERSIONS.md`: 41 baris, `@` modul unik, versi cocok manifest,
+- [ ] Regenerasi `VERSIONS.md`: 43 baris, `@` modul unik, versi cocok manifest,
       tanggal generasi mutakhir.
 - [ ] Ringkasan di `../README.md` dan `../namlah-odoo-addons/README.md`
       disinkronkan (tanpa angka versi bebas).
@@ -32,16 +32,17 @@ keputusan `[isi]` owner di `PRODUCTION-CUTOVER.md` dan
 - [ ] Tes Odoo pada DB uji: untuk tujuh modul cakupan Wave 1–3 jalankan
       `--test-enable` sesuai `RUNBOOK-LOKAL.md` §3; catat jumlah tes & hasil pada
       entri changelog (bukan angka guard yang dapat berubah).
-- [ ] Guard deny-by-default lolos mode enforce:
+- [ ] Uji statis ADR-001/ADR-002 dan guard lolos mode enforce:
 
       ```bash
-      python scripts/check_deny_by_default.py --enforce
+      python scripts/run_adr_static_tests.py
+      python scripts/check_deny_by_default.py --enforce --check-inventory --enforce-adr002
       python scripts/tests/test_guard_deny_by_default.py
-      python scripts/check_project_owner.py
+      python scripts/check_project_owner.py --enforce --enforce-runtime=write --enforce-adr002
       ```
 
-      CI menjalankan guard dalam mode enforce; jangan menurunkannya agar rilis
-      "lolos".
+      CI menjalankan seluruh perintah di atas; jangan menurunkan flag enforce
+      agar rilis "lolos". Angka tes statis dapat berubah, jangan dianggap tetap.
 - [ ] Flag keamanan (`namlah.security.*`, `namlah.auth.totp.allow_server_code`)
       belum diubah tanpa konfirmasi owner; nilai/default tercatat di
       `API-SESSION-TENANT.md` §4.
@@ -75,7 +76,7 @@ keputusan `[isi]` owner di `PRODUCTION-CUTOVER.md` dan
 
 | Bukti | Sumber |
 |---|---|
-| Versi 41 modul | `VERSIONS.md` (turunan manifest) |
+| Versi 43 modul | `VERSIONS.md` (turunan manifest) |
 | Hasil tes Odoo DB uji `nml` | Log tes Wave 1–3 / entri `CHANGELOG.md` |
-| Guard deny-by-default | Output `--enforce` dan `test_guard_deny_by_default.py` |
+| Uji statis ADR + guard deny-by-default/project-owner | Output runner ADR dan perintah enforce di atas |
 | Status produksi & keputusan owner | `PRODUCTION-CUTOVER.md`, checklist cutover (milik owner) |

@@ -80,7 +80,7 @@ AktivitasScreen                            (tidak dipakai untuk menu ini)
 | UI | `apps/namlah_app/lib/screens/misi_screen.dart` | Aktif: Kanban tiga status, KPI, chatter, notifikasi, aksi SOP |
 | Launcher | `beranda_screen.dart` | `MisiScreen()` langsung (alias dihapus) |
 | Klien | `namlah_shared/lib/src/namlah_api_parts/misi.dart` | Aktif; cache terpisah dari Aktivitas |
-| Route backend | `/api/missions`, `/api/missions/<id>`, `/api/activity/templates*`, `/api/activity/access*` | Aktif di root; inventory root 263 route (282 = mirror, bukan angka deploy) |
+| Route backend | `/api/missions`, `/api/missions/<id>`, `/api/activity/templates*`, `/api/activity/access*` | Aktif di root; inventory root 281 route/102 file per 30 Nov 2026 (263/282 adalah angka historis) |
 | Action/menu Odoo | `namlah_project/views/menu_views.xml` (`action_namlah_missions`) | Domain `x_namlah_role_code != False` |
 | Model | `project.task` (`x_namlah_role_code`, `x_namlah_plan_code`), `x_namlah.event` | Milik `namlah_project` (ADR-001) |
 | Eksternal | tidak ada | — |

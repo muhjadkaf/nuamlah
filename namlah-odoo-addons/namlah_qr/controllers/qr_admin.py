@@ -37,7 +37,7 @@ from .identity_shared import (
     owner_transactions,
     qr_snapshot,
 )
-from ..models.x_namlah_qr import role_identity_key
+from ..models.x_namlah_qr import active_membership_for_partner, membership_role_access, role_identity_key
 
 _logger = logging.getLogger(__name__)
 
@@ -221,6 +221,47 @@ def _parse_identity_ref(env, body, require=False):
     return partner, semut_id, None
 
 
+def _active_semut_membership(env, body, partner, semut_id, current=None):
+    """Gate ADR-002 D3/D7 untuk QR Semut-ID: wajib membership aktif.
+
+    `membershipId` bila dikirim dipakai; bila tidak, membership dicari dari
+    partnerId/semutId. Keduanya tetap divalidasi `membership_role_access()`
+    (status active, x_active, renewal/valid_until). Return (membership, error).
+    """
+    raw_membership = body.get('membershipId')
+    if raw_membership in (None, '', 0, '0'):
+        current_membership = field(current, 'x_membership_id', False) if current else False
+        raw_membership = current_membership.id if current_membership else 0
+    if raw_membership not in (None, '', 0, '0'):
+        try:
+            membership_id = int(raw_membership)
+        except (TypeError, ValueError):
+            return False, 'membershipId tidak valid.'
+        membership = env['x_namlah.membership'].sudo().browse(membership_id).exists()
+        if not membership:
+            return False, 'Membership tidak ditemukan.'
+    else:
+        membership = active_membership_for_partner(env, partner, semut_id)
+    if not membership:
+        return False, ('Semut-ID hanya untuk membership aktif '
+                       '(tidak ada membership untuk partner/Semut-ID ini).')
+
+    allowed, reason = membership_role_access(membership)
+    status = str(field(membership, 'x_status', '') or '').strip().lower()
+    if status != 'active' or not allowed:
+        return False, f'Semut-ID hanya untuk membership aktif ({status or reason}).'
+
+    # QR Semut-ID harus terikat ke membership orang yang sama — jangan pakai
+    # membership aktif milik partner lain hanya karena admin mengirim ID-nya.
+    membership_partner = field(membership, 'x_partner_id', False)
+    if membership_partner and partner and membership_partner.id != partner.id:
+        return False, 'Membership tidak cocok dengan partner/Semut-ID yang diberikan.'
+    membership_semut = _clean_text(field(membership, 'x_semut_id', ''), 40).upper()
+    if membership_semut and semut_id and membership_semut != semut_id:
+        return False, 'Membership tidak cocok dengan partner/Semut-ID yang diberikan.'
+    return membership, None
+
+
 def _parse_landing_blocks(value):
     blocks = landing_blocks(value)
     if not blocks:
@@ -326,11 +367,18 @@ def _role_identity_vals(env, body, current=None):
     membership = env['x_namlah.membership'].sudo().browse(membership_id).exists()
     if not membership:
         return {}, 'Membership tidak ditemukan.'
+    # ADR-002 D3/D7: QR role hanya boleh terbit untuk membership aktif. Scan
+    # memang menurunkan tier bila status berubah, tetapi jalur admin tidak boleh
+    # menerbitkan QR role baru dari pendaftaran pending/rejected/blocked.
+    allowed, reason = membership_role_access(membership)
+    status = str(field(membership, 'x_status', '') or '').strip().lower()
+    if status != 'active' or not allowed:
+        return {}, f'QR role hanya untuk membership aktif ({status or reason}).'
 
-    role_code = _clean_text(body.get('roleCode'), 40) \
-        or _clean_text(field(membership, 'x_role_code', ''), 40)
-    koloni_code = _clean_text(body.get('koloniCode'), 40) \
-        or _clean_text(field(membership, 'x_koloni_code', ''), 40)
+    # ADR-002 D7: role/koloni kanonik HANYA dari membership aktif. Body klien
+    # tidak boleh menimpa nilai membership, termasuk lewat identityKey.
+    role_code = _clean_text(field(membership, 'x_role_code', ''), 40)
+    koloni_code = _clean_text(field(membership, 'x_koloni_code', ''), 40)
     expected = role_identity_key(role_code, koloni_code)
     if not expected:
         return {}, 'Role/koloni pada membership belum lengkap.'
@@ -377,16 +425,19 @@ def _identity_vals(env, body, kind, current=None, require=False):
                          or _KIND_TO_IDENTITY.get(kind, 'custom')).strip().lower()
     if requested_type == 'role':
         return _role_identity_vals(env, body, current=current)
+    require_semut = requested_type == 'semut'
 
     current_partner = field(current, 'x_partner_id', False) if current else False
     current_semut = field(current, 'x_semut_id', '') if current else ''
 
-    # partnerId / semutId: wajib untuk identity, opsional untuk QR lainnya.
-    if require or 'partnerId' in body or 'semutId' in body:
+    # partnerId / semutId: wajib untuk QR Semut-ID / identity, opsional untuk
+    # QR produk, serial, aktivitas, dan kustom.
+    if require or require_semut or 'partnerId' in body or 'semutId' in body:
         identity_body = dict(body)
         identity_body.setdefault('partnerId', current_partner.id if current_partner else 0)
         identity_body.setdefault('semutId', current_semut)
-        partner, semut_id, err = _parse_identity_ref(env, identity_body, require=require)
+        partner, semut_id, err = _parse_identity_ref(
+            env, identity_body, require=require or require_semut)
         if err:
             return {}, err
         vals['x_partner_id'] = partner.id if partner else False
@@ -399,9 +450,10 @@ def _identity_vals(env, body, kind, current=None, require=False):
     owner_semut = _clean_text(body.get('ownerSemutId'), 40).upper()
     if not owner_semut and current:
         owner_semut = field(current, 'x_owner_semut_id', '') or ''
-    if not owner_semut and (require or semut_id):
+    if not owner_semut and (require or require_semut or semut_id):
         owner_semut = semut_id
-    owner_partner = partner if (require or 'partnerId' in body or 'semutId' in body) else (
+    owner_partner = partner if (require or require_semut
+                                or 'partnerId' in body or 'semutId' in body) else (
         field(current, 'x_owner_partner_id', False) if current else False)
     if not owner_partner and current:
         owner_partner = field(current, 'x_owner_partner_id', False) or False
@@ -421,6 +473,17 @@ def _identity_vals(env, body, kind, current=None, require=False):
         return {}, 'Jenis identitas tidak valid (semut|product|serial|activity|custom).'
     if _has_field(model, 'x_identity_type'):
         vals['x_identity_type'] = identity_type
+
+    # ADR-002 D3/D7: penerbitan Semut-ID oleh admin (POST/PATCH) tidak boleh
+    # mendahului aktivasi membership. QR produk/serial/activity/custom tidak
+    # terkena gate ini; QR role sudah lewat `_role_identity_vals()`.
+    if identity_type == 'semut':
+        membership, err = _active_semut_membership(
+            env, body, partner, semut_id, current=current)
+        if err:
+            return {}, err
+        if _has_field(model, 'x_membership_id'):
+            vals['x_membership_id'] = membership.id
 
     raw_key = body.get('identityKey')
     if raw_key in (None, ''):

@@ -5,6 +5,9 @@ class XNamlahProductImage(models.Model):
     _name = 'x_namlah.product.image'
     _description = 'Namlah Product Image — galeri foto produk per koloni'
     _order = 'x_sequence, id'
+    # ADR-002 §7.5 transitional: mirror satu company pembukuan, BUKAN pembeda
+    # koloni (koloni = hr.department + x_namlah_koloni_code + membership aktif).
+    # Sunset: 2026-12-31.
     company_id = fields.Many2one('res.company', string='Company', index=True, default=lambda self: self.env.company)
 
     x_name = fields.Char(string='Judul', default='Foto Produk')

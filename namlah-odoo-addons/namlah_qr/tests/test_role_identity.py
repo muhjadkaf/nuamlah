@@ -6,6 +6,7 @@ Dua lapis uji:
    `odoo` bila Odoo tidak tersedia (mis. dijalankan dengan `python -m unittest`).
 2. Pemeriksaan statis kabel controller/manifest supaya perubahan tidak hilang.
 """
+import ast
 import importlib.util
 import inspect
 import json
@@ -177,6 +178,132 @@ def _role_qr(membership, **overrides):
     return FakeRecord(**values)
 
 
+class _EmptyRecordset:
+    """Recordset kosong yang truthy=False (cocok untuk uji tanpa DB)."""
+
+    def __bool__(self):
+        return False
+
+    def __getitem__(self, _key):
+        return self
+
+
+def _clause_matches(row, clause):
+    name, _operator, expected = clause
+    actual = getattr(row, name, None)
+    if hasattr(actual, 'id'):
+        actual = actual.id
+    return actual == expected
+
+
+def _domain_matches(row, domain):
+    clauses = [part for part in domain
+               if isinstance(part, tuple) and len(part) >= 3]
+    if not clauses:
+        return True
+    if '|' in domain:
+        return any(_clause_matches(row, clause) for clause in clauses)
+    return all(_clause_matches(row, clause) for clause in clauses)
+
+
+class _FakeMembershipModel:
+    def __init__(self, rows):
+        self._rows = list(rows)
+        self._fields = {'x_partner_id', 'x_semut_id'}
+
+    def sudo(self):
+        return self
+
+    def browse(self, *_args, **_kwargs):
+        return _EmptyRecordset()
+
+    def search(self, domain, order=None, limit=None):
+        rows = [row for row in self._rows if _domain_matches(row, domain)]
+        return rows[:limit] if limit else rows
+
+
+class _FakeQrModel:
+    """Stub minimal untuk menjalankan `_ensure_identity_qr` tanpa ORM/DB."""
+
+    def __init__(self, memberships, existing=None, revoked=False):
+        self.env = {'x_namlah.membership': _FakeMembershipModel(memberships)}
+        self.created = []
+        self._existing = existing or _EmptyRecordset()
+        self._revoked = revoked
+
+    def sudo(self):
+        return self
+
+    def browse(self, *_args, **_kwargs):
+        return _EmptyRecordset()
+
+    def resolve_identity(self, identity_type, key):
+        return self._existing
+
+    def search(self, domain, limit=1):
+        revoked_domain = any(
+            isinstance(part, tuple) and len(part) >= 3
+            and part[0] == 'x_status' and part[1] == '=' and part[2] == 'revoked'
+            for part in domain)
+        revoked_key = any(
+            isinstance(part, tuple) and len(part) >= 3
+            and part[0] in ('x_identity_type', 'x_identity_key')
+            for part in domain)
+        if revoked_domain or revoked_key:
+            return [object()] if self._revoked else _EmptyRecordset()
+        return self._existing
+
+    def _unique_code(self):
+        return 'abcd1234ef'
+
+    def create(self, vals):
+        self.created.append(vals)
+        return FakeRecord(**{
+            key: value for key, value in vals.items()
+            if isinstance(value, (str, int, bool))
+        })
+
+
+def _semut_partner():
+    return FakeRecord(id=42, x_namlah_semut_id='SMT-BUDI-1234')
+
+
+def _semut_active_writes(relative_path):
+    """Dict literal yang menulis x_status='active' untuk QR Semut-ID.
+
+    Return [(function, baris, gate_ada)] supaya tes bisa menolak jalur aktif
+    yang tidak melewati `membership_role_access()`.
+    """
+    source = _source(relative_path)
+    tree = ast.parse(source)
+    found = []
+    for func in ast.walk(tree):
+        if not isinstance(func, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        func_source = ast.get_source_segment(source, func) or ''
+        for node in ast.walk(func):
+            if not isinstance(node, ast.Dict):
+                continue
+            values = {
+                key.value: value
+                for key, value in zip(node.keys, node.values)
+                if isinstance(key, ast.Constant) and isinstance(key.value, str)
+            }
+            status = values.get('x_status')
+            if not (isinstance(status, ast.Constant) and status.value == 'active'):
+                continue
+            is_semut = any(
+                isinstance(values.get(name), ast.Constant)
+                and values[name].value == marker
+                for name, marker in (('x_identity_type', 'semut'),
+                                     ('x_kind', 'identity'))
+            )
+            if is_semut:
+                found.append((func.name, node.lineno,
+                              'membership_role_access' in func_source))
+    return found
+
+
 def _source(relative_path):
     return (_ROOT / relative_path).read_text(encoding='utf-8')
 
@@ -278,6 +405,48 @@ class EnsureRoleQrTest(unittest.TestCase):
         self.assertIn("x_namlah.membership,{membership.id}", source)
 
 
+class EnsureIdentityQrGateTest(unittest.TestCase):
+    """Regresi: Semut-ID aktif hanya terbit bila membership aktif."""
+
+    def _ensure(self, fake_model):
+        fn = MODEL.XNamlahQr._ensure_identity_qr
+        return fn(fake_model, _semut_partner())
+
+    def test_no_membership_returns_empty_without_create(self):
+        fake = _FakeQrModel([])
+        self.assertFalse(self._ensure(fake))
+        self.assertEqual(fake.created, [])
+
+    def test_inactive_membership_returns_empty_without_create(self):
+        fake = _FakeQrModel([
+            _active_membership(x_status='pending', x_active=False),
+            _active_membership(x_renewal_state='expired'),
+        ])
+        self.assertFalse(self._ensure(fake))
+        self.assertEqual(fake.created, [])
+
+    def test_active_membership_creates_bound_qr(self):
+        fake = _FakeQrModel([_active_membership()])
+        result = self._ensure(fake)
+        self.assertTrue(result)
+        self.assertEqual(len(fake.created), 1)
+        vals = fake.created[0]
+        self.assertEqual(vals['x_status'], 'active')
+        self.assertEqual(vals['x_identity_type'], 'semut')
+        self.assertEqual(vals['x_membership_id'], 7)
+
+    def test_existing_qr_reused_idempotently(self):
+        existing = FakeRecord(id=99, x_status='active')
+        fake = _FakeQrModel([_active_membership()], existing=existing)
+        self.assertEqual(self._ensure(fake).id, 99)
+        self.assertEqual(fake.created, [])
+
+    def test_revoked_key_never_reused(self):
+        fake = _FakeQrModel([_active_membership()], revoked=True)
+        self.assertFalse(self._ensure(fake))
+        self.assertEqual(fake.created, [])
+
+
 class RolePayloadPrivacyTest(unittest.TestCase):
 
     def test_public_payload_is_minimal_and_private_free(self):
@@ -287,6 +456,16 @@ class RolePayloadPrivacyTest(unittest.TestCase):
         self.assertEqual(payload['roleCode'], 'RATU')
         self.assertEqual(payload['koloniCode'], 'IDX-JKT')
         self.assertEqual(payload['identityKey'], 'RATU@IDX-JKT')
+
+    def test_role_dan_koloni_hanya_dari_membership(self):
+        """Mirror QR lama / identityKey tidak boleh mengganti role aktif."""
+        membership = _active_membership()
+        stale = _role_qr(
+            membership, x_role_code='ADMIN', x_identity_key='ADMIN@OTHER')
+        payload = MODEL.role_payload(stale, membership, tier='public')
+        self.assertEqual(payload['roleCode'], 'RATU')
+        self.assertEqual(payload['koloniCode'], 'IDX-JKT')
+        self.assertEqual(payload['identityKey'], 'ADMIN@OTHER')
         self.assertTrue(payload['accessActive'])
         self.assertFalse(payload['detailAccess'])
         self.assertNotIn('membershipId', payload)
@@ -351,6 +530,68 @@ class ControllerWiringTest(unittest.TestCase):
         self.assertIn('if not actor or not is_admin(actor):', admin)
         self.assertIn('QR role tidak menyediakan transaksi pribadi', admin)
 
+    def test_admin_role_qr_menolak_membership_tidak_aktif(self):
+        admin = _source('controllers/qr_admin.py')
+        self.assertIn('membership_role_access, role_identity_key', admin)
+        self.assertIn("status != 'active' or not allowed", admin)
+        self.assertIn('QR role hanya untuk membership aktif', admin)
+
+    def test_admin_role_qr_role_koloni_dari_membership(self):
+        """Body klien tidak boleh mengganti role/koloni membership aktif."""
+        admin = _source('controllers/qr_admin.py')
+        self.assertNotIn("body.get('roleCode')", admin)
+        self.assertNotIn("body.get('koloniCode')", admin)
+        self.assertIn("field(membership, 'x_role_code', '')", admin)
+        self.assertIn("field(membership, 'x_koloni_code', '')", admin)
+
+    def test_snapshot_role_juga_memakai_membership(self):
+        model_src = _source('models/x_namlah_qr.py')
+        self.assertIn(
+            "'roleCode': str(get_record_value(membership, 'x_role_code', '') or '').upper()",
+            model_src)
+        self.assertNotIn("(rec.x_role_code or '').upper()", model_src)
+
+    def test_admin_semut_qr_menolak_membership_tidak_aktif(self):
+        admin = _source('controllers/qr_admin.py')
+        self.assertIn('def _active_semut_membership(', admin)
+        self.assertIn("if identity_type == 'semut':", admin)
+        self.assertIn('active_membership_for_partner(env, partner, semut_id)', admin)
+        self.assertIn("status != 'active' or not allowed", admin)
+        self.assertIn('Semut-ID hanya untuk membership aktif', admin)
+        self.assertIn("vals['x_membership_id'] = membership.id", admin)
+        # Gate dipanggil di `_identity_vals` sebelum create/write route.
+        self.assertIn('membership, err = _active_semut_membership(', admin)
+        self.assertIn('vals.update(identity_vals)', admin)
+
+    def test_model_ensure_identity_qr_memiliki_gate(self):
+        model_src = _source('models/x_namlah_qr.py')
+        self.assertIn('def active_membership_for_partner(', model_src)
+        fn = inspect.getsource(MODEL.XNamlahQr._ensure_identity_qr)
+        self.assertIn('active_membership_for_partner(model.env, partner, semut_id)', fn)
+        self.assertIn('membership_role_access(membership)', fn)
+        self.assertIn('if not allowed:', fn)
+        self.assertIn("'x_membership_id': membership.id", fn)
+        self.assertIn("'x_status': 'active'", fn)
+        # Konversi keluar dari role tidak boleh menghapus ikatan Semut-ID.
+        sync = inspect.getsource(MODEL.XNamlahQr._sync_identity_ref)
+        self.assertIn("if 'x_membership_id' not in source:", sync)
+
+    def test_tidak_ada_semut_active_tanpa_gate(self):
+        model_writes = _semut_active_writes('models/x_namlah_qr.py')
+        admin_writes = _semut_active_writes('controllers/qr_admin.py')
+        self.assertTrue(model_writes)
+        self.assertTrue(all(guarded for _name, _line, guarded in model_writes))
+        self.assertTrue(all(guarded for _name, _line, guarded in admin_writes))
+
+    def test_identity_shared_menurunkan_tier_semut_tidak_aktif(self):
+        shared = _source('controllers/identity_shared.py')
+        self.assertIn('def is_semut_identity_qr(', shared)
+        self.assertIn('def semut_access(', shared)
+        self.assertIn('active_membership_for_partner', shared)
+        self.assertIn('if is_semut_identity_qr(rec):', shared)
+        self.assertIn("return 'public'", shared)
+        self.assertIn('semut_access(rec)[0]', shared)
+
     def test_resolve_downgrades_inactive_role(self):
         resolve = _source('controllers/qr_resolve.py')
         self.assertIn('is_role_qr(rec)', resolve)
@@ -358,6 +599,17 @@ class ControllerWiringTest(unittest.TestCase):
         self.assertIn("tier = 'public'", resolve)
         self.assertIn("'accessActive': not role_inactive", resolve)
         self.assertIn("_actions(actor, tier, role_inactive=role_inactive)", resolve)
+
+    def test_resolve_menyembunyikan_aksi_untuk_semut_tidak_aktif(self):
+        """Admin yang scan Semut-ID mati tidak boleh melihat aksi istimewa."""
+        resolve = _source('controllers/qr_resolve.py')
+        self.assertIn('is_semut_identity_qr(rec)', resolve)
+        self.assertIn('semut_access(rec)[0]', resolve)
+        self.assertIn(
+            "(is_semut_identity_qr(rec) and not semut_access(rec)[0])", resolve)
+        actions = _source('controllers/qr_resolve.py')
+        self.assertIn("if role_inactive:\n        # Membership tidak aktif", actions)
+        self.assertIn("return ['open_landing']", actions)
 
     def test_landing_role_and_no_transactions(self):
         landing = _source('controllers/q_landing.py')
