@@ -77,6 +77,9 @@ async function check(name, url, verify, viewport = { width: 1600, height: 900 })
     failures.push(`${name}: theater URL tidak memakai brand=${brand}`);
   }
   if (name === 'theater') {
+    if (expectLiveQueue && !result.engagementBanner) failures.push('theater: overlay #engagement-banner tidak ada');
+    if (expectLiveQueue && !result.coinGoal) failures.push('theater: panel #coin-goal tidak ada');
+    if (expectLiveQueue && result.coinGoalHidden) failures.push('theater: panel #coin-goal tersembunyi');
     if (expectLiveQueue && result.liveIndicator?.hidden) failures.push('theater: indikator LIVE tersembunyi');
     if (!expectLiveQueue && !result.liveIndicator?.hidden) failures.push('theater: indikator LIVE harus disembunyikan');
     if (!result.bottleButton) failures.push('theater: tombol zoom botol tidak ada');
@@ -105,6 +108,10 @@ async function check(name, url, verify, viewport = { width: 1600, height: 900 })
   if (name === 'console' && expectLiveQueue) {
     if (result.eventCardHidden) failures.push('console: panel event LIVE tersembunyi');
     if (!result.eventRows) failures.push('console: tidak ada baris event LIVE');
+    if (!result.liveStart || !result.coinProgress || !result.copyCoinPrompt) {
+      failures.push('console: kontrol akuisisi koin LIVE tidak lengkap');
+    }
+    if (!result.coinProgressText) failures.push('console: progress koin kosong setelah simulasi chat/koin');
   }
   if (name === 'console' && !expectLiveQueue && !result.eventCardHidden) {
     failures.push('console: panel event LIVE harus disembunyikan');
@@ -150,6 +157,9 @@ try {
         state: el.dataset.state,
         text: el.textContent.trim(),
       })),
+      engagementBanner: await page.$eval('#engagement-banner', (el) => Boolean(el)),
+      coinGoal: await page.$eval('#coin-goal', (el) => Boolean(el)),
+      coinGoalHidden: await page.$eval('#coin-goal', (el) => el.hidden),
     };
     // Layout vertikal + adegan semua botol + zoom dolly harus aktif di viewport HP.
     await page.evaluate(async (control) => {
@@ -195,6 +205,17 @@ try {
       }, { channel: queueChannel, api: apiBase })
       : { status: 0, waiting: 0, skipped: true };
 
+    if (liveQueue) {
+      // Simulasi chat + koin sebelum membaca progress akuisisi.
+      await page.evaluate(() => {
+        document.querySelector('#chat-user').value = 'smoke_viewer';
+        document.querySelector('#chat-comment').value = 'kopi dingin';
+        document.querySelector('#chat-form').requestSubmit();
+        document.querySelector('#coin-tiers button[data-gift="5"]')?.click();
+      });
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+    }
+
     const result = {
       brand: await readBrand(page),
       title: await page.title(),
@@ -218,6 +239,10 @@ try {
       labelField: await page.$eval('#status-label', (el) => Boolean(el)),
       layoutField: await page.$eval('#status-layout', (el) => Boolean(el)),
       zoomField: await page.$eval('#status-zoom', (el) => Boolean(el)),
+      liveStart: await page.$eval('#live-start', (el) => Boolean(el)),
+      coinProgress: await page.$eval('#coin-progress', (el) => Boolean(el)),
+      coinProgressText: await page.$eval('#coin-progress', (el) => el.textContent.trim()),
+      copyCoinPrompt: await page.$eval('#copy-coin-prompt', (el) => Boolean(el)),
     };
     if (liveQueue && before.status === 200 && result.serveButtons) {
       await page.evaluate(() => document.querySelector('#gift-queue-list button')?.click());

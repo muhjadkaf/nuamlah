@@ -230,4 +230,105 @@ void main() {
           'Fitur batch tidak tersedia di target lokal');
     });
   });
+
+  group('live status', () {
+    test('parse status connected/waiting dari envelope live', () {
+      final connected = ScentLiveStatus.fromJson({
+        'ok': true,
+        'live': {
+          'enabled': true,
+          'connected': true,
+          'username': 'akun_live',
+          'roomId': '123',
+          'reason': '',
+          'lastEventAt': '2026-11-30T10:00:00Z',
+          'eventCount': 7,
+        },
+      });
+      expect(connected.enabled, isTrue);
+      expect(connected.connected, isTrue);
+      expect(connected.username, 'akun_live');
+      expect(connected.roomId, '123');
+      expect(connected.eventCount, 7);
+      expect(connected.supported, isTrue);
+
+      final waiting = ScentLiveStatus.fromJson({
+        'enabled': true,
+        'connected': false,
+        'username': 'akun_live',
+        'reason': 'username offline',
+      });
+      expect(waiting.enabled, isTrue);
+      expect(waiting.connected, isFalse);
+      expect(waiting.reason, 'username offline');
+      expect(waiting.supported, isTrue);
+    });
+
+    test('parse supported:false sebagai data', () {
+      final status = ScentLiveStatus.fromJson({
+        'ok': true,
+        'supported': false,
+        'target': 'alkaff',
+        'reason': 'brand.liveQueue=false',
+      });
+      expect(status.supported, isFalse);
+      expect(status.enabled, isFalse);
+      expect(status.connected, isFalse);
+    });
+  });
+
+  group('coin drive', () {
+    test('parse leaderboard dan progress', () {
+      final state = CoinDriveState.fromJson({
+        'ok': true,
+        'goal': 50,
+        'progress': 18,
+        'percent': 36,
+        'newViewers': 4,
+        'prompt': 'Rak 18/50 terisi.',
+        'updatedAt': '2026-11-30T10:00:00Z',
+        'leaderboard': [
+          {'username': 'top1', 'coins': 10, 'rank': 1},
+          {'username': 'top2', 'coins': 8, 'rank': 2},
+        ],
+      });
+      expect(state.supported, isTrue);
+      expect(state.goal, 50);
+      expect(state.progress, 18);
+      expect(state.percent, 36);
+      expect(state.newViewers, 4);
+      expect(state.leaderboard.length, 2);
+      expect(state.leaderboard.first.username, 'top1');
+      expect(state.leaderboard.first.coins, 10);
+      expect(state.leaderboard.first.rank, 1);
+      expect(state.prompt, contains('18/50'));
+    });
+
+    test('command engagement masuk allowlist', () {
+      expect(isGatewayScentCommand('engagement'), isTrue);
+      expect(gatewayScentCommands, contains('engagement'));
+    });
+
+    test('format prompt fallback memuat tier/goal', () {
+      final welcome = formatCoinPrompt('welcome', username: 'budi');
+      expect(welcome, contains('@budi'));
+      expect(welcome, contains('1/2/5/10/20 koin'));
+
+      final thankYou = formatCoinPrompt(
+        'thankYou',
+        username: 'sari',
+        tier: 5,
+        progress: 18,
+        goal: 50,
+      );
+      expect(thankYou, contains('@sari'));
+      expect(thankYou, contains('5 koin'));
+
+      final goal = formatCoinPrompt('goal', goal: 50);
+      expect(goal, contains('50 koin'));
+
+      final prompt = formatCoinPrompt('coinPrompt', progress: 18, goal: 50);
+      expect(prompt, contains('18/50'));
+    });
+  });
 }

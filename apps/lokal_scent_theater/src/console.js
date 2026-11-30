@@ -18,6 +18,11 @@ const bus = createBus({
 });
 
 const SCENES = ['boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks'];
+const PROMPT_KINDS = {
+  'copy-coin-prompt': 'coinPrompt',
+  'welcome-viewer': 'welcome',
+  'thank-viewer': 'thankYou',
+};
 let eventCursor = 0;
 const eventLog = [];
 
@@ -143,6 +148,8 @@ function setup() {
   document.querySelector('#open-theater').addEventListener('click', () => {
     window.open(theaterUrl(), `${brand.id}-theater`, 'popup');
   });
+
+  setupCoinLive();
 }
 
 function renderState(state) {
@@ -341,6 +348,228 @@ async function refreshLiveEvents() {
   }
 }
 
+/* ---------- Akuisisi koin LIVE (khusus brand LOKAL) ---------- */
+
+function setLiveStatus(text, tone = '') {
+  const host = document.querySelector('#live-status');
+  if (!host) return;
+  host.textContent = text;
+  host.className = `live-status ${tone}`.trim();
+  host.dataset.tone = tone || 'idle';
+}
+
+function renderLiveStatus(live = {}) {
+  if (live.connected) {
+    const last = live.lastEventAt ? ` · terakhir ${new Date(live.lastEventAt).toLocaleTimeString('id-ID')}` : '';
+    setLiveStatus(`LIVE @${live.username ?? '?'} tersambung · ${live.eventCount ?? 0} event${last}`, 'online');
+  } else if (live.enabled) {
+    setLiveStatus(`Menunggu LIVE @${live.username ?? '?'} · ${live.reason ?? 'connecting'}`, 'waiting');
+  } else {
+    setLiveStatus(live.reason ? `Connector mati · ${live.reason}` : 'Connector mati · simulasi konsol aktif');
+  }
+}
+
+/** Status connector; fallback ke /api/health untuk server lama. */
+async function refreshLiveStatus() {
+  if (!brand.liveQueue) return;
+  try {
+    const response = await fetch(`${apiBase}/live/status?channel=${encodeURIComponent(channel)}`);
+    if (response.ok) {
+      const data = await response.json();
+      if (data.supported === false || data.ok === false) {
+        setLiveStatus(data.reason ?? 'Endpoint LIVE tidak didukung brand ini');
+        return;
+      }
+      renderLiveStatus(data.live ?? {});
+      return;
+    }
+  } catch {
+    /* coba endpoint health kompatibel */
+  }
+  try {
+    const response = await fetch(`${apiBase}/health`);
+    if (!response.ok) return;
+    const live = (await response.json()).live ?? {};
+    renderLiveStatus(live);
+  } catch {
+    setLiveStatus('Status LIVE tidak tersedia (bus offline)');
+  }
+}
+
+async function postLive(action, body) {
+  if (!brand.liveQueue) return;
+  try {
+    const response = await fetch(`${apiBase}/live/${action}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.ok === false) {
+      setLiveStatus(data.reason ?? data.message ?? `Gagal ${action} (${response.status})`);
+      return;
+    }
+    if (data.supported === false) {
+      setLiveStatus(data.reason ?? 'Brand ini tidak mendukung connector LIVE');
+      return;
+    }
+    setLiveStatus(data.message ?? (action === 'start' ? 'Connector diaktifkan' : 'Connector dihentikan'));
+    if (data.live) renderLiveStatus(data.live);
+    await refreshLiveStatus();
+  } catch {
+    setLiveStatus(`Gagal ${action}: bus offline`);
+  }
+}
+
+function promptUsername() {
+  const live = document.querySelector('#live-username')?.value.trim().replace(/^@/, '') ?? '';
+  if (live) return live;
+  return document.querySelector('#chat-user')?.value.trim().replace(/^@/, '') || 'viewer_demo';
+}
+
+/** navigator.clipboard dulu; textarea sementara sebagai fallback (http & browser lama). */
+async function copyPromptText(text) {
+  if (!text) return false;
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      /* lanjut ke fallback */
+    }
+  }
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.setAttribute('readonly', '');
+  field.style.position = 'fixed';
+  field.style.top = '-1000px';
+  document.body.append(field);
+  field.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+  field.remove();
+  return copied;
+}
+
+async function requestPrompt(kind) {
+  if (!brand.liveQueue) return;
+  try {
+    const response = await fetch(`${apiBase}/coin-drive/prompt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channel, username: promptUsername(), kind }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.ok === false) {
+      setLiveStatus(data.reason ?? data.message ?? `Prompt gagal (${response.status})`);
+      return;
+    }
+    if (data.supported === false) {
+      setLiveStatus(data.reason ?? 'Prompt tidak didukung brand ini');
+      return;
+    }
+    if (data.allowed === false) {
+      setLiveStatus(`Prompt ditunda: ${data.reason ?? 'cooldown'}`);
+      return;
+    }
+    if (!data.prompt) {
+      setLiveStatus(data.reason ? `Prompt kosong: ${data.reason}` : 'Prompt kosong dari server');
+      return;
+    }
+    const copied = await copyPromptText(String(data.prompt));
+    setLiveStatus(
+      copied ? `Prompt ${kind} disalin ke clipboard` : `Prompt ${kind}: ${data.prompt}`,
+      copied ? 'online' : 'waiting',
+    );
+  } catch {
+    setLiveStatus('Prompt gagal: bus offline');
+  }
+}
+
+async function refreshCoinDrive() {
+  if (!brand.liveQueue) return;
+  try {
+    const response = await fetch(`${apiBase}/coin-drive/state?channel=${encodeURIComponent(channel)}`);
+    if (!response.ok) return;
+    const data = await response.json();
+    if (data.ok === false || data.supported === false) return;
+    const goal = Math.max(1, Number(data.goal) || 50);
+    const progress = Math.max(0, Number(data.progress) || 0);
+    const rawPercent = Number(data.percent);
+    const percent = Number.isFinite(rawPercent)
+      ? Math.min(100, Math.max(0, rawPercent))
+      : Math.min(100, Math.round((progress / goal) * 100));
+    const rounded = Math.round(percent);
+    const host = document.querySelector('#coin-progress');
+    if (host) {
+      host.setAttribute('aria-valuenow', String(rounded));
+      host.dataset.progress = String(rounded);
+      const fill = host.querySelector('[data-coin-progress-fill]');
+      if (fill) fill.style.width = `${percent}%`;
+      const text = host.querySelector('[data-coin-progress-text]');
+      if (text) text.textContent = `${progress} / ${goal} koin · ${rounded}% · ${Number(data.newViewers) || 0} viewer baru`;
+    }
+    const board = document.querySelector('#coin-leaderboard');
+    if (board) {
+      board.replaceChildren();
+      const rows = Array.isArray(data.leaderboard) ? data.leaderboard.slice(0, 5) : [];
+      if (!rows.length) {
+        const empty = document.createElement('li');
+        empty.className = 'muted';
+        empty.textContent = 'Belum ada kontributor.';
+        board.append(empty);
+      } else {
+        for (const entry of rows) {
+          const row = document.createElement('li');
+          const rank = document.createElement('em');
+          rank.textContent = `#${Number(entry?.rank) || 0}`;
+          const name = document.createElement('span');
+          name.textContent = `@${String(entry?.username ?? 'viewer').replace(/^@/, '')}`;
+          const coins = document.createElement('strong');
+          coins.textContent = `${Number(entry?.coins) || 0} koin`;
+          row.append(rank, name, coins);
+          board.append(row);
+        }
+      }
+    }
+  } catch {
+    /* konsol tetap bisa dipakai saat bus offline */
+  }
+}
+
+function setupCoinLive() {
+  const card = document.querySelector('#coin-live-card');
+  const unsupported = document.querySelector('#coin-live-unsupported');
+  if (!card) return;
+  if (!brand.liveQueue) {
+    card.hidden = true;
+    if (unsupported) unsupported.hidden = false;
+    return; // Alkaff: jangan memanggil endpoint LIVE/koin sama sekali.
+  }
+  if (unsupported) unsupported.hidden = true;
+
+  document.querySelector('#live-start')?.addEventListener('click', () => {
+    const username = document.querySelector('#live-username').value.trim().replace(/^@/, '');
+    if (!/^[A-Za-z0-9_.]{1,32}$/.test(username)) {
+      setLiveStatus('Username TikTok: 1–32 karakter A–Z, 0–9, titik, atau underscore');
+      return;
+    }
+    void postLive('start', { username, channel });
+  });
+  document.querySelector('#live-stop')?.addEventListener('click', () => {
+    void postLive('stop', { channel });
+  });
+  for (const [id, kind] of Object.entries(PROMPT_KINDS)) {
+    document.querySelector(`#${id}`)?.addEventListener('click', () => void requestPrompt(kind));
+  }
+  void refreshLiveStatus();
+  void refreshCoinDrive();
+}
+
 setup();
 setInterval(() => {
   void bus.readState().then(renderState);
@@ -358,5 +587,7 @@ void bus.readState().then(renderState);
 if (brand.liveQueue) {
   void refreshGiftQueue();
   void refreshLiveEvents();
+  setInterval(() => { void refreshLiveStatus(); }, 5000);
+  setInterval(() => { void refreshCoinDrive(); }, 3000);
 }
 void refreshLiveSource();

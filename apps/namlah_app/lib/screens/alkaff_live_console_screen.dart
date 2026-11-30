@@ -35,6 +35,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   final _username = TextEditingController(text: 'viewer_demo');
   final _comment = TextEditingController(text: 'kopi dingin');
   final _speakText = TextEditingController();
+  final _liveUsername = TextEditingController();
 
   // Panel reward + decision engine (Alkaff-only).
   final _rewardAlias = TextEditingController(text: 'viewer_demo');
@@ -67,6 +68,10 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   int _eventCursor = 0;
   String? _queueError;
   String? _error;
+  ScentLiveStatus _liveStatus = const ScentLiveStatus();
+  CoinDriveState _coinDrive = const CoinDriveState();
+  bool _liveBusy = false;
+  DateTime _lastLiveRefresh = DateTime.fromMillisecondsSinceEpoch(0);
 
   Map<String, dynamic> _allowlist = {'products': {}, 'themes': []};
   String? _selectedProductRef;
@@ -101,6 +106,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     _username.dispose();
     _comment.dispose();
     _speakText.dispose();
+    _liveUsername.dispose();
     _rewardAlias.dispose();
     _rewardKeyword.dispose();
     _rewardNotes.dispose();
@@ -195,6 +201,10 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     _eventCursor = 0;
     _queueError = null;
     _error = null;
+    _liveStatus = const ScentLiveStatus();
+    _coinDrive = const CoinDriveState();
+    _liveBusy = false;
+    _lastLiveRefresh = DateTime.fromMillisecondsSinceEpoch(0);
     _decision = null;
     _decisionError = null;
     _theaterUrl = target == 'alkaff'
@@ -214,6 +224,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     await _refreshTheaterUrl();
     await _refreshGiftQueue();
     await _refreshLiveEvents();
+    await _refreshLiveAndCoinDrive(force: true);
     unawaited(_pollState());
   }
 
@@ -259,6 +270,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
         _rewardDecision = snapshot.rewardDecision;
         _draftRef = snapshot.draftRef;
       });
+      unawaited(_refreshLiveAndCoinDrive());
     } catch (_) {
       // Bus belum aktif — panel tetap menampilkan status terakhir.
     } finally {
@@ -406,6 +418,142 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     }
   }
 
+  bool get _liveConnectorEnabled =>
+      _target != 'alkaff' && featureEnabled(_capabilities, 'liveConnector');
+
+  Future<void> _refreshLiveAndCoinDrive({bool force = false}) async {
+    if (!mounted) return;
+    if (!_liveConnectorEnabled) {
+      setState(() {
+        _liveStatus = ScentLiveStatus(
+          supported: false,
+          reason: _target == 'alkaff' ? 'brand.liveQueue=false' : '',
+        );
+        _coinDrive = CoinDriveState(
+          supported: false,
+          prompt: '',
+        );
+      });
+      return;
+    }
+    final now = DateTime.now();
+    if (!force && now.difference(_lastLiveRefresh) < const Duration(seconds: 5)) {
+      return;
+    }
+    _lastLiveRefresh = now;
+    try {
+      final results = await Future.wait<Object>([
+        _api.fetchLiveStatus(target: _target, channel: _channel),
+        _api.fetchCoinDrive(target: _target, channel: _channel),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        final live = results[0];
+        final coin = results[1];
+        if (live is ScentLiveStatus) _liveStatus = live;
+        if (coin is CoinDriveState) _coinDrive = coin;
+      });
+    } catch (_) {
+      // Status live/coin drive bersifat informasional; polling berikutnya mencoba lagi.
+    }
+  }
+
+  Future<void> _connectLive() async {
+    final username = _liveUsername.text.trim().replaceFirst(RegExp(r'^@'), '');
+    if (username.isEmpty) {
+      setState(() => _error = 'Isi username TikTok LIVE terlebih dahulu.');
+      return;
+    }
+    setState(() {
+      _liveBusy = true;
+      _error = null;
+    });
+    try {
+      final status = await _api.startLive(
+        target: _target,
+        channel: _channel,
+        username: username,
+      );
+      if (!mounted) return;
+      setState(() {
+        _liveStatus = status;
+        _liveBusy = false;
+      });
+      await _refreshLiveAndCoinDrive(force: true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _liveBusy = false;
+        _error = 'Gagal menghubungkan LIVE: ${_errorFrom(error)}';
+      });
+    }
+  }
+
+  Future<void> _disconnectLive() async {
+    setState(() {
+      _liveBusy = true;
+      _error = null;
+    });
+    try {
+      final status = await _api.stopLive(target: _target, channel: _channel);
+      if (!mounted) return;
+      setState(() {
+        _liveStatus = status;
+        _liveBusy = false;
+      });
+      await _refreshLiveAndCoinDrive(force: true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _liveBusy = false;
+        _error = 'Gagal memutuskan LIVE: ${_errorFrom(error)}';
+      });
+    }
+  }
+
+  Future<void> _copyCoinPrompt(String kind) async {
+    final username = _liveUsername.text.trim().replaceFirst(RegExp(r'^@'), '');
+    try {
+      final payload = await _api.requestCoinPrompt(
+        target: _target,
+        channel: _channel,
+        username: username.isEmpty ? null : username,
+        kind: kind,
+      );
+      if (!mounted) return;
+      if (payload['supported'] == false) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text(queueUnavailableReason)),
+        );
+        return;
+      }
+      if (payload['allowed'] == false) {
+        final reason = '${payload['reason'] ?? 'cooldown'}';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Prompt belum bisa dikirim: $reason')),
+        );
+        return;
+      }
+      final prompt = '${payload['prompt'] ?? ''}'.trim().isNotEmpty
+          ? '${payload['prompt']}'.trim()
+          : formatCoinPrompt(
+              kind,
+              username: username.isEmpty ? 'viewer' : username,
+              progress: _coinDrive.progress,
+              goal: _coinDrive.goal,
+            );
+      await Clipboard.setData(ClipboardData(text: prompt));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Prompt koin disalin ke clipboard.')),
+      );
+      await _refreshLiveAndCoinDrive(force: true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = 'Gagal menyiapkan prompt: ${_errorFrom(error)}');
+    }
+  }
+
   Future<void> _openTheater() async {
     try {
       final url = await _api.fetchTheaterUrl(
@@ -479,6 +627,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     unawaited(_refreshTheaterUrl());
     unawaited(_refreshGiftQueue());
     unawaited(_refreshLiveEvents());
+    unawaited(_refreshLiveAndCoinDrive(force: true));
   }
 
   Future<void> _loadAllowlist() async {
@@ -766,6 +915,10 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                   _unsupportedCard(
                     'Reward, QR, dan custom draft hanya tersedia di target ALKAFF.',
                   ),
+                const SizedBox(height: 16),
+                _sectionTitle('AKUISISI KOIN LIVE'),
+                const SizedBox(height: 8),
+                _liveCoinPanel(),
                 const SizedBox(height: 16),
                 _sectionTitle('ANTRIAN GIFT & LIVE EVENT'),
                 const SizedBox(height: 8),
@@ -1381,6 +1534,174 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                   onPressed: () => _applyPreset(preset.id),
                 ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _liveCoinPanel() {
+    if (_target == 'alkaff' || !_liveStatus.supported || !_coinDrive.supported) {
+      return _unsupportedCard(queueUnavailableReason);
+    }
+    final status = _liveStatus;
+    final coin = _coinDrive;
+    final statusLabel = status.connected
+        ? 'ONLINE'
+        : (status.enabled ? 'WAITING' : 'OFFLINE');
+    final statusColor = status.connected
+        ? const Color(0xFF7ED5B2)
+        : (status.enabled ? kGold : kMuted);
+    final goal = coin.goal <= 0 ? 50 : coin.goal;
+    final progress = coin.progress.clamp(0, goal);
+    final percent = coin.percent.clamp(0, 100);
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: kSurface3,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Connector TikTok LIVE — simulasi, bukan pembayaran. Viewer memulai DM.',
+            style: TextStyle(color: kMuted, fontSize: 11),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _liveUsername,
+            decoration: const InputDecoration(
+              labelText: 'Username TikTok LIVE',
+              prefixText: '@',
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: _liveBusy ? null : _connectLive,
+                  icon: const Icon(Icons.podcasts_outlined, size: 18),
+                  label: Text(_liveBusy ? 'Memproses…' : 'Hubungkan LIVE'),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _liveBusy ? null : _disconnectLive,
+                  icon: const Icon(Icons.stop_circle_outlined, size: 18),
+                  label: const Text('Putuskan'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0A1712),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.circle, size: 10, color: statusColor),
+                    const SizedBox(width: 6),
+                    Text(
+                      statusLabel,
+                      style: TextStyle(
+                        color: statusColor,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      status.username.isEmpty ? '—' : '@${status.username}',
+                      style: const TextStyle(color: kMuted, fontSize: 10),
+                    ),
+                  ],
+                ),
+                if (status.reason.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                      status.reason,
+                      style: const TextStyle(color: kMuted, fontSize: 10),
+                    ),
+                  ),
+                if (status.roomId.isNotEmpty)
+                  Text(
+                    'Room: ${status.roomId} · event ${status.eventCount}',
+                    style: const TextStyle(color: kMuted, fontSize: 10),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Rak $progress/$goal terisi · $percent%',
+            style: const TextStyle(color: kInk, fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: goal <= 0 ? 0 : progress / goal,
+              minHeight: 8,
+              backgroundColor: const Color(0xFF303430),
+              valueColor: const AlwaysStoppedAnimation<Color>(kGreen),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Viewer baru: ${coin.newViewers} · leaderboard 5 teratas',
+            style: const TextStyle(color: kMuted, fontSize: 10),
+          ),
+          const SizedBox(height: 4),
+          if (coin.leaderboard.isEmpty)
+            const Text(
+              'Belum ada kontributor koin.',
+              style: TextStyle(color: kMuted, fontSize: 11),
+            )
+          else
+            for (final entry in coin.leaderboard.take(5))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Text(
+                  '#${entry.rank > 0 ? entry.rank : '-'} @${entry.username} · ${entry.coins} koin',
+                  style: const TextStyle(color: kInk, fontSize: 11),
+                ),
+              ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              ActionChip(
+                label: const Text('Salin prompt koin', style: TextStyle(fontSize: 11)),
+                onPressed: () => _copyCoinPrompt('coinPrompt'),
+              ),
+              ActionChip(
+                label: const Text('Sapa viewer baru', style: TextStyle(fontSize: 11)),
+                onPressed: () => _copyCoinPrompt('welcome'),
+              ),
+              ActionChip(
+                label: const Text('Prompt terima kasih', style: TextStyle(fontSize: 11)),
+                onPressed: () => _copyCoinPrompt('thankYou'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Simulasi saja: koin bukan pembayaran TikTok. Tidak ada auto-DM; '
+            'viewer yang memulai CTA.',
+            style: TextStyle(color: kMuted, fontSize: 10, height: 1.4),
           ),
         ],
       ),

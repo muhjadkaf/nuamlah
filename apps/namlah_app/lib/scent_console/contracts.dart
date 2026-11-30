@@ -68,6 +68,7 @@ const List<String> gatewayScentCommands = [
   'gift',
   'serveGift',
   'variant',
+  'engagement',
 ];
 
 bool isGatewayScentCommand(String command) =>
@@ -595,4 +596,178 @@ Map<String, int> _intMap(Object? value) {
     for (final entry in value.entries)
       '${entry.key}': _asInt(entry.value),
   };
+}
+
+const List<String> coinPromptKinds = [
+  'welcome',
+  'coinPrompt',
+  'thankYou',
+  'goal',
+];
+
+/// Status connector TikTok LIVE dari gateway `/live/status`.
+class ScentLiveStatus {
+  const ScentLiveStatus({
+    this.enabled = false,
+    this.connected = false,
+    this.username = '',
+    this.roomId = '',
+    this.reason = '',
+    this.lastEventAt = '',
+    this.eventCount = 0,
+    this.supported = true,
+    this.raw = const <String, dynamic>{},
+  });
+
+  factory ScentLiveStatus.fromJson(Map<String, dynamic> json) {
+    final source = json['live'] is Map
+        ? Map<String, dynamic>.from(json['live'] as Map)
+        : json;
+    return ScentLiveStatus(
+      enabled: source['enabled'] == true,
+      connected: source['connected'] == true,
+      username: _string(source['username']),
+      roomId: _string(source['roomId'] ?? source['room_id']),
+      reason: _string(source['reason']),
+      lastEventAt: _string(source['lastEventAt'] ?? source['last_event_at']),
+      eventCount: _asInt(source['eventCount'] ?? source['event_count']),
+      supported: json['supported'] != false && source['supported'] != false,
+      raw: Map<String, dynamic>.from(source),
+    );
+  }
+
+  final bool enabled;
+  final bool connected;
+  final String username;
+  final String roomId;
+  final String reason;
+  final String lastEventAt;
+  final int eventCount;
+  final bool supported;
+  final Map<String, dynamic> raw;
+}
+
+/// Entri leaderboard coin drive.
+class CoinDriveLeaderboardEntry {
+  const CoinDriveLeaderboardEntry({
+    this.username = '',
+    this.coins = 0,
+    this.rank = 0,
+  });
+
+  factory CoinDriveLeaderboardEntry.fromJson(Map<String, dynamic> json) {
+    return CoinDriveLeaderboardEntry(
+      username: _string(json['username']),
+      coins: _asInt(json['coins']),
+      rank: _asInt(json['rank']),
+    );
+  }
+
+  final String username;
+  final int coins;
+  final int rank;
+}
+
+/// State coin drive dari gateway `/coin-drive/state`.
+class CoinDriveState {
+  const CoinDriveState({
+    this.goal = 50,
+    this.progress = 0,
+    this.percent = 0,
+    this.leaderboard = const <CoinDriveLeaderboardEntry>[],
+    this.newViewers = 0,
+    this.prompt = '',
+    this.updatedAt = '',
+    this.supported = true,
+    this.raw = const <String, dynamic>{},
+  });
+
+  factory CoinDriveState.fromJson(Map<String, dynamic> json) {
+    final source = json['coinDrive'] is Map
+        ? Map<String, dynamic>.from(json['coinDrive'] as Map)
+        : json;
+    final boardRaw = source['leaderboard'];
+    final board = <CoinDriveLeaderboardEntry>[];
+    if (boardRaw is List) {
+      for (final item in boardRaw) {
+        if (item is Map) {
+          board.add(
+            CoinDriveLeaderboardEntry.fromJson(
+              Map<String, dynamic>.from(item),
+            ),
+          );
+        }
+      }
+    }
+    final goal = _asInt(source['goal'], fallback: 50);
+    final progress = _asInt(source['progress']);
+    final percent = source['percent'] is num
+        ? _asInt(source['percent'])
+        : (goal > 0 ? ((progress * 100) / goal).round() : 0);
+
+    return CoinDriveState(
+      goal: goal,
+      progress: progress,
+      percent: percent.clamp(0, 100),
+      leaderboard: board,
+      newViewers: _asInt(source['newViewers'] ?? source['new_viewers']),
+      prompt: _string(source['prompt']),
+      updatedAt: _string(source['updatedAt'] ?? source['updated_at']),
+      supported: json['supported'] != false && source['supported'] != false,
+      raw: Map<String, dynamic>.from(source),
+    );
+  }
+
+  final int goal;
+  final int progress;
+  final int percent;
+  final List<CoinDriveLeaderboardEntry> leaderboard;
+  final int newViewers;
+  final String prompt;
+  final String updatedAt;
+  final bool supported;
+  final Map<String, dynamic> raw;
+}
+
+/// Fallback lokal prompt koin; tidak memakai Flutter UI.
+String formatCoinPrompt(
+  String kind, {
+  String username = 'viewer',
+  int tier = 1,
+  int progress = 0,
+  int goal = 50,
+}) {
+  final safeUser = username.trim().isEmpty ? 'viewer' : username.trim();
+  final safeGoal = goal <= 0 ? 50 : goal;
+  final safeProgress = progress < 0 ? 0 : progress;
+  final safeTier = tier <= 0 ? 1 : tier;
+  switch (kind) {
+    case 'welcome':
+      return 'Halo @$safeUser! Kirim 1/2/5/10/20 koin untuk bantu isi rak parfum.';
+    case 'thankYou':
+      return 'Makasih @$safeUser! $safeTier koin masuk. Botol kamu masuk rak terisi.';
+    case 'goal':
+      return 'Rak penuh! $safeGoal koin terkumpul. Koin berikutnya jadi mode showcase.';
+    case 'coinPrompt':
+    default:
+      return 'Rak $safeProgress/$safeGoal terisi. Kirim koin 1 untuk preview botol #12, atau 5 koin untuk pilih bentuk.';
+  }
+}
+
+/// Preview prompt dari state coin drive; fallback ke prompt lokal bila kosong.
+String coinPromptPreview(
+  CoinDriveState state, {
+  String kind = 'coinPrompt',
+  String username = 'viewer',
+  int tier = 1,
+}) {
+  final prompt = state.prompt.trim();
+  if (prompt.isNotEmpty) return prompt;
+  return formatCoinPrompt(
+    kind,
+    username: username,
+    tier: tier,
+    progress: state.progress,
+    goal: state.goal,
+  );
 }

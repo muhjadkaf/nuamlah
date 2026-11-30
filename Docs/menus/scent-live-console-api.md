@@ -42,6 +42,20 @@ Endpoint yang sudah ada dan dipakai gateway:
 `GET /api/live-events`, `GET|POST /api/quote`, `GET /api/quote/<id>`,
 `GET /api/recommendations`, `GET /api/avatar`.
 
+Endpoint LIVE + Coin Drive yang dipakai gateway (detail kontrak ada di
+`Docs/live-tiktok-coin-drive.md`):
+
+| Method | Path | Fungsi |
+|---|---|---|
+| `GET` | `/api/live/status?channel=` | Status connector LIVE |
+| `POST` | `/api/live/start` | Hubungkan akun TikTok (`username`, opsional `signApiKey`) |
+| `POST` | `/api/live/stop` | Putuskan connector |
+| `GET` | `/api/coin-drive/state?channel=` | Goal, progress, leaderboard, viewer baru |
+| `POST` | `/api/coin-drive/prompt` | Prompt manual `welcome`/`coinPrompt`/`thankYou`/`goal` |
+
+Alias `/alkaff/api/live/*` pada Node LOKAL tidak dipakai gateway; target
+`alkaff` langsung dijawab `supported:false` oleh gateway.
+
 ### 1.2 Python ALKAFF (`alkaff.lokal.or.id`)
 
 Tambahan/perubahan:
@@ -60,8 +74,12 @@ Command yang **wajib** diterima bus ALKAFF (selain yang sudah ada):
 ```text
 viewer, bottle, zoom, bottleExit, zoomOut, racks,
 cameraZoomIn, cameraZoomOut, shape, previewBottle, fillBottle,
-serveGift
+serveGift, engagement
 ```
+
+Command `engagement` hanya diterima supaya perintah yang dikirim tidak sengaja
+tidak ditolak. Penerimaan command ini **tidak** mengaktifkan `liveQueue`,
+connector, atau antrean gift untuk ALKAFF.
 
 Field state ALKAFF yang **wajib** ditambahkan ke `_DEFAULT_STATE` agar status konsol
 sama dengan LOKAL:
@@ -157,7 +175,8 @@ Response dinormalisasi:
   "commands": ["chat", "keyword", "scene", "viewer", "bottle", "bottleExit",
                "zoom", "zoomOut", "racks", "cameraZoomIn", "cameraZoomOut",
                "shape", "previewBottle", "fillBottle", "play", "reset",
-               "split", "clearChat", "gift", "serveGift", "variant"],
+               "split", "clearChat", "gift", "serveGift", "variant",
+               "engagement"],
   "scenes": ["boot", "scan", "mix", "analyze", "result", "bottle", "racks"],
   "coinTiers": [1, 2, 5, 10, 20],
   "shapeCount": 100,
@@ -257,12 +276,31 @@ Gateway tetap menyediakan endpoint ini untuk dua target, tetapi mengembalikan
 | `POST` | `/gift-queue/serve?target=&channel=` |
 | `GET` | `/live-events?target=&channel=&since=` |
 | `GET` | `/health?target=` |
+| `GET` | `/live/status?target=&channel=` |
+| `POST` | `/live/start?target=&channel=` body `{username, signApiKey?}` |
+| `POST` | `/live/stop?target=&channel=` |
+| `GET` | `/coin-drive/state?target=&channel=` |
+| `POST` | `/coin-drive/prompt?target=&channel=` body `{username?, kind?}` |
 
 Contoh response tidak didukung:
 
 ```json
 {"ok": true, "supported": false, "target": "alkaff", "reason": "brand.liveQueue=false", "queue": [], "served": []}
 ```
+
+Untuk kelima endpoint LIVE/Coin Drive di atas, target `alkaff` juga selalu
+`200 {ok:true,supported:false,target:'alkaff',reason:'brand.liveQueue=false'}`
+tanpa proxy ke upstream. Untuk `lokal`, gateway memetakan ke path yang
+di-whitelist: `/api/live/status`, `/api/live/start`, `/api/live/stop`,
+`/api/coin-drive/state`, `/api/coin-drive/prompt` (query `channel` dibangun
+ulang, bukan diteruskan mentah).
+
+Validasi gateway:
+`username` cocok `/^@?[A-Za-z0-9_.]{1,32}$/` (karakter `@` depan dibuang sebelum
+dikirim ke upstream), `kind` salah satu `welcome`, `coinPrompt`, `thankYou`,
+`goal`, `channel` memakai regex channel yang sudah ada, dan body dibatasi 256 KiB
+seperti endpoint lain. `signApiKey` diteruskan ke upstream tetapi dihapus dari
+payload sebelum response dikembalikan; jangan pernah menuliskannya ke log.
 
 ### 2.7 Quotation & katalog
 
@@ -311,6 +349,10 @@ Preset bawaan:
 - Fitur `supported:false` dirender sebagai kartu abu-abu dengan alasan, bukan error.
 - Tombol buka theater memakai `url_launcher` dengan URL dari `/theater-url`.
 - Tetap ada tombol salin DM manual; **tidak ada auto-DM**.
+- Kartu “Akuisisi koin LIVE” (detail di `Docs/live-tiktok-coin-drive.md`)
+  memakai `/live/status`, `/live/start`, `/live/stop`, `/coin-drive/state`, dan
+  `/coin-drive/prompt`. Untuk `alkaff` kartu menampilkan placeholder
+  `supported:false`, bukan error.
 
 ---
 
@@ -329,6 +371,10 @@ Preset bawaan:
    error saat fitur LOKAL-only tidak tersedia di ALKAFF.
 8. Test: Node test, Python bus test, Python gateway test, Flutter test,
    `flutter analyze`, Vite build, dan smoke browser tetap lulus.
+9. Gateway meneruskan endpoint LIVE/Coin Drive untuk `lokal`, tidak
+   mengembalikan `signApiKey`, dan mengembalikan `supported:false` untuk
+   `alkaff`. Command `engagement` diterima gateway dan bus Alkaff tanpa
+   mengaktifkan `liveQueue`/connector/antrian gift.
 
 ---
 
@@ -338,3 +384,5 @@ Gateway `auth='public'`, `csrf=False` mengikuti pola `/app` karena konsol adalah
 alat simulasi internal. Sebelum dipakai dengan data nyata, tambahkan
 `X-Console-Token` atau sesi Odoo, origin check, dan rate limit per pengguna.
 Jangan pernah menjadikan endpoint ini sebagai pembayaran atau pengirim DM.
+`signApiKey` hanya boleh dikirim ke upstream LOKAL, tidak boleh muncul di
+response gateway maupun log. Koin/diamonds tetap label simulasi.

@@ -45,6 +45,7 @@ SCENT_CONSOLE_UPSTREAMS = {
 
 _SCENT_CHANNEL_RE = re.compile(r'^[A-Za-z0-9_.-]{1,64}$')
 _SCENT_QUOTE_ID_RE = re.compile(r'^[A-Za-z0-9_-]{1,64}$')
+_SCENT_USERNAME_RE = re.compile(r'^@?[A-Za-z0-9_.]{1,32}$')
 _SCENT_BODY_BYTES = 256 * 1024
 _SCENT_BATCH_MAX = 20
 _SCENT_TIMEOUT = 15
@@ -53,10 +54,13 @@ _SCENT_COMMANDS = (
     'chat', 'keyword', 'scene', 'viewer', 'bottle', 'bottleExit', 'zoom',
     'zoomOut', 'racks', 'cameraZoomIn', 'cameraZoomOut', 'shape',
     'previewBottle', 'fillBottle', 'play', 'reset', 'split', 'clearChat',
-    'gift', 'serveGift', 'variant',
+    'gift', 'serveGift', 'variant', 'engagement',
 )
 _SCENT_SCENES = ('boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks')
 _SCENT_COIN_TIERS = (1, 2, 5, 10, 20)
+_SCENT_PROMPT_KINDS = frozenset({
+    'welcome', 'coinPrompt', 'thankYou', 'goal',
+})
 _SCENT_QUALITY = ('auto', 'low', 'medium', 'high', 'ultra')
 _SCENT_ORIENTATIONS = ('auto', 'vertical', 'horizontal')
 _SCENT_LIMITS = {
@@ -102,6 +106,11 @@ _SCENT_TARGETS = {
         'giftQueuePath': '/api/gift-queue',
         'giftServePath': '/api/gift-queue/serve',
         'liveEventsPath': '/api/live-events',
+        'liveStatusPath': '/api/live/status',
+        'liveStartPath': '/api/live/start',
+        'liveStopPath': '/api/live/stop',
+        'coinDrivePath': '/api/coin-drive/state',
+        'coinPromptPath': '/api/coin-drive/prompt',
         'quotePath': '/api/quote',
         'catalogPath': '/api/recommendations',
         'contract': {
@@ -127,6 +136,13 @@ _SCENT_TARGETS = {
         'giftQueuePath': None,
         'giftServePath': None,
         'liveEventsPath': None,
+        # LIVE/coin drive adalah fitur LOKAL. ALKAFF tidak punya path downstream:
+        # gateway menjawab supported:false tanpa melakukan proxy.
+        'liveStatusPath': None,
+        'liveStartPath': None,
+        'liveStopPath': None,
+        'coinDrivePath': None,
+        'coinPromptPath': None,
         'quotePath': '/alkaff/api/quote',
         'catalogPath': '/alkaff/api/recommendations',
         'contract': {
@@ -365,6 +381,55 @@ def _scent_upstream_message(payload, fallback='Upstream tidak merespons'):
     if error:
         return str(error)
     return fallback
+
+
+def _scent_username(value, target_id, required=False):
+    """Validasi username TikTok, buang '@' depan sebelum dikirim ke upstream."""
+    if value is None and not required:
+        return None, None
+    if not isinstance(value, str) or not _SCENT_USERNAME_RE.fullmatch(value):
+        return None, _scent_error(
+            'INVALID_BODY', 'Username TikTok tidak valid', target_id)
+    return (value[1:] if value.startswith('@') else value), None
+
+
+def _scent_sign_api_key(body, target_id):
+    if 'signApiKey' not in body or body['signApiKey'] is None:
+        return None, None
+    key = body['signApiKey']
+    if not isinstance(key, str):
+        return None, _scent_error(
+            'INVALID_BODY', 'signApiKey harus berupa teks', target_id)
+    return key, None
+
+
+def _scent_prompt_kind(body, target_id):
+    if 'kind' not in body or body['kind'] is None:
+        return None, None
+    kind = body['kind']
+    if not isinstance(kind, str) or kind not in _SCENT_PROMPT_KINDS:
+        return None, _scent_error(
+            'INVALID_BODY', 'Kind prompt tidak dikenal', target_id)
+    return kind, None
+
+
+def _scent_redact_text(text, secret=None):
+    if not isinstance(text, str):
+        return text
+    return text.replace(secret, '[redacted]') if secret and secret in text else text
+
+
+def _scent_sanitize_response(value, secret=None):
+    """Hapus signApiKey dari payload sebelum response dikirim ke klien."""
+    if isinstance(value, dict):
+        return {
+            key: _scent_sanitize_response(item, secret)
+            for key, item in value.items()
+            if str(key).lower() != 'signapikey'
+        }
+    if isinstance(value, (list, tuple)):
+        return [_scent_sanitize_response(item, secret) for item in value]
+    return _scent_redact_text(value, secret)
 
 
 class NamlahWebController(http.Controller):
@@ -943,6 +1008,189 @@ class NamlahWebController(http.Controller):
         if error:
             return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
         return _json_response(_scent_with_target(payload, target_id))
+
+    # ------------------------------------------------------------------
+    # LIVE + Coin Drive: hanya LOKAL. Untuk ALKAFF gateway menjawab
+    # supported:false (HTTP 200) tanpa membuka proxy ke upstream mana pun.
+    # ------------------------------------------------------------------
+
+    @http.route(
+        '/scent/console/v1/live/status', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_live_status(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        error = _scent_method({'GET'}, target_id)
+        if error:
+            return error
+        channel, bad_channel = _scent_channel(params, target_id)
+        if bad_channel is not None:
+            return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id, 400)
+        if target_id == 'alkaff':
+            return _json_response(_scent_unsupported(target_id, channel))
+
+        payload, error = self._scent_fetch(
+            target_id, _SCENT_TARGETS[target_id]['liveStatusPath'],
+            query=_scent_query((('channel', channel),)),
+        )
+        if error:
+            return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+        result = _scent_with_target(payload, target_id)
+        result.setdefault('channel', channel)
+        return _json_response(_scent_sanitize_response(result))
+
+    @http.route(
+        '/scent/console/v1/live/start', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_live_start(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        error = _scent_method({'POST'}, target_id)
+        if error:
+            return error
+        channel, bad_channel = _scent_channel(params, target_id)
+        if bad_channel is not None:
+            return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id, 400)
+        if target_id == 'alkaff':
+            return _json_response(_scent_unsupported(target_id, channel))
+
+        body, error = self._scent_body(target_id)
+        if error:
+            return error
+        username, error = _scent_username(body.get('username'), target_id, required=True)
+        if error:
+            return error
+        api_key, error = _scent_sign_api_key(body, target_id)
+        if error:
+            return error
+        upstream_body = {'channel': channel, 'username': username}
+        if api_key is not None:
+            upstream_body['signApiKey'] = api_key
+        payload, error = self._scent_fetch(
+            target_id, _SCENT_TARGETS[target_id]['liveStartPath'],
+            method='POST', body=upstream_body,
+        )
+        if error:
+            return _scent_error(
+                'UPSTREAM_ERROR', _scent_redact_text(error, api_key),
+                target_id, 502)
+        result = _scent_with_target(payload, target_id)
+        result.setdefault('channel', channel)
+        return _json_response(_scent_sanitize_response(result, api_key))
+
+    @http.route(
+        '/scent/console/v1/live/stop', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_live_stop(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        error = _scent_method({'POST'}, target_id)
+        if error:
+            return error
+        channel, bad_channel = _scent_channel(params, target_id)
+        if bad_channel is not None:
+            return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id, 400)
+        if target_id == 'alkaff':
+            return _json_response(_scent_unsupported(target_id, channel))
+
+        payload, error = self._scent_fetch(
+            target_id, _SCENT_TARGETS[target_id]['liveStopPath'],
+            method='POST', body={},
+        )
+        if error:
+            return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+        result = _scent_with_target(payload, target_id)
+        result.setdefault('channel', channel)
+        return _json_response(_scent_sanitize_response(result))
+
+    @http.route(
+        '/scent/console/v1/coin-drive/state', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_coin_drive_state(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        error = _scent_method({'GET'}, target_id)
+        if error:
+            return error
+        channel, bad_channel = _scent_channel(params, target_id)
+        if bad_channel is not None:
+            return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id, 400)
+        if target_id == 'alkaff':
+            return _json_response(_scent_unsupported(target_id, channel))
+
+        payload, error = self._scent_fetch(
+            target_id, _SCENT_TARGETS[target_id]['coinDrivePath'],
+            query=_scent_query((('channel', channel),)),
+        )
+        if error:
+            return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+        result = _scent_with_target(payload, target_id)
+        result.setdefault('channel', channel)
+        return _json_response(_scent_sanitize_response(result))
+
+    @http.route(
+        '/scent/console/v1/coin-drive/prompt', type='http', auth='public',
+        methods=['GET', 'POST'], csrf=False, sitemap=False,
+    )
+    def scent_coin_drive_prompt(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        params = _scent_params()
+        target_id, bad_target = _scent_target(params)
+        if bad_target is not None:
+            return _scent_error('INVALID_TARGET', 'Target tidak dikenal', bad_target)
+        error = _scent_method({'POST'}, target_id)
+        if error:
+            return error
+        channel, bad_channel = _scent_channel(params, target_id)
+        if bad_channel is not None:
+            return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id, 400)
+        if target_id == 'alkaff':
+            return _json_response(_scent_unsupported(target_id, channel))
+
+        body, error = self._scent_body(target_id)
+        if error:
+            return error
+        username, error = _scent_username(body.get('username'), target_id)
+        if error:
+            return error
+        kind, error = _scent_prompt_kind(body, target_id)
+        if error:
+            return error
+        upstream_body = {'channel': channel}
+        if username is not None:
+            upstream_body['username'] = username
+        if kind is not None:
+            upstream_body['kind'] = kind
+        payload, error = self._scent_fetch(
+            target_id, _SCENT_TARGETS[target_id]['coinPromptPath'],
+            method='POST', body=upstream_body,
+        )
+        if error:
+            return _scent_error('UPSTREAM_ERROR', error, target_id, 502)
+        result = _scent_with_target(payload, target_id)
+        result.setdefault('channel', channel)
+        return _json_response(_scent_sanitize_response(result))
 
     @http.route(
         '/scent/console/v1/quote', type='http', auth='public',

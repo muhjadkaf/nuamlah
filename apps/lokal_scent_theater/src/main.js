@@ -101,6 +101,7 @@ let lastQuote = null;
 let mixTimer = null;
 let polling = false;
 let giftQueueCache = [];
+let engagementTimer = null;
 
 /** Fallback saat API quotation tidak tersedia: quote disimpan di perangkat ini. */
 function saveLocalQuote(detail) {
@@ -336,6 +337,18 @@ async function handleCommand(command) {
       status.status = payload.scene ?? 'boot';
       publish();
       break;
+    case 'engagement': {
+      // Sapaan/ajakan koin: identitas penonton di stiker tetap mengikuti payload.
+      if (payload.username) {
+        world.setViewer?.({
+          username: String(payload.username).replace(/^@/, ''),
+          avatar: payload.avatar ?? '',
+        });
+      }
+      const text = typeof payload.text === 'string' ? payload.text.trim() : '';
+      if (text) showEngagement(text, payload.kind ?? 'welcome');
+      break;
+    }
     case 'viewer': {
       world.setViewer?.({
         username: payload.username ?? status.labelUser ?? 'penonton',
@@ -472,6 +485,81 @@ async function refreshGiftQueue() {
   }
 }
 
+/** Command `engagement`: tampilkan sapaan/prompt ~6 detik di bawah zona kamera. */
+function showEngagement(text, kind) {
+  const banner = document.querySelector('#engagement-banner');
+  if (!banner || !brand.liveQueue) return;
+  const label = banner.querySelector('[data-engagement-tag]');
+  const body = banner.querySelector('[data-engagement-text]');
+  const tag = String(kind ?? 'welcome');
+  if (label) label.textContent = tag;
+  if (body) body.textContent = text;
+  banner.dataset.kind = tag;
+  banner.hidden = false;
+  if (engagementTimer) clearTimeout(engagementTimer);
+  engagementTimer = setTimeout(() => {
+    banner.hidden = true;
+    engagementTimer = null;
+  }, 6000);
+}
+
+/** Panel rak koin: state in-memory server; gagal fetch tidak mengganggu teater. */
+async function refreshCoinDrive() {
+  const panel = document.querySelector('#coin-goal');
+  if (!panel || !brand.liveQueue) return;
+  panel.hidden = false;
+  try {
+    const response = await fetch(`${apiBase}/coin-drive/state?channel=${encodeURIComponent(channel)}`);
+    if (!response.ok) return;
+    const data = await response.json();
+    if (data.ok === false || data.supported === false) {
+      panel.hidden = true;
+      return;
+    }
+    const goal = Math.max(1, Number(data.goal) || 50);
+    const progress = Math.max(0, Number(data.progress) || 0);
+    const rawPercent = Number(data.percent);
+    const percent = Number.isFinite(rawPercent)
+      ? Math.min(100, Math.max(0, rawPercent))
+      : Math.min(100, Math.round((progress / goal) * 100));
+    const rounded = Math.round(percent);
+    const percentNode = panel.querySelector('[data-coin-percent]');
+    if (percentNode) percentNode.textContent = `${rounded}%`;
+    const fill = panel.querySelector('[data-coin-fill]');
+    if (fill) fill.style.width = `${percent}%`;
+    const track = panel.querySelector('[data-coin-track]');
+    if (track) {
+      track.setAttribute('aria-valuenow', String(rounded));
+      track.setAttribute('aria-valuetext', `${progress} dari ${goal} koin`);
+    }
+    const count = panel.querySelector('[data-coin-count]');
+    if (count) count.textContent = `${progress} / ${goal} koin · ${Number(data.newViewers) || 0} viewer baru`;
+    const board = panel.querySelector('[data-coin-leaderboard]');
+    if (board) {
+      board.replaceChildren();
+      const rows = Array.isArray(data.leaderboard) ? data.leaderboard.slice(0, 5) : [];
+      if (!rows.length) {
+        const empty = document.createElement('li');
+        empty.className = 'muted';
+        empty.textContent = 'Belum ada kontributor.';
+        board.append(empty);
+      } else {
+        for (const entry of rows) {
+          const row = document.createElement('li');
+          const name = document.createElement('span');
+          name.textContent = `@${String(entry?.username ?? 'viewer').replace(/^@/, '')}`;
+          const coins = document.createElement('strong');
+          coins.textContent = String(Number(entry?.coins) || 0);
+          row.append(name, coins);
+          board.append(row);
+        }
+      }
+    }
+  } catch {
+    /* bus offline — panel menampilkan nilai terakhir, adegan tetap jalan */
+  }
+}
+
 async function serveGift(id) {
   const item = giftQueueCache.find((entry) => entry.id === Number(id));
   const username = item?.username ?? '';
@@ -515,7 +603,10 @@ async function refreshLiveIndicator() {
       : live.enabled
         ? `Menunggu LIVE @${live.username ?? '?'}`
         : 'Simulasi konsol';
-    host.title = live.connected ? 'Connector TikTok LIVE tersambung' : (live.reason ?? '');
+    const lastEvent = live.lastEventAt
+      ? ` · event terakhir ${new Date(live.lastEventAt).toLocaleTimeString('id-ID')}`
+      : '';
+    host.title = (live.connected ? 'Connector TikTok LIVE tersambung' : (live.reason ?? '')) + lastEvent;
   } catch {
     host.dataset.state = 'offline';
     host.querySelector('[data-live-text]').textContent = 'Simulasi konsol (health offline)';
@@ -619,6 +710,7 @@ applyKeyword(keyword, { goToScene: 'boot' });
 if (brand.liveQueue) {
   void refreshGiftQueue();
   void refreshLiveIndicator();
+  void refreshCoinDrive();
 }
 setInterval(() => {
   void poll();
@@ -630,6 +722,9 @@ if (brand.liveQueue) {
   setInterval(() => {
     void refreshLiveIndicator();
   }, 5000);
+  setInterval(() => {
+    void refreshCoinDrive();
+  }, 3000);
 }
 setInterval(() => {
   if (!auto) return;

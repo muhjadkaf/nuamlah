@@ -42,7 +42,7 @@ const LIVE_ONLY_FEATURES = ['giftQueue', 'liveEvents', 'avatarProxy', 'liveConne
 const THEATER_COMMANDS = [
   'viewer', 'bottle', 'zoom', 'bottleExit', 'zoomOut', 'racks',
   'cameraZoomIn', 'cameraZoomOut', 'shape', 'previewBottle', 'fillBottle',
-  'serveGift',
+  'serveGift', 'engagement',
 ];
 
 test('GET /api/capabilities menggambarkan brand Lokal dengan kontrak nested', async () => {
@@ -134,6 +134,8 @@ test('endpoint lama tidak berubah perilakunya', async () => {
   assert.equal(health.json.brand, 'lokal');
   assert.equal(health.json.service, 'lokal-scent-theater');
   assert.equal(typeof health.json.products, 'number');
+  assert.equal(typeof health.json.live.eventCount, 'number');
+  assert.ok('lastEventAt' in health.json.live);
 
   const recommendations = await request('/api/recommendations?keyword=kopi');
   assert.equal(recommendations.json.keyword, 'kopi');

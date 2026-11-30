@@ -14,9 +14,10 @@ import { EMPTY_SHAPE_COUNT, SHAPE_COUNT } from '../src/bottle-shapes.js';
 import { COIN_TIERS } from '../src/coin-tiers.js';
 import { matchProducts } from '../src/matcher.js';
 import { QUALITY_PRESETS } from '../src/quality.js';
+import { createCoinDrive } from './coin-drive.js';
 import { createGiftQueueStore, DIAMONDS_FOR_COIN } from './gift-queue.js';
 import { createLiveEventFeed } from './live-events.js';
-import { getLiveStatus } from './tiktok-live.js';
+import { getLiveStatus, startLive, stopLive } from './tiktok-live.js';
 
 const CATALOGS = Object.freeze({
   lokal: {
@@ -34,6 +35,7 @@ const channels = new Map();
 const quotes = new Map();
 const giftQueues = createGiftQueueStore();
 const liveFeed = createLiveEventFeed();
+const coinDrive = createCoinDrive();
 const AVATAR_HOSTS = ['.tiktokcdn.com', '.tiktokcdn-us.com', '.byteimg.com', '.bytedance.com', '.tiktok.com'];
 
 // Deskripsi statis untuk gateway konsol. Angka/daftar ini mengikuti konstanta
@@ -42,7 +44,7 @@ const CAPABILITY_COMMANDS = Object.freeze([
   'chat', 'keyword', 'scene', 'viewer', 'bottle', 'bottleExit',
   'zoom', 'zoomOut', 'racks', 'cameraZoomIn', 'cameraZoomOut',
   'shape', 'previewBottle', 'fillBottle', 'play', 'reset',
-  'split', 'clearChat', 'gift', 'serveGift', 'variant',
+  'split', 'clearChat', 'gift', 'serveGift', 'variant', 'engagement',
 ]);
 const CAPABILITY_SCENES = Object.freeze([
   'boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks',
@@ -140,6 +142,35 @@ function pushCommand(channelName, command, payload = {}, source = 'lokal-console
   return item;
 }
 
+/** Satu jalur akuisisi untuk chat LIVE maupun simulasi konsol. */
+function observeChatForCoinDrive(channelName, username, source) {
+  const observed = coinDrive.observeChat(channelName, username);
+  if (!observed.isNew) return observed;
+
+  liveFeed.ingest({
+    type: 'viewer-new',
+    channel: channelName,
+    username: observed.username,
+    newViewers: observed.newViewers,
+    source: 'coin-drive',
+  });
+  const prompt = coinDrive.prompt(channelName, { username: observed.username, kind: 'welcome' });
+  if (prompt.allowed) pushCommand(channelName, 'engagement', prompt.command.payload, source);
+  return observed;
+}
+
+/** Cooldown hanya menahan prompt; koin tetap dihitung. */
+function recordGiftForCoinDrive(channelName, entry, source) {
+  const contribution = coinDrive.recordGift(channelName, entry);
+  const prompt = coinDrive.prompt(channelName, {
+    username: contribution.username,
+    kind: 'thankYou',
+    tier: contribution.tier,
+  });
+  if (prompt.allowed) pushCommand(channelName, 'engagement', prompt.command.payload, source);
+  return contribution;
+}
+
 /** Dipanggil oleh server/index.js saat connector TikTok LIVE menerima event. */
 export function ingestLiveEvent(event = {}) {
   // Dedupe event replay/duplikat sebelum masuk antrian maupun log konsol.
@@ -153,6 +184,7 @@ export function ingestLiveEvent(event = {}) {
       avatar: recorded.avatar,
       comment: recorded.comment,
     }, 'tiktok-live');
+    observeChatForCoinDrive(channel, recorded.username, 'tiktok-live');
     return null;
   }
   const item = giftQueues.enqueue(channel, recorded);
@@ -165,7 +197,22 @@ export function ingestLiveEvent(event = {}) {
     diamonds: item.diamonds,
     queueId: item.id,
   }, 'tiktok-live');
+  recordGiftForCoinDrive(channel, {
+    username: item.username,
+    tier: item.tier,
+    diamonds: item.diamonds,
+  }, 'tiktok-live');
   return item;
+}
+
+/** Endpoint LOKAL-only tetap 200 agar UI bisa menampilkan placeholder. */
+function sendUnsupported(res, brand) {
+  send(res, 200, {
+    ok: true,
+    supported: false,
+    target: brand.id,
+    reason: 'brand.liveQueue=false',
+  });
 }
 
 function send(res, status, payload) {
@@ -261,6 +308,82 @@ export async function handleApi(req, res, url) {
     return true;
   }
 
+  if (path.startsWith('/api/live/')) {
+    if (brand.id !== 'lokal') {
+      sendUnsupported(res, brand);
+      return true;
+    }
+    if (path === '/api/live/status' && req.method === 'GET') {
+      send(res, 200, { ok: true, live: getLiveStatus(), supported: true });
+      return true;
+    }
+    if (path === '/api/live/start' && req.method === 'POST') {
+      try {
+        const body = await readBody(req);
+        // onEvent eksplisit supaya event connector masuk feed/command/coin drive
+        // walaupun start dipicu dari konsol, bukan dari boot server/index.js.
+        const handle = startLive({
+          username: body.username,
+          channel: body.channel ?? 'live',
+          signApiKey: body.signApiKey,
+          onEvent: ingestLiveEvent,
+        });
+        const status = await handle.ready;
+        if (status.reason === 'username tidak valid') {
+          send(res, 400, { ok: false, error: 'Username tidak valid', live: getLiveStatus() });
+          return true;
+        }
+        const live = getLiveStatus();
+        const message = !live.enabled
+          ? live.reason
+          : live.connected ? 'LIVE terhubung' : 'LIVE diaktifkan; mencoba menyambung';
+        send(res, 200, { ok: true, live, message });
+      } catch {
+        send(res, 400, { error: 'Body JSON tidak valid' });
+      }
+      return true;
+    }
+    if (path === '/api/live/stop' && req.method === 'POST') {
+      const live = stopLive();
+      send(res, 200, { ok: true, live, message: 'LIVE dihentikan' });
+      return true;
+    }
+  }
+
+  if (path.startsWith('/api/coin-drive/')) {
+    if (brand.id !== 'lokal') {
+      sendUnsupported(res, brand);
+      return true;
+    }
+    if (path === '/api/coin-drive/state' && req.method === 'GET') {
+      const channelName = url.searchParams.get('channel') ?? 'live';
+      send(res, 200, { ok: true, ...coinDrive.state(channelName) });
+      return true;
+    }
+    if (path === '/api/coin-drive/prompt' && req.method === 'POST') {
+      try {
+        const body = await readBody(req);
+        const channelName = body.channel ?? 'live';
+        const result = coinDrive.prompt(channelName, { username: body.username, kind: body.kind });
+        if (!result.allowed) {
+          send(res, 200, {
+            ok: true,
+            command: null,
+            prompt: null,
+            allowed: false,
+            reason: result.reason,
+          });
+          return true;
+        }
+        const command = pushCommand(channelName, 'engagement', result.command.payload, brand.source);
+        send(res, 200, { ok: true, command, prompt: result.prompt, allowed: true });
+      } catch {
+        send(res, 400, { error: 'Body JSON tidak valid' });
+      }
+      return true;
+    }
+  }
+
   if (path === '/api/recommendations' && req.method === 'GET') {
     const keyword = url.searchParams.get('keyword') ?? '';
     const result = matchProducts(keyword, products, themes);
@@ -319,6 +442,7 @@ export async function handleApi(req, res, url) {
           comment: body.payload?.comment,
           source: body.source ?? brand.source,
         });
+        observeChatForCoinDrive(channelName, body.payload?.username, body.source ?? brand.source);
       }
       send(res, 200, { ok: true, command });
     } catch {
@@ -400,6 +524,11 @@ export async function handleApi(req, res, url) {
         diamonds: item.diamonds,
         source: brand.source,
       });
+      recordGiftForCoinDrive(channelName, {
+        username: item.username,
+        tier: item.tier,
+        diamonds: item.diamonds,
+      }, brand.source);
       send(res, 200, { ok: true, item });
     } catch {
       send(res, 400, { error: 'Body JSON tidak valid' });

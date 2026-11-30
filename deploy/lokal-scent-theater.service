@@ -1,0 +1,19 @@
+[Unit]
+Description=LOKAL Scent Theater (Three.js + bus + connector TikTok LIVE)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/path/to/nuamlah/apps/lokal_scent_theater
+Environment=PORT=8089
+# Opsional (cara lama). Konsol Scent Live Console kini bisa start/stop LIVE
+# lewat /api/live/start dan /api/live/stop tanpa restart service ini.
+# Environment=TIKTOK_LIVE_ENABLED=1
+# Environment=TIKTOK_USERNAME=akun_live
+# Environment=TIKTOK_SIGN_API_KEY=rahasia-dari-secret-manager
+ExecStart=/usr/bin/node server/index.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

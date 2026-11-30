@@ -19,6 +19,27 @@
       <span data-live-text>Simulasi konsol</span>
     </div>
 
+    <!-- Sapaan/ajakan koin dari command `engagement`; 6 detik lalu hilang. -->
+    <div id="engagement-banner" class="engagement-banner" hidden role="status" aria-live="polite">
+      <span data-engagement-tag>WELCOME</span>
+      <strong data-engagement-text>Halo penonton!</strong>
+    </div>
+
+    <!-- Rak koin LOKAL: persen + 5 kontributor teratas, bukan pembayaran. -->
+    <section id="coin-goal" class="coin-goal" hidden aria-live="polite">
+      <div class="coin-goal-head">
+        <span>RAK KOIN · LOKAL</span>
+        <strong data-coin-percent>0%</strong>
+      </div>
+      <div class="coin-goal-track" data-coin-track role="progressbar" aria-label="Progress rak koin" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="coin-goal-fill" data-coin-fill></span>
+      </div>
+      <p class="coin-goal-count" data-coin-count>0 / 50 koin · 0 viewer baru</p>
+      <ol data-coin-leaderboard>
+        <li class="muted">Belum ada kontributor.</li>
+      </ol>
+    </section>
+
     <div id="bottle-focus" class="bottle-focus" hidden aria-live="polite">
       <span class="bottle-focus-tag">STIKER BOTOL · DIPERBESAR</span>
       <strong data-bottle-user>@penonton</strong>

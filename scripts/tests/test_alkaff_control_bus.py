@@ -82,7 +82,7 @@ class AlkaffControlBusTest(unittest.TestCase):
         theater_commands = (
             "viewer", "bottle", "zoom", "bottleExit", "zoomOut", "racks",
             "cameraZoomIn", "cameraZoomOut", "shape", "previewBottle",
-            "fillBottle", "serveGift",
+            "fillBottle", "serveGift", "engagement",
         )
         for command in theater_commands:
             result = serve.control_append("live", {
@@ -97,6 +97,28 @@ class AlkaffControlBusTest(unittest.TestCase):
             [item["command"] for item in polled["commands"]],
             list(theater_commands),
         )
+
+    def test_engagement_command_does_not_enable_live_capability(self):
+        result = serve.control_append("live", {
+            "source": "namlah-scent-console",
+            "command": "engagement",
+            "payload": {"kind": "welcome", "username": "viewer_baru"},
+        })
+        self.assertTrue(result["ok"])
+
+        polled = serve.control_poll("live", "0", "10")
+        self.assertEqual(polled["commands"][0]["command"], "engagement")
+
+        capabilities = serve.alkaff_capabilities()
+        self.assertIn("engagement", capabilities["commands"])
+        self.assertFalse(capabilities["liveQueue"])
+        for key in ("giftQueue", "liveEvents", "avatarProxy",
+                    "liveConnector", "liveQueue"):
+            self.assertIs(capabilities["features"][key], False, key)
+
+        state = serve.control_read("live")["state"]
+        self.assertNotIn("liveConnector", state)
+        self.assertEqual(state["giftQueue"], 0)
 
     def test_theater_state_fields_are_persisted(self):
         initial = serve.control_read("live")["state"]
@@ -223,7 +245,7 @@ class AlkaffControlHttpTest(unittest.TestCase):
         self.assertTrue(payload["features"]["catalog"])
         self.assertTrue(payload["features"]["batch"])
         self.assertTrue(payload["features"]["presets"])
-        for command in ("viewer", "bottle", "racks", "previewBottle", "cameraZoomIn", "serveGift"):
+        for command in ("viewer", "bottle", "racks", "previewBottle", "cameraZoomIn", "serveGift", "engagement"):
             self.assertIn(command, payload["commands"], command)
         self.assertEqual(payload["coinTiers"], [1, 2, 5, 10, 20])
         self.assertEqual(payload["shapeCount"], 100)

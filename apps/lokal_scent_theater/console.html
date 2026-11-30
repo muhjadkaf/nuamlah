@@ -80,6 +80,35 @@
         <p class="muted">Foto profil &amp; username tampil dari event LIVE. “Layani” hanya menandai antrean; transaksi tetap via DM.</p>
       </section>
 
+      <section class="card" id="coin-live-card">
+        <h2>Akuisisi koin LIVE</h2>
+        <div class="live-row">
+          <input id="live-username" placeholder="username TikTok, mis. akun_live" autocomplete="off" aria-label="Username TikTok untuk connector LIVE" />
+          <button id="live-start" type="button" class="primary">Hubungkan LIVE</button>
+          <button id="live-stop" type="button">Putuskan</button>
+        </div>
+        <p id="live-status" class="live-status" aria-live="polite">Connector belum dicek.</p>
+        <h3>Target rak koin</h3>
+        <div id="coin-progress" class="coin-progress" role="progressbar" aria-label="Progress target koin" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress="0">
+          <span class="coin-progress-fill" data-coin-progress-fill></span>
+          <span class="coin-progress-text" data-coin-progress-text>0 / 50 koin · 0%</span>
+        </div>
+        <ol id="coin-leaderboard" class="coin-leaderboard">
+          <li class="muted"><span>Belum ada kontributor.</span></li>
+        </ol>
+        <div class="chips">
+          <button id="copy-coin-prompt" type="button">Salin prompt koin</button>
+          <button id="welcome-viewer" type="button">Sapa viewer baru</button>
+          <button id="thank-viewer" type="button">Prompt terima kasih</button>
+        </div>
+        <p class="muted">Simulasi: koin/diamonds hanya label, bukan pembayaran dan bukan konversi TikTok resmi. Tidak ada auto-DM — viewer yang memulai DM untuk harga &amp; transaksi. Prompt koin punya cooldown 45 detik per username; cooldown tidak memotong koin yang masuk.</p>
+      </section>
+
+      <section class="card" id="coin-live-unsupported" hidden>
+        <h2>Akuisisi koin LIVE</h2>
+        <p class="muted">supported:false · brand.liveQueue=false. Brand ini memakai konsol simulasi tanpa connector TikTok LIVE.</p>
+      </section>
+
       <section class="card" id="live-events-card">
         <h2>4 · Event LIVE terbaru</h2>
         <div class="live-stats" id="live-event-stats" aria-live="polite">Belum ada event.</div>

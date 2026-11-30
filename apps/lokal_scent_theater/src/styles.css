@@ -87,6 +87,40 @@ details summary { cursor: pointer; }
 .event-row.gift .event-tag { color: var(--gold); border-color: var(--line); }
 .event-meta { font-size: 9px; color: var(--muted); text-align: right; white-space: nowrap; }
 
+/* Kartu akuisisi koin LIVE (hanya brand LOKAL). */
+#coin-live-card[hidden],
+#coin-live-unsupported[hidden] { display: none; }
+#coin-live-card .live-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#coin-live-card .live-row input { flex: 1 1 180px; width: auto; }
+#coin-live-card .live-status { min-height: 16px; margin: 10px 0 0; color: var(--muted); font-size: 11px; }
+#coin-live-card .live-status.online { color: var(--mint); }
+#coin-live-card .live-status.waiting { color: var(--gold); }
+#coin-live-card .coin-progress {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  margin: 10px 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(4, 11, 14, 0.7);
+  overflow: hidden;
+}
+#coin-live-card .coin-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(120, 214, 197, 0.45), rgba(232, 201, 138, 0.55));
+  transition: width 400ms ease;
+}
+#coin-live-card .coin-progress-text { position: relative; z-index: 1; width: 100%; text-align: center; color: #f2f5f4; font-size: 11px; font-weight: 700; }
+#coin-live-card .coin-leaderboard { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+#coin-live-card .coin-leaderboard li { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: center; padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; background: rgba(120, 214, 197, 0.04); font-size: 11px; }
+#coin-live-card .coin-leaderboard li.muted { display: block; color: var(--muted); }
+#coin-live-card .coin-leaderboard li em { color: var(--mint); font-style: normal; font-weight: 700; }
+#coin-live-card .coin-leaderboard li span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#coin-live-card .coin-leaderboard li strong { color: var(--gold); }
+
 input, select {
   width: 100%;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -178,6 +212,68 @@ body.split #camera-zone { display: flex; }
 .live-indicator[data-state='online']::before { background: var(--mint); box-shadow: 0 0 10px var(--mint); }
 .live-indicator[data-state='waiting'] { color: var(--gold); }
 .live-indicator[data-state='waiting']::before { background: var(--gold); box-shadow: 0 0 8px rgba(232, 201, 138, 0.6); }
+
+/* Akuisisi koin untuk OBS 9:16: banner di bawah zona kamera 40% atas,
+   panel rak di kanan bawah di atas indikator LIVE. Keduanya tembus klik. */
+.engagement-banner {
+  position: fixed;
+  top: 42%;
+  left: 50%;
+  z-index: 4;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: min(520px, calc(100% - 32px));
+  padding: 10px 18px;
+  border: 1px solid rgba(120, 214, 197, 0.5);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(7, 15, 18, 0.9), rgba(18, 36, 42, 0.82));
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  pointer-events: none;
+  backdrop-filter: blur(10px);
+}
+
+.engagement-banner[hidden] { display: none; }
+.engagement-banner [data-engagement-tag] { color: var(--mint); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; }
+.engagement-banner[data-kind='thankYou'] [data-engagement-tag],
+.engagement-banner[data-kind='goal'] [data-engagement-tag] { color: var(--gold); }
+.engagement-banner [data-engagement-text] { color: var(--text); font-size: clamp(12px, 2.4vw, 16px); font-weight: 600; line-height: 1.45; }
+
+.coin-goal {
+  position: fixed;
+  right: 14px;
+  bottom: 76px;
+  z-index: 3;
+  display: grid;
+  gap: 7px;
+  width: min(220px, 46vw);
+  max-height: 38vh;
+  overflow: hidden;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(7, 15, 18, 0.86);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.5);
+  font-size: 11px;
+  pointer-events: none;
+  backdrop-filter: blur(10px);
+}
+
+.coin-goal[hidden] { display: none; }
+.coin-goal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.coin-goal-head span { color: var(--mint); font-size: 9px; letter-spacing: 0.16em; }
+.coin-goal-head strong { color: var(--gold); font-size: 15px; }
+.coin-goal-track { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+.coin-goal-fill { display: block; height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, var(--mint), var(--gold)); transition: width 400ms ease; }
+.coin-goal-count { margin: 0; color: var(--muted); }
+.coin-goal ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; min-height: 18px; }
+.coin-goal li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(216, 170, 95, 0.14); }
+.coin-goal li:last-child { border-bottom: 0; }
+.coin-goal li span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coin-goal li strong { color: var(--gold); white-space: nowrap; }
+.coin-goal li.muted { color: var(--muted); }
 
 .bottle-focus {
   position: fixed;
@@ -379,4 +475,12 @@ body.quote-page {
 @media (max-width: 640px) {
   #controls { width: calc(100% - 36px); }
   .quote-card { padding: 22px; }
+  .engagement-banner { width: calc(100% - 24px); padding: 8px 12px; }
+  .coin-goal { width: min(190px, 52vw); right: 10px; bottom: 70px; padding: 10px; }
+  #coin-live-card .live-row button { flex: 1 1 120px; }
+}
+
+@media (max-height: 520px) {
+  .engagement-banner { top: 41%; padding: 7px 12px; }
+  .coin-goal { max-height: 30vh; padding: 8px 10px; }
 }

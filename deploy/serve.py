@@ -87,6 +87,9 @@ _CONTROL_COMMANDS = frozenset({
     "viewer", "bottle", "zoom", "bottleExit", "zoomOut", "racks",
     "cameraZoomIn", "cameraZoomOut", "shape", "previewBottle", "fillBottle",
     "serveGift",
+    # Diterima supaya command tidak ditolak bila dikirim tidak sengaja, tetapi
+    # TIDAK mengaktifkan liveQueue/connector/antrian gift untuk Alkaff.
+    "engagement",
 })
 # Nama pendek dipakai sebagian skrip; keduanya menunjuk whitelist yang sama.
 _COMMANDS = _CONTROL_COMMANDS

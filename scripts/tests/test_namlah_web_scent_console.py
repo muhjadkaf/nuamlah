@@ -293,6 +293,7 @@ class ScentConsoleGatewayTest(unittest.TestCase):
         for feature in ('giftQueue', 'liveEvents', 'avatarProxy', 'liveConnector'):
             self.assertFalse(payload['features'][feature])
         self.assertIn('previewBottle', payload['commands'])
+        self.assertIn('engagement', payload['commands'])
         self.assertFalse(payload['upstream']['ok'])
         self.assertIn('upstream mati', payload['upstream']['error'])
 
@@ -416,6 +417,174 @@ class ScentConsoleGatewayTest(unittest.TestCase):
             'scent_preset_apply', method='POST',
             query='target=lokal', kwargs={'preset_id': 'unknown'})
         self.assertEqual(unknown['error']['code'], 'UNSUPPORTED')
+
+    def test_live_status_maps_lokal(self):
+        self._queue(FakeUpstreamResponse({
+            'ok': True,
+            'live': {
+                'enabled': True, 'connected': True, 'username': 'akun_live',
+            },
+            'supported': True,
+        }))
+        response, payload = self._call(
+            'scent_live_status', query='target=lokal&channel=live')
+        self.assertEqual(response.status, 200)
+        self.assertTrue(payload['ok'])
+        self.assertTrue(payload['supported'])
+        self.assertEqual(payload['target'], 'lokal')
+        self.assertEqual(payload['channel'], 'live')
+        self.assertEqual(payload['live']['username'], 'akun_live')
+        self.assertEqual(
+            self.calls[0]['url'],
+            'http://127.0.0.1:8089/api/live/status?channel=live',
+        )
+        self.assertEqual(self.calls[0]['method'], 'GET')
+        self.assertEqual(response.headers['Cache-Control'], 'no-store')
+        self.assertEqual(response.headers['X-Content-Type-Options'], 'nosniff')
+
+    def test_live_start_forwards_sign_api_key_but_never_returns_it(self):
+        self._queue(FakeUpstreamResponse({
+            'ok': True,
+            'live': {'enabled': True, 'connected': False, 'username': 'akun_live'},
+            'message': 'Menghubungkan',
+            'signApiKey': 'rahasia-123',
+            'debug': {'signApiKey': 'rahasia-123'},
+        }))
+        response, payload = self._call(
+            'scent_live_start', method='POST',
+            query='target=lokal&channel=live',
+            body={'username': '@akun_live', 'signApiKey': 'rahasia-123'},
+        )
+        self.assertEqual(response.status, 200)
+        self.assertEqual(self.calls[0]['url'],
+                         'http://127.0.0.1:8089/api/live/start')
+        self.assertEqual(self.calls[0]['method'], 'POST')
+        self.assertEqual(self._body(self.calls[0]), {
+            'channel': 'live',
+            'username': 'akun_live',
+            'signApiKey': 'rahasia-123',
+        })
+        self.assertEqual(payload['live']['username'], 'akun_live')
+        self.assertNotIn('signApiKey', payload)
+        self.assertNotIn('signApiKey', payload['debug'])
+        self.assertNotIn('rahasia-123', response.body.decode('utf-8'))
+
+    def test_live_start_rejects_invalid_username(self):
+        bodies = (
+            {'username': 'bad/name'},
+            {'username': 'a' * 33},
+            {'username': 123},
+            {'username': ''},
+            {},
+        )
+        for body in bodies:
+            with self.subTest(body=body):
+                response, payload = self._call(
+                    'scent_live_start', method='POST',
+                    query='target=lokal', body=body)
+                self.assertEqual(response.status, 400)
+                self.assertEqual(payload['error']['code'], 'INVALID_BODY')
+        self.assertEqual(self.calls, [])
+
+    def test_live_stop_maps_lokal(self):
+        self._queue(FakeUpstreamResponse({
+            'ok': True,
+            'live': {'enabled': False, 'reason': 'dihentikan'},
+            'message': 'Connector dihentikan',
+        }))
+        response, payload = self._call(
+            'scent_live_stop', method='POST',
+            query='target=lokal&channel=live', body={})
+        self.assertEqual(response.status, 200)
+        self.assertEqual(payload['live']['enabled'], False)
+        self.assertEqual(payload['target'], 'lokal')
+        self.assertEqual(self.calls[0]['url'],
+                         'http://127.0.0.1:8089/api/live/stop')
+        self.assertEqual(self.calls[0]['method'], 'POST')
+        self.assertEqual(self._body(self.calls[0]), {})
+
+    def test_live_and_coin_drive_alkaff_unsupported_without_proxy(self):
+        cases = (
+            ('scent_live_status', 'GET', None),
+            ('scent_live_start', 'POST', {
+                'username': 'viewer', 'signApiKey': 'rahasia-123',
+            }),
+            ('scent_live_stop', 'POST', {}),
+            ('scent_coin_drive_state', 'GET', None),
+            ('scent_coin_drive_prompt', 'POST', {'kind': 'welcome'}),
+        )
+        for handler, method, body in cases:
+            with self.subTest(handler=handler):
+                response, payload = self._call(
+                    handler, method=method,
+                    query='target=alkaff&channel=live', body=body)
+                self.assertEqual(response.status, 200)
+                self.assertTrue(payload['ok'])
+                self.assertFalse(payload['supported'])
+                self.assertEqual(payload['target'], 'alkaff')
+                self.assertEqual(payload['reason'], 'brand.liveQueue=false')
+                self.assertEqual(payload['channel'], 'live')
+                self.assertNotIn('rahasia-123', response.body.decode('utf-8'))
+        self.assertEqual(self.calls, [])
+
+    def test_coin_drive_state_and_prompt_mapping(self):
+        self._queue(
+            FakeUpstreamResponse({
+                'ok': True,
+                'channel': 'live',
+                'goal': 50,
+                'progress': 18,
+                'leaderboard': [],
+                'newViewers': 2,
+                'prompt': {},
+                'updatedAt': 1,
+            }),
+            FakeUpstreamResponse({
+                'ok': True,
+                'command': 'welcome',
+                'prompt': 'Halo @viewer_baru! Kirim koin untuk isi rak.',
+                'allowed': True,
+            }),
+        )
+        response, state = self._call(
+            'scent_coin_drive_state', query='target=lokal&channel=live')
+        self.assertEqual(response.status, 200)
+        self.assertEqual(state['goal'], 50)
+        self.assertEqual(state['progress'], 18)
+        self.assertEqual(state['target'], 'lokal')
+        self.assertEqual(
+            self.calls[0]['url'],
+            'http://127.0.0.1:8089/api/coin-drive/state?channel=live',
+        )
+
+        response, prompt = self._call(
+            'scent_coin_drive_prompt', method='POST',
+            query='target=lokal&channel=live',
+            body={
+                'username': '@viewer_baru',
+                'kind': 'welcome',
+                'ignored': 'buang',
+            },
+        )
+        self.assertEqual(response.status, 200)
+        self.assertEqual(
+            self.calls[1]['url'],
+            'http://127.0.0.1:8089/api/coin-drive/prompt',
+        )
+        self.assertEqual(self._body(self.calls[1]), {
+            'channel': 'live',
+            'username': 'viewer_baru',
+            'kind': 'welcome',
+        })
+        self.assertEqual(prompt['command'], 'welcome')
+        self.assertIn('Halo @viewer_baru', prompt['prompt'])
+
+        response, payload = self._call(
+            'scent_coin_drive_prompt', method='POST',
+            query='target=lokal', body={'kind': 'bogus'})
+        self.assertEqual(response.status, 400)
+        self.assertEqual(payload['error']['code'], 'INVALID_BODY')
+        self.assertEqual(len(self.calls), 2)
 
     def test_body_size_limit_and_theater_url(self):
         oversized = b'{"command":"reset","payload":{"x":"' + (b'a' * (256 * 1024)) + b'"}}'

@@ -79,6 +79,7 @@ systemctl --user enable --now namlah-web.service alkaff-web.service
 | `odoo-nml.service` | 8071 | Odoo DB `nml` |
 | `namlah-web.service` | 8085 | Build Namlah untuk `app.lokal.or.id` |
 | `alkaff-web.service` | 8088 | Build Three.js bersama + `/quote/<id>` + quote API + `/alkaff/api/` proxy + bus kontrol |
+| `lokal-scent-theater.service` | 8089 | Theater LOKAL + bus + connector TikTok LIVE (contoh unit baru) |
 
 `deploy/serve.py` dipakai ulang oleh dua unit web. `namlah-web.service` mematikan
 bus (`ALKAFF_CONTROL_ENABLED=0`); `alkaff-web.service` mengaktifkannya.
@@ -115,12 +116,39 @@ Endpoint utama gateway:
 | `POST` | `/scent/console/v1/gift-queue/serve?target=&channel=...` | `supported:false` untuk `alkaff` |
 | `GET` | `/scent/console/v1/live-events?target=&channel=&since=...` | `supported:false` untuk `alkaff` |
 | `GET` | `/scent/console/v1/health?target=...` | `supported:false` untuk `alkaff` |
+| `GET` | `/scent/console/v1/live/status?target=&channel=...` | Status connector LIVE; `supported:false` untuk `alkaff` |
+| `POST` | `/scent/console/v1/live/start?target=&channel=...` | Body `{username, signApiKey?}`; secret tidak dikembalikan |
+| `POST` | `/scent/console/v1/live/stop?target=&channel=...` | Putuskan connector; `supported:false` untuk `alkaff` |
+| `GET` | `/scent/console/v1/coin-drive/state?target=&channel=...` | Goal/progress/leaderboard; `supported:false` untuk `alkaff` |
+| `POST` | `/scent/console/v1/coin-drive/prompt?target=&channel=...` | Body `{username?, kind?}`; `supported:false` untuk `alkaff` |
 | `GET/POST` | `/scent/console/v1/quote[...]?target=...`, `/catalog?target=...` | Quote + katalog Odoo |
 | `GET` | `/scent/console/v1/presets` | Daftar preset bawaan |
 | `POST` | `/scent/console/v1/presets/<id>/apply?target=&channel=...` | Jalankan preset via batch |
 | `GET` | `/scent/console/v1/theater-url?target=&channel=&orientation=&quality=` | URL theater siap pakai |
 
 Response gateway selalu `Cache-Control: no-store` dan `X-Content-Type-Options: nosniff`.
+
+### Connector LIVE LOKAL (opsional)
+
+Cara utama: buka **Scent Live Console**, pilih target `LOKAL`, isi username TikTok,
+lalu klik **Hubungkan LIVE**. Konsol memanggil `POST /scent/console/v1/live/start`;
+connector bisa start/stop tanpa restart service. Jika akun belum LIVE, status menjadi
+`enabled:true, connected:false` dan connector retry otomatis 5s→10s→20s→30s+jitter.
+
+Cara lama (kompatibilitas boot) tetap didukung lewat env pada
+`deploy/lokal-scent-theater.service`:
+
+- `TIKTOK_LIVE_ENABLED=1` — aktifkan modul connector saat boot.
+- `TIKTOK_USERNAME=akun_live` — akun default; `@` depan dibuang.
+- `TIKTOK_SIGN_API_KEY=...` — opsional, rahasia; jangan simpan nilainya di repo.
+  Gateway juga menerima `signApiKey` per request pada `/live/start`, meneruskannya
+  ke upstream, dan membuangnya dari response.
+
+Setelah `git pull`, jalankan `npm ci && npm run build` di
+`apps/lokal_scent_theater`, lalu restart `lokal-scent-theater.service`. Pastikan
+`https://scent.lokal.or.id/` memuat `engagement-banner` dan `coin-goal` sebelum
+menguji koin dari penonton. Koin/diamonds adalah simulasi, bukan pembayaran, dan
+tidak ada auto-DM.
 
 ## Odoo
 
@@ -175,7 +203,9 @@ Perintah yang diterima bus: `keyword`, `scene`, `play`, `reset`, `split`,
 `rewardReplay`, `rewardClear`, `rewardRevoke`, `customDraft`. Perintah teater yang
 wajib diterima **kedua** target: `viewer`, `bottle`, `zoom`, `bottleExit`, `zoomOut`,
 `racks`, `cameraZoomIn`, `cameraZoomOut`, `shape`, `previewBottle`, `fillBottle`,
-`serveGift`. Nama command tidak berubah antar target.
+`serveGift`, `engagement`. Nama command tidak berubah antar target. `engagement`
+hanya diterima agar perintah yang dikirim tidak sengaja tidak ditolak; bus Alkaff
+tetap `liveQueue=false` tanpa connector/antrian gift.
 
 Catatan: `gift` dan `variant` dipakai alur baru (paket koin + varian quotation).
 Perintah `presenter`/`speak`/`robot`/`reward*` masih diterima dan disimpan di
@@ -257,6 +287,26 @@ curl -fsS -H 'Host: namlah.lokal.or.id' -H 'Content-Type: application/json' -X P
 curl -fsS -H 'Host: namlah.lokal.or.id' \
   'http://127.0.0.1:8071/scent/console/v1/live-events?target=alkaff&channel=live&since=-1'
 
+# LIVE + Coin Drive: LOKAL diproxy, ALKAFF wajib 200 supported:false
+curl -fsS -H 'Host: namlah.lokal.or.id' \
+  'http://127.0.0.1:8071/scent/console/v1/live/status?target=lokal&channel=live'
+curl -fsS -H 'Host: namlah.lokal.or.id' -H 'Content-Type: application/json' -X POST \
+  -d '{"username":"@akun_live"}' \
+  'http://127.0.0.1:8071/scent/console/v1/live/start?target=lokal&channel=live'
+curl -fsS -H 'Host: namlah.lokal.or.id' -H 'Content-Type: application/json' -X POST \
+  -d '{}' \
+  'http://127.0.0.1:8071/scent/console/v1/live/stop?target=lokal&channel=live'
+curl -fsS -H 'Host: namlah.lokal.or.id' \
+  'http://127.0.0.1:8071/scent/console/v1/coin-drive/state?target=lokal&channel=live'
+curl -fsS -H 'Host: namlah.lokal.or.id' -H 'Content-Type: application/json' -X POST \
+  -d '{"username":"viewer_baru","kind":"welcome"}' \
+  'http://127.0.0.1:8071/scent/console/v1/coin-drive/prompt?target=lokal&channel=live'
+curl -fsS -H 'Host: namlah.lokal.or.id' \
+  'http://127.0.0.1:8071/scent/console/v1/live/status?target=alkaff&channel=live'
+curl -fsS -H 'Host: namlah.lokal.or.id' -H 'Content-Type: application/json' -X POST \
+  -d '{"username":"viewer_baru","kind":"welcome"}' \
+  'http://127.0.0.1:8071/scent/console/v1/coin-drive/prompt?target=alkaff&channel=live'
+
 # Preset dan URL theater
 curl -fsS -H 'Host: namlah.lokal.or.id' \
   'http://127.0.0.1:8071/scent/console/v1/presets'
@@ -273,6 +323,9 @@ Yang diharapkan: `targets` memuat dua entri; `capabilities.lokal` memakai
 teater diterima kedua target; state ALKAFF memuat `bottleShape`, `layout`,
 `cameraZoom`, `labelUser`, dll.; `gift-queue` ALKAFF mengembalikan
 `{"ok":true,"supported":false,...}`; preset dan `theater-url` berbalas `200`.
+Endpoint LIVE/Coin Drive LOKAL berbalas `ok:true` dan tidak boleh menampilkan
+`signApiKey`; untuk `target=alkaff`, kelima endpoint LIVE/Coin Drive berbalas
+`{"ok":true,"supported":false,...}` tanpa memanggil upstream.
 Host selain `namlah.lokal.or.id` wajib `404`. Setelah tunnel dipindah, ulangi lewat
 HTTPS untuk keempat host dan uji: `/app/` 200 hanya di host `namlah`, bus control
 berbalas, theater menerima perintah, dan login Flutter lolos allowlist origin.

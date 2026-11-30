@@ -266,9 +266,9 @@ untuk kontrak baru.
 | Engine satu build dua brand | `apps/lokal_scent_theater/src/brand.js`, `src/world.js`, `src/main.js` |
 | Kontrak bus Alkaff | `deploy/serve.py`; `scripts/tests/test_alkaff_control_bus.py` → 6 test lulus |
 | Katalog generated | `tools/build_alkaff_catalog.py`; `tests/alkaff-catalog.test.js` → 5 test lulus |
-| Unit test JS | `npm test` → 42 test, 42 lulus, 0 gagal (30 lama + 3 capabilities + regresi) |
+| Unit test JS | `npm test` → 53 test, 53 lulus, 0 gagal (termasuk connector + coin drive) |
 | Analisis Flutter | `flutter analyze` → No issues found |
-| Test Flutter | `flutter test` → 28 test lulus (14 lama + 14 konsol universal) |
+| Test Flutter | `flutter test` → 33 test lulus (termasuk 5 test LIVE/Coin Drive) |
 | Build produksi | `npm run build` (Vite 8.4) → berhasil; chunk Three.js >500 kB (warning, bukan error) |
 | Smoke browser | `npm run smoke` LOKAL (host Node) dan `BRAND=alkaff npm run smoke` pada host Node **serta** `deploy/serve.py` → WebGL aktif, konsol & quote HTTP 200 |
 | Panel reward/decision | masih legacy; endpoint backend di luar repo, belum ter-porting ke 3D |
@@ -284,7 +284,7 @@ untuk kontrak baru.
 | Batch & preset | `results` per command dan preset apply diuji via mock gateway |
 | Fitur LOKAL-only | ALKAFF → `200 supported:false` diuji via mock gateway |
 | `theater-url` | URL sesuai target/channel/`orientation`/`quality` (mock gateway) |
-| Regresi | Vite build OK; Node **42/42**; Python bus + gateway **20/20**; Flutter analyze bersih; Flutter **28/28**; smoke LOKAL, ALKAFF, dan `https://scent.lokal.or.id` OK |
+| Regresi | Vite build OK; Node **53/53**; Python bus + gateway **27/27**; Flutter analyze bersih; Flutter **33/33**; smoke LOKAL dan ALKAFF OK. Smoke publik menunggu deploy build baru. |
 
 Contoh `curl` lengkap ada di [`../../deploy/README.md`](../../deploy/README.md). Runtime
 gateway dengan Odoo hidup masih perlu dicek operator di host `namlah.lokal.or.id`.

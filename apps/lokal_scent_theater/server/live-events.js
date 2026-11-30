@@ -13,27 +13,30 @@ const MAX_SIGNATURES = 500;
 const SIGNATURE_WINDOW_MS = 750;
 
 function eventKey(event = {}) {
-  return String(event.eventId ?? event.msgId ?? event.messageId ?? event.id ?? '');
+  return String(event.eventId ?? event.msgId ?? event.common?.msgId ?? event.messageId ?? event.id ?? '');
 }
 
 /** Sidik jari untuk event tanpa id: chat/gift identik dalam jendela singkat dianggap duplikat. */
 function signature(event = {}) {
   const user = normalizeUser(event.user ?? event);
-  const userId = event.id ?? user.id ?? user.username ?? '';
-  const type = event.type === 'gift' ? 'gift' : 'chat';
+  const username = String(event.username ?? user.username ?? '').trim();
+  const type = event.type === 'gift'
+    ? 'gift'
+    : event.type === 'viewer-new' ? 'viewer-new' : 'chat';
   const source = event.source ?? 'tiktok-live';
+  if (type === 'viewer-new') return [type, source, username].join('|');
   if (type === 'gift') {
     const gift = event.gift ?? {};
     return [
       type,
       source,
-      userId,
+      username,
       String(event.giftName ?? gift.name ?? gift.giftName ?? ''),
       Number(event.diamonds ?? gift.diamondCount ?? 0) || 0,
       Number(event.count ?? event.repeatCount ?? 1) || 1,
     ].join('|');
   }
-  return [type, source, userId, String(event.comment ?? '').trim()].join('|');
+  return [type, source, username, String(event.comment ?? '').trim()].join('|');
 }
 
 export function createLiveEventFeed({
@@ -51,7 +54,7 @@ export function createLiveEventFeed({
       channels.set(channel, {
         events: [],
         nextId: 1,
-        stats: { received: 0, chats: 0, gifts: 0, diamonds: 0, lastAt: 0 },
+        stats: { received: 0, chats: 0, gifts: 0, viewerNew: 0, newViewers: 0, diamonds: 0, lastAt: 0 },
       });
     }
     return channels.get(channel);
@@ -83,7 +86,7 @@ export function createLiveEventFeed({
      * Mengembalikan item yang tersimpan, atau null baca duplikat/tidak dikenal.
      */
     ingest(event = {}) {
-      const type = event.type === 'gift' || event.type === 'chat' ? event.type : null;
+      const type = ['gift', 'chat', 'viewer-new'].includes(event.type) ? event.type : null;
       const channel = String(event.channel ?? 'live');
       const stamp = now();
       if (!type || isDuplicate(event, stamp)) return null;
@@ -94,6 +97,7 @@ export function createLiveEventFeed({
       const nickname = String(event.nickname ?? user.nickname ?? '');
       const avatar = String(event.avatar ?? user.avatar ?? '');
       const diamonds = Math.max(0, Number(event.diamonds ?? 0) || 0);
+      const newViewers = Math.max(0, Number(event.newViewers ?? 0) || 0);
       const item = {
         id: state.nextId++,
         channel,
@@ -104,6 +108,7 @@ export function createLiveEventFeed({
         avatar,
         comment: type === 'chat' ? String(event.comment ?? '') : '',
         giftName: type === 'gift' ? String(event.giftName ?? 'Gift') : '',
+        newViewers: type === 'viewer-new' ? newViewers : 0,
         diamonds,
         tier: type === 'gift' ? coinsFromDiamonds(diamonds) : 0,
         count: Math.max(1, Number(event.count ?? 1) || 1),
@@ -112,7 +117,10 @@ export function createLiveEventFeed({
       state.events.push(item);
       if (state.events.length > maxEvents) state.events.shift();
       state.stats.received += 1;
-      state.stats[type === 'gift' ? 'gifts' : 'chats'] += 1;
+      if (type === 'gift') state.stats.gifts += 1;
+      else if (type === 'chat') state.stats.chats += 1;
+      else state.stats.viewerNew += 1;
+      state.stats.newViewers = Math.max(state.stats.newViewers, newViewers);
       state.stats.diamonds += diamonds;
       state.stats.lastAt = stamp;
       return item;

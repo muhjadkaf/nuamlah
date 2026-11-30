@@ -344,19 +344,21 @@ Harga pada quotation adalah angka referensi demo dan wajib diverifikasi sebelum 
 
 ## Deploy ke scent.lokal.or.id
 
-1. Di server: `npm ci && npm run build`.
-2. Jalankan sebagai service (contoh systemd):
+1. Di server: `git pull`, lalu `npm ci && npm run build` dari direktori aplikasi.
+2. Jalankan sebagai service. Contoh unit: `deploy/lokal-scent-theater.service`.
 
    ```ini
    [Service]
-   WorkingDirectory=/srv/lokal-scent-theater
+   WorkingDirectory=/path/to/nuamlah/apps/lokal_scent_theater
    ExecStart=/usr/bin/node server/index.js
    Environment=PORT=8089
-   Environment=TIKTOK_LIVE_ENABLED=1
-   Environment=TIKTOK_USERNAME=lokal_official
-   Environment=TIKTOK_SIGN_API_KEY=xxxx
    Restart=always
    ```
+
+   Connector kini bisa dinyalakan dari konsol lewat `POST /api/live/start`
+   tanpa restart. Env lama `TIKTOK_LIVE_ENABLED=1`, `TIKTOK_USERNAME`, dan
+   opsional `TIKTOK_SIGN_API_KEY` tetap didukung saat boot. Jangan simpan
+   `signApiKey` di repo.
 
 3. Cloudflare Tunnel: petakan hostname `scent.lokal.or.id` ke `http://127.0.0.1:8089`:
 

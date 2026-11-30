@@ -396,6 +396,114 @@ class ScentConsoleApi {
     );
   }
 
+  /// `GET /live/status?target=&channel=`
+  Future<ScentLiveStatus> fetchLiveStatus({
+    required String target,
+    required String channel,
+  }) async {
+    final payload = await _get(
+      '$prefix/live/status',
+      queryParameters: {
+        'target': _target(target),
+        'channel': _channel(channel),
+      },
+    );
+    return ScentLiveStatus.fromJson(payload);
+  }
+
+  /// `POST /live/start?target=&channel=` — `signApiKey` diteruskan ke server
+  /// tetapi tidak disimpan di state dan tidak disertakan di exception.
+  Future<ScentLiveStatus> startLive({
+    required String target,
+    required String channel,
+    required String username,
+    String? signApiKey,
+  }) async {
+    final body = <String, dynamic>{
+      'username': username.trim(),
+      if (signApiKey != null && signApiKey.trim().isNotEmpty)
+        'signApiKey': signApiKey.trim(),
+    };
+    try {
+      final payload = await _post(
+        '$prefix/live/start',
+        queryParameters: {
+          'target': _target(target),
+          'channel': _channel(channel),
+        },
+        data: body,
+      );
+      return ScentLiveStatus.fromJson(payload);
+    } on ScentConsoleException {
+      rethrow;
+    } on DioException catch (error) {
+      throw ScentConsoleException.fromDio(_sanitizeLiveError(error));
+    }
+  }
+
+  /// `POST /live/stop?target=&channel=`
+  Future<ScentLiveStatus> stopLive({
+    required String target,
+    required String channel,
+  }) async {
+    final payload = await _post(
+      '$prefix/live/stop',
+      queryParameters: {
+        'target': _target(target),
+        'channel': _channel(channel),
+      },
+      data: const <String, dynamic>{},
+    );
+    return ScentLiveStatus.fromJson(payload);
+  }
+
+  /// `GET /coin-drive/state?target=&channel=` — `supported:false` adalah data.
+  Future<CoinDriveState> fetchCoinDrive({
+    required String target,
+    required String channel,
+  }) async {
+    final payload = await _get(
+      '$prefix/coin-drive/state',
+      queryParameters: {
+        'target': _target(target),
+        'channel': _channel(channel),
+      },
+    );
+    return CoinDriveState.fromJson(payload);
+  }
+
+  /// `POST /coin-drive/prompt?target=&channel=` — cooldown mengembalikan
+  /// `allowed:false`, bukan exception.
+  Future<Map<String, dynamic>> requestCoinPrompt({
+    required String target,
+    required String channel,
+    String? username,
+    String? kind,
+  }) {
+    return _post(
+      '$prefix/coin-drive/prompt',
+      queryParameters: {
+        'target': _target(target),
+        'channel': _channel(channel),
+      },
+      data: <String, dynamic>{
+        if (username != null && username.trim().isNotEmpty)
+          'username': username.trim(),
+        if (kind != null && kind.trim().isNotEmpty) 'kind': kind.trim(),
+      },
+    );
+  }
+
+  DioException _sanitizeLiveError(DioException error) {
+    final request = error.requestOptions;
+    final data = request.data;
+    if (data is Map && data.containsKey('signApiKey')) {
+      final sanitized = Map<String, dynamic>.from(data)..remove('signApiKey');
+      request.data = sanitized;
+    }
+    return error;
+  }
+
   // Alur reward/QR/custom-draft Alkaff masih memakai endpoint lama pada host
   // yang sama. Dibungkus di sini supaya seluruh request tetap terpusat.
   Future<dynamic> legacyGet(
