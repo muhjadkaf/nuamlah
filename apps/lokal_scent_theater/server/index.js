@@ -62,6 +62,9 @@ const server = createServer(async (req, res) => {
   }
   res.statusCode = 200;
   res.setHeader('Content-Type', MIME[extname(file)] ?? 'application/octet-stream');
+  // Aset sudah di-hash oleh Vite. Jangan simpan salinan lama di edge/CDN:
+  // versi lama bisa balik ke origin yang sudah diperbarui dan mem-cache 404.
+  res.setHeader('Cache-Control', 'no-store');
   createReadStream(file).pipe(res);
 });
 

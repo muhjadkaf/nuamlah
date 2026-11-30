@@ -67,6 +67,12 @@ atau `?brand=alkaff`; katalog Alkaff ada di `data/alkaff/` (generated).
 
 Path quotation `/quote/<id>` dilayani oleh `quote.html` pada build yang sama.
 
+Routing publik `scent.lokal.or.id` saat ini memakai tunnel `namlah` ke origin
+`127.0.0.1:8089` pada mesin yang menjalankan node theater. Entry hostname yang sama
+pada tunnel `nml-app` sudah dihapus agar tidak ada dua origin yang melayani
+hostname yang sama. File statis dari `dist/` dikirim dengan
+`Cache-Control: no-store` supaya CDN tidak menyimpan `404` dari build lama.
+
 ## Service
 
 ```bash

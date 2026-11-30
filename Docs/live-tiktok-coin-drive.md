@@ -13,7 +13,9 @@ Batasan tetap:
 
 ## 1. Connector LIVE (upstream Node LOKAL)
 
-Status saat ini: connector hanya start saat `server/index.js` boot bila `TIKTOK_LIVE_ENABLED=1` dan `TIKTOK_USERNAME` terisi. Tidak ada start/stop dinamis.
+Status saat ini: connector bisa start/stop dinamis dari konsol lewat `/api/live/start` dan
+`/api/live/stop` tanpa restart proses. Env `TIKTOK_LIVE_ENABLED=1` + `TIKTOK_USERNAME`
+tetap didukung sebagai auto-start saat boot (kompatibilitas).
 
 ### Endpoint baru
 
@@ -169,12 +171,29 @@ Server lokal `http://127.0.0.1:8089` dipakai untuk uji runtime (bukan API TikTok
 | Gift kedua dari user sama | `progress:7`, koin tetap dihitung; prompt `allowed:false reason:'cooldown'` |
 | `/alkaff/api/live/status`, `/alkaff/api/coin-drive/state` | `200 {"ok":true,"supported":false,"reason":"brand.liveQueue=false"}` |
 
+### Deploy publik 2026-11-30
+
+Build terbaru sudah live di `https://scent.lokal.or.id/` dari `dist/` hasil `npm run build`:
+
+| Uji publik | Hasil |
+| --- | --- |
+| `GET /` | `200`, HTML memuat `engagement-banner` dan `coin-goal` |
+| `GET /api/health` | `200`, brand `lokal`, `live.enabled:false` |
+| `GET /api/live/status` | `200 {"ok":true,"supported":true,"live":{...}}` |
+| `GET /api/coin-drive/state` | `200` |
+| `BASE_URL=https://scent.lokal.or.id npm run smoke` | `SMOKE OK` (theater, konsol, quotation) |
+
+Catatan infra: CNAME `scent.lokal.or.id` diarahkan ke tunnel `namlah` yang
+terhubung ke workstation, dan ingress `scent.lokal.or.id` pada tunnel `nml-app`
+dihapus agar tidak ada dua origin yang melayani hostname yang sama. Aset statis
+kini dikirim dengan `Cache-Control: no-store` untuk mencegah CDN menyimpan `404`
+lama. `Cache-Control` ini ditambahkan di `server/index.js` bersama hash aset baru.
+
 Yang **belum** bisa dibuktikan dari workstation: koneksi `connected:true` ke akun
 TikTok yang sedang LIVE dan event nyata masuk, karena username LIVE serta opsional
-`signApiKey` harus diberi operator. Deploy publik juga belum ter-update:
-`https://scent.lokal.or.id/` masih menyajikan chunk lama dan `/api/live/status`
-publik masih `404`. Setelah `git pull && npm run build && restart service`, ulangi
-smoke publik lalu hubungkan akun yang sedang LIVE dari konsol.
+`signApiKey` harus diberi operator. Gateway `namlah.lokal.or.id/scent/console/v1/`
+juga masih `502` karena Odoo `namlah_web` belum tersedia di origin publik; konsol
+web di `scent.lokal.or.id/console.html` sudah bisa memakai API upstream langsung.
 
 ---
 
