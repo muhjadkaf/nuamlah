@@ -2316,6 +2316,73 @@ export function createWorld(canvas, {
   const gltfCache = new Map();
   let bottleAssetGroup = null;
   let currentBottleAssetUrl = '';
+  let gltfMixer = null;
+  const scriptedAnims = []; // {t,dur,update,done}
+  const heroAnimOffset = new THREE.Vector3(0, 0, 0);
+  let stickerMesh = null;
+  function ensureStickerMesh() {
+    if (stickerMesh) return stickerMesh;
+    const geo = new THREE.PlaneGeometry(0.42, 0.18);
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+    stickerMesh = new THREE.Mesh(geo, mat);
+    stickerMesh.position.set(0, 0.1, 0.36);
+    stickerMesh.name = 'bottle-sticker';
+    hero.add(stickerMesh);
+    return stickerMesh;
+  }
+  function easeInOut(t){ return t<.5 ? 2*t*t : 1 - Math.pow(-2*t+2,2)/2; }
+  function animateRackToTable(opts = {}) {
+    const dur = Math.max(0.3, Number(opts.duration ?? 1.6));
+    const from = { x: -2.6, y: -0.25, z: -0.8 };
+    const to = { x: 0, y: 0, z: 0 };
+    heroAnimOffset.set(from.x, from.y, from.z);
+    scriptedAnims.push({
+      t: 0, dur,
+      update: (k) => {
+        const e = easeInOut(k);
+        heroAnimOffset.x = from.x + (to.x - from.x) * e;
+        heroAnimOffset.z = from.z + (to.z - from.z) * e;
+        heroAnimOffset.y = from.y + (to.y - from.y) * e + Math.sin(k * Math.PI) * 0.35;
+        hero.rotation.y += 0.02;
+      },
+      done: () => { heroAnimOffset.set(0,0,0); },
+    });
+    return { ok: true, animation: 'rack-to-table', duration: dur };
+  }
+  function animateSticker(payload = {}) {
+    const m = ensureStickerMesh();
+    const dur = Math.max(0.2, Number(payload.duration ?? 0.9));
+    const img = payload.assetUrl ?? payload.imageUrl ?? payload.url;
+    m.material.opacity = 0;
+    m.visible = true;
+    m.position.set(Number(payload.x ?? 0) * 0.3, 0.05 + Number(payload.y ?? 0.18) * 0.5, 0.36);
+    const sc = Number(payload.scale ?? 1);
+    m.scale.set(sc, sc, 1);
+    m.rotation.z = ((Number(payload.rotation ?? 0) * Math.PI) / 180);
+    const applyTex = () => {
+      if (img) {
+        try { new THREE.TextureLoader().load(img, (tex)=>{ tex.colorSpace=THREE.SRGBColorSpace; m.material.map=tex; m.material.needsUpdate=true; }); } catch {}
+      }
+      if (payload.text) {
+        try {
+          const c = document.createElement('canvas'); c.width=512; c.height=220;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillRect(0,0,c.width,c.height);
+          ctx.fillStyle = '#1a1a1a'; ctx.font = 'bold 48px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle';
+          ctx.fillText(String(payload.text).slice(0,24), c.width/2, c.height/2);
+          const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+          m.material.map = tex; m.material.needsUpdate = true;
+        } catch {}
+      }
+    };
+    applyTex();
+    scriptedAnims.push({
+      t: 0, dur,
+      update: (k) => { m.material.opacity = k; m.position.z = 0.46 - 0.1 * easeInOut(k); },
+      done: () => { m.material.opacity = 0.98; m.position.z = 0.36; },
+    });
+    return { ok: true, animation: 'sticker-apply', duration: dur };
+  }
 
   function ensureBottleAssetGroup() {
     if (bottleAssetGroup) return bottleAssetGroup;
@@ -2325,6 +2392,7 @@ export function createWorld(canvas, {
     return bottleAssetGroup;
   }
   function clearBottleAsset() {
+    if (gltfMixer) { gltfMixer.stopAllAction(); gltfMixer = null; }
     if (bottleAssetGroup) {
       bottleAssetGroup.traverse((o) => { if (o.isMesh) { o.geometry?.dispose?.(); if (Array.isArray(o.material)) o.material.forEach(m=>m.dispose?.()); else o.material?.dispose?.(); } });
       bottleAssetGroup.clear();
@@ -2354,7 +2422,11 @@ export function createWorld(canvas, {
       group.add(root);
       body.visible = false; liquid.visible = false; liquidSurface.visible = false; capGroup.visible = false;
       currentBottleAssetUrl = clean;
-      return { ok: true, url: clean };
+      if (gltf.animations && gltf.animations.length) {
+        gltfMixer = new THREE.AnimationMixer(root);
+        gltf.animations.forEach((clip) => { try { gltfMixer.clipAction(clip).play(); } catch {} });
+      }
+      return { ok: true, url: clean, clips: (gltf.animations||[]).length };
     };
     if (gltfCache.has(clean)) {
       try { return Promise.resolve(apply(gltfCache.get(clean))); } catch (e) { return Promise.resolve({ ok: false, error: String(e) }); }
@@ -2380,7 +2452,8 @@ export function createWorld(canvas, {
     const number = payload.number ?? payload.shape ?? payload.bottleShape ?? currentShape.number;
     const shape = selectBottleShape(number, { username: payload.username, avatar: payload.avatar, zoom: payload.zoom !== false });
     setScene('bottle');
-    return { ok: true, number: shape.number, baseId: shape.baseId, name: shape.name };
+    const anim = payload.animate === false ? null : animateRackToTable(payload);
+    return { ok: true, number: shape.number, baseId: shape.baseId, name: shape.name, animation: anim?.animation ?? null };
   }
 
   function openCapCommand(payload = {}) {
@@ -2469,13 +2542,13 @@ export function createWorld(canvas, {
 
   function applySticker(payload = {}) {
     stickerState = { ...payload, appliedAt: Date.now() };
-    // Apply sticker text to viewer/label when available.
     if (payload.text && viewerIdentity) {
       viewerIdentity.username = String(payload.text).slice(0, 32);
       redrawLabel();
     }
+    const anim = animateSticker(payload);
     redrawAromaBoard();
-    return { ok: true, sticker: stickerState };
+    return { ok: true, sticker: stickerState, animation: anim.animation };
   }
 
   let bannerMesh = null;
@@ -2937,6 +3010,14 @@ export function createWorld(canvas, {
     const dt = Math.min(frameTime, 0.05);
     pendingTime = 0;
     sceneTime += dt;
+    if (gltfMixer) gltfMixer.update(dt);
+    for (let i = scriptedAnims.length - 1; i >= 0; i--) {
+      const a = scriptedAnims[i];
+      a.t += dt;
+      const k = a.dur <= 0 ? 1 : Math.min(1, a.t / a.dur);
+      try { a.update(k, dt); } catch {}
+      if (k >= 1) { try { a.done?.(); } catch {} scriptedAnims.splice(i, 1); }
+    }
     const ease = 1 - Math.exp(-3.2 * dt);
     camera.position.lerp(goal.position, ease);
     lookAt.lerp(goal.target, ease);
@@ -2947,7 +3028,9 @@ export function createWorld(canvas, {
     const spin = sceneName === 'bottle' ? 0 : sceneName === 'mix' ? 0.55 : sceneName === 'premium' ? 0.4 : 0.2;
     if (spin) hero.rotation.y += dt * spin;
     // Botol "mengapung" 12 mm; kaki tetap menyentuh podium secara visual.
-    hero.position.y = HERO_Y + Math.sin(sceneTime * 1.1) * 0.012;
+    hero.position.y = HERO_Y + Math.sin(sceneTime * 1.1) * 0.012 + heroAnimOffset.y;
+    hero.position.x = heroAnimOffset.x;
+    hero.position.z = heroAnimOffset.z;
     animateCap(dt);
 
     if (injectState.active) {
