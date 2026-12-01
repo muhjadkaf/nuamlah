@@ -50,7 +50,7 @@ _SCENT_COMMANDS = (
     # Theater master plan / custom parfum commands
     'pickBottle', 'openCap', 'closeCap', 'pour', 'mix', 'applySticker',
     'setSceneProp', 'setBackground', 'createCustomProduct',
-    'setBottleAsset', 'listClips', 'playClip', 'stopClips', 'playSequence',
+    'setBottleAsset', 'listClips', 'playClip', 'stopClips', 'setMaterial', 'playSequence',
     'process', 'processStage', 'product',
 )
 _SCENT_SCENES = (

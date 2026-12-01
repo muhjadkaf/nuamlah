@@ -125,6 +125,12 @@ try {
   const dataImgStatus = await page.$eval('[data-status]', el => el.textContent.trim());
   ok('data:image commands accepted', !!dataImgStatus && dataImgStatus !== '-', dataImgStatus);
 
+  // 9) setMaterial
+  await page.evaluate(() => window.postMessage({ type:'scent-command', command:'setMaterial', payload:{ target:'bottle', color:'#ff8844', metalness:0.3, roughness:0.4, opacity:0.9, uvOffset:[0.1,0.2], uvScale:[1.5,1.5], uvRotation:0.2 } }, '*'));
+  await delay(500);
+  const matStatus = await page.$eval('[data-status]', el => el.textContent.trim());
+  ok('setMaterial status', /material-set/.test(matStatus), matStatus);
+
 } catch(e) {
   console.error('SMOKE ERROR', e);
   results.push({name:'smoke', ok:false, extra:String(e)});

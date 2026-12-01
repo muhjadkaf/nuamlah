@@ -84,6 +84,7 @@ const List<String> gatewayScentCommands = [
   'setBottleAsset',
   'playSequence',
   'stopClips',
+  'setMaterial',
   'playClip',
   'listClips',
   'product',

@@ -97,6 +97,7 @@ const world = webglOk
     listClips() { return { ok:true, clips:[], count:0 }; },
     playClip(payload={}) { return { ok:true, ...payload }; },
     stopClips() { return { ok:true }; },
+    setMaterial(payload={}) { return { ok:true, ...payload }; },
     async playSequence(payload={}) { return { ok:true, sequence:'rack-pour-mix-cap-sticker', steps:[] }; },
     runProcess(formula) {
       this.scene = 'process';
@@ -725,6 +726,12 @@ async function handleCommand(command) {
     case 'stopClips': {
       world.stopClips?.();
       status.status = 'clips-stopped';
+      publish();
+      break;
+    }
+    case 'setMaterial': {
+      const r = world.setMaterial?.(payload) ?? { ok:false };
+      status.status = r?.ok ? 'material-set' : 'material-error';
       publish();
       break;
     }

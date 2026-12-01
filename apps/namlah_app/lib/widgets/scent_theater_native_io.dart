@@ -330,6 +330,9 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
         case 'stopClips':
           _status = 'Stop GLTF clips';
           break;
+        case 'setMaterial':
+          _status = 'Material aset diperbarui';
+          break;
         case 'playSequence':
           _scene='mixing'; _status='Skenario rak->tuang->mix->tutup->stiker';
           break;

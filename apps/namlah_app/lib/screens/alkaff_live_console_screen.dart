@@ -111,6 +111,16 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   final _assetUrlCtrl = TextEditingController();
   final _bannerUrlCtrl = TextEditingController();
   final _bgUrlCtrl = TextEditingController();
+  String _matTarget = 'bottle';
+  String _matColor = '#c8a96a';
+  double _matMetalness = 0.2;
+  double _matRoughness = 0.5;
+  double _matOpacity = 1.0;
+  double _matUvOffsetX = 0.0;
+  double _matUvOffsetY = 0.0;
+  double _matUvScaleX = 1.0;
+  double _matUvScaleY = 1.0;
+  double _matUvRot = 0.0;
   String? _compatWarning;
   String _draftStatus = 'Belum ada draft';
   Map<String, dynamic>? _customProduct;
@@ -536,6 +546,21 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     }
   }
 
+  void _applyMaterial() {
+    final payload = <String, dynamic>{
+      'target': _matTarget,
+      'color': _matColor,
+      'metalness': _matMetalness,
+      'roughness': _matRoughness,
+      'opacity': _matOpacity,
+      'uvOffset': [_matUvOffsetX, _matUvOffsetY],
+      'uvScale': [_matUvScaleX, _matUvScaleY],
+      'uvRotation': _matUvRot * 3.1415926535 / 180.0,
+    };
+    _sendScentCommand('setMaterial', payload);
+    setState(() => _draftStatus = 'Material diterapkan ke $_matTarget');
+  }
+
   Map<String, dynamic> _buildCurrentDraft() {
     final customer = _draftCustomer.text.trim().isEmpty ? 'Customer LIVE' : _draftCustomer.text.trim();
     final brand = _draftBrand.text.trim().isEmpty ? customer : _draftBrand.text.trim();
@@ -842,6 +867,27 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           OutlinedButton(onPressed: _applyBackgroundUrl, child: const Text('Terapkan Background URL')),
           OutlinedButton.icon(onPressed: ()=>_uploadTheaterAsset('bg'), icon: const Icon(Icons.upload, size:16), label: const Text('Upload BG')),
         ]),
+        const SizedBox(height: 10),
+        const Text('MATERIAL / UV EDITOR', style: TextStyle(fontSize:11,fontWeight:FontWeight.w700)),
+        const SizedBox(height: 6),
+        DropdownButtonFormField<String>(value: _matTarget, decoration: const InputDecoration(labelText:'Target material', isDense:true, border: OutlineInputBorder()), items: const [
+          DropdownMenuItem(value:'bottle', child: Text('Botol')),
+          DropdownMenuItem(value:'cap', child: Text('Tutup')),
+          DropdownMenuItem(value:'sticker', child: Text('Stiker')),
+          DropdownMenuItem(value:'banner', child: Text('Banner')),
+          DropdownMenuItem(value:'all', child: Text('Semua')),
+        ], onChanged: (v)=>setState(()=>_matTarget=v??'bottle')),
+        const SizedBox(height: 6),
+        TextField(decoration: const InputDecoration(labelText:'Warna (hex, mis. #c8a96a)', isDense:true, border: OutlineInputBorder()), controller: TextEditingController(text: _matColor), onChanged: (v)=>_matColor=v.trim()),
+        Row(children: [Expanded(child: Text('Metalness ${_matMetalness.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_matMetalness,min:0,max:1,onChanged:(v)=>setState(()=>_matMetalness=v)))]),
+        Row(children: [Expanded(child: Text('Roughness ${_matRoughness.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_matRoughness,min:0,max:1,onChanged:(v)=>setState(()=>_matRoughness=v)))]),
+        Row(children: [Expanded(child: Text('Opacity ${_matOpacity.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_matOpacity,min:0.05,max:1,onChanged:(v)=>setState(()=>_matOpacity=v)))]),
+        Row(children: [Expanded(child: Text('UV Off X ${_matUvOffsetX.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_matUvOffsetX,min:-2,max:2,onChanged:(v)=>setState(()=>_matUvOffsetX=v)))]),
+        Row(children: [Expanded(child: Text('UV Off Y ${_matUvOffsetY.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_matUvOffsetY,min:-2,max:2,onChanged:(v)=>setState(()=>_matUvOffsetY=v)))]),
+        Row(children: [Expanded(child: Text('UV Scale X ${_matUvScaleX.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_matUvScaleX,min:0.1,max:5,onChanged:(v)=>setState(()=>_matUvScaleX=v)))]),
+        Row(children: [Expanded(child: Text('UV Scale Y ${_matUvScaleY.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_matUvScaleY,min:0.1,max:5,onChanged:(v)=>setState(()=>_matUvScaleY=v)))]),
+        Row(children: [Expanded(child: Text('UV Rot ${_matUvRot.toStringAsFixed(0)}?', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_matUvRot,min:-180,max:180,onChanged:(v)=>setState(()=>_matUvRot=v)))]),
+        Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(onPressed: _applyMaterial, icon: const Icon(Icons.tune, size:16), label: const Text('Terapkan Material/UV'))),
         const SizedBox(height: 8),
         TextField(controller: _draftCustomer, decoration: const InputDecoration(labelText:'Nama pemesan / merek custom', isDense:true, border: OutlineInputBorder())),
         const SizedBox(height: 8),

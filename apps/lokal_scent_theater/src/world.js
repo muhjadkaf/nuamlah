@@ -2500,6 +2500,52 @@ export function createWorld(canvas, {
     return { ok: played > 0, played, clip: name || '*', clips: gltfClips.slice() };
   }
   function stopClips() { if (gltfMixer) gltfMixer.stopAllAction(); return { ok: true }; }
+  function setMaterial(payload = {}) {
+    const target = String(payload.target ?? 'bottle');
+    const color = payload.color ?? payload.baseColor;
+    const metalness = payload.metalness;
+    const roughness = payload.roughness;
+    const opacity = payload.opacity;
+    const emissive = payload.emissive;
+    const uvOffset = payload.uvOffset;
+    const uvScale = payload.uvScale;
+    const uvRotation = payload.uvRotation;
+    const applyUv = (mat) => {
+      const texKeys = ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','alphaMap','aoMap','bumpMap'];
+      texKeys.forEach((k) => {
+        const t = mat?.[k];
+        if (!t) return;
+        try { if (uvOffset && Array.isArray(uvOffset)) { t.offset.set(Number(uvOffset[0] ?? 0), Number(uvOffset[1] ?? 0)); } } catch {}
+        try { if (uvScale && Array.isArray(uvScale)) { t.repeat.set(Number(uvScale[0] ?? 1), Number(uvScale[1] ?? 1)); } } catch {}
+        try { if (uvRotation != null) { t.rotation = Number(uvRotation); } } catch {}
+        t.needsUpdate = true;
+      });
+    };
+    const applyToMat = (mat) => {
+      if (!mat) return;
+      try { if (color) mat.color?.set?.(color); } catch {}
+      try { if (metalness != null && 'metalness' in mat) mat.metalness = Number(metalness); } catch {}
+      try { if (roughness != null && 'roughness' in mat) mat.roughness = Number(roughness); } catch {}
+      try { if (opacity != null) { mat.transparent = Number(opacity) < 1; mat.opacity = Number(opacity); } } catch {}
+      try { if (emissive && mat.emissive?.set) mat.emissive.set(emissive); } catch {}
+      if (uvOffset || uvScale || uvRotation != null) applyUv(mat);
+      mat.needsUpdate = true;
+    };
+    let count = 0;
+    const applyObj = (obj) => obj?.traverse?.((o) => {
+      if (!o.isMesh) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach((m) => { applyToMat(m); count++; });
+    });
+    if (target === 'bottle' || target === 'all') {
+      if (bottleAssetGroup?.children?.length) applyObj(bottleAssetGroup);
+      else { applyToMat(body.material); applyToMat(liquidMaterial); count += 2; }
+    }
+    if (target === 'cap' || target === 'all') applyObj(capGroup);
+    if (target === 'sticker' || target === 'all') { if (stickerMesh) applyToMat(stickerMesh.material); }
+    if (target === 'banner' || target === 'all') { if (bannerMesh) applyToMat(bannerMesh.material); }
+    return { ok: true, target, count, applied: { color, metalness, roughness, opacity, emissive, uvOffset, uvScale, uvRotation } };
+  }
   async function playSequence(payload = {}) {
     const steps = [];
     const bottle = payload.bottle ?? {};
@@ -3384,6 +3430,7 @@ export function createWorld(canvas, {
     listClips,
     playClip,
     stopClips,
+    setMaterial,
     playSequence,
     createCustomProduct,
     inject,
