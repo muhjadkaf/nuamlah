@@ -64,6 +64,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   String _quoteUrl = '';
   String _variant = 'EDT';
   bool _split = false;
+  String _theaterMode = 'native'; // native | web
   String _presenterMode = 'autopilot';
   String _robotAction = 'idle';
   bool _speaking = false;
@@ -1034,35 +1035,55 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                _sectionTitle('THEATER 3D NATIVE'),
+                _sectionTitle('THEATER 3D (TERINTEGRASI)'),
+                const SizedBox(height: 8),
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'native', label: Text('Native 3D', style: TextStyle(fontSize: 11)), icon: Icon(Icons.view_in_ar_outlined, size: 16)),
+                    ButtonSegment(value: 'web', label: Text('Web 3D Full', style: TextStyle(fontSize: 11)), icon: Icon(Icons.public, size: 16)),
+                  ],
+                  selected: <String>{_theaterMode},
+                  onSelectionChanged: (s) { if (s.isNotEmpty) setState(() => _theaterMode = s.first); },
+                ),
                 const SizedBox(height: 8),
                 Container(
                   height: 520,
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: kLine)),
                   clipBehavior: Clip.antiAlias,
-                  child: ScentTheaterNative(
-                    controlPath: '${ScentConsoleApi.prefix}/$_target/control',
-                    channel: _channel,
-                    brand: _target,
-                    embedded: true,
-                  ),
+                  child: _theaterMode == 'web'
+                      ? ScentConsoleFrame(url: _theaterUrl)
+                      : ScentTheaterNative(
+                          controlPath: '${ScentConsoleApi.prefix}/$_target/control',
+                          channel: _channel,
+                          brand: _target,
+                          embedded: true,
+                        ),
                 ),
                 const SizedBox(height: 8),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   OutlinedButton.icon(
                     onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => Scaffold(
                       backgroundColor: Colors.black,
-                      body: SafeArea(child: ScentTheaterNative(controlPath: '${ScentConsoleApi.prefix}/$_target/control', channel: _channel, brand: _target)),
+                      body: SafeArea(child: _theaterMode == 'web'
+                          ? ScentConsoleFrame(url: _theaterUrl)
+                          : ScentTheaterNative(controlPath: '${ScentConsoleApi.prefix}/$_target/control', channel: _channel, brand: _target)),
                     ))),
                     icon: const Icon(Icons.fullscreen_rounded, size: 18),
-                    label: const Text('Layar Penuh Theater Native'),
+                    label: Text(_theaterMode == 'web' ? 'Layar Penuh Theater Web' : 'Layar Penuh Theater Native'),
                   ),
                   OutlinedButton.icon(
                     onPressed: _openTheater,
                     icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                    label: const Text('Buka Theater Web'),
+                    label: const Text('Buka Theater Web Tab'),
                   ),
                 ]),
+                const SizedBox(height: 6),
+                Text(
+                  _theaterMode == 'web'
+                      ? 'Mode Web 3D: embed theater Three.js full fidelity di dalam Flutter webapp (fungsi/desain web asli).'
+                      : 'Mode Native 3D: render theater Flutter Canvas 3D terintegrasi command bus (QR/chat/gift/process/scene/botol).',
+                  style: const TextStyle(color: kMuted, fontSize: 11),
+                ),
                 const SizedBox(height: 16),
                 _sectionTitle('EDITOR BOTOL & QR (NATIVE)'),
                 const SizedBox(height: 8),
