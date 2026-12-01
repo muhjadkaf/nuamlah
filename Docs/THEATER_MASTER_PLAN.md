@@ -315,6 +315,14 @@ Perluas command bus theater:
 iterasi 1: dart analyze => 0 error, 13 info; flutter test scent_theater_native_test.dart => +1 All tests passed; commit a6f691b
 iterasi 2: dart analyze => 0 error, 14 info; flutter test scent_theater_native_test.dart => +1 All tests passed; commit cd196b4
 iterasi 3: dart analyze (api_client, screen, bottle editor, theater io/web, contracts, test) => 0 error, 20 info; flutter test scent_theater_native_test.dart custom_perfume_draft_test.dart => 00:04 +2 All tests passed!
+iterasi 4 (Odoo real, web-first): 
+  - NamlahOdoo service stopped->install -u namlah_theater --stop-after-init EXIT=0; service restarted Running.
+  - DB namlah verified: module namlah_theater installed 20.0.1.0.0; categories Theater/Bottle/Cap/Perfume Liquid/Sticker/Packaging/Custom Parfum (418-424); 50 BTL templates; theater fields present.
+  - Seeded idempotent: 8 CAP products (compatibleBases/capType/capFinish, stock 25, is_storable), 3 Sticker products (stock 100), 50 BTL updated (price by size, theater_compat_json, is_storable, 10 first bottles stock 10).
+  - XML-RPC verify: Bottle by_id 50, Cap by_id 8, Sticker by_id 3, liquid_parfum 249.
+  - App fix: fetchTheaterComponents order by list_price asc,id asc (qty_available not stored in Odoo 20); domain includes theater fields; compat reads theater_compat_json.
+  - UI: 3D asset URL / banner URL / background URL editable + apply commands; compat validation uses Odoo theater_compat_json/baseId/compatibleCaps.
+  - dart analyze targeted => 0 error, 17 info; flutter test 2 tests => All tests passed.
 ```
 
 ### Blocker / butuh keputusan atau akses

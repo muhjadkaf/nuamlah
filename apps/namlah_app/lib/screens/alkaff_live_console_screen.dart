@@ -107,6 +107,9 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   String _bgColor = '#0b1418';
   String _scenePropId = 'racks';
   bool _scenePropVisible = true;
+  final _assetUrlCtrl = TextEditingController();
+  final _bannerUrlCtrl = TextEditingController();
+  final _bgUrlCtrl = TextEditingController();
   String? _compatWarning;
   String _draftStatus = 'Belum ada draft';
   Map<String, dynamic>? _customProduct;
@@ -226,6 +229,9 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     _draftBrand.dispose();
     _stickerText.dispose();
     _stickerAssetUrl.dispose();
+    _assetUrlCtrl.dispose();
+    _bannerUrlCtrl.dispose();
+    _bgUrlCtrl.dispose();
     _speakText.dispose();
     _liveUsername.dispose();
     _rewardAlias.dispose();
@@ -450,6 +456,32 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     return palette[id % palette.length];
   }
 
+  void _apply3dAsset() {
+    final url = _assetUrlCtrl.text.trim();
+    if (url.isEmpty) return;
+    // Apply to selected component in draft and send to theater.
+    if (_draftBottle != null) _draftBottle = {..._draftBottle!, 'theater_3d_asset_url': url};
+    _sendScentCommand('setSceneProp', {'id': 'bottleAsset', 'assetUrl': url, 'url': url, 'visible': true});
+    _sendScentCommand('product', {'product': {...?_customProduct, 'bottle': {...?_draftBottle, 'theater_3d_asset_url': url, 'assetUrl': url}}});
+    setState(() => _draftStatus = 'Aset 3D diterapkan: $url');
+  }
+
+  void _applyBanner() {
+    final url = _bannerUrlCtrl.text.trim();
+    _sendScentCommand('setSceneProp', {'id': 'banner', 'imageUrl': url, 'assetUrl': url, 'visible': url.isNotEmpty || _scenePropVisible, 'scale': _rackScale, 'position': {'x': _rackX, 'y': _rackY, 'z': _rackZ}});
+    setState(() => _draftStatus = url.isEmpty ? 'Banner disembunyikan' : 'Banner diterapkan');
+  }
+
+  void _applyBackgroundUrl() {
+    final url = _bgUrlCtrl.text.trim();
+    if (url.isNotEmpty) {
+      _sendScentCommand('setBackground', {'imageUrl': url, 'assetUrl': url, 'color': _bgColor});
+      setState(() => _draftStatus = 'Background image diterapkan');
+    } else {
+      _applyBackground();
+    }
+  }
+
   Map<String, dynamic> _buildCurrentDraft() {
     final customer = _draftCustomer.text.trim().isEmpty ? 'Customer LIVE' : _draftCustomer.text.trim();
     final brand = _draftBrand.text.trim().isEmpty ? customer : _draftBrand.text.trim();
@@ -564,6 +596,12 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   }
 
   Map<String, dynamic>? _decodeDescJson(Map<String, dynamic> p) {
+    // Prefer explicit Odoo theater_compat_json field
+    final tj = p['theater_compat_json'];
+    if (tj is String && tj.trim().isNotEmpty && tj.trim() != 'false') {
+      try { final d = jsonDecode(tj); if (d is Map) return Map<String, dynamic>.from(d); } catch (_) {}
+    }
+    if (tj is Map) return Map<String, dynamic>.from(tj);
     final desc = '${p['description_sale'] ?? p['description'] ?? ''}';
     for (final marker in ['CUSTOM_PERFUME_JSON:', 'BOTTLE_CONFIG_JSON:', 'COMPAT_JSON:']) {
       final i = desc.indexOf(marker);
@@ -580,16 +618,25 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     final capMeta = _decodeDescJson(cap) ?? {};
     final bottleMeta = _decodeDescJson(bottle) ?? {};
     final allowedBases = (capMeta['compatibleBases'] ?? capMeta['capCompatibility'] ?? capMeta['baseIds']);
-    final bottleBase = '${bottleMeta['baseId'] ?? bottle['default_code'] ?? bottle['name'] ?? ''}'.toLowerCase();
+    final bottleBase = '${bottleMeta['baseId'] ?? bottle['bottle_shape_base'] ?? bottle['default_code'] ?? bottle['name'] ?? ''}'.toLowerCase();
     if (allowedBases is List && allowedBases.isNotEmpty) {
       final ok = allowedBases.map((e) => '$e'.toLowerCase()).any((b) => bottleBase.contains(b) || b.contains(bottleBase));
-      return ok;
+      if (ok) return true;
+      // if cap declares bases, non-match is incompatible
+      return false;
     }
+    final compatCaps = bottleMeta['compatibleCaps'];
+    final capSku = '${cap['default_code'] ?? ''}'.toUpperCase();
+    if (compatCaps is List && compatCaps.isNotEmpty && capSku.isNotEmpty) {
+      return compatCaps.map((e) => '$e'.toUpperCase()).contains(capSku);
+    }
+    final capType = '${capMeta['capType'] ?? cap['bottle_cap_type'] ?? ''}'.toLowerCase();
+    final bottleCapType = '${bottleMeta['capType'] ?? bottle['bottle_cap_type'] ?? ''}'.toLowerCase();
+    if (capType.isNotEmpty && bottleCapType.isNotEmpty) return capType == bottleCapType;
     final fit = capMeta['fitDiameter'];
     final neck = bottleMeta['neckDiameter'] ?? bottleMeta['neck'];
     if (fit is num && neck is num) return (fit - neck).abs() <= 2.0;
-    // Heuristic fallback: if no metadata, unknown (allow with warning)
-    return null;
+    return null; // unknown - allow with warning
   }
 
   void _selectBottle(Map<String, dynamic> p) {
@@ -711,6 +758,18 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           OutlinedButton(onPressed: (){ setState(()=>_bgColor='#2a1010'); _applyBackground(); }, child: const Text('BG Warm')),
           OutlinedButton(onPressed: (){ setState(()=>_bgColor='#102a1f'); _applyBackground(); }, child: const Text('BG Emerald')),
         ]),
+        const SizedBox(height: 10),
+        const Text('ASET 3D / BANNER / BACKGROUND (EDITABLE)', style: TextStyle(fontSize:11,fontWeight:FontWeight.w700)),
+        const SizedBox(height: 6),
+        TextField(controller: _assetUrlCtrl, decoration: const InputDecoration(labelText:'URL aset 3D botol/komponen (GLB/GLTF/PNG)', isDense:true, border: OutlineInputBorder())),
+        const SizedBox(height: 6),
+        Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(onPressed: _apply3dAsset, icon: const Icon(Icons.view_in_ar_outlined, size:16), label: const Text('Terapkan Aset 3D'))),
+        const SizedBox(height: 6),
+        TextField(controller: _bannerUrlCtrl, decoration: const InputDecoration(labelText:'URL banner/image scene (PNG/JPG/SVG)', isDense:true, border: OutlineInputBorder())),
+        Align(alignment: Alignment.centerLeft, child: OutlinedButton(onPressed: _applyBanner, child: const Text('Terapkan Banner'))),
+        const SizedBox(height: 6),
+        TextField(controller: _bgUrlCtrl, decoration: const InputDecoration(labelText:'URL background image/HDR (opsional)', isDense:true, border: OutlineInputBorder())),
+        Align(alignment: Alignment.centerLeft, child: OutlinedButton(onPressed: _applyBackgroundUrl, child: const Text('Terapkan Background URL'))),
         const SizedBox(height: 8),
         TextField(controller: _draftCustomer, decoration: const InputDecoration(labelText:'Nama pemesan / merek custom', isDense:true, border: OutlineInputBorder())),
         const SizedBox(height: 8),

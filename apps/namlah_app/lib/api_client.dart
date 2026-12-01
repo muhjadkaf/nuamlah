@@ -70,32 +70,42 @@ extension TheaterCatalogApi on ApiClient {
     int limit = 60,
     bool inStockOnly = false,
   }) async {
-    final cat = switch (kind) {
-      'bottle' => ['Bottle', 'Botol'],
-      'cap' => ['Cap', 'Tutup'],
-      'liquid' => ['Perfume Liquid', 'Parfum Cair', 'Liquid', 'Fragrance Oil'],
+    final cats = switch (kind) {
+      'bottle' => ['Bottle', 'Botol', 'BTL'],
+      'cap' => ['Cap', 'Tutup', 'Bottle Cap'],
+      'liquid' => ['Perfume Liquid', 'Parfum Cair', 'Parfum & Cologne', 'Fragrance Oil', 'Parfum'],
       'sticker' => ['Sticker', 'Label', 'Stiker'],
       'packaging' => ['Packaging', 'Box', 'Kemasan'],
       _ => [kind],
     };
+    // Build OR domain over category name/complete_name ilike any keyword.
+    final orTerms = <dynamic>[];
+    for (final c in cats) {
+      orTerms.add(['categ_id.name', 'ilike', c]);
+      orTerms.add(['categ_id.complete_name', 'ilike', c]);
+    }
+    // Odoo domain: ['&', ['sale_ok','=',true], '|', t1, '|', t2, ...]
+    dynamic orDomain = orTerms.isNotEmpty ? orTerms.first : ['id', '>', 0];
+    for (var i = 1; i < orTerms.length; i++) {
+      orDomain = ['|', orTerms[i], orDomain];
+    }
     final domain = <dynamic>[
       ['sale_ok', '=', true],
-      '|',
-      ['categ_id.name', 'ilike', cat.first],
-      ['categ_id.complete_name', 'ilike', cat.first],
+      orDomain,
     ];
-    if (cat.length > 1) {
-      domain.insertAll(0, ['|']);
-      domain.addAll([['categ_id.name', 'ilike', cat[1]], ['categ_id.complete_name', 'ilike', cat[1]]]);
+    if (kind == 'bottle') {
+      // Also include BTL-coded templates even if category naming differs.
+      domain[1] = ['|', ['default_code', 'like', 'BTL-%'], orDomain];
     }
     if (inStockOnly) domain.add(['qty_available', '>', 0]);
+    final fields = ['id','name','list_price','default_code','categ_id','description_sale','image_128','qty_available','virtual_available','uom_name','product_variant_ids','attribute_line_ids','theater_component_type','bottle_shape_base','bottle_silhouette','bottle_finish','bottle_cap_finish','bottle_cap_type','bottle_dye','theater_3d_asset_url','theater_compat_json'];
     final res = await dio.post<dynamic>('/web/dataset/call_kw/product.template/search_read', data: {
       'jsonrpc': '2.0', 'method': 'call',
       'params': {
         'model': 'product.template', 'method': 'search_read', 'args': [domain],
         'kwargs': {
-          'fields': ['id','name','list_price','default_code','categ_id','description_sale','image_128','qty_available','virtual_available','uom_name','product_variant_ids','attribute_line_ids'],
-          'limit': limit, 'order': 'qty_available desc, list_price asc',
+          'fields': fields,
+          'limit': limit, 'order': 'list_price asc, id asc',
         },
       },
       'id': DateTime.now().millisecondsSinceEpoch,

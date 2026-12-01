@@ -2415,6 +2415,17 @@ export function createWorld(canvas, {
     return { ok: true, sticker: stickerState };
   }
 
+  let bannerMesh = null;
+  function ensureBanner() {
+    if (bannerMesh) return bannerMesh;
+    const geo = new THREE.PlaneGeometry(4.5, 1.2);
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, side: THREE.DoubleSide });
+    bannerMesh = new THREE.Mesh(geo, mat);
+    bannerMesh.position.set(0, 4.2, -3.8);
+    bannerMesh.name = 'theater-banner';
+    scene.add(bannerMesh);
+    return bannerMesh;
+  }
   function setSceneProp(payload = {}) {
     const id = String(payload.id ?? payload.propId ?? payload.name ?? 'prop');
     sceneProps.set(id, { ...payload, id });
@@ -2429,13 +2440,36 @@ export function createWorld(canvas, {
         rackGroups.empty.scale.setScalar(s); rackGroups.filled.scale.setScalar(s);
       }
     }
+    if (id === 'banner') {
+      const m = ensureBanner();
+      m.visible = payload.visible !== false;
+      if (payload.position) { if (payload.position.x!=null) m.position.x=Number(payload.position.x); if (payload.position.y!=null) m.position.y=Number(payload.position.y); if (payload.position.z!=null) m.position.z=Number(payload.position.z); }
+      if (payload.scale != null) { const s=Number(payload.scale)||1; m.scale.set(s, s, 1); }
+      const img = payload.imageUrl ?? payload.assetUrl ?? payload.url;
+      if (img) {
+        try { new THREE.TextureLoader().load(img, (tex)=>{ tex.colorSpace=THREE.SRGBColorSpace; m.material.map=tex; m.material.needsUpdate=true; }); } catch {}
+      }
+    }
+    if (id === 'bottleAsset') {
+      // Store for future GLTF swap; apply as texture hint on label/hero if possible.
+      backgroundState = { ...(backgroundState||{}), bottleAsset: payload.assetUrl ?? payload.url };
+    }
     return { ok: true, id, prop: sceneProps.get(id) };
   }
 
   function setBackground(payload = {}) {
     backgroundState = { ...payload };
     const color = payload.color ?? payload.backgroundColor;
-    if (color) {
+    const imageUrl = payload.imageUrl ?? payload.assetUrl ?? payload.url ?? payload.hdrUrl;
+    if (imageUrl) {
+      try {
+        const loader = new THREE.TextureLoader();
+        loader.load(imageUrl, (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          scene.background = tex;
+        }, undefined, () => { if (color) try { scene.background = new THREE.Color(color); } catch {} });
+      } catch { if (color) try { scene.background = new THREE.Color(color); } catch {} }
+    } else if (color) {
       try { scene.background = new THREE.Color(color); } catch {}
     }
     if (payload.fogColor) {
