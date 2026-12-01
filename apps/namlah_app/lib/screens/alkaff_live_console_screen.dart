@@ -392,22 +392,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     setState(() { _odooLoading = true; _odooError = null; });
     try {
       final api = context.read<ApiClient>();
-      final res = await api.dio.post('/web/dataset/call_kw/product.template/search_read', data: {
-        'jsonrpc': '2.0', 'method': 'call',
-        'params': {
-          'model': 'product.template',
-          'method': 'search_read',
-          'args': [[['sale_ok', '=', true], '|', ['categ_id.name', 'ilike', 'parfum'], ['categ_id.name', 'ilike', 'cologne']]],
-          'kwargs': {
-            'fields': ['id', 'name', 'list_price', 'default_code', 'categ_id', 'description_sale', 'image_128'],
-            'limit': 40, 'order': 'list_price asc',
-          },
-        },
-        'id': DateTime.now().millisecondsSinceEpoch,
-      });
-      final data = res.data is Map ? Map<String, dynamic>.from(res.data as Map) : <String, dynamic>{};
-      final result = data['result'];
-      final list = result is List ? result.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : <Map<String, dynamic>>[];
+      final list = await api.fetchTheaterOdooProducts(limit: 40, category: 'parfum');
       if (!mounted) return;
       setState(() { _odooProducts = list; _odooLoading = false; if (list.isEmpty) _odooError = 'Tidak ada produk parfum ditemukan di Odoo.'; });
     } catch (e) {

@@ -23,3 +23,41 @@ class CustomerApiClient extends ApiClient {
           baseUrl: const String.fromEnvironment('LOKALMART_API_BASE', defaultValue: 'https://namlah.lokal.or.id'),
         );
 }
+
+extension TheaterCatalogApi on ApiClient {
+  /// Produk real Odoo untuk alur penjualan Live Console/theater.
+  /// Menggunakan session Dio yang sama (namlah_shared/NamlahApi).
+  Future<List<Map<String, dynamic>>> fetchTheaterOdooProducts({
+    int limit = 40,
+    String category = 'parfum',
+  }) async {
+    final res = await dio.post<dynamic>('/web/dataset/call_kw/product.template/search_read', data: {
+      'jsonrpc': '2.0',
+      'method': 'call',
+      'params': {
+        'model': 'product.template',
+        'method': 'search_read',
+        'args': [
+          [
+            ['sale_ok', '=', true],
+            '|',
+            ['categ_id.name', 'ilike', category],
+            ['categ_id.name', 'ilike', 'cologne'],
+          ]
+        ],
+        'kwargs': {
+          'fields': ['id', 'name', 'list_price', 'default_code', 'categ_id', 'description_sale', 'image_128'],
+          'limit': limit,
+          'order': 'list_price asc',
+        },
+      },
+      'id': DateTime.now().millisecondsSinceEpoch,
+    });
+    final data = res.data is Map ? Map<String, dynamic>.from(res.data as Map) : <String, dynamic>{};
+    final result = data['result'];
+    if (result is List) {
+      return result.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    }
+    return const [];
+  }
+}
