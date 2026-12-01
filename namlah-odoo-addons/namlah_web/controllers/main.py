@@ -1137,7 +1137,7 @@ class NamlahWebController(http.Controller):
         # store as public attachment for theater loading
         att_vals = {
             'name': filename,
-            'datas': base64.b64encode(bin_data).decode('ascii'),
+            'raw': bin_data,
             'mimetype': mimetype,
             'public': True,
             'res_model': 'scent.theater.asset',
