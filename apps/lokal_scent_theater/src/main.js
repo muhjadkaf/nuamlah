@@ -94,6 +94,10 @@ const world = webglOk
     setBackground(payload={}) { this._bg=payload; return {ok:true}; },
     createCustomProduct(payload={}) { this._custom=payload; return {ok:true, product: payload}; },
     setBottleAsset(payload={}) { this._bottleAsset=payload; return {ok:true, ...payload}; },
+    listClips() { return { ok:true, clips:[], count:0 }; },
+    playClip(payload={}) { return { ok:true, ...payload }; },
+    stopClips() { return { ok:true }; },
+    async playSequence(payload={}) { return { ok:true, sequence:'rack-pour-mix-cap-sticker', steps:[] }; },
     runProcess(formula) {
       this.scene = 'process';
       this._formula = formula;
@@ -241,6 +245,9 @@ function publish() {
     if (shape) shape.textContent = `DESAIN #${String(status.bottleShape ?? 1).padStart(2, '0')}/100`;
   }
   renderProductQrOverlay();
+  const statusEl = document.querySelector('[data-status]');
+  if (statusEl) statusEl.textContent = status.status ?? '-';
+  window.__scentLastStatus = { ...status };
   void bus.publishState(status);
   renderControls();
 }
@@ -700,6 +707,33 @@ async function handleCommand(command) {
       auto = false;
       const r = await world.setBottleAsset?.(payload);
       status.status = r?.ok ? 'bottle-asset' : 'bottle-asset-error';
+      publish();
+      break;
+    }
+    case 'listClips': {
+      const r = world.listClips?.() ?? { ok:false };
+      status.status = 'clips';
+      publish();
+      break;
+    }
+    case 'playClip': {
+      const r = world.playClip?.(payload) ?? { ok:false };
+      status.status = r?.ok ? 'clip-playing' : 'clip-error';
+      publish();
+      break;
+    }
+    case 'stopClips': {
+      world.stopClips?.();
+      status.status = 'clips-stopped';
+      publish();
+      break;
+    }
+    case 'playSequence': {
+      auto = false;
+      status.status = 'sequence-running';
+      publish();
+      const r = await world.playSequence?.(payload);
+      status.status = r?.ok ? 'sequence-done' : 'sequence-error';
       publish();
       break;
     }

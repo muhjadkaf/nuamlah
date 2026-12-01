@@ -2317,6 +2317,8 @@ export function createWorld(canvas, {
   let bottleAssetGroup = null;
   let currentBottleAssetUrl = '';
   let gltfMixer = null;
+  let gltfActions = [];
+  let gltfClips = [];
   const scriptedAnims = []; // {t,dur,update,done}
   const heroAnimOffset = new THREE.Vector3(0, 0, 0);
   let stickerMesh = null;
@@ -2393,6 +2395,7 @@ export function createWorld(canvas, {
   }
   function clearBottleAsset() {
     if (gltfMixer) { gltfMixer.stopAllAction(); gltfMixer = null; }
+    gltfActions = []; gltfClips = [];
     if (bottleAssetGroup) {
       bottleAssetGroup.traverse((o) => { if (o.isMesh) { o.geometry?.dispose?.(); if (Array.isArray(o.material)) o.material.forEach(m=>m.dispose?.()); else o.material?.dispose?.(); } });
       bottleAssetGroup.clear();
@@ -2422,11 +2425,12 @@ export function createWorld(canvas, {
       group.add(root);
       body.visible = false; liquid.visible = false; liquidSurface.visible = false; capGroup.visible = false;
       currentBottleAssetUrl = clean;
+      gltfClips = (gltf.animations || []).map((c) => c.name || 'clip');
       if (gltf.animations && gltf.animations.length) {
         gltfMixer = new THREE.AnimationMixer(root);
-        gltf.animations.forEach((clip) => { try { gltfMixer.clipAction(clip).play(); } catch {} });
+        gltfActions = gltf.animations.map((clip) => { try { const a = gltfMixer.clipAction(clip); a.play(); return a; } catch { return null; } }).filter(Boolean);
       }
-      return { ok: true, url: clean, clips: (gltf.animations||[]).length };
+      return { ok: true, url: clean, clips: gltfClips.length, clipNames: gltfClips };
     };
     if (gltfCache.has(clean)) {
       try { return Promise.resolve(apply(gltfCache.get(clean))); } catch (e) { return Promise.resolve({ ok: false, error: String(e) }); }
@@ -2446,6 +2450,46 @@ export function createWorld(canvas, {
     backgroundState = { ...(backgroundState||{}), bottleAsset: url };
     const p = loadBottleAsset(url, payload);
     return { ok: true, url, pending: !!p?.then };
+  }
+  function listClips() { return { ok: true, clips: gltfClips.slice(), count: gltfClips.length, url: currentBottleAssetUrl }; }
+  function playClip(payload = {}) {
+    const name = String(payload.name ?? payload.clip ?? '').trim();
+    if (!gltfMixer || !gltfActions.length) return { ok: false, error: 'no-clips', clips: gltfClips.slice() };
+    let played = 0;
+    gltfActions.forEach((a, i) => {
+      const clipName = gltfClips[i] || a._clip?.name || '';
+      const match = !name || clipName === name;
+      try {
+        if (match) { a.reset(); a.paused = false; a.play(); played++; }
+        else if (payload.solo) { a.stop(); }
+      } catch {}
+    });
+    return { ok: played > 0, played, clip: name || '*', clips: gltfClips.slice() };
+  }
+  function stopClips() { if (gltfMixer) gltfMixer.stopAllAction(); return { ok: true }; }
+  async function playSequence(payload = {}) {
+    const steps = [];
+    const bottle = payload.bottle ?? {};
+    const mixPayload = payload.mix ?? payload;
+    const sticker = payload.sticker ?? { text: payload.stickerText ?? 'CUSTOM', assetUrl: payload.stickerAssetUrl };
+    const assetUrl = payload.assetUrl ?? payload.bottleAssetUrl ?? payload.theater_3d_asset_url ?? bottle.assetUrl ?? bottle.theater_3d_asset_url;
+    if (assetUrl) {
+      try { const r = await loadBottleAsset(assetUrl, { bottle }); steps.push({ ok: !!r?.ok, step: 'setBottleAsset', url: assetUrl, clips: r?.clips ?? 0, clipNames: r?.clipNames ?? [] }); }
+      catch(e){ steps.push({ok:false,step:'setBottleAsset',error:String(e)}); }
+    }
+    try { steps.push({ ...pickBottle({ ...bottle, animate: true }), step: 'pickBottle' }); } catch(e){ steps.push({ok:false,step:'pickBottle',error:String(e)}); }
+    await new Promise(r=>setTimeout(r, Number(payload.pickMs ?? 900)));
+    try { steps.push({ ...openCapCommand(payload.cap ?? {}), step: 'openCap' }); } catch(e){ steps.push({ok:false,step:'openCap',error:String(e)}); }
+    await new Promise(r=>setTimeout(r, Number(payload.openMs ?? 500)));
+    try { steps.push({ ...pour({ ...mixPayload, closeAfterMs: payload.closeAfterMs ?? 2200 }), step: 'pour' }); } catch(e){ steps.push({ok:false,step:'pour',error:String(e)}); }
+    await new Promise(r=>setTimeout(r, Number(payload.pourMs ?? 1200)));
+    try { steps.push({ ...mix({ ...mixPayload }), step: 'mix' }); } catch(e){ steps.push({ok:false,step:'mix',error:String(e)}); }
+    await new Promise(r=>setTimeout(r, Number(payload.mixMs ?? 1200)));
+    try { steps.push({ ...closeCapCommand(payload.cap ?? {}), step: 'closeCap' }); } catch(e){ steps.push({ok:false,step:'closeCap',error:String(e)}); }
+    await new Promise(r=>setTimeout(r, Number(payload.closeMs ?? 500)));
+    try { steps.push({ ...applySticker({ ...sticker }), step: 'applySticker' }); } catch(e){ steps.push({ok:false,step:'applySticker',error:String(e)}); }
+    const clipInfo = listClips();
+    return { ok: true, sequence: 'rack-pour-mix-cap-sticker', assetUrl: assetUrl || null, clips: clipInfo, steps };
   }
 
   function pickBottle(payload = {}) {
@@ -2489,7 +2533,7 @@ export function createWorld(canvas, {
       targetFill = clamp01(Math.max(targetFill, 0.85));
     }
     openCap();
-    closeCapAfter(2800);
+    closeCapAfter(Number(payload.closeAfterMs ?? 2800));
     injector.visible = true;
     shaker.visible = false;
     injectState.t = 0;
@@ -2497,9 +2541,12 @@ export function createWorld(canvas, {
     const hex = color?.hex ?? currentShape.liquid;
     injectStream.material.color.set(hex);
     injectDrops.material.color.set(hex);
+    // scripted pour tilt
+    const dur = Math.max(0.4, Number(payload.duration ?? 1.8));
+    scriptedAnims.push({ t:0, dur, update:(k)=>{ hero.rotation.z = Math.sin(k*Math.PI) * -0.18; }, done:()=>{ hero.rotation.z = 0; } });
     setScene('inject');
     redrawAromaBoard();
-    return { ok: true, color: hex, fillRatio: targetFill, ml: Number.isFinite(ml) ? ml : null };
+    return { ok: true, color: hex, fillRatio: targetFill, ml: Number.isFinite(ml) ? ml : null, animation:'pour' };
   }
 
   function mix(payload = {}) {
@@ -2535,9 +2582,12 @@ export function createWorld(canvas, {
     shakeState.t = 0;
     shakeState.active = true;
     sparks.visible = true;
+    // scripted mix shake
+    const dur = Math.max(0.4, Number(payload.duration ?? 1.6));
+    scriptedAnims.push({ t:0, dur, update:(k)=>{ hero.rotation.z = Math.sin(k*Math.PI*10) * 0.12 * (1-k); hero.position.y = (HERO_Y + Math.sin(sceneTime * 1.1) * 0.012 + heroAnimOffset.y) + Math.abs(Math.sin(k*Math.PI*8))*0.03; }, done:()=>{ hero.rotation.z = 0; } });
     setScene('shake');
     redrawAromaBoard();
-    return { ok: true, resultColor: resultHex, ingredients: ingredients.length, fillRatio: targetFill };
+    return { ok: true, resultColor: resultHex, ingredients: ingredients.length, fillRatio: targetFill, animation:'mix-shake' };
   }
 
   function applySticker(payload = {}) {
@@ -3284,6 +3334,10 @@ export function createWorld(canvas, {
     setSceneProp,
     setBackground,
     setBottleAsset,
+    listClips,
+    playClip,
+    stopClips,
+    playSequence,
     createCustomProduct,
     inject,
     shake,
