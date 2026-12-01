@@ -586,33 +586,41 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
 
   Future<void> _createOdooOrderDraft() async {
     final draft = _buildCurrentDraft();
-    setState(() { _draftStatus = 'Mencoba membuat draft order Odoo...'; });
+    setState(() { _customProduct = draft; _draftStatus = 'Membuat quotation + product + BOM + reserve/deduct stok...'; });
     try {
       final api = context.read<ApiClient>();
-      // Explicit Odoo flow: create sale.order draft with note; does not deduct stock.
-      final res = await api.dio.post<dynamic>('/web/dataset/call_kw/sale.order/create', data: {
-        'jsonrpc': '2.0', 'method': 'call',
-        'params': {
-          'model': 'sale.order', 'method': 'create', 'args': [{
-            'origin': 'Live Console ${_channel}',
-            'note': draft['description'],
-            'client_order_ref': draft['code'],
-          }],
-          'kwargs': {},
-        },
-        'id': DateTime.now().millisecondsSinceEpoch,
+      final res = await api.dio.post<dynamic>('/scent/console/v1/custom-product/create', data: {
+        'draft': draft,
+        'createQuotation': true,
+        'createBom': true,
+        'reserveStock': true,
+        'deductStock': true,
       });
       final data = res.data is Map ? Map<String, dynamic>.from(res.data as Map) : <String, dynamic>{};
-      final result = data['result'];
-      if (result is int) {
-        setState(() { _draftStatus = 'Draft sale.order Odoo dibuat: #$result (tanpa deduct stok).'; _customProduct = {...draft, 'odooOrderId': result}; });
-      } else if (data['error'] != null) {
-        setState(() => _draftStatus = 'Odoo menolak create sale.order: ${data['error']}');
+      if (data['ok'] == true) {
+        final so = data['sale_order'] is Map ? Map<String, dynamic>.from(data['sale_order']) : null;
+        final prod = data['product'] is Map ? Map<String, dynamic>.from(data['product']) : null;
+        final bom = data['bom'] is Map ? Map<String, dynamic>.from(data['bom']) : null;
+        final stock = data['stock'] is Map ? Map<String, dynamic>.from(data['stock']) : null;
+        final updated = {
+          ...draft,
+          'odooProductId': prod?['id'],
+          'odooVariantId': prod?['variant_id'],
+          'odooOrderId': so?['id'],
+          'odooOrderName': so?['name'],
+          'odooBomId': bom?['id'],
+          'stockResult': stock,
+        };
+        setState(() {
+          _customProduct = updated;
+          _draftStatus = 'OK: SO ${so?['name'] ?? '-'} | Product ${prod?['id'] ?? '-'} | BOM ${bom?['id'] ?? '-'} | reserved=${stock?['reserved']} deducted=${stock?['deducted']}';
+        });
+        await _sendScentCommand('createCustomProduct', {'product': updated, 'username': 'editor', 'odoo': data});
       } else {
-        setState(() => _draftStatus = 'Respons Odoo tidak dikenali: $data');
+        setState(() => _draftStatus = 'Gagal create custom product: ${data['error'] ?? data}');
       }
     } catch (e) {
-      setState(() => _draftStatus = 'Gagal create sale.order Odoo (butuh login/izin/model). Draft tetap tersimpan lokal. Error: $e');
+      setState(() => _draftStatus = 'Gagal create custom product Odoo: $e');
     }
   }
 
@@ -845,7 +853,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
         Wrap(spacing:8, runSpacing:8, children: [
           OutlinedButton.icon(onPressed: _saveDraftOnly, icon: const Icon(Icons.save_outlined), label: const Text('Simpan Draft')),
           FilledButton.icon(onPressed: _createQuotation, icon: const Icon(Icons.request_quote_outlined), label: const Text('Buat Quotation + QR')),
-          OutlinedButton.icon(onPressed: _createOdooOrderDraft, icon: const Icon(Icons.shopping_cart_checkout_outlined), label: const Text('Buat Draft Sale Order Odoo')),
+          FilledButton.tonalIcon(onPressed: _createOdooOrderDraft, icon: const Icon(Icons.inventory_2_outlined), label: const Text('Quotation+Product+BOM+Reserve/Deduct')),
         ]),
         const SizedBox(height: 6),
         Text(_draftStatus, style: const TextStyle(fontSize:11, color:kMuted)),

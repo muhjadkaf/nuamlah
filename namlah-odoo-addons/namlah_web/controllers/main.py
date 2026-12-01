@@ -23,24 +23,14 @@ ROOT = pathlib.Path(
 # Hanya layani pada host ini — host lain mendapat 404.
 ALLOWED_HOSTS = frozenset({'namlah.lokal.or.id'})
 
-# Bus kontrol Alkaff berjalan di service alkaff-web (127.0.0.1:8088) memakai
 # serve.py yang sama dengan theater. Konsol di /app mem-proxy endpoint ini
 # supaya memakai origin yang sama dengan webapp Namlah.
-ALKAFF_CONTROL_UPSTREAM = os.environ.get(
-    'ALKAFF_CONTROL_UPSTREAM', 'http://127.0.0.1:8088'
-).rstrip('/')
-
-# Gateway konsol universal: dua upstream, satu origin (namlah.lokal.or.id).
-# Environment dibaca saat request (bukan saat import) agar deployment bisa
-# mengganti alamat tanpa me-reload worker Python.
+# Gateway konsol universal: upstream lokal, satu origin (namlah.lokal.or.id).
+# Alkaff/scent/retro adalah profile theater, bukan upstream terpisah.
 SCENT_CONSOLE_UPSTREAMS = {
     'lokal': {
         'env': 'SCENT_CONSOLE_LOKAL_UPSTREAM',
         'default': 'http://127.0.0.1:8089',
-    },
-    'alkaff': {
-        'env': 'SCENT_CONSOLE_ALKAFF_UPSTREAM',
-        'default': 'http://127.0.0.1:8088',
     },
 }
 
@@ -89,30 +79,16 @@ _SCENT_LIMITS = {
     'bodyBytes': _SCENT_BODY_BYTES,
 }
 
-# Fitur yang memang hanya ada di bus LOKAL. Untuk ALKAFF gateway tetap
 # menyediakan endpoint-nya dengan supported:false, bukan error.
 _SCENT_LOKAL_ONLY_FEATURES = (
     'giftQueue', 'liveEvents', 'avatarProxy', 'liveConnector',
 )
 
-# Field state yang diizinkan saat POST universal {state:{...}} diterjemahkan
-# ke kontrak flat ALKAFF. Mengikuti _DEFAULT_STATE di deploy/serve.py plus
-# field theater yang wajib ditambahkan sesuai kontrak konsol.
-_SCENT_ALKAFF_STATE_FIELDS = frozenset({
-    'scene', 'status', 'theme', 'cta', 'products', 'quoteUrl', 'brand',
-    'split', 'presenterMode', 'robotAction', 'speaking', 'chat', 'rewardId',
-    'rewardTier', 'rewardDelivery', 'rewardPoints', 'rewardName',
-    'rewardRecipe', 'rewardStatus', 'rewardDecision', 'draftRef',
-    'draftNoticeVisible', 'qrVisible', 'qrCodeMasked', 'qrWindowMs',
-    'qrStartedAt', 'qrEndedAt', 'bottleType', 'bottlePhoto', 'bottleName',
-    'mixFill', 'labelUser', 'bottleShape', 'layout', 'cameraZoom', 'auto',
-    'quality', 'webgl', 'giftQueue',
-})
-
+# Alkaff/scent/retro adalah profile theater, bukan upstream terpisah.
 _SCENT_TARGETS = {
     'lokal': {
         'id': 'lokal',
-        'label': 'LOKAL · scent.lokal.or.id',
+        'label': 'LOKAL A? scent.lokal.or.id',
         'brand': 'lokal',
         'theaterUrl': 'https://scent.lokal.or.id/',
         'defaultChannel': 'live',
@@ -140,34 +116,30 @@ _SCENT_TARGETS = {
     },
     'alkaff': {
         'id': 'alkaff',
-        'label': 'ALKAFF · alkaff.lokal.or.id',
+        'label': 'ALKAFF (profile theater)',
         'brand': 'alkaff',
-        'theaterUrl': 'https://alkaff.lokal.or.id/',
+        'theaterUrl': 'https://scent.lokal.or.id/?profile=alkaff',
         'defaultChannel': 'live',
-        'service': 'alkaff-scent-theater',
-        # Capability ALKAFF harus diambil dari service Python ALKAFF, bukan
-        # alias /alkaff/api/* di Node LOKAL.
-        'capabilitiesPath': '/alkaff/api/capabilities',
-        'controlPath': '/alkaff/control',
-        'statePath': '/alkaff/control/state',
-        'healthPath': None,
-        'giftQueuePath': None,
-        'giftServePath': None,
-        'liveEventsPath': None,
-        # LIVE/coin drive adalah fitur LOKAL. ALKAFF tidak punya path downstream:
-        # gateway menjawab supported:false tanpa melakukan proxy.
-        'liveStatusPath': None,
-        'liveStartPath': None,
-        'liveStopPath': None,
-        'coinDrivePath': None,
-        'coinPromptPath': None,
-        'quotePath': '/alkaff/api/quote',
-        'catalogPath': '/alkaff/api/recommendations',
+        'service': 'lokal-scent-theater',
+        'capabilitiesPath': '/api/capabilities',
+        'controlPath': '/control',
+        'statePath': '/control/state',
+        'healthPath': '/api/health',
+        'giftQueuePath': '/api/gift-queue',
+        'giftServePath': '/api/gift-queue/serve',
+        'liveEventsPath': '/api/live-events',
+        'liveStatusPath': '/api/live/status',
+        'liveStartPath': '/api/live/start',
+        'liveStopPath': '/api/live/stop',
+        'coinDrivePath': '/api/coin-drive/state',
+        'coinPromptPath': '/api/coin-drive/prompt',
+        'quotePath': '/api/quote',
+        'catalogPath': '/api/recommendations',
         'contract': {
-            'state': 'flat',
-            'cursorStart': -1,
-            'controlPath': '/alkaff/control',
-            'statePath': '/alkaff/control/state',
+            'state': 'nested',
+            'cursorStart': 0,
+            'controlPath': '/control',
+            'statePath': '/control/state',
         },
     },
 }
@@ -313,7 +285,7 @@ def _scent_int(params, key, default, minimum, maximum, target):
 
 
 def _scent_upstream(target):
-    setting = SCENT_CONSOLE_UPSTREAMS[target]
+    setting = SCENT_CONSOLE_UPSTREAMS.get(target) or SCENT_CONSOLE_UPSTREAMS['lokal']
     upstream = (os.environ.get(setting['env']) or setting['default']).rstrip('/')
     parts = urllib.parse.urlsplit(upstream)
     if parts.scheme not in ('http', 'https') or not parts.netloc:
@@ -353,9 +325,6 @@ def _scent_static_capabilities(target_id):
         'injection', 'shaking', 'dyeing', 'aromaBoard', 'capMechanisms',
         'bottleModels50',
     )}
-    if target_id == 'alkaff':
-        for key in _SCENT_LOKAL_ONLY_FEATURES:
-            features[key] = False
     return {
         'ok': True,
         'target': target_id,
@@ -485,18 +454,6 @@ class NamlahWebController(http.Controller):
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
         return response
-
-    @http.route(
-        ['/alkaff/control', '/alkaff/control/',
-         '/alkaff/control/state', '/alkaff/control/state/'],
-        type='http', auth='public', methods=['GET', 'POST', 'OPTIONS'],
-        csrf=False, sitemap=False,
-    )
-    def alkaff_control_proxy(self, **kwargs):
-        """Jembatan console /app → bus kontrol alkaff-web (same-origin)."""
-        if not _host_allowed():
-            return request.not_found()
-        return self._proxy_to(request.httprequest.path, ALKAFF_CONTROL_UPSTREAM)
 
     # ------------------------------------------------------------------
     # Proxy dasar. Dipakai oleh jembatan lama dan gateway konsol; helper
@@ -742,15 +699,6 @@ class NamlahWebController(http.Controller):
         upstream_features = upstream.get('features') if isinstance(upstream, dict) else None
         if isinstance(upstream_features, dict):
             payload['features'].update(upstream_features)
-        if target_id == 'alkaff':
-            # Kontrak brand.liveQueue=false tidak boleh tertimpa alias Node.
-            for key in _SCENT_LOKAL_ONLY_FEATURES:
-                payload['features'][key] = False
-            for command in ('viewer', 'bottle', 'zoom', 'bottleExit', 'zoomOut',
-                            'racks', 'cameraZoomIn', 'cameraZoomOut', 'shape',
-                            'previewBottle', 'fillBottle', 'serveGift'):
-                if command not in payload['commands']:
-                    payload['commands'].append(command)
         health = upstream.get('health') if isinstance(upstream, dict) else None
         payload['upstream'] = {
             'ok': True,
@@ -888,9 +836,7 @@ class NamlahWebController(http.Controller):
             upstream_body = {'channel': channel, 'state': state}
         else:
             upstream_body = {'channel': channel}
-            for key, value in state.items():
-                if key in _SCENT_ALKAFF_STATE_FIELDS:
-                    upstream_body[key] = value
+            upstream_body.update(state)
         payload, error = self._scent_fetch(
             target_id, path, method='POST', body=upstream_body)
         if error:
@@ -915,8 +861,6 @@ class NamlahWebController(http.Controller):
         channel, bad_channel = _scent_channel(params, target_id)
         if bad_channel is not None:
             return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id)
-        if target_id == 'alkaff':
-            return _json_response(_scent_unsupported(target_id, channel, queue=[], served=[]))
 
         method = (request.httprequest.method or 'GET').upper()
         path = _SCENT_TARGETS[target_id]['giftQueuePath']
@@ -958,8 +902,6 @@ class NamlahWebController(http.Controller):
         channel, bad_channel = _scent_channel(params, target_id)
         if bad_channel is not None:
             return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id)
-        if target_id == 'alkaff':
-            return _json_response(_scent_unsupported(target_id, channel, served=[]))
 
         body, error = self._scent_body(target_id)
         if error:
@@ -994,8 +936,6 @@ class NamlahWebController(http.Controller):
         channel, bad_channel = _scent_channel(params, target_id)
         if bad_channel is not None:
             return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id)
-        if target_id == 'alkaff':
-            return _json_response(_scent_unsupported(target_id, channel, events=[]))
 
         since, error = _scent_int(params, 'since', 0, 0, 2 ** 31 - 1, target_id)
         if error:
@@ -1024,8 +964,6 @@ class NamlahWebController(http.Controller):
         error = _scent_method({'GET'}, target_id)
         if error:
             return error
-        if target_id == 'alkaff':
-            return _json_response(_scent_unsupported(target_id, health={}))
         payload, error = self._scent_fetch(
             target_id, _SCENT_TARGETS[target_id]['healthPath'])
         if error:
@@ -1033,7 +971,7 @@ class NamlahWebController(http.Controller):
         return _json_response(_scent_with_target(payload, target_id))
 
     # ------------------------------------------------------------------
-    # LIVE + Coin Drive: hanya LOKAL. Untuk ALKAFF gateway menjawab
+    # LIVE + Coin Drive
     # supported:false (HTTP 200) tanpa membuka proxy ke upstream mana pun.
     # ------------------------------------------------------------------
 
@@ -1054,8 +992,6 @@ class NamlahWebController(http.Controller):
         channel, bad_channel = _scent_channel(params, target_id)
         if bad_channel is not None:
             return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id, 400)
-        if target_id == 'alkaff':
-            return _json_response(_scent_unsupported(target_id, channel))
 
         payload, error = self._scent_fetch(
             target_id, _SCENT_TARGETS[target_id]['liveStatusPath'],
@@ -1159,6 +1095,179 @@ class NamlahWebController(http.Controller):
         })
 
     @http.route(
+        '/scent/console/v1/custom-product/create', type='http', auth='public',
+        methods=['POST', 'OPTIONS'], csrf=False, sitemap=False,
+    )
+    def scent_custom_product_create(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        error = _scent_method({'POST'})
+        if error:
+            return error
+        # custom body read (allow larger payload)
+        try:
+            length = int(request.httprequest.headers.get('Content-Length', 0) or 0)
+        except (TypeError, ValueError):
+            return _scent_error('INVALID_BODY', 'Content-Length tidak valid', status=400)
+        max_body = 2 * 1024 * 1024
+        if length > max_body:
+            return _scent_error('INVALID_BODY', 'Payload terlalu besar', status=413)
+        raw_body = request.httprequest.get_data(cache=False, as_text=False) or b''
+        if len(raw_body) > max_body:
+            return _scent_error('INVALID_BODY', 'Payload terlalu besar', status=413)
+        try:
+            body = json.loads(raw_body.decode('utf-8')) if raw_body else {}
+        except Exception:
+            return _scent_error('INVALID_BODY', 'Body harus JSON', status=400)
+        if not isinstance(body, dict):
+            return _scent_error('INVALID_BODY', 'Body harus objek JSON', status=400)
+
+        draft = body.get('draft') if isinstance(body.get('draft'), dict) else body
+        customer_name = str(draft.get('customerName') or draft.get('brand') or 'Customer LIVE').strip()[:120]
+        product_name = str(draft.get('name') or f"Custom Parfum {customer_name}").strip()[:120]
+        sku = str(draft.get('sku') or '').strip()[:64]
+        price = float(draft.get('price') or 0)
+        description = str(draft.get('description') or '').strip()
+        bottle = draft.get('bottle') if isinstance(draft.get('bottle'), dict) else {}
+        cap = draft.get('cap') if isinstance(draft.get('cap'), dict) else {}
+        sticker = draft.get('sticker') if isinstance(draft.get('sticker'), dict) else {}
+        mix = draft.get('mix') if isinstance(draft.get('mix'), list) else []
+        do_quote = bool(body.get('createQuotation', True))
+        do_bom = bool(body.get('createBom', True))
+        do_reserve = bool(body.get('reserveStock', True))
+        do_deduct = bool(body.get('deductStock', True))
+        warehouse_id = body.get('warehouseId')
+
+        env = request.env(su=True)
+        result = {'ok': True, 'steps': []}
+
+        # 1) Customer
+        partner = env['res.partner'].search([('name', '=', customer_name)], limit=1)
+        if not partner:
+            partner = env['res.partner'].create({'name': customer_name, 'customer_rank': 1})
+            result['steps'].append({'step': 'partner', 'action': 'created', 'id': partner.id})
+        else:
+            result['steps'].append({'step': 'partner', 'action': 'found', 'id': partner.id})
+
+        # 2) Product template
+        categ = env['product.category'].search([('name', '=', 'Custom Parfum')], limit=1)
+        if not categ:
+            theater = env['product.category'].search([('name', '=', 'Theater')], limit=1)
+            categ = env['product.category'].create({'name': 'Custom Parfum', 'parent_id': theater.id if theater else False})
+        tmpl_vals = {
+            'name': product_name,
+            'type': 'consu',
+            'is_storable': True,
+            'sale_ok': True,
+            'purchase_ok': False,
+            'list_price': price,
+            'categ_id': categ.id,
+            'description_sale': description,
+            'theater_component_type': 'custom',
+        }
+        if sku:
+            tmpl_vals['default_code'] = sku
+        tmpl = env['product.template'].create(tmpl_vals)
+        product = tmpl.product_variant_id
+        result['product'] = {'id': tmpl.id, 'variant_id': product.id, 'name': tmpl.name, 'sku': tmpl.default_code}
+
+        # 3) Quotation / Sale Order
+        sale_order = None
+        if do_quote:
+            so_vals = {
+                'partner_id': partner.id,
+                'origin': sku or 'Theater Live Console',
+                'note': description,
+                'order_line': [(0, 0, {
+                    'product_id': product.id,
+                    'name': product_name,
+                    'product_uom_qty': 1,
+                    'price_unit': price,
+                })],
+            }
+            sale_order = env['sale.order'].create(so_vals)
+            result['sale_order'] = {'id': sale_order.id, 'name': sale_order.name, 'state': sale_order.state}
+
+        # 4) BOM + components
+        bom = None
+        component_lines = []
+        def _add_component(item, qty=1.0, label='component'):
+            if not isinstance(item, dict):
+                return
+            pid = item.get('odooId') or item.get('product_id') or item.get('id')
+            if not pid:
+                return
+            prod_t = env['product.template'].browse(int(pid))
+            if not prod_t.exists():
+                return
+            pv = prod_t.product_variant_id
+            component_lines.append({'product': pv, 'qty': float(qty), 'label': label, 'tmpl_id': prod_t.id})
+
+        _add_component(bottle, 1.0, 'bottle')
+        _add_component(cap, 1.0, 'cap')
+        _add_component(sticker, 1.0, 'sticker')
+        for m in mix:
+            if isinstance(m, dict):
+                ml = float(m.get('ml') or m.get('qty') or 0)
+                qty = ml / 1000.0 if ml > 0 else 0.001
+                _add_component(m, qty, 'liquid')
+
+        if do_bom and component_lines and 'mrp.bom' in env:
+            bom_vals = {
+                'product_tmpl_id': tmpl.id,
+                'product_id': product.id,
+                'type': 'normal',
+                'product_qty': 1.0,
+                'bom_line_ids': [(0, 0, {
+                    'product_id': c['product'].id,
+                    'product_qty': c['qty'],
+                }) for c in component_lines],
+            }
+            bom = env['mrp.bom'].create(bom_vals)
+            result['bom'] = {'id': bom.id, 'components': len(component_lines)}
+        elif do_bom:
+            result['bom'] = {'id': None, 'skipped': 'mrp.bom not available or no components'}
+
+        # 5) Reserve / deduct stock
+        stock_result = {'reserved': False, 'deducted': False, 'warnings': []}
+        if (do_reserve or do_deduct) and sale_order:
+            try:
+                sale_order.action_confirm()
+                stock_result['sale_state'] = sale_order.state
+                pickings = sale_order.picking_ids
+                stock_result['picking_ids'] = pickings.ids
+                if do_reserve:
+                    for pick in pickings:
+                        try:
+                            pick.action_assign()
+                        except Exception as e:
+                            stock_result['warnings'].append(f'reserve {pick.name}: {e}')
+                    stock_result['reserved'] = True
+                if do_deduct:
+                    for pick in pickings:
+                        try:
+                            for mv in pick.move_ids:
+                                mv.quantity = mv.product_uom_qty
+                            pick.button_validate()
+                        except Exception as e:
+                            stock_result['warnings'].append(f'deduct {pick.name}: {e}')
+                    stock_result['deducted'] = not stock_result['warnings']
+            except Exception as e:
+                stock_result['warnings'].append(str(e))
+        result['stock'] = stock_result
+
+        # 6) Update product description with references
+        refs = {
+            'sale_order_id': sale_order.id if sale_order else None,
+            'sale_order_name': sale_order.name if sale_order else None,
+            'bom_id': bom.id if bom else None,
+            'components': [{'tmpl_id': c['tmpl_id'], 'qty': c['qty'], 'label': c['label']} for c in component_lines],
+        }
+        tmpl.write({'description_sale': (description or '') + '\nCUSTOM_BUILD_JSON:' + json.dumps(refs, ensure_ascii=False)})
+        result['references'] = refs
+        return _json_response(result)
+
+    @http.route(
         '/scent/console/v1/live/start', type='http', auth='public',
         methods=['GET', 'POST'], csrf=False, sitemap=False,
     )
@@ -1175,8 +1284,6 @@ class NamlahWebController(http.Controller):
         channel, bad_channel = _scent_channel(params, target_id)
         if bad_channel is not None:
             return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id, 400)
-        if target_id == 'alkaff':
-            return _json_response(_scent_unsupported(target_id, channel))
 
         body, error = self._scent_body(target_id)
         if error:
@@ -1219,8 +1326,6 @@ class NamlahWebController(http.Controller):
         channel, bad_channel = _scent_channel(params, target_id)
         if bad_channel is not None:
             return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id, 400)
-        if target_id == 'alkaff':
-            return _json_response(_scent_unsupported(target_id, channel))
 
         payload, error = self._scent_fetch(
             target_id, _SCENT_TARGETS[target_id]['liveStopPath'],
@@ -1249,8 +1354,6 @@ class NamlahWebController(http.Controller):
         channel, bad_channel = _scent_channel(params, target_id)
         if bad_channel is not None:
             return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id, 400)
-        if target_id == 'alkaff':
-            return _json_response(_scent_unsupported(target_id, channel))
 
         payload, error = self._scent_fetch(
             target_id, _SCENT_TARGETS[target_id]['coinDrivePath'],
@@ -1279,8 +1382,6 @@ class NamlahWebController(http.Controller):
         channel, bad_channel = _scent_channel(params, target_id)
         if bad_channel is not None:
             return _scent_error('INVALID_CHANNEL', 'Channel tidak valid', target_id, 400)
-        if target_id == 'alkaff':
-            return _json_response(_scent_unsupported(target_id, channel))
 
         body, error = self._scent_body(target_id)
         if error:
