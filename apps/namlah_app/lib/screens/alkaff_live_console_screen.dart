@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'dart:convert';
@@ -58,13 +58,13 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   String _channel = 'live';
   String _scene = 'boot';
   String _status = 'MENYIAPKAN';
-  String _theme = '—';
-  String _cta = '—';
+  String _theme = 'â€”';
+  String _cta = 'â€”';
   int _products = 0;
   String _quoteUrl = '';
   String _variant = 'EDT';
   bool _split = false;
-  String _theaterMode = 'native'; // native | web
+  String _theaterMode = 'web'; // native | web - web default for full fidelity
   String _presenterMode = 'autopilot';
   String _robotAction = 'idle';
   bool _speaking = false;
@@ -97,7 +97,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   String _rewardStatus = '';
   String _rewardDecision = '';
   String _draftRef = '';
-  String _adminDrafts = '—';
+  String _adminDrafts = 'â€”';
   List<dynamic> _adminDraftRows = const [];
 
 
@@ -216,8 +216,8 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
       if (target.id == _target) return target.label;
     }
     return _target == 'alkaff'
-        ? 'ALKAFF · alkaff.lokal.or.id'
-        : 'LOKAL · scent.lokal.or.id';
+        ? 'ALKAFF Â· alkaff.lokal.or.id'
+        : 'LOKAL Â· scent.lokal.or.id';
   }
 
   String get _brand => _capabilities.brand.isEmpty
@@ -283,8 +283,8 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     _channelController.text = 'live';
     _scene = 'boot';
     _status = 'MENYIAPKAN';
-    _theme = '—';
-    _cta = '—';
+    _theme = 'â€”';
+    _cta = 'â€”';
     _liveThemePresetId = scentLiveThemesFor(target).first.id;
     _products = 0;
     _quoteUrl = '';
@@ -372,7 +372,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
       });
       unawaited(_refreshLiveAndCoinDrive());
     } catch (_) {
-      // Bus belum aktif — panel tetap menampilkan status terakhir.
+      // Bus belum aktif â€” panel tetap menampilkan status terakhir.
     } finally {
       _polling = false;
     }
@@ -392,7 +392,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           source: _busSource,
         );
       } else if (_target == 'alkaff') {
-        // Command lama Alkaff di luar allowlist gateway (reward, presenter…).
+        // Command lama Alkaff di luar allowlist gateway (reward, presenterâ€¦).
         await _api.legacyControl(
           channel: _channel,
           command: command,
@@ -733,7 +733,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     _quickKeyword(preset.keyword);
   }
 
-  /// Pilihan 1/2/3 mengikuti state machine teater 3D (WaitingChoice → Mixing).
+  /// Pilihan 1/2/3 mengikuti state machine teater 3D (WaitingChoice â†’ Mixing).
   void _sendChoice(int choice) {
     final user = _username.text.trim().isEmpty ? 'viewer_demo' : _username.text.trim();
     final clock = DateTime.now().toString().split(' ').last.substring(0, 8);
@@ -745,11 +745,11 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   }
 
   Future<void> _copyQuoteKeyword() async {
-    final keyword = "DM ${_cta == '—' ? 'QUOTE' : _cta}";
+    final keyword = "DM ${_cta == 'â€”' ? 'QUOTE' : _cta}";
     await Clipboard.setData(ClipboardData(text: keyword));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Tersalin: $keyword — viewer yang memulai DM')),
+      SnackBar(content: Text('Tersalin: $keyword â€” viewer yang memulai DM')),
     );
   }
 
@@ -852,7 +852,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
       if (result is Map && result['ok'] == true) {
         final saved = result['draft'];
         setState(() => _odooSync = 'Draft masuk Odoo: ${saved is Map ? saved['draftRef'] : 'ok'}'
-            ' · status draft, belum dipublish.');
+            ' Â· status draft, belum dipublish.');
       } else {
         setState(() => _odooSync = 'Draft lokal tersimpan; Odoo: '
             '${result is Map ? (result['error'] ?? 'gagal') : 'sesi belum login'}');
@@ -1108,7 +1108,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                 const SizedBox(height: 8),
                 _statusCard(),
                 const SizedBox(height: 16),
-                _sectionTitle('ALUR 3D · SCENT THEATER'),
+                _sectionTitle('ALUR 3D Â· SCENT THEATER'),
                 const SizedBox(height: 8),
                 _scentFlowPanel(),
                 const SizedBox(height: 16),
@@ -1116,7 +1116,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                 const SizedBox(height: 8),
                 _scenePanel(),
                 const SizedBox(height: 16),
-                _sectionTitle('BOTOL 1–100'),
+                _sectionTitle('BOTOL 1â€“100'),
                 const SizedBox(height: 8),
                 _bottlePanel(),
                 const SizedBox(height: 16),
@@ -1124,7 +1124,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                 const SizedBox(height: 8),
                 _presetPanel(),
                 const SizedBox(height: 16),
-                _sectionTitle('REWARD → PRODUK / DRAFT CUSTOM'),
+                _sectionTitle('REWARD â†’ PRODUK / DRAFT CUSTOM'),
                 const SizedBox(height: 8),
                 if (_target == 'alkaff')
                   _rewardPanel()
@@ -1194,7 +1194,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                           child: OutlinedButton.icon(
                             onPressed: () => _send('speak', {'text': _speakText.text.trim()}),
                             icon: const Icon(Icons.record_voice_over_outlined, size: 18),
-                            label: Text(_speaking ? 'Bicara…' : 'Bicara'),
+                            label: Text(_speaking ? 'Bicaraâ€¦' : 'Bicara'),
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -1389,13 +1389,13 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Target aktif: ${_target.toUpperCase()} · brand: $_brand · '
-            'bus: ${_capabilities.contractState} · cursor awal: '
+            'Target aktif: ${_target.toUpperCase()} Â· brand: $_brand Â· '
+            'bus: ${_capabilities.contractState} Â· cursor awal: '
             '${_capabilities.cursorStart}',
             style: const TextStyle(color: Color(0xFF9CB4A9), fontSize: 11),
           ),
           Text(
-            'Sumber: $_busSource · ${_capabilities.service.isEmpty ? 'gateway' : _capabilities.service}',
+            'Sumber: $_busSource Â· ${_capabilities.service.isEmpty ? 'gateway' : _capabilities.service}',
             style: const TextStyle(color: Color(0xFF7ED5B2), fontSize: 10),
           ),
           if (_capabilities.upstreamError.isNotEmpty)
@@ -1420,7 +1420,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     }
     final limits = _capabilities.limits.entries
         .map((entry) => '${entry.key}=${entry.value}')
-        .join(' · ');
+        .join(' Â· ');
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -1432,8 +1432,8 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Brand ${_capabilities.brand} · kontrak ${_capabilities.contractState} '
-            '· cursorStart ${_capabilities.cursorStart} · '
+            'Brand ${_capabilities.brand} Â· kontrak ${_capabilities.contractState} '
+            'Â· cursorStart ${_capabilities.cursorStart} Â· '
             '${_capabilities.commands.length} command',
             style: const TextStyle(color: kInk, fontSize: 11, height: 1.4),
           ),
@@ -1486,7 +1486,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   }
 
   /// Panel alur penuh Scent theater:
-  /// keyword → rekomendasi → pilih 1/2/3 → mixing → quotation → DM viewer.
+  /// keyword â†’ rekomendasi â†’ pilih 1/2/3 â†’ mixing â†’ quotation â†’ DM viewer.
   Widget _scentFlowPanel() {
     final waitingChoice = _status == 'waiting-choice';
     return Container(
@@ -1501,7 +1501,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           Text(
             waitingChoice
                 ? 'Teater menunggu pilihan viewer: kirim 1 / 2 / 3.'
-                : 'Komentar → rekomendasi → pilih 1/2/3 → mixing → quotation → DM.',
+                : 'Komentar â†’ rekomendasi â†’ pilih 1/2/3 â†’ mixing â†’ quotation â†’ DM.',
             style: const TextStyle(color: kMuted, fontSize: 11),
           ),
           const SizedBox(height: 10),
@@ -1524,7 +1524,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Tema theater: $_theme · CTA: $_cta',
+            'Tema theater: $_theme Â· CTA: $_cta',
             style: const TextStyle(color: kMuted, fontSize: 10),
           ),
           const SizedBox(height: 10),
@@ -1684,7 +1684,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                 child: OutlinedButton.icon(
                   onPressed: () => _send('cameraZoomOut'),
                   icon: const Icon(Icons.zoom_out_rounded, size: 18),
-                  label: const Text('Perkecil −'),
+                  label: const Text('Perkecil âˆ’'),
                 ),
               ),
             ],
@@ -1709,7 +1709,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
         children: [
           Text(
             'Pilih desain #$number dari $_state.bottleShape/$max bentuk '
-            '· isi ${_state.mixFill}%',
+            'Â· isi ${_state.mixFill}%',
             style: const TextStyle(color: kMuted, fontSize: 11),
           ),
           Slider(
@@ -1806,7 +1806,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
-            'Connector TikTok LIVE — simulasi, bukan pembayaran. Viewer memulai DM.',
+            'Connector TikTok LIVE â€” simulasi, bukan pembayaran. Viewer memulai DM.',
             style: TextStyle(color: kMuted, fontSize: 11),
           ),
           const SizedBox(height: 8),
@@ -1825,7 +1825,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                 child: FilledButton.icon(
                   onPressed: _liveBusy ? null : _connectLive,
                   icon: const Icon(Icons.podcasts_outlined, size: 18),
-                  label: Text(_liveBusy ? 'Memproses…' : 'Hubungkan LIVE'),
+                  label: Text(_liveBusy ? 'Memprosesâ€¦' : 'Hubungkan LIVE'),
                 ),
               ),
               const SizedBox(width: 6),
@@ -1862,7 +1862,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                     ),
                     const Spacer(),
                     Text(
-                      status.username.isEmpty ? '—' : '@${status.username}',
+                      status.username.isEmpty ? 'â€”' : '@${status.username}',
                       style: const TextStyle(color: kMuted, fontSize: 10),
                     ),
                   ],
@@ -1877,7 +1877,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                   ),
                 if (status.roomId.isNotEmpty)
                   Text(
-                    'Room: ${status.roomId} · event ${status.eventCount}',
+                    'Room: ${status.roomId} Â· event ${status.eventCount}',
                     style: const TextStyle(color: kMuted, fontSize: 10),
                   ),
               ],
@@ -1885,7 +1885,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Rak $progress/$goal terisi · $percent%',
+            'Rak $progress/$goal terisi Â· $percent%',
             style: const TextStyle(color: kInk, fontSize: 12, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 6),
@@ -1900,7 +1900,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Viewer baru: ${coin.newViewers} · leaderboard 5 teratas',
+            'Viewer baru: ${coin.newViewers} Â· leaderboard 5 teratas',
             style: const TextStyle(color: kMuted, fontSize: 10),
           ),
           const SizedBox(height: 4),
@@ -1914,7 +1914,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 2),
                 child: Text(
-                  '#${entry.rank > 0 ? entry.rank : '-'} @${entry.username} · ${entry.coins} koin',
+                  '#${entry.rank > 0 ? entry.rank : '-'} @${entry.username} Â· ${entry.coins} koin',
                   style: const TextStyle(color: kInk, fontSize: 11),
                 ),
               ),
@@ -1961,7 +1961,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Text(
-            'Antrean gift — simulasi, bukan pembayaran.',
+            'Antrean gift â€” simulasi, bukan pembayaran.',
             style: TextStyle(color: kMuted, fontSize: 11),
           ),
           const SizedBox(height: 8),
@@ -1979,8 +1979,8 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        '@${row['username'] ?? 'viewer'} · '
-                        '${row['giftName'] ?? 'gift'} · ${row['tier'] ?? row['coins'] ?? ''} koin',
+                        '@${row['username'] ?? 'viewer'} Â· '
+                        '${row['giftName'] ?? 'gift'} Â· ${row['tier'] ?? row['coins'] ?? ''} koin',
                         style: const TextStyle(color: kInk, fontSize: 11),
                       ),
                     ),
@@ -2027,7 +2027,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
-                  '${row['type'] ?? 'event'} · @${row['username'] ?? '-'} · '
+                  '${row['type'] ?? 'event'} Â· @${row['username'] ?? '-'} Â· '
                   '${row['comment'] ?? row['giftName'] ?? ''}',
                   style: const TextStyle(color: kInk, fontSize: 11),
                 ),
@@ -2163,7 +2163,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                 for (final entry in products.entries)
                   DropdownMenuItem(
                     value: entry.key,
-                    child: Text('${entry.key} · ${entry.value['name'] ?? ''}'),
+                    child: Text('${entry.key} Â· ${entry.value['name'] ?? ''}'),
                   ),
               ],
               onChanged: (value) {
@@ -2203,7 +2203,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                 child: FilledButton.icon(
                   onPressed: _deciding ? null : _decide,
                   icon: const Icon(Icons.auto_awesome_outlined, size: 18),
-                  label: Text(_deciding ? 'Menganalisis…' : 'Analisis'),
+                  label: Text(_deciding ? 'Menganalisisâ€¦' : 'Analisis'),
                 ),
               ),
               const SizedBox(width: 6),
@@ -2243,12 +2243,12 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                       style: const TextStyle(color: kMuted, fontSize: 10, height: 1.4)),
                   if (decision['product'] is Map)
                     Text(
-                      'Produk: ${decision['product']['ref']} · ${decision['product']['name']}',
+                      'Produk: ${decision['product']['ref']} Â· ${decision['product']['name']}',
                       style: const TextStyle(color: kGreen, fontSize: 11),
                     ),
                   if (decision['draft'] is Map)
                     Text(
-                      'Draft: ${decision['draft']['draftRef']} · ${decision['draft']['status']}',
+                      'Draft: ${decision['draft']['draftRef']} Â· ${decision['draft']['status']}',
                       style: const TextStyle(color: kGreen, fontSize: 11),
                     ),
                   const SizedBox(height: 4),
@@ -2281,7 +2281,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Reward: $_rewardId · $_rewardStatus · $_rewardDecision · $_draftRef',
+            'Reward: $_rewardId Â· $_rewardStatus Â· $_rewardDecision Â· $_draftRef',
             style: const TextStyle(color: kMuted, fontSize: 10),
           ),
           const Divider(height: 20),
@@ -2309,7 +2309,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${row['draftRef']} · ${row['status']} · ${row['alias']}',
+                        '${row['draftRef']} Â· ${row['status']} Â· ${row['alias']}',
                         style: const TextStyle(color: kMuted, fontSize: 10),
                       ),
                     ),
@@ -2395,19 +2395,19 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
             style: const TextStyle(color: Color(0xFFDCEBE4), fontSize: 12),
           ),
           Text(
-            'CTA: $_cta · $_products produk · channel $_channel',
+            'CTA: $_cta Â· $_products produk Â· channel $_channel',
             style: const TextStyle(color: Color(0xFF9CB4A9), fontSize: 11),
           ),
           const SizedBox(height: 6),
           Text(
-            'Fill ${_state.mixFill}% · bentuk #${_state.bottleShape} '
-            '· label @${_state.labelUser} · zoom ${_state.cameraZoom.toStringAsFixed(2)}× '
-            '· layout ${_state.layout} · split $_split',
+            'Fill ${_state.mixFill}% Â· bentuk #${_state.bottleShape} '
+            'Â· label @${_state.labelUser} Â· zoom ${_state.cameraZoom.toStringAsFixed(2)}Ã— '
+            'Â· layout ${_state.layout} Â· split $_split',
             style: const TextStyle(color: Color(0xFF9CB4A9), fontSize: 10),
           ),
           Text(
-            'Auto $_state.auto · quality $_state.quality · webgl $_state.webgl '
-            '· giftQueue $_state.giftQueue · presenter $_presenterMode',
+            'Auto $_state.auto Â· quality $_state.quality Â· webgl $_state.webgl '
+            'Â· giftQueue $_state.giftQueue Â· presenter $_presenterMode',
             style: const TextStyle(color: Color(0xFF7ED5B2), fontSize: 10),
           ),
         ],
@@ -2423,3 +2423,4 @@ class _ChatLine {
   final String text;
   final String time;
 }
+
