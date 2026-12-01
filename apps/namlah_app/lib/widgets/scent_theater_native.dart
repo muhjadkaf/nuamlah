@@ -68,6 +68,8 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
   String _quoteUrl = '';
   String _quoteQr = '';
   String _quoteFamily = '';
+  String _quoteImage = '';
+  bool _quoteFromOdoo = false;
   // live overlays
   String _engagement = '';
   DateTime? _engagementUntil;
@@ -78,6 +80,7 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
   final List<_ChatEntry> _chats = [];
   double _rotY = 0;
   final double _rotX = -0.22;
+  double _time = 0;
 
   static const _dyeColors = <String, Color>{
     'bening': Color(0xFFA9DBE4),
@@ -116,7 +119,8 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
       ..addListener(() {
         if (!mounted) return;
         setState(() {
-          _rotY += 0.010;
+          _time += 0.016;
+          _rotY += 0.008;
           final now = DateTime.now();
           if (_engagementUntil != null && now.isAfter(_engagementUntil!)) {
             _engagement = '';
@@ -352,6 +356,8 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
     _quoteUrl = '${prod['url'] ?? prod['orderUrl'] ?? p['url'] ?? p['orderUrl'] ?? _quoteUrl}';
     _quoteQr = '${prod['qrUrl'] ?? p['qrUrl'] ?? _quoteQr}';
     _quoteFamily = '${prod['family'] ?? p['family'] ?? _quoteFamily}';
+    _quoteImage = '${prod['image128'] ?? prod['image'] ?? p['image128'] ?? _quoteImage}';
+    _quoteFromOdoo = '${prod['source'] ?? ''}' == 'odoo' || p['odooId'] != null || prod['odooId'] != null;
     _baseId = '${bottle['baseId'] ?? prod['baseId'] ?? _baseId}';
     _finish = '${bottle['finish'] ?? _finish}';
     _cap = '${bottle['capFinish'] ?? bottle['cap'] ?? _cap}';
@@ -398,6 +404,7 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
             painter: _Theater3DPainter(
               rotY: _rotY,
               rotX: _rotX,
+              time: _time,
               baseId: _baseId,
               finish: _finish,
               cap: _cap,
@@ -406,6 +413,8 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
               scene: _scene,
               cameraZoom: _cameraZoom,
               brandColor: _brandColor,
+              giftActive: _giftText.isNotEmpty,
+              processStage: _processStage,
             ),
           ),
         ),
@@ -434,159 +443,241 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
   List<Color> _sceneBackground() {
     switch (_scene) {
       case 'scan':
-        return const [Color(0xFF15242E), Color(0xFF091015)];
+        return const [Color(0xFF0B1E2D), Color(0xFF122B3A), Color(0xFF050B10)];
       case 'mixing':
       case 'process':
-        return const [Color(0xFF201A14), Color(0xFF090D10)];
+        return const [Color(0xFF2A1C12), Color(0xFF1A1410), Color(0xFF08090C)];
       case 'result':
-        return const [Color(0xFF182A26), Color(0xFF081010)];
+        return const [Color(0xFF0E2A24), Color(0xFF162E2A), Color(0xFF050D0B)];
       case 'racks':
-        return const [Color(0xFF1C2028), Color(0xFF090B10)];
+        return const [Color(0xFF161D2A), Color(0xFF1E2430), Color(0xFF07090E)];
       default:
-        return const [Color(0xFF18252B), Color(0xFF070C10)];
+        return const [Color(0xFF0F2029), Color(0xFF182A32), Color(0xFF060C10)];
     }
   }
 
   Widget _topBar() => Row(children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
-            color: Colors.black45,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: _brandColor.withValues(alpha: 0.45)),
+            gradient: LinearGradient(colors: [Colors.black.withValues(alpha: 0.55), Colors.black.withValues(alpha: 0.25)]),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: _brandColor.withValues(alpha: 0.55)),
+            boxShadow: [BoxShadow(color: _brandColor.withValues(alpha: 0.18), blurRadius: 16)],
           ),
-          child: Text(_brandLabel,
-              style: TextStyle(color: _brandColor, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 8, height: 8, decoration: BoxDecoration(color: const Color(0xFFFF4D6D), shape: BoxShape.circle, boxShadow: const [BoxShadow(color: Color(0x88FF4D6D), blurRadius: 8)])),
+            const SizedBox(width: 8),
+            Text(_brandLabel, style: TextStyle(color: _brandColor, fontWeight: FontWeight.w900, letterSpacing: 1.6, fontSize: 13)),
+          ]),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         Expanded(
-          child: Text(
-            'LIVE THEATER 3D • ${widget.channel}',
-            style: const TextStyle(color: Colors.white70, fontSize: 11, letterSpacing: 1.1),
-            overflow: TextOverflow.ellipsis,
-          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('LIVE THEATER 3D', style: TextStyle(color: Colors.white.withValues(alpha: 0.92), fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+            Text('${widget.channel} ? ${_scene.toUpperCase()}', style: const TextStyle(color: Colors.white54, fontSize: 9, letterSpacing: 1.0), overflow: TextOverflow.ellipsis),
+          ]),
         ),
-        _tag('@$_viewer'),
+        _tag('@$_viewer', icon: Icons.person_rounded),
       ]);
 
-  Widget _sceneBadge() => _tag('SCENE ${_scene.toUpperCase()}');
+  Widget _sceneBadge() => _glassPill('SCENE ${_scene.toUpperCase()}', icon: Icons.auto_awesome_rounded, color: _brandColor);
 
   Widget _processBadge() => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: const Color(0xCC3A2818), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0x88D6B16A))),
-        child: Text(
-          _processLabel.isEmpty ? 'PROCESS STAGE $_processStage' : 'PROCESS $_processStage • $_processLabel',
-          style: const TextStyle(color: Color(0xFFF0D9B0), fontSize: 11, fontWeight: FontWeight.w700),
-        ),
-      );
-
-  Widget _engagementBanner() => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(color: const Color(0xCC10242A), borderRadius: BorderRadius.circular(20), border: Border.all(color: _brandColor.withValues(alpha: 0.6))),
-        child: Text(_engagement, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-      );
-
-  Widget _giftBanner() => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(color: const Color(0xCC4A3110), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xAAD6B16A))),
-        child: Text('🎁 $_giftText', style: const TextStyle(color: Color(0xFFFFE7B0), fontSize: 12, fontWeight: FontWeight.w700)),
-      );
-
-  Widget _statusCard() => Container(
-        constraints: const BoxConstraints(maxWidth: 320),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white10)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(_status, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
-          const SizedBox(height: 2),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [Color(0xDD3A2818), Color(0xCC24180E)]),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0x99D6B16A)),
+          boxShadow: const [BoxShadow(color: Color(0x33221100), blurRadius: 12)],
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.science_rounded, color: Color(0xFFF0D9B0), size: 14),
+          const SizedBox(width: 6),
           Text(
-            '${_baseShapes[_baseId] ?? _baseId} • $_finish • $_cap • $_dye',
-            style: const TextStyle(color: Colors.white70, fontSize: 10),
-          ),
-          Text(
-            'Zoom ${_cameraZoom.toStringAsFixed(2)}x • Fill ${(_fill * 100).round()}%',
-            style: const TextStyle(color: Colors.white54, fontSize: 10),
+            _processLabel.isEmpty ? 'PROCESS STAGE $_processStage' : 'PROCESS $_processStage ? $_processLabel',
+            style: const TextStyle(color: Color(0xFFF0D9B0), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.8),
           ),
         ]),
       );
 
-  Widget _chatPanel() => Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(color: const Color(0x9910181D), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white10)),
+  Widget _engagementBanner() => AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(colors: [_brandColor.withValues(alpha: 0.28), const Color(0xCC10242A)]),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: _brandColor.withValues(alpha: 0.7)),
+          boxShadow: [BoxShadow(color: _brandColor.withValues(alpha: 0.2), blurRadius: 20)],
+        ),
+        child: Text(_engagement, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 0.2)),
+      );
+
+  Widget _giftBanner() => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0.8, end: 1.0),
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.elasticOut,
+        builder: (_, s, child) => Transform.scale(scale: s, child: child),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xEE5A3410), Color(0xCC3A2008)]),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xCCD6B16A)),
+            boxShadow: const [BoxShadow(color: Color(0x55D6B16A), blurRadius: 18)],
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Text('??', style: TextStyle(fontSize: 18)),
+            const SizedBox(width: 8),
+            Text(_giftText, style: const TextStyle(color: Color(0xFFFFE7B0), fontSize: 12, fontWeight: FontWeight.w800)),
+          ]),
+        ),
+      );
+
+  Widget _statusCard() => Container(
+        constraints: const BoxConstraints(maxWidth: 340),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(colors: [Colors.black.withValues(alpha: 0.65), Colors.black.withValues(alpha: 0.35)]),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('LIVE CHAT', style: TextStyle(color: Colors.white54, fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
+          Row(children: [
+            Container(width: 6, height: 6, decoration: BoxDecoration(color: _brandColor, shape: BoxShape.circle)),
+            const SizedBox(width: 6),
+            Expanded(child: Text(_status, style: TextStyle(color: _brandColor, fontWeight: FontWeight.w800, fontSize: 10, letterSpacing: 1.1))),
+          ]),
           const SizedBox(height: 6),
-          for (final c in _chats.reversed.take(4).toList().reversed)
+          Text('${_baseShapes[_baseId] ?? _baseId} ? $_finish ? $_cap ? $_dye',
+              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          _miniBar('FILL', _fill, _brandColor),
+          const SizedBox(height: 2),
+          Text('Zoom ${_cameraZoom.toStringAsFixed(2)}x', style: const TextStyle(color: Colors.white54, fontSize: 9)),
+        ]),
+      );
+
+  Widget _miniBar(String label, double v, Color c) => Row(children: [
+        SizedBox(width: 28, child: Text(label, style: const TextStyle(color: Colors.white54, fontSize: 8, fontWeight: FontWeight.w700))),
+        Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: v.clamp(0, 1), minHeight: 4, backgroundColor: Colors.white12, valueColor: AlwaysStoppedAnimation(c)))),
+        const SizedBox(width: 6),
+        Text('${(v * 100).round()}%', style: const TextStyle(color: Colors.white70, fontSize: 8)),
+      ]);
+
+  Widget _chatPanel() => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(colors: [const Color(0xCC101820).withValues(alpha: 0.85), const Color(0x9910181D)]),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(Icons.chat_bubble_rounded, color: _brandColor, size: 12),
+            const SizedBox(width: 6),
+            const Text('LIVE CHAT', style: TextStyle(color: Colors.white70, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
+          ]),
+          const SizedBox(height: 8),
+          for (final c in _chats.reversed.take(5).toList().reversed)
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: RichText(text: TextSpan(style: const TextStyle(fontSize: 11, color: Colors.white), children: [
-                TextSpan(text: '${c.user}: ', style: TextStyle(color: _brandColor, fontWeight: FontWeight.w700)),
-                TextSpan(text: c.text),
+              padding: const EdgeInsets.only(bottom: 5),
+              child: RichText(maxLines: 2, overflow: TextOverflow.ellipsis, text: TextSpan(style: const TextStyle(fontSize: 11, color: Colors.white, height: 1.3), children: [
+                TextSpan(text: '${c.user} ', style: TextStyle(color: _brandColor, fontWeight: FontWeight.w800)),
+                TextSpan(text: c.text, style: const TextStyle(color: Colors.white70)),
               ])),
             ),
         ]),
       );
 
   Widget _qrOverlay() => Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xF0142128),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _brandColor.withValues(alpha: 0.65)),
-          boxShadow: const [BoxShadow(color: Color(0x44000000), blurRadius: 18, offset: Offset(0, 8))],
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xF0182830), Color(0xF0101C22)]),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: _brandColor.withValues(alpha: 0.7), width: 1.2),
+          boxShadow: [BoxShadow(color: _brandColor.withValues(alpha: 0.12), blurRadius: 28, offset: const Offset(0, 10)), const BoxShadow(color: Color(0x66000000), blurRadius: 20, offset: Offset(0, 8))],
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('SCAN & ORDER', style: TextStyle(color: _brandColor, fontSize: 10, letterSpacing: 1.3, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(Icons.qr_code_2_rounded, color: _brandColor, size: 16),
+            const SizedBox(width: 6),
+            Flexible(child: Text('SCAN & ORDER', style: TextStyle(color: _brandColor, fontSize: 11, letterSpacing: 1.6, fontWeight: FontWeight.w900), overflow: TextOverflow.ellipsis)),
+            if (_quoteFromOdoo) ...[
+              const SizedBox(width: 8),
+              Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), decoration: BoxDecoration(color: const Color(0xFF1B5E20), borderRadius: BorderRadius.circular(8)), child: const Text('ODOO REAL', style: TextStyle(color: Colors.white, fontSize: 7, fontWeight: FontWeight.w800, letterSpacing: 0.5))),
+            ],
+          ]),
+          const SizedBox(height: 10),
+          if (_quoteImage.isNotEmpty && _quoteQr.isNotEmpty)
+            Padding(padding: const EdgeInsets.only(bottom: 8), child: ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.memory(base64Decode(_quoteImage), width: 56, height: 56, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()))),
           if (_quoteQr.isNotEmpty)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Container(
-                color: Colors.white,
-                padding: const EdgeInsets.all(6),
-                child: Image.network(
-                  _quoteQr,
-                  width: 180,
-                  height: 180,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => Container(width: 180, height: 180, alignment: Alignment.center, color: Colors.white, child: const Text('QR', style: TextStyle(color: Colors.black54))),
+            Container(
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), boxShadow: [BoxShadow(color: Colors.white.withValues(alpha: 0.08), blurRadius: 12)]),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  color: Colors.white,
+                  padding: const EdgeInsets.all(8),
+                  child: Image.network(_quoteQr, width: 170, height: 170, fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => Container(width: 170, height: 170, alignment: Alignment.center, color: Colors.white, child: const Icon(Icons.qr_code_2, color: Colors.black26, size: 64))),
                 ),
               ),
             )
           else
             Container(
-              width: 180, height: 180, alignment: Alignment.center,
-              decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(10)),
-              child: const Text('QR siap setelah\nQuote dibuat', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 11)),
+              width: 170, height: 170, alignment: Alignment.center,
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white12)),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(Icons.shopping_bag_outlined, color: _brandColor.withValues(alpha: 0.5), size: 40),
+                const SizedBox(height: 8),
+                const Text('Pilih produk\nuntuk tampilkan QR', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54, fontSize: 11)),
+              ]),
             ),
-          const SizedBox(height: 8),
-          Text(_quoteName.isEmpty ? 'Produk' : _quoteName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14), textAlign: TextAlign.center),
+          const SizedBox(height: 10),
+          Text(_quoteName.isEmpty ? 'Produk Pilihan' : _quoteName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15, height: 1.2), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
           if (_quoteFamily.isNotEmpty)
-            Text(_quoteFamily, style: const TextStyle(color: Colors.white60, fontSize: 10), textAlign: TextAlign.center),
+            Padding(padding: const EdgeInsets.only(top: 2), child: Text(_quoteFamily.toUpperCase(), style: TextStyle(color: _brandColor.withValues(alpha: 0.8), fontSize: 9, letterSpacing: 1.1, fontWeight: FontWeight.w700), textAlign: TextAlign.center)),
           if (_quoteDetail.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(_quoteDetail, style: const TextStyle(color: Colors.white70, fontSize: 10), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis),
-            ),
+            Padding(padding: const EdgeInsets.only(top: 4), child: Text(_quoteDetail, style: const TextStyle(color: Colors.white60, fontSize: 10, height: 1.3), textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis)),
           if (_quotePrice.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(_quotePrice, style: TextStyle(color: _brandColor, fontSize: 22, fontWeight: FontWeight.w900)),
+            Container(
+              margin: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(color: _brandColor.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(20), border: Border.all(color: _brandColor.withValues(alpha: 0.35))),
+              child: Text(_quotePrice, style: TextStyle(color: _brandColor, fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
             ),
           if (_quoteUrl.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(_quoteUrl, style: const TextStyle(color: Colors.white54, fontSize: 9), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
-            ),
-          const SizedBox(height: 4),
-          const Text('Screenshot QR ini untuk pesan', style: TextStyle(color: Color(0xFF8FB9A8), fontSize: 10, fontWeight: FontWeight.w600)),
+            Padding(padding: const EdgeInsets.only(top: 6), child: Text(_quoteUrl, style: const TextStyle(color: Colors.white38, fontSize: 8), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(color: const Color(0xFF1A3A30), borderRadius: BorderRadius.circular(12)),
+            child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: const [
+              Icon(Icons.camera_alt_rounded, color: Color(0xFF8FB9A8), size: 12),
+              SizedBox(width: 4),
+              Text('Screenshot QR ini untuk pesan', style: TextStyle(color: Color(0xFF8FB9A8), fontSize: 9, fontWeight: FontWeight.w700)),
+            ])),
+          ),
         ]),
       );
 
-  Widget _tag(String text) => Container(
+  Widget _tag(String text, {IconData? icon}) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(color: const Color(0xAA13242A), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white24)),
-        child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 11)),
+        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white.withValues(alpha: 0.15))),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[Icon(icon, color: Colors.white70, size: 12), const SizedBox(width: 4)],
+          Text(text, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w500)),
+        ]),
+      );
+
+  Widget _glassPill(String text, {IconData? icon, Color? color}) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(20), border: Border.all(color: (color ?? Colors.white).withValues(alpha: 0.3))),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[Icon(icon, color: color ?? Colors.white70, size: 13), const SizedBox(width: 6)],
+          Text(text, style: TextStyle(color: color ?? Colors.white, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.0)),
+        ]),
       );
 }
 
@@ -610,87 +701,155 @@ class _ProjFace {
 
 class _Theater3DPainter extends CustomPainter {
   _Theater3DPainter({
-    required this.rotY,
-    required this.rotX,
-    required this.baseId,
-    required this.finish,
-    required this.cap,
-    required this.dye,
-    required this.fill,
-    required this.scene,
-    required this.cameraZoom,
-    required this.brandColor,
+    required this.rotY, required this.rotX, required this.time,
+    required this.baseId, required this.finish, required this.cap,
+    required this.dye, required this.fill, required this.scene,
+    required this.cameraZoom, required this.brandColor,
+    required this.giftActive, required this.processStage,
   });
-  final double rotY, rotX, fill, cameraZoom;
+  final double rotY, rotX, time, fill, cameraZoom;
   final String baseId, finish, cap, scene;
   final Color dye, brandColor;
+  final bool giftActive;
+  final int processStage;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width * 0.42, size.height * 0.58);
+    final center = Offset(size.width * 0.40, size.height * 0.56);
+    _drawBackdrop(canvas, size);
     _drawStage(canvas, size, center);
+    _drawParticles(canvas, size, center);
     _drawBottle(canvas, center, size);
+    _drawProcessRing(canvas, size, center);
+  }
+
+  void _drawBackdrop(Canvas canvas, Size size) {
+    // ambient spotlights
+    final spot1 = Paint()..shader = RadialGradient(colors: [brandColor.withValues(alpha: 0.12), Colors.transparent]).createShader(Rect.fromCircle(center: Offset(size.width * 0.35, size.height * 0.25), radius: size.width * 0.45));
+    canvas.drawRect(Offset.zero & size, spot1);
+    final spot2 = Paint()..shader = RadialGradient(colors: [const Color(0xFF6A9BD8).withValues(alpha: 0.07), Colors.transparent]).createShader(Rect.fromCircle(center: Offset(size.width * 0.75, size.height * 0.15), radius: size.width * 0.3));
+    canvas.drawRect(Offset.zero & size, spot2);
+    // subtle grid floor perspective lines
+    final gridPaint = Paint()..color = Colors.white.withValues(alpha: 0.03)..strokeWidth = 1;
+    final horizon = size.height * 0.62;
+    for (var i = 0; i < 12; i++) {
+      final y = horizon + i * i * 2.2;
+      if (y > size.height) break;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
   }
 
   void _drawStage(Canvas canvas, Size size, Offset center) {
-    final floorRect = Rect.fromLTWH(0, size.height * 0.56, size.width, size.height * 0.44);
-    final floor = Paint()
-      ..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0x55304048), Color(0x88101820)])
-          .createShader(floorRect);
-    canvas.drawRect(floorRect, floor);
-    // platform
-    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, size.height * 0.79), width: 320 * cameraZoom, height: 58 * cameraZoom), Paint()..color = const Color(0x44000000));
-    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, size.height * 0.775), width: 280 * cameraZoom, height: 44 * cameraZoom), Paint()..color = const Color(0xFF182228));
-    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, size.height * 0.775), width: 280 * cameraZoom, height: 44 * cameraZoom), Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = brandColor.withValues(alpha: 0.35));
-    // glow
-    canvas.drawCircle(Offset(center.dx, size.height * 0.40), 180 * cameraZoom, Paint()..color = brandColor.withValues(alpha: 0.08));
-    // side racks hint
+    final py = size.height * 0.78;
+    // floor glow
+    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, py + 10), width: 380 * cameraZoom, height: 70 * cameraZoom), Paint()..color = Colors.black.withValues(alpha: 0.35));
+    // podium top
+    final podiumW = 300.0 * cameraZoom;
+    final podiumH = 26.0 * cameraZoom;
+    final podiumRect = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(center.dx, py), width: podiumW, height: podiumH), const Radius.circular(8));
+    canvas.drawRRect(podiumRect, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF2A3842), const Color(0xFF141C22)]).createShader(Rect.fromCenter(center: Offset(center.dx, py), width: podiumW, height: podiumH)));
+    canvas.drawRRect(podiumRect, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = brandColor.withValues(alpha: 0.45));
+    // podium ring glow
+    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, py - podiumH / 2), width: podiumW * 0.92, height: 14 * cameraZoom), Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = brandColor.withValues(alpha: 0.25 + 0.08 * math.sin(time * 2)));
+    // inner ring
+    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, py - podiumH / 2), width: podiumW * 0.55, height: 8 * cameraZoom), Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = brandColor.withValues(alpha: 0.18));
+    // vertical light beams
+    final beamPaint = Paint()..shader = LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [brandColor.withValues(alpha: 0.08), Colors.transparent]).createShader(Rect.fromLTWH(center.dx - 120, 0, 240, py));
+    canvas.drawRect(Rect.fromLTWH(center.dx - 60 * cameraZoom, size.height * 0.08, 120 * cameraZoom, py - size.height * 0.08), beamPaint);
+
     if (scene == 'racks') {
-      final rackPaint = Paint()..color = const Color(0x22FFFFFF)..style = PaintingStyle.stroke..strokeWidth = 1;
+      _drawRacks(canvas, size, center, py);
+    }
+  }
+
+  void _drawRacks(Canvas canvas, Size size, Offset center, double py) {
+    final rackPaint = Paint()..color = Colors.white.withValues(alpha: 0.07);
+    final border = Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = brandColor.withValues(alpha: 0.2);
+    for (var side = -1; side <= 1; side += 2) {
       for (var i = 0; i < 4; i++) {
-        final x = size.width * 0.12 + i * 34.0;
-        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, size.height * 0.38, 18, 120), const Radius.circular(4)), rackPaint);
-      }
-      for (var i = 0; i < 4; i++) {
-        final x = size.width * 0.78 - i * 34.0;
-        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, size.height * 0.38, 18, 120), const Radius.circular(4)), rackPaint);
+        final x = center.dx + side * (120.0 + i * 42.0) - 12;
+        final r = RRect.fromRectAndRadius(Rect.fromLTWH(x, size.height * 0.30, 24, 160), const Radius.circular(6));
+        canvas.drawRRect(r, rackPaint);
+        canvas.drawRRect(r, border);
+        // mini bottle silhouette
+        final bx = x + 12;
+        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(bx, size.height * 0.48), width: 10, height: 28), const Radius.circular(3)), Paint()..color = brandColor.withValues(alpha: 0.15));
       }
     }
   }
 
+  void _drawParticles(Canvas canvas, Size size, Offset center) {
+    final rng = math.Random(42);
+    final count = giftActive ? 28 : 14;
+    for (var i = 0; i < count; i++) {
+      final baseX = rng.nextDouble() * size.width;
+      final speed = 18 + rng.nextDouble() * 30;
+      final phase = rng.nextDouble() * math.pi * 2;
+      final y = (size.height - ((time * speed + rng.nextDouble() * size.height) % (size.height + 40)));
+      final x = baseX + math.sin(time * 0.8 + phase) * 12;
+      final r = 1.0 + rng.nextDouble() * 2.2;
+      final alpha = (0.15 + 0.25 * math.sin(time + phase)).clamp(0.0, 0.5);
+      final c = i.isEven ? brandColor : const Color(0xFFFFE7B0);
+      canvas.drawCircle(Offset(x, y), r, Paint()..color = c.withValues(alpha: alpha));
+    }
+    // hero sparkles around bottle
+    for (var i = 0; i < 6; i++) {
+      final a = time * 0.7 + i * math.pi / 3;
+      final rad = 90.0 * cameraZoom + 10 * math.sin(time * 1.5 + i);
+      final px = center.dx + math.cos(a) * rad;
+      final py = size.height * 0.42 + math.sin(a * 0.7) * 60;
+      final alpha = (0.2 + 0.3 * math.sin(time * 2 + i)).clamp(0.0, 0.6);
+      canvas.drawCircle(Offset(px, py), 2.0, Paint()..color = Colors.white.withValues(alpha: alpha));
+    }
+  }
+
+  void _drawProcessRing(Canvas canvas, Size size, Offset center) {
+    if (scene != 'process' && processStage <= 0) return;
+    final r = 130.0 * cameraZoom;
+    final rect = Rect.fromCircle(center: Offset(center.dx, size.height * 0.46), radius: r);
+    canvas.drawArc(rect, -math.pi / 2, math.pi * 2, false, Paint()..style = PaintingStyle.stroke..strokeWidth = 3..color = Colors.white.withValues(alpha: 0.08));
+    final sweep = (processStage.clamp(0, 8) / 8) * math.pi * 2;
+    canvas.drawArc(rect, -math.pi / 2, sweep, false, Paint()..style = PaintingStyle.stroke..strokeWidth = 3..strokeCap = StrokeCap.round..color = brandColor.withValues(alpha: 0.7));
+  }
+
   void _drawBottle(Canvas canvas, Offset center, Size size) {
-    final scale = math.min(size.width, size.height) * 0.00235 * cameraZoom;
+    final scale = math.min(size.width, size.height) * 0.00245 * cameraZoom;
     final faces = _buildBottleFaces();
     final projected = <_ProjFace>[];
     final cosY = math.cos(rotY), sinY = math.sin(rotY);
     final cosX = math.cos(rotX), sinX = math.sin(rotX);
+    final bob = math.sin(time * 1.6) * 4.0;
+    final c = Offset(center.dx, center.dy + bob);
     for (final face in faces) {
       final pts = <Offset>[];
       double avgZ = 0;
       for (final p in face.verts) {
         var x = p.x * scale, y = p.y * scale, z = p.z * scale;
-        // rotate Y
         final x1 = x * cosY - z * sinY;
         final z1 = x * sinY + z * cosY;
         x = x1; z = z1;
-        // rotate X
         final y1 = y * cosX - z * sinX;
         final z2 = y * sinX + z * cosX;
         y = y1; z = z2;
         const persp = 900.0;
         final f = persp / (persp + z);
-        pts.add(Offset(center.dx + x * f, center.dy + y * f));
+        pts.add(Offset(c.dx + x * f, c.dy + y * f));
         avgZ += z;
       }
       avgZ /= face.verts.length;
       projected.add(_ProjFace(pts, face.color, avgZ));
     }
     projected.sort((a, b) => a.z.compareTo(b.z));
+    // bottle shadow
+    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, size.height * 0.775 - 4), width: 90 * cameraZoom, height: 16 * cameraZoom), Paint()..color = Colors.black.withValues(alpha: 0.25));
     for (final f in projected) {
       final path = Path()..addPolygon(f.pts, true);
       canvas.drawPath(path, Paint()..color = f.color);
-      canvas.drawPath(path, Paint()..color = const Color(0x28FFFFFF)..style = PaintingStyle.stroke..strokeWidth = 0.7);
+      canvas.drawPath(path, Paint()..color = Colors.white.withValues(alpha: 0.12)..style = PaintingStyle.stroke..strokeWidth = 0.6);
     }
+    // front highlight
+    final hl = Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white.withValues(alpha: 0.12), Colors.transparent, Colors.white.withValues(alpha: 0.04)]).createShader(Rect.fromCenter(center: c, width: 120 * cameraZoom, height: 220 * cameraZoom));
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(c.dx - 18 * cameraZoom, c.dy - 10), width: 30 * cameraZoom, height: 160 * cameraZoom), Radius.circular(20 * cameraZoom)), hl);
   }
 
   List<_Face3D> _buildBottleFaces() {

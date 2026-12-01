@@ -33,8 +33,14 @@ Native handler memiliki semua command di atas. Status: **tercakup di command bus
 - `flutter build web -t lib/main_theater_test.dart -o build/web_theater_test`: `√ Built build\web_theater_test`.
 - Puppeteer smoke (Flutter web harness): semantics dump berisi `LOKAL`, `LIVE THEATER 3D • live`, `SCENE RACKS`, `PROCESS 2 • Mixing`, `SCAN & ORDER`, `Kopi Senja Native`, `Rp185.000`, `Screenshot QR ini untuk pesan`, chat, zoom/fill/botol; screenshot diff non-zero. Artifact lokal: `apps/lokal_scent_theater/smoke-artifacts/native-theater/`.
 
+## Peningkatan native (2026-12-01)
+
+- Native 3D ditingkatkan: stage cinematic (spotlight, podium glow, grid, particle/sparkle, bottle bob/highlight, process ring), HUD premium, chat/gift/engagement banner animasi, QR sales card dengan badge ODOO REAL + gambar produk.
+- Default mode: **Native 3D**; toggle **Web 3D Full** tetap tersedia untuk fidelitas Three.js penuh.
+- **Alur penjualan real Odoo**: Live Console memuat produk parfum real dari Odoo (`product.template`, `sale_ok`, kategori parfum/cologne) via `/web/dataset/call_kw`, menampilkan harga/SKU/kategori/gambar, dan mengirim command `product` ke theater + membuat quote/QR melalui gateway.
+- Verifikasi: `dart analyze` 0 error/4 info; `flutter test test/scent_theater_native_test.dart` All tests passed; `flutter build web --release --base-href /app/ --dart-define=NAMLHA_API_BASE=https://namlah.lokal.or.id --dart-define=LOKALMART_API_BASE=https://namlah.lokal.or.id --no-tree-shake-icons` Built. Deploy ke `apps/namlah_app/build/namlah_web` + `C:/Users/semua/odoo/apps/namlah_app/build/namlah_web`, Cloudflare cache purged. Publik: `https://namlah.lokal.or.id/app/main.dart.js` mengandung `ODOO REAL`, `PRODUK ODOO REAL`, `LIVE THEATER 3D`.
+
 ## Batasan yang jujur
 
-- Native Flutter 3D adalah **Canvas 3D fungsional**, bukan port 1:1 Three.js/WebGL. Untuk fidelitas visual/aset penuh, Live Console menyediakan mode **Web 3D Full** yang meng-embed theater Three.js asli di dalam Flutter webapp.
-- Deploy produksi `namlah.lokal.or.id/app/` belum dijalankan dari lingkungan ini.
-- QR Namlah terautentikasi membutuhkan `NAMLHA_QR_COOKIE`/`NAMLHA_QR_AUTH`; Quote+QR lokal tersedia.
+- Native Flutter 3D adalah **Canvas 3D yang ditingkatkan** (bukan port 1:1 Three.js/WebGL). GLTF foto-real, postprocessing shader, dan physics penuh WebGL tidak direplikasi di Canvas; mode **Web 3D Full** tetap tersedia di dalam Flutter webapp untuk fidelitas Three.js asli.
+- QR Namlah terautentikasi membutuhkan `NAMLHA_QR_COOKIE`/`NAMLHA_QR_AUTH`; Quote+QR lokal/gateway tersedia.

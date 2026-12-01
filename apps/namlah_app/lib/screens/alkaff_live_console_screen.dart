@@ -3,8 +3,11 @@
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../api_client.dart';
 
 import '../scent_console/api.dart';
 import '../scent_console/contracts.dart';
@@ -64,7 +67,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   String _quoteUrl = '';
   String _variant = 'EDT';
   bool _split = false;
-  String _theaterMode = 'web'; // native | web - web default for full fidelity
+  String _theaterMode = 'native'; // native | web
   String _presenterMode = 'autopilot';
   String _robotAction = 'idle';
   bool _speaking = false;
@@ -87,6 +90,10 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   String _activeProfileId = 'lokal';
   Map<String, dynamic>? _decision;
   String? _decisionError;
+  List<Map<String, dynamic>> _odooProducts = const [];
+  bool _odooLoading = false;
+  String? _odooError;
+  Map<String, dynamic>? _activeOdooProduct;
   String _points = '5';
   String _delivery = 'spray';
   String _intent = 'auto';
@@ -186,6 +193,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   void initState() {
     super.initState();
     _api = ScentConsoleApi();
+    WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _fetchOdooProducts(); });
     _stateTimer = Timer.periodic(_pollInterval, (_) => _pollState());
     _initialize();
   }
@@ -378,6 +386,142 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     }
   }
 
+
+  Future<void> _fetchOdooProducts() async {
+    if (_odooLoading) return;
+    setState(() { _odooLoading = true; _odooError = null; });
+    try {
+      final api = context.read<ApiClient>();
+      final res = await api.dio.post('/web/dataset/call_kw/product.template/search_read', data: {
+        'jsonrpc': '2.0', 'method': 'call',
+        'params': {
+          'model': 'product.template',
+          'method': 'search_read',
+          'args': [[['sale_ok', '=', true], '|', ['categ_id.name', 'ilike', 'parfum'], ['categ_id.name', 'ilike', 'cologne']]],
+          'kwargs': {
+            'fields': ['id', 'name', 'list_price', 'default_code', 'categ_id', 'description_sale', 'image_128'],
+            'limit': 40, 'order': 'list_price asc',
+          },
+        },
+        'id': DateTime.now().millisecondsSinceEpoch,
+      });
+      final data = res.data is Map ? Map<String, dynamic>.from(res.data as Map) : <String, dynamic>{};
+      final result = data['result'];
+      final list = result is List ? result.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : <Map<String, dynamic>>[];
+      if (!mounted) return;
+      setState(() { _odooProducts = list; _odooLoading = false; if (list.isEmpty) _odooError = 'Tidak ada produk parfum ditemukan di Odoo.'; });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() { _odooLoading = false; _odooError = 'Gagal memuat produk Odoo: $e'; });
+    }
+  }
+
+  String _rp(num v) {
+    final n = v.round();
+    final s = '$n'; final b = StringBuffer();
+    for (var i = 0; i < s.length; i++) { final r = s.length - i; b.write(s[i]); if (r > 1 && r % 3 == 1) b.write('.'); }
+    return 'Rp$b';
+  }
+
+  Future<void> _sendOdooProductToTheater(Map<String, dynamic> p) async {
+    final name = '${p['name'] ?? 'Produk'}';
+    final price = (p['list_price'] as num?)?.toDouble() ?? 0;
+    final code = '${p['default_code'] ?? ''}'.trim();
+    final cat = p['categ_id'] is List && (p['categ_id'] as List).length > 1 ? '${(p['categ_id'] as List)[1]}' : 'Parfum';
+    final desc = '${p['description_sale'] ?? ''}'.trim();
+    final productPayload = <String, dynamic>{
+      'name': name,
+      'price': price,
+      'description': desc.isEmpty ? cat : desc,
+      'family': cat,
+      'sku': code,
+      'odooId': p['id'],
+      'source': 'odoo',
+      'image128': '${p['image_128'] ?? ''}',
+      'bottle': {'baseId': 'diamond', 'finish': 'clear', 'capFinish': 'black', 'dye': 'bening', 'fillRatio': 0.72},
+    };
+    // Try to create quote for QR via gateway
+    try {
+      final q = await _api.createQuote(target: _target, body: {
+        'product': productPayload,
+        'channel': _channel,
+        'source': 'live-console-odoo',
+      });
+      final qr = '${q['qrUrl'] ?? q['qr_url'] ?? q['qr'] ?? ''}';
+      final url = '${q['url'] ?? q['orderUrl'] ?? q['quoteUrl'] ?? ''}';
+      if (qr.isNotEmpty) productPayload['qrUrl'] = qr;
+      if (url.isNotEmpty) { productPayload['url'] = url; productPayload['orderUrl'] = url; }
+    } catch (_) {}
+
+    await _send('product', {'product': productPayload});
+    if (!mounted) return;
+    setState(() { _activeOdooProduct = p; _quoteUrl = '${productPayload['url'] ?? _quoteUrl}'; });
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Produk Odoo dikirim ke theater: $name'), behavior: SnackBarBehavior.floating));
+  }
+
+  Widget _odooProductsPanel() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: kSurface3, borderRadius: BorderRadius.circular(12), border: Border.all(color: kLine)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Icons.inventory_2_rounded, color: kGreen, size: 18),
+          const SizedBox(width: 8),
+          const Expanded(child: Text('Produk Real dari Odoo', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13))),
+          FilledButton.icon(onPressed: _odooLoading ? null : _fetchOdooProducts, icon: _odooLoading ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.sync_rounded, size: 16), label: Text(_odooLoading ? 'Memuat...' : 'Muat Produk')),
+        ]),
+        const SizedBox(height: 6),
+        const Text('Alur penjualan theater memakai produk real Odoo (nama, harga, SKU, kategori). Tap produk untuk kirim ke theater + QR.', style: TextStyle(color: kMuted, fontSize: 11)),
+        if (_odooError != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_odooError!, style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 11))),
+        if (_activeOdooProduct != null) ...[
+          const SizedBox(height: 8),
+          Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: kGreen.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10), border: Border.all(color: kGreen.withValues(alpha: 0.3))),
+            child: Row(children: [
+              const Icon(Icons.check_circle_rounded, color: kGreen, size: 16), const SizedBox(width: 8),
+              Expanded(child: Text('Aktif di theater: ${_activeOdooProduct!['name']} ? ${_rp((_activeOdooProduct!['list_price'] as num?) ?? 0)}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600))),
+            ]),
+          ),
+        ],
+        const SizedBox(height: 10),
+        if (_odooProducts.isEmpty && !_odooLoading)
+          OutlinedButton.icon(onPressed: _fetchOdooProducts, icon: const Icon(Icons.cloud_download_outlined, size: 18), label: const Text('Muat Produk Parfum Odoo'))
+        else
+          SizedBox(
+            height: 320,
+            child: ListView.separated(
+              itemCount: _odooProducts.length,
+              separatorBuilder: (_, __) => const Divider(height: 1, color: kLine),
+              itemBuilder: (context, i) {
+                final p = _odooProducts[i];
+                final name = '${p['name'] ?? ''}';
+                final price = (p['list_price'] as num?)?.toDouble() ?? 0;
+                final code = '${p['default_code'] ?? ''}'.trim();
+                final cat = p['categ_id'] is List && (p['categ_id'] as List).length > 1 ? '${(p['categ_id'] as List)[1]}' : '';
+                final img = '${p['image_128'] ?? ''}';
+                final active = _activeOdooProduct?['id'] == p['id'];
+                return ListTile(
+                  dense: true,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                  leading: ClipRRect(borderRadius: BorderRadius.circular(8), child: img.isNotEmpty
+                      ? Image.memory(base64Decode(img), width: 44, height: 44, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _prodPlaceholder())
+                      : _prodPlaceholder()),
+                  title: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
+                  subtitle: Text('${_rp(price)}${code.isNotEmpty ? ' ? $code' : ''}${cat.isNotEmpty ? '\n$cat' : ''}', style: const TextStyle(fontSize: 10, color: kMuted)),
+                  trailing: FilledButton.tonal(
+                    onPressed: () => _sendOdooProductToTheater(p),
+                    style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), minimumSize: const Size(0, 34)),
+                    child: Text(active ? 'Aktif' : 'Tampilkan', style: const TextStyle(fontSize: 11)),
+                  ),
+                  onTap: () => _sendOdooProductToTheater(p),
+                );
+              },
+            ),
+          ),
+      ]),
+    );
+  }
+
+  Widget _prodPlaceholder() => Container(width: 44, height: 44, decoration: BoxDecoration(color: kSurface3, borderRadius: BorderRadius.circular(8), border: Border.all(color: kLine)), child: const Icon(Icons.local_florist_rounded, color: kMuted, size: 20));
   Future<void> _send(
     String command, [
     Map<String, dynamic> payload = const <String, dynamic>{},
@@ -1084,6 +1228,10 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                       : 'Mode Native 3D: render theater Flutter Canvas 3D terintegrasi command bus (QR/chat/gift/process/scene/botol).',
                   style: const TextStyle(color: kMuted, fontSize: 11),
                 ),
+                const SizedBox(height: 16),
+                _sectionTitle('PRODUK ODOO REAL (ALUR PENJUALAN)'),
+                const SizedBox(height: 8),
+                _odooProductsPanel(),
                 const SizedBox(height: 16),
                 _sectionTitle('EDITOR BOTOL & QR (NATIVE)'),
                 const SizedBox(height: 8),
