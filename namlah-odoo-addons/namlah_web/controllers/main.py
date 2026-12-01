@@ -1,5 +1,6 @@
 import copy
 import json
+import base64
 import mimetypes
 import os
 import pathlib
@@ -1065,6 +1066,97 @@ class NamlahWebController(http.Controller):
         result = _scent_with_target(payload, target_id)
         result.setdefault('channel', channel)
         return _json_response(_scent_sanitize_response(result))
+
+    @http.route(
+        '/scent/console/v1/asset/upload', type='http', auth='public',
+        methods=['POST', 'OPTIONS'], csrf=False, sitemap=False,
+    )
+    def scent_asset_upload(self, **kwargs):
+        if not _host_allowed():
+            return request.not_found()
+        error = _scent_method({'POST'})
+        if error:
+            return error
+        # Custom body read: allow larger payload for base64 assets (up to ~12MB body for 8MB binary)
+        try:
+            length = int(request.httprequest.headers.get('Content-Length', 0) or 0)
+        except (TypeError, ValueError):
+            return _scent_error('INVALID_BODY', 'Content-Length tidak valid', status=400)
+        max_body = 12 * 1024 * 1024
+        if length > max_body:
+            return _scent_error('INVALID_BODY', 'Payload terlalu besar', status=413)
+        raw_body = request.httprequest.get_data(cache=False, as_text=False) or b''
+        if len(raw_body) > max_body:
+            return _scent_error('INVALID_BODY', 'Payload terlalu besar', status=413)
+        try:
+            body = json.loads(raw_body.decode('utf-8')) if raw_body else {}
+        except Exception:
+            return _scent_error('INVALID_BODY', 'Body harus JSON', status=400)
+        if not isinstance(body, dict):
+            return _scent_error('INVALID_BODY', 'Body harus objek JSON', status=400)
+        filename = str(body.get('filename') or body.get('name') or 'theater-asset').strip()[:120]
+        mimetype = str(body.get('mimetype') or body.get('contentType') or '').strip().lower()
+        data = body.get('data') or body.get('base64') or body.get('dataUrl') or body.get('data_url') or ''
+        if not isinstance(data, str) or not data.strip():
+            return _scent_error('INVALID_BODY', 'data/base64 wajib diisi', status=400)
+        raw = data.strip()
+        if raw.startswith('data:'):
+            try:
+                header, b64 = raw.split(',', 1)
+                if ';base64' in header:
+                    if not mimetype and ':' in header:
+                        mimetype = header.split(':',1)[1].split(';',1)[0].strip().lower()
+                    raw = b64
+            except Exception:
+                return _scent_error('INVALID_BODY', 'Format data URL tidak valid', status=400)
+        allowed = {
+            'image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif', 'image/svg+xml',
+            'model/gltf-binary', 'model/gltf+json', 'application/octet-stream',
+        }
+        if not mimetype:
+            # infer from filename
+            lower = filename.lower()
+            if lower.endswith('.glb'): mimetype = 'model/gltf-binary'
+            elif lower.endswith('.gltf'): mimetype = 'model/gltf+json'
+            elif lower.endswith('.png'): mimetype = 'image/png'
+            elif lower.endswith('.jpg') or lower.endswith('.jpeg'): mimetype = 'image/jpeg'
+            elif lower.endswith('.webp'): mimetype = 'image/webp'
+            elif lower.endswith('.gif'): mimetype = 'image/gif'
+            elif lower.endswith('.svg'): mimetype = 'image/svg+xml'
+        if mimetype not in allowed:
+            return _scent_error('INVALID_BODY', f'mimetype tidak diizinkan: {mimetype}', status=400)
+        try:
+            bin_data = base64.b64decode(raw, validate=True)
+        except Exception:
+            return _scent_error('INVALID_BODY', 'base64 tidak valid', status=400)
+        max_bytes = 8 * 1024 * 1024  # 8MB
+        if len(bin_data) > max_bytes:
+            return _scent_error('INVALID_BODY', 'Ukuran aset melebihi 8MB', status=413)
+        if len(bin_data) == 0:
+            return _scent_error('INVALID_BODY', 'File kosong', status=400)
+        # store as public attachment for theater loading
+        att_vals = {
+            'name': filename,
+            'datas': base64.b64encode(bin_data).decode('ascii'),
+            'mimetype': mimetype,
+            'public': True,
+            'res_model': 'scent.theater.asset',
+            'res_id': 0,
+            'description': 'Scent Theater asset upload',
+        }
+        try:
+            att = request.env['ir.attachment'].sudo().create(att_vals)
+        except Exception as e:
+            return _scent_error('UPSTREAM_ERROR', f'Gagal simpan attachment: {e}', status=500)
+        url = f'/web/content/{att.id}?download=false'
+        return _json_response({
+            'ok': True,
+            'id': att.id,
+            'url': url,
+            'mimetype': mimetype,
+            'filename': filename,
+            'size': len(bin_data),
+        })
 
     @http.route(
         '/scent/console/v1/live/start', type='http', auth='public',
