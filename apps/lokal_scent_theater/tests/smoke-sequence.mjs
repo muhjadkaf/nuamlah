@@ -95,6 +95,36 @@ try {
   const finalStatus = await page.$eval('[data-status]', el => el.textContent.trim());
   ok('final status set', !!finalStatus, finalStatus);
 
+  // 6) data-URL GLB asset (sample file as base64)
+  const glbDataUrl = await page.evaluate(async () => {
+    const r = await fetch('/assets/3d/sample-bottle.glb');
+    const b = await r.arrayBuffer();
+    const bytes = new Uint8Array(b);
+    let bin = ''; for (let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+    return 'data:model/gltf-binary;base64,' + btoa(bin);
+  });
+  await page.evaluate((url) => window.postMessage({ type:'scent-command', command:'setBottleAsset', payload:{ url } }, '*'), glbDataUrl);
+  await delay(1500);
+  const dataGlbStatus = await page.$eval('[data-status]', el => el.textContent.trim());
+  ok('setBottleAsset data:glb', /bottle-asset/.test(dataGlbStatus), dataGlbStatus);
+
+  // 7) blocked scheme
+  await page.evaluate(() => window.postMessage({ type:'scent-command', command:'setBottleAsset', payload:{ url:'javascript:alert(1)' } }, '*'));
+  await delay(800);
+  const blockedStatus = await page.$eval('[data-status]', el => el.textContent.trim());
+  ok('blocked javascript: url', /bottle-asset-error/.test(blockedStatus), blockedStatus);
+
+  // 8) data:image background/banner/sticker via commands
+  const px = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+  await page.evaluate((img) => window.postMessage({ type:'scent-command', command:'setBackground', payload:{ imageUrl: img, color:'#112233' } }, '*'), px);
+  await delay(500);
+  await page.evaluate((img) => window.postMessage({ type:'scent-command', command:'setSceneProp', payload:{ id:'banner', imageUrl: img, visible:true } }, '*'), px);
+  await delay(500);
+  await page.evaluate((img) => window.postMessage({ type:'scent-command', command:'applySticker', payload:{ text:'DATAURL', assetUrl: img } }, '*'), px);
+  await delay(500);
+  const dataImgStatus = await page.$eval('[data-status]', el => el.textContent.trim());
+  ok('data:image commands accepted', !!dataImgStatus && dataImgStatus !== '-', dataImgStatus);
+
 } catch(e) {
   console.error('SMOKE ERROR', e);
   results.push({name:'smoke', ok:false, extra:String(e)});

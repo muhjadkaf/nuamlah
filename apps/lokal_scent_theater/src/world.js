@@ -2363,7 +2363,14 @@ export function createWorld(canvas, {
     m.rotation.z = ((Number(payload.rotation ?? 0) * Math.PI) / 180);
     const applyTex = () => {
       if (img) {
-        try { new THREE.TextureLoader().load(img, (tex)=>{ tex.colorSpace=THREE.SRGBColorSpace; m.material.map=tex; m.material.needsUpdate=true; }); } catch {}
+        const checked = sanitizeAssetUrl(img, { allowModel: false, allowImage: true });
+        if (checked.ok) {
+          try {
+            const tl = new THREE.TextureLoader();
+            if (/^https?:/i.test(checked.url)) tl.setCrossOrigin('anonymous');
+            tl.load(checked.url, (tex)=>{ tex.colorSpace=THREE.SRGBColorSpace; m.material.map=tex; m.material.needsUpdate=true; }, undefined, (err)=>{ console.warn('Sticker texture load failed', err); });
+          } catch (e) { console.warn('Sticker texture error', e); }
+        } else { console.warn('Blocked sticker asset URL', checked.error); }
       }
       if (payload.text) {
         try {
@@ -2403,9 +2410,31 @@ export function createWorld(canvas, {
     currentBottleAssetUrl = '';
     body.visible = true; liquid.visible = true; liquidSurface.visible = true; capGroup.visible = true;
   }
+  function sanitizeAssetUrl(raw, { allowModel = true, allowImage = true } = {}) {
+    const v = String(raw ?? '').trim();
+    if (!v) return { ok: false, error: 'empty' };
+    if (v.length > 6_000_000) return { ok: false, error: 'too-large' }; // ~4.5MB binary as data URL
+    const lower = v.toLowerCase();
+    if (lower.startsWith('javascript:') || lower.startsWith('vbscript:') || lower.startsWith('file:')) return { ok: false, error: 'blocked-scheme' };
+    if (lower.startsWith('data:')) {
+      const isImage = /^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);/i.test(v);
+      const isModel = /^data:(model\/gltf-binary|model\/gltf\+json|application\/octet-stream|application\/gltf-buffer);base64,/i.test(v);
+      if ((allowImage && isImage) || (allowModel && isModel)) return { ok: true, url: v, kind: isImage ? 'data-image' : 'data-model' };
+      return { ok: false, error: 'blocked-data-type' };
+    }
+    if (lower.startsWith('blob:')) return { ok: true, url: v, kind: 'blob' };
+    if (lower.startsWith('https://') || lower.startsWith('http://') || lower.startsWith('/')) return { ok: true, url: v, kind: 'url' };
+    return { ok: false, error: 'unsupported-url' };
+  }
+
   function loadBottleAsset(url, opts = {}) {
-    const clean = String(url || '').trim();
-    if (!clean) { clearBottleAsset(); return Promise.resolve({ ok: true, cleared: true }); }
+    const checked = sanitizeAssetUrl(url, { allowModel: true, allowImage: false });
+    if (!checked.ok) {
+      if (checked.error === 'empty') { clearBottleAsset(); return Promise.resolve({ ok: true, cleared: true }); }
+      console.warn('Blocked bottle asset URL', checked.error);
+      return Promise.resolve({ ok: false, error: checked.error });
+    }
+    const clean = checked.url;
     if (clean === currentBottleAssetUrl && bottleAssetGroup?.children?.length) return Promise.resolve({ ok: true, cached: true, url: clean });
     const group = ensureBottleAssetGroup();
     const apply = (gltf) => {
@@ -2445,11 +2474,15 @@ export function createWorld(canvas, {
       });
     });
   }
-  function setBottleAsset(payload = {}) {
+  async function setBottleAsset(payload = {}) {
     const url = payload.url ?? payload.assetUrl ?? payload.theater_3d_asset_url ?? payload.glbUrl ?? '';
+    const checked = sanitizeAssetUrl(url, { allowModel: true, allowImage: false });
+    if (!checked.ok && checked.error !== 'empty') {
+      return { ok: false, error: checked.error, url };
+    }
     backgroundState = { ...(backgroundState||{}), bottleAsset: url };
-    const p = loadBottleAsset(url, payload);
-    return { ok: true, url, pending: !!p?.then };
+    const r = await loadBottleAsset(url, payload);
+    return { ok: !!r?.ok, ...r, url: r?.url ?? url };
   }
   function listClips() { return { ok: true, clips: gltfClips.slice(), count: gltfClips.length, url: currentBottleAssetUrl }; }
   function playClip(payload = {}) {
@@ -2633,7 +2666,14 @@ export function createWorld(canvas, {
       if (payload.scale != null) { const s=Number(payload.scale)||1; m.scale.set(s, s, 1); }
       const img = payload.imageUrl ?? payload.assetUrl ?? payload.url;
       if (img) {
-        try { new THREE.TextureLoader().load(img, (tex)=>{ tex.colorSpace=THREE.SRGBColorSpace; m.material.map=tex; m.material.needsUpdate=true; }); } catch {}
+        const checked = sanitizeAssetUrl(img, { allowModel: false, allowImage: true });
+        if (checked.ok) {
+          try {
+            const tl = new THREE.TextureLoader();
+            if (/^https?:/i.test(checked.url)) tl.setCrossOrigin('anonymous');
+            tl.load(checked.url, (tex)=>{ tex.colorSpace=THREE.SRGBColorSpace; m.material.map=tex; m.material.needsUpdate=true; }, undefined, (err)=>{ console.warn('Banner texture load failed', err); });
+          } catch (e) { console.warn('Banner texture error', e); }
+        } else { console.warn('Blocked banner asset URL', checked.error); }
       }
     }
     if (id === 'bottleAsset') {
@@ -2648,13 +2688,20 @@ export function createWorld(canvas, {
     const color = payload.color ?? payload.backgroundColor;
     const imageUrl = payload.imageUrl ?? payload.assetUrl ?? payload.url ?? payload.hdrUrl;
     if (imageUrl) {
-      try {
-        const loader = new THREE.TextureLoader();
-        loader.load(imageUrl, (tex) => {
-          tex.colorSpace = THREE.SRGBColorSpace;
-          scene.background = tex;
-        }, undefined, () => { if (color) try { scene.background = new THREE.Color(color); } catch {} });
-      } catch { if (color) try { scene.background = new THREE.Color(color); } catch {} }
+      const checked = sanitizeAssetUrl(imageUrl, { allowModel: false, allowImage: true });
+      if (checked.ok) {
+        try {
+          const loader = new THREE.TextureLoader();
+          if (/^https?:/i.test(checked.url)) loader.setCrossOrigin('anonymous');
+          loader.load(checked.url, (tex) => {
+            tex.colorSpace = THREE.SRGBColorSpace;
+            scene.background = tex;
+          }, undefined, () => { if (color) try { scene.background = new THREE.Color(color); } catch {} });
+        } catch { if (color) try { scene.background = new THREE.Color(color); } catch {} }
+      } else {
+        console.warn('Blocked background URL', checked.error);
+        if (color) try { scene.background = new THREE.Color(color); } catch {}
+      }
     } else if (color) {
       try { scene.background = new THREE.Color(color); } catch {}
     }

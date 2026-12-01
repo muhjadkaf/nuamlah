@@ -56,6 +56,11 @@ _SCENT_COMMANDS = (
     'previewBottle', 'fillBottle', 'play', 'reset', 'split', 'clearChat',
     'gift', 'serveGift', 'variant', 'engagement',
     'inject', 'shake', 'dye', 'cap', 'aroma', 'showcase',
+    # Theater master plan / custom parfum commands
+    'pickBottle', 'openCap', 'closeCap', 'pour', 'mix', 'applySticker',
+    'setSceneProp', 'setBackground', 'createCustomProduct',
+    'setBottleAsset', 'listClips', 'playClip', 'stopClips', 'playSequence',
+    'process', 'processStage', 'product',
 )
 _SCENT_SCENES = (
     'boot', 'scan', 'mix', 'analyze', 'result', 'bottle', 'racks',
