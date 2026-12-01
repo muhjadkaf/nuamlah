@@ -297,13 +297,13 @@ Perluas command bus theater:
 
 ## 14. Status Implementasi (dikerjakan bertahap)
 
-> Update: 2026-12-01 (sesi implementasi kode). Status ini jujur: "fondasi terpasang" bukan berarti seluruh fase produksi selesai.
+> Update: 2026-12-01 (sesi implementasi kode, iterasi 2). Status ini jujur: "fondasi terpasang" bukan berarti seluruh fase produksi selesai.
 
 | Fase/Item | Status | Bukti / catatan |
 |---|---|---|
 | Fase 0 Audit data Odoo | **Sebagian (fondasi kode)** | Kontrak kategori komponen ditetapkan di `ApiClient.fetchTheaterComponents` (Bottle/Cap/Perfume Liquid/Sticker/Packaging). Mapping Odoo DB nyata masih butuh akses/verifikasi data di DB `namlah`. |
-| Fase 1 Stok real & kompatibilitas | **Sebagian** | `fetchTheaterComponents` + `qty_available/virtual_available` ditarik; Live Console panel Custom Parfum memuat komponen dan menampilkan stok. Validasi kompatibilitas tutup-botol belum enforced penuh (butuh data compatibility di Odoo). |
-| Fase 2 Editor komponen lengkap | **Sebagian** | Editor botol Flutter sudah simpan config botol/tutup/isi ke payload produk (`BOTTLE_CONFIG_JSON`). Panel Custom Parfum baru: pilih botol/tutup/liquid Odoo, draft mix, nama pemesan/merek, buat produk custom+QR. Editor stiker/scene prop UI penuh masih perlu. |
+| Fase 1 Stok real & kompatibilitas | **Sebagian** | `fetchTheaterComponents` + `qty_available/virtual_available` ditarik; Live Console panel Custom Parfum memuat komponen dan menampilkan stok. Validasi kompatibilitas tutup-botol: `_isCapCompatible` cek metadata JSON (`compatibleBases/capCompatibility/fitDiameter/neck`), blokir cap tidak kompatibel, beri warning jika metadata belum ada. **Butuh data compatibility nyata di Odoo untuk verifikasi end-to-end.** |
+| Fase 2 Editor komponen lengkap | **Sebagian** | Editor botol Flutter simpan config ke payload (`BOTTLE_CONFIG_JSON`). Panel Custom Parfum: pilih botol/tutup/liquid Odoo, draft mix, nama pemesan/merek, buat custom+QR. **Ditambah**: kontrol stiker (text/scale/x/y/rotasi) -> `applySticker`; kontrol scene prop (rack scale/x/y) + background preset -> `setSceneProp`/`setBackground`. Editor stiker UV/asset upload/scene banner lengkap masih perlu. |
 | Fase 3 Animasi proses mixing | **Sebagian (command bus + animasi dasar)** | `world.js`/`main.js` menambah command: `pickBottle`, `openCap`, `closeCap`, `pour`, `mix`, `applySticker`, `setSceneProp`, `setBackground`, `createCustomProduct`. `mix` menghitung warna hasil weighted RGB. Animasi fisik GLTF rak->meja/stiker UV/tuang cairan realistis masih perlu aset & pengembangan 3D lanjutan. |
 | Fase 4 Produk jadi otomatis | **Sebagian** | `ApiClient.buildCustomPerfumeDraft` membuat draft dengan `CUSTOM_PERFUME_JSON` di description, kalkulasi volume/harga sederhana, create quote+QR via gateway, kirim `createCustomProduct` + `product` ke theater. Create `product.template`/BOM/stock move Odoo otomatis belum diimplementasikan (butuh endpoint/izin Odoo). |
 | Fase 5 Scene editor & produksi | **Fondasi** | Command `setSceneProp`/`setBackground` ada di bus; UI editor scene lengkap belum. |
@@ -312,9 +312,8 @@ Perluas command bus theater:
 ### Verifikasi sesi ini
 
 ```text
-dart analyze (api_client, contracts, controller, theater io/web, live console, bottle editor) => 0 error, 13 info
-flutter test test/scent_theater_native_test.dart --reporter compact => 00:03 +1: All tests passed!
-git diff --stat => 8 files changed, 558 insertions(+), 4 deletions(-)
+iterasi 1: dart analyze => 0 error, 13 info; flutter test scent_theater_native_test.dart => +1 All tests passed; commit a6f691b
+iterasi 2: dart analyze (api_client, contracts, theater io/web, live console, bottle editor) => 0 error, 14 info; flutter test scent_theater_native_test.dart => 00:03 +1: All tests passed!
 ```
 
 ### Blocker / butuh keputusan atau akses

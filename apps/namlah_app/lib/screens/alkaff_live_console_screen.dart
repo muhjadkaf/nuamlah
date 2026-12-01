@@ -100,6 +100,11 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   final List<Map<String, dynamic>> _draftMix = [];
   final _draftCustomer = TextEditingController(text: 'Customer LIVE');
   final _draftBrand = TextEditingController();
+  final _stickerText = TextEditingController(text: 'Nama Pemesan');
+  double _stickerScale = 1.0, _stickerX = 0, _stickerY = 0.18, _stickerRot = 0;
+  double _rackScale = 1.0, _rackX = 0, _rackY = 0, _rackZ = 0;
+  String _bgColor = '#0b1418';
+  String? _compatWarning;
   Map<String, dynamic>? _customProduct;
   Map<String, dynamic>? _activeOdooProduct;
   String _points = '5';
@@ -214,6 +219,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     _comment.dispose();
     _draftCustomer.dispose();
     _draftBrand.dispose();
+    _stickerText.dispose();
     _speakText.dispose();
     _liveUsername.dispose();
     _rewardAlias.dispose();
@@ -447,7 +453,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
       bottle: _draftBottle ?? {'name':'Botol default','baseId':'diamond'},
       cap: _draftCap,
       mix: List<Map<String, dynamic>>.from(_draftMix),
-      sticker: {'text': brand},
+      sticker: {'text': _stickerText.text.trim().isEmpty ? brand : _stickerText.text.trim(), 'scale': _stickerScale, 'x': _stickerX, 'y': _stickerY, 'rotation': _stickerRot},
       volumeMl: _draftMix.fold<int>(0, (s,m)=>s+((m['ml'] as num?)?.toInt()??0)),
       price: _draftMix.fold<int>(0, (s,m)=>s+((m['price'] as num?)?.toInt()??0)) + (( _draftBottle?['list_price'] as num?)?.toInt() ?? 0) + (((_draftCap?['list_price'] as num?)?.toInt() ?? 0)),
     );
@@ -469,6 +475,76 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
       setState(() => _customProduct = updated);
       await _sendScentCommand('product', {'product': {...updated, 'source': 'custom'}, 'username': 'editor'});
     } catch (_) {}
+  }
+
+  Map<String, dynamic>? _decodeDescJson(Map<String, dynamic> p) {
+    final desc = '${p['description_sale'] ?? p['description'] ?? ''}';
+    for (final marker in ['CUSTOM_PERFUME_JSON:', 'BOTTLE_CONFIG_JSON:', 'COMPAT_JSON:']) {
+      final i = desc.indexOf(marker);
+      if (i >= 0) {
+        final raw = desc.substring(i + marker.length).trim();
+        try { final d = jsonDecode(raw); if (d is Map) return Map<String, dynamic>.from(d); } catch (_) {}
+      }
+    }
+    return null;
+  }
+
+  bool? _isCapCompatible(Map<String, dynamic> cap, Map<String, dynamic>? bottle) {
+    if (bottle == null) return null;
+    final capMeta = _decodeDescJson(cap) ?? {};
+    final bottleMeta = _decodeDescJson(bottle) ?? {};
+    final allowedBases = (capMeta['compatibleBases'] ?? capMeta['capCompatibility'] ?? capMeta['baseIds']);
+    final bottleBase = '${bottleMeta['baseId'] ?? bottle['default_code'] ?? bottle['name'] ?? ''}'.toLowerCase();
+    if (allowedBases is List && allowedBases.isNotEmpty) {
+      final ok = allowedBases.map((e) => '$e'.toLowerCase()).any((b) => bottleBase.contains(b) || b.contains(bottleBase));
+      return ok;
+    }
+    final fit = capMeta['fitDiameter'];
+    final neck = bottleMeta['neckDiameter'] ?? bottleMeta['neck'];
+    if (fit is num && neck is num) return (fit - neck).abs() <= 2.0;
+    // Heuristic fallback: if no metadata, unknown (allow with warning)
+    return null;
+  }
+
+  void _selectBottle(Map<String, dynamic> p) {
+    final compat = _draftCap == null ? null : _isCapCompatible(_draftCap!, p);
+    setState(() {
+      _draftBottle = p;
+      _compatWarning = compat == false ? 'Tutup terpilih mungkin tidak kompatibel dengan botol ini. Cek metadata Odoo/kompatibilitas.' : (compat == null && _draftCap != null ? 'Kompatibilitas tutup-botol belum terverifikasi di data Odoo (diizinkan, perlu cek fisik).' : null);
+    });
+    _sendScentCommand('pickBottle', {'odooId': p['id'], 'name': p['name'], 'sku': p['default_code']});
+  }
+
+  void _selectCap(Map<String, dynamic> p) {
+    final compat = _isCapCompatible(p, _draftBottle);
+    if (compat == false) {
+      setState(() => _compatWarning = 'Tutup "${p['name']}" tidak kompatibel dengan botol terpilih berdasarkan metadata. Pilih tutup lain atau perbarui metadata Odoo.');
+      return;
+    }
+    setState(() {
+      _draftCap = p;
+      _compatWarning = compat == null && _draftBottle != null ? 'Kompatibilitas tutup-botol belum terverifikasi di data Odoo (diizinkan, perlu cek fisik).' : null;
+    });
+    _sendScentCommand('setCap', {'odooId': p['id'], 'name': p['name'], 'sku': p['default_code']});
+  }
+
+  void _applySticker() {
+    final payload = {
+      'text': _stickerText.text.trim(),
+      'scale': _stickerScale,
+      'x': _stickerX, 'y': _stickerY, 'rotation': _stickerRot,
+      'type': 'text',
+    };
+    _sendScentCommand('applySticker', payload);
+    setState(() => _compatWarning = _compatWarning); // refresh
+  }
+
+  void _applySceneProp() {
+    _sendScentCommand('setSceneProp', {'id': 'racks', 'scale': _rackScale, 'position': {'x': _rackX, 'y': _rackY, 'z': _rackZ}, 'visible': true});
+  }
+
+  void _applyBackground() {
+    _sendScentCommand('setBackground', {'color': _bgColor});
   }
 
   Widget _customPerfumePanel() {
@@ -501,9 +577,30 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           OutlinedButton(onPressed: () => _sendScentCommand('shake', {}), child: const Text('Shake/Mix')),
         ]),
         if (_compError != null) Padding(padding: const EdgeInsets.only(top:8), child: Text(_compError!, style: const TextStyle(color: Colors.orangeAccent, fontSize: 11))),
-        if (_compBottles.isNotEmpty) ...[const SizedBox(height:8), const Text('Botol stok Odoo', style: TextStyle(fontSize:11,fontWeight:FontWeight.w700)), for (final p in _compBottles.take(6)) compTile(p, (){ setState(()=>_draftBottle=p); _sendScentCommand('pickBottle', {'odooId':p['id'],'name':p['name']}); }, selected: _draftBottle?['id']==p['id'])],
-        if (_compCaps.isNotEmpty) ...[const SizedBox(height:8), const Text('Tutup stok Odoo', style: TextStyle(fontSize:11,fontWeight:FontWeight.w700)), for (final p in _compCaps.take(6)) compTile(p, (){ setState(()=>_draftCap=p); _sendScentCommand('setCap', {'odooId':p['id'],'name':p['name']}); }, selected: _draftCap?['id']==p['id'])],
+        if (_compBottles.isNotEmpty) ...[const SizedBox(height:8), const Text('Botol stok Odoo', style: TextStyle(fontSize:11,fontWeight:FontWeight.w700)), for (final p in _compBottles.take(6)) compTile(p, ()=>_selectBottle(p), selected: _draftBottle?['id']==p['id'])],
+        if (_compCaps.isNotEmpty) ...[const SizedBox(height:8), const Text('Tutup stok Odoo', style: TextStyle(fontSize:11,fontWeight:FontWeight.w700)), for (final p in _compCaps.take(6)) compTile(p, ()=>_selectCap(p), selected: _draftCap?['id']==p['id'])],
         if (_compLiquids.isNotEmpty) ...[const SizedBox(height:8), const Text('Parfum cair / bahan mixing Odoo', style: TextStyle(fontSize:11,fontWeight:FontWeight.w700)), for (final p in _compLiquids.take(8)) compTile(p, ()=>_addMixIngredient(p))],
+        if (_compatWarning != null) Padding(padding: const EdgeInsets.only(top:8), child: Text(_compatWarning!, style: TextStyle(color: _compatWarning!.contains('tidak kompatibel') ? Colors.redAccent : Colors.orangeAccent, fontSize: 11))),
+        const SizedBox(height: 10),
+        const Text('STIKER BOTOL', style: TextStyle(fontSize:11,fontWeight:FontWeight.w700)),
+        const SizedBox(height: 6),
+        TextField(controller: _stickerText, decoration: const InputDecoration(labelText:'Teks stiker / nama merek', isDense:true, border: OutlineInputBorder())),
+        Row(children: [Expanded(child: Text('Scale ${_stickerScale.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_stickerScale,min:0.4,max:2.0,onChanged:(v)=>setState(()=>_stickerScale=v)))]),
+        Row(children: [Expanded(child: Text('X ${_stickerX.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_stickerX,min:-1,max:1,onChanged:(v)=>setState(()=>_stickerX=v)))]),
+        Row(children: [Expanded(child: Text('Y ${_stickerY.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_stickerY,min:-1,max:1,onChanged:(v)=>setState(()=>_stickerY=v)))]),
+        Row(children: [Expanded(child: Text('Rot ${_stickerRot.toStringAsFixed(0)}°', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_stickerRot,min:-180,max:180,onChanged:(v)=>setState(()=>_stickerRot=v)))]),
+        Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(onPressed: _applySticker, icon: const Icon(Icons.label_outline, size:16), label: const Text('Terapkan Stiker'))),
+        const SizedBox(height: 10),
+        const Text('SCENE / RAK / BACKGROUND', style: TextStyle(fontSize:11,fontWeight:FontWeight.w700)),
+        Row(children: [Expanded(child: Text('Rak scale ${_rackScale.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_rackScale,min:0.5,max:2.0,onChanged:(v)=>setState(()=>_rackScale=v)))]),
+        Row(children: [Expanded(child: Text('Rak X ${_rackX.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_rackX,min:-3,max:3,onChanged:(v)=>setState(()=>_rackX=v)))]),
+        Row(children: [Expanded(child: Text('Rak Y ${_rackY.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_rackY,min:-2,max:2,onChanged:(v)=>setState(()=>_rackY=v)))]),
+        Wrap(spacing:8, runSpacing:8, children: [
+          OutlinedButton(onPressed: _applySceneProp, child: const Text('Terapkan Rak/Scene Prop')),
+          OutlinedButton(onPressed: (){ setState(()=>_bgColor='#0b1418'); _applyBackground(); }, child: const Text('BG Gelap')),
+          OutlinedButton(onPressed: (){ setState(()=>_bgColor='#1b2430'); _applyBackground(); }, child: const Text('BG Studio')),
+          OutlinedButton(onPressed: (){ setState(()=>_bgColor='#2a1010'); _applyBackground(); }, child: const Text('BG Warm')),
+        ]),
         const SizedBox(height: 8),
         TextField(controller: _draftCustomer, decoration: const InputDecoration(labelText:'Nama pemesan / merek custom', isDense:true, border: OutlineInputBorder())),
         const SizedBox(height: 8),
