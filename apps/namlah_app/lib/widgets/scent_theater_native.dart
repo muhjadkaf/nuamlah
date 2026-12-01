@@ -415,6 +415,7 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
               brandColor: _brandColor,
               giftActive: _giftText.isNotEmpty,
               processStage: _processStage,
+              hasProduct: _quoteName.isNotEmpty,
             ),
           ),
         ),
@@ -649,6 +650,15 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
             ),
           if (_quoteUrl.isNotEmpty)
             Padding(padding: const EdgeInsets.only(top: 6), child: Text(_quoteUrl, style: const TextStyle(color: Colors.white38, fontSize: 8), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          if (_quoteName.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(gradient: LinearGradient(colors: [_brandColor, _brandColor.withValues(alpha: 0.75)]), borderRadius: BorderRadius.circular(12), boxShadow: [BoxShadow(color: _brandColor.withValues(alpha: 0.3), blurRadius: 12)]),
+              child: const Text('BELI SEKARANG', textAlign: TextAlign.center, style: TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+            ),
+          ],
           const SizedBox(height: 6),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -705,151 +715,178 @@ class _Theater3DPainter extends CustomPainter {
     required this.baseId, required this.finish, required this.cap,
     required this.dye, required this.fill, required this.scene,
     required this.cameraZoom, required this.brandColor,
-    required this.giftActive, required this.processStage,
+    required this.giftActive, required this.processStage, required this.hasProduct,
   });
   final double rotY, rotX, time, fill, cameraZoom;
   final String baseId, finish, cap, scene;
   final Color dye, brandColor;
-  final bool giftActive;
+  final bool giftActive, hasProduct;
   final int processStage;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width * 0.40, size.height * 0.56);
+    final center = Offset(size.width * 0.40, size.height * 0.55);
     _drawBackdrop(canvas, size);
     _drawStage(canvas, size, center);
     _drawParticles(canvas, size, center);
+    _drawBottleReflection(canvas, size, center);
     _drawBottle(canvas, center, size);
     _drawProcessRing(canvas, size, center);
+    _drawHeroFrame(canvas, size);
   }
 
   void _drawBackdrop(Canvas canvas, Size size) {
-    // ambient spotlights
-    final spot1 = Paint()..shader = RadialGradient(colors: [brandColor.withValues(alpha: 0.12), Colors.transparent]).createShader(Rect.fromCircle(center: Offset(size.width * 0.35, size.height * 0.25), radius: size.width * 0.45));
-    canvas.drawRect(Offset.zero & size, spot1);
-    final spot2 = Paint()..shader = RadialGradient(colors: [const Color(0xFF6A9BD8).withValues(alpha: 0.07), Colors.transparent]).createShader(Rect.fromCircle(center: Offset(size.width * 0.75, size.height * 0.15), radius: size.width * 0.3));
-    canvas.drawRect(Offset.zero & size, spot2);
-    // subtle grid floor perspective lines
-    final gridPaint = Paint()..color = Colors.white.withValues(alpha: 0.03)..strokeWidth = 1;
-    final horizon = size.height * 0.62;
-    for (var i = 0; i < 12; i++) {
-      final y = horizon + i * i * 2.2;
-      if (y > size.height) break;
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    // cinematic vignette
+    canvas.drawRect(Offset.zero & size, Paint()..shader = RadialGradient(center: const Alignment( -0.1, -0.2), radius: 1.1, colors: [Colors.transparent, Colors.black.withValues(alpha: 0.35)]).createShader(Offset.zero & size));
+    // spotlights
+    canvas.drawRect(Offset.zero & size, Paint()..shader = RadialGradient(colors: [brandColor.withValues(alpha: 0.14), Colors.transparent]).createShader(Rect.fromCircle(center: Offset(size.width * 0.35, size.height * 0.22), radius: size.width * 0.5)));
+    canvas.drawRect(Offset.zero & size, Paint()..shader = RadialGradient(colors: [const Color(0xFF6A9BD8).withValues(alpha: 0.08), Colors.transparent]).createShader(Rect.fromCircle(center: Offset(size.width * 0.78, size.height * 0.18), radius: size.width * 0.28)));
+    if (hasProduct) {
+      canvas.drawRect(Offset.zero & size, Paint()..shader = RadialGradient(colors: [const Color(0xFFD6B16A).withValues(alpha: 0.08), Colors.transparent]).createShader(Rect.fromCircle(center: Offset(size.width * 0.72, size.height * 0.55), radius: size.width * 0.25)));
     }
+    // horizon grid
+    final gridPaint = Paint()..color = Colors.white.withValues(alpha: 0.025)..strokeWidth = 1;
+    final horizon = size.height * 0.62;
+    for (var i = 0; i < 14; i++) { final y = horizon + i * i * 2.0; if (y > size.height) break; canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint); }
+    for (var i = -8; i <= 8; i++) { canvas.drawLine(Offset(size.width * 0.4 + i * 30, horizon), Offset(size.width * 0.4 + i * 90, size.height), gridPaint); }
   }
 
   void _drawStage(Canvas canvas, Size size, Offset center) {
-    final py = size.height * 0.78;
-    // floor glow
-    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, py + 10), width: 380 * cameraZoom, height: 70 * cameraZoom), Paint()..color = Colors.black.withValues(alpha: 0.35));
-    // podium top
-    final podiumW = 300.0 * cameraZoom;
-    final podiumH = 26.0 * cameraZoom;
-    final podiumRect = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(center.dx, py), width: podiumW, height: podiumH), const Radius.circular(8));
-    canvas.drawRRect(podiumRect, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF2A3842), const Color(0xFF141C22)]).createShader(Rect.fromCenter(center: Offset(center.dx, py), width: podiumW, height: podiumH)));
-    canvas.drawRRect(podiumRect, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = brandColor.withValues(alpha: 0.45));
-    // podium ring glow
-    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, py - podiumH / 2), width: podiumW * 0.92, height: 14 * cameraZoom), Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = brandColor.withValues(alpha: 0.25 + 0.08 * math.sin(time * 2)));
-    // inner ring
-    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, py - podiumH / 2), width: podiumW * 0.55, height: 8 * cameraZoom), Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = brandColor.withValues(alpha: 0.18));
-    // vertical light beams
-    final beamPaint = Paint()..shader = LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [brandColor.withValues(alpha: 0.08), Colors.transparent]).createShader(Rect.fromLTWH(center.dx - 120, 0, 240, py));
-    canvas.drawRect(Rect.fromLTWH(center.dx - 60 * cameraZoom, size.height * 0.08, 120 * cameraZoom, py - size.height * 0.08), beamPaint);
+    final py = size.height * 0.79;
+    // floor shadow
+    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, py + 12), width: 420 * cameraZoom, height: 76 * cameraZoom), Paint()..color = Colors.black.withValues(alpha: 0.38));
+    // podium body
+    final podiumW = 320.0 * cameraZoom;
+    final podiumH = 30.0 * cameraZoom;
+    final rect = Rect.fromCenter(center: Offset(center.dx, py), width: podiumW, height: podiumH);
+    final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(10));
+    canvas.drawRRect(rrect, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF334450), Color(0xFF141D24)]).createShader(rect));
+    canvas.drawRRect(rrect, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = brandColor.withValues(alpha: 0.5));
+    // neon ring
+    final pulse = 0.22 + 0.10 * math.sin(time * 2.2);
+    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, py - podiumH / 2), width: podiumW * 0.94, height: 16 * cameraZoom), Paint()..style = PaintingStyle.stroke..strokeWidth = 2.5..color = brandColor.withValues(alpha: pulse)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
+    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, py - podiumH / 2), width: podiumW * 0.94, height: 16 * cameraZoom), Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = brandColor.withValues(alpha: pulse + 0.2));
+    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, py - podiumH / 2), width: podiumW * 0.56, height: 9 * cameraZoom), Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = Colors.white.withValues(alpha: 0.12));
+    // light beam
+    final beam = Path()..moveTo(center.dx - 40 * cameraZoom, py - podiumH)..lineTo(center.dx + 40 * cameraZoom, py - podiumH)..lineTo(center.dx + 140 * cameraZoom, size.height * 0.05)..lineTo(center.dx - 140 * cameraZoom, size.height * 0.05)..close();
+    canvas.drawPath(beam, Paint()..shader = LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [brandColor.withValues(alpha: 0.07), Colors.transparent]).createShader(Rect.fromLTWH(center.dx - 140, 0, 280, py)));
 
-    if (scene == 'racks') {
-      _drawRacks(canvas, size, center, py);
-    }
+    if (scene == 'racks') _drawRacks(canvas, size, center, py);
   }
 
   void _drawRacks(Canvas canvas, Size size, Offset center, double py) {
-    final rackPaint = Paint()..color = Colors.white.withValues(alpha: 0.07);
-    final border = Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = brandColor.withValues(alpha: 0.2);
     for (var side = -1; side <= 1; side += 2) {
       for (var i = 0; i < 4; i++) {
-        final x = center.dx + side * (120.0 + i * 42.0) - 12;
-        final r = RRect.fromRectAndRadius(Rect.fromLTWH(x, size.height * 0.30, 24, 160), const Radius.circular(6));
-        canvas.drawRRect(r, rackPaint);
-        canvas.drawRRect(r, border);
-        // mini bottle silhouette
-        final bx = x + 12;
-        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(bx, size.height * 0.48), width: 10, height: 28), const Radius.circular(3)), Paint()..color = brandColor.withValues(alpha: 0.15));
+        final x = center.dx + side * (130.0 + i * 44.0) - 14;
+        final shelf = RRect.fromRectAndRadius(Rect.fromLTWH(x, size.height * 0.28, 28, 180), const Radius.circular(8));
+        canvas.drawRRect(shelf, Paint()..color = Colors.white.withValues(alpha: 0.05));
+        canvas.drawRRect(shelf, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = brandColor.withValues(alpha: 0.18));
+        for (var j = 0; j < 3; j++) {
+          final by = size.height * 0.36 + j * 52.0;
+          canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x + 14, by), width: 12, height: 30), const Radius.circular(3)), Paint()..color = brandColor.withValues(alpha: 0.10 + j * 0.03));
+          canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x + 14, by - 17), width: 6, height: 6), const Radius.circular(2)), Paint()..color = Colors.white.withValues(alpha: 0.12));
+        }
       }
     }
   }
 
   void _drawParticles(Canvas canvas, Size size, Offset center) {
     final rng = math.Random(42);
-    final count = giftActive ? 28 : 14;
+    final count = giftActive ? 36 : 18;
     for (var i = 0; i < count; i++) {
       final baseX = rng.nextDouble() * size.width;
-      final speed = 18 + rng.nextDouble() * 30;
+      final speed = 15 + rng.nextDouble() * 35;
       final phase = rng.nextDouble() * math.pi * 2;
       final y = (size.height - ((time * speed + rng.nextDouble() * size.height) % (size.height + 40)));
-      final x = baseX + math.sin(time * 0.8 + phase) * 12;
-      final r = 1.0 + rng.nextDouble() * 2.2;
-      final alpha = (0.15 + 0.25 * math.sin(time + phase)).clamp(0.0, 0.5);
-      final c = i.isEven ? brandColor : const Color(0xFFFFE7B0);
+      final x = baseX + math.sin(time * 0.7 + phase) * 14;
+      final r = 0.8 + rng.nextDouble() * 2.4;
+      final alpha = (0.12 + 0.28 * math.sin(time + phase)).clamp(0.0, 0.55);
+      final c = giftActive && i % 3 == 0 ? const Color(0xFFFFD166) : (i.isEven ? brandColor : Colors.white);
       canvas.drawCircle(Offset(x, y), r, Paint()..color = c.withValues(alpha: alpha));
     }
-    // hero sparkles around bottle
-    for (var i = 0; i < 6; i++) {
-      final a = time * 0.7 + i * math.pi / 3;
-      final rad = 90.0 * cameraZoom + 10 * math.sin(time * 1.5 + i);
-      final px = center.dx + math.cos(a) * rad;
-      final py = size.height * 0.42 + math.sin(a * 0.7) * 60;
-      final alpha = (0.2 + 0.3 * math.sin(time * 2 + i)).clamp(0.0, 0.6);
-      canvas.drawCircle(Offset(px, py), 2.0, Paint()..color = Colors.white.withValues(alpha: alpha));
+    // bokeh
+    final bokeh = math.Random(7);
+    for (var i = 0; i < 8; i++) {
+      final bx = bokeh.nextDouble() * size.width;
+      final by = bokeh.nextDouble() * size.height * 0.6;
+      final br = 8.0 + bokeh.nextDouble() * 22;
+      canvas.drawCircle(Offset(bx, by), br, Paint()..color = brandColor.withValues(alpha: 0.02 + 0.02 * math.sin(time * 0.5 + i)));
     }
+    // hero sparkles
+    for (var i = 0; i < 8; i++) {
+      final a = time * 0.6 + i * math.pi / 4;
+      final rad = 95.0 * cameraZoom + 12 * math.sin(time * 1.4 + i);
+      final px = center.dx + math.cos(a) * rad;
+      final py = size.height * 0.42 + math.sin(a * 0.8) * 65;
+      final alpha = (0.18 + 0.35 * math.sin(time * 2.2 + i)).clamp(0.0, 0.7);
+      canvas.drawCircle(Offset(px, py), 1.8 + (i % 3) * 0.6, Paint()..color = Colors.white.withValues(alpha: alpha)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1));
+    }
+  }
+
+  void _drawBottleReflection(Canvas canvas, Size size, Offset center) {
+    // simple reflection glow under bottle
+    final ry = size.height * 0.76;
+    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, ry), width: 70 * cameraZoom, height: 14 * cameraZoom), Paint()..shader = RadialGradient(colors: [dye.withValues(alpha: 0.18), Colors.transparent]).createShader(Rect.fromCenter(center: Offset(center.dx, ry), width: 90 * cameraZoom, height: 20 * cameraZoom)));
   }
 
   void _drawProcessRing(Canvas canvas, Size size, Offset center) {
     if (scene != 'process' && processStage <= 0) return;
-    final r = 130.0 * cameraZoom;
-    final rect = Rect.fromCircle(center: Offset(center.dx, size.height * 0.46), radius: r);
-    canvas.drawArc(rect, -math.pi / 2, math.pi * 2, false, Paint()..style = PaintingStyle.stroke..strokeWidth = 3..color = Colors.white.withValues(alpha: 0.08));
+    final r = 135.0 * cameraZoom;
+    final rect = Rect.fromCircle(center: Offset(center.dx, size.height * 0.45), radius: r);
+    canvas.drawArc(rect, -math.pi / 2, math.pi * 2, false, Paint()..style = PaintingStyle.stroke..strokeWidth = 4..color = Colors.white.withValues(alpha: 0.07));
     final sweep = (processStage.clamp(0, 8) / 8) * math.pi * 2;
-    canvas.drawArc(rect, -math.pi / 2, sweep, false, Paint()..style = PaintingStyle.stroke..strokeWidth = 3..strokeCap = StrokeCap.round..color = brandColor.withValues(alpha: 0.7));
+    canvas.drawArc(rect, -math.pi / 2, sweep, false, Paint()..style = PaintingStyle.stroke..strokeWidth = 4..strokeCap = StrokeCap.round..color = brandColor.withValues(alpha: 0.75)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2));
+    canvas.drawArc(rect, -math.pi / 2, sweep, false, Paint()..style = PaintingStyle.stroke..strokeWidth = 2.5..strokeCap = StrokeCap.round..color = brandColor);
+    // stage dots
+    for (var i = 0; i < 8; i++) {
+      final a = -math.pi / 2 + (i / 8) * math.pi * 2;
+      final dx = center.dx + math.cos(a) * r;
+      final dy = size.height * 0.45 + math.sin(a) * r;
+      final active = i < processStage;
+      canvas.drawCircle(Offset(dx, dy), active ? 4 : 3, Paint()..color = active ? brandColor : Colors.white24);
+    }
+  }
+
+  void _drawHeroFrame(Canvas canvas, Size size) {
+    // cinematic corner brackets
+    final p = Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = brandColor.withValues(alpha: 0.35);
+    const m = 14.0; const l = 28.0;
+    canvas.drawPath(Path()..moveTo(m, m + l)..lineTo(m, m)..lineTo(m + l, m), p);
+    canvas.drawPath(Path()..moveTo(size.width - m - l, m)..lineTo(size.width - m, m)..lineTo(size.width - m, m + l), p);
+    canvas.drawPath(Path()..moveTo(m, size.height - m - l)..lineTo(m, size.height - m)..lineTo(m + l, size.height - m), p);
+    canvas.drawPath(Path()..moveTo(size.width - m - l, size.height - m)..lineTo(size.width - m, size.height - m)..lineTo(size.width - m, size.height - m - l), p);
   }
 
   void _drawBottle(Canvas canvas, Offset center, Size size) {
-    final scale = math.min(size.width, size.height) * 0.00245 * cameraZoom;
+    final scale = math.min(size.width, size.height) * 0.00255 * cameraZoom;
     final faces = _buildBottleFaces();
     final projected = <_ProjFace>[];
     final cosY = math.cos(rotY), sinY = math.sin(rotY);
     final cosX = math.cos(rotX), sinX = math.sin(rotX);
-    final bob = math.sin(time * 1.6) * 4.0;
+    final bob = math.sin(time * 1.5) * 4.5;
     final c = Offset(center.dx, center.dy + bob);
     for (final face in faces) {
       final pts = <Offset>[];
       double avgZ = 0;
       for (final p in face.verts) {
         var x = p.x * scale, y = p.y * scale, z = p.z * scale;
-        final x1 = x * cosY - z * sinY;
-        final z1 = x * sinY + z * cosY;
-        x = x1; z = z1;
-        final y1 = y * cosX - z * sinX;
-        final z2 = y * sinX + z * cosX;
-        y = y1; z = z2;
-        const persp = 900.0;
-        final f = persp / (persp + z);
-        pts.add(Offset(c.dx + x * f, c.dy + y * f));
-        avgZ += z;
+        final x1 = x * cosY - z * sinY; final z1 = x * sinY + z * cosY; x = x1; z = z1;
+        final y1 = y * cosX - z * sinX; final z2 = y * sinX + z * cosX; y = y1; z = z2;
+        const persp = 900.0; final f = persp / (persp + z);
+        pts.add(Offset(c.dx + x * f, c.dy + y * f)); avgZ += z;
       }
       avgZ /= face.verts.length;
       projected.add(_ProjFace(pts, face.color, avgZ));
     }
     projected.sort((a, b) => a.z.compareTo(b.z));
-    // bottle shadow
-    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, size.height * 0.775 - 4), width: 90 * cameraZoom, height: 16 * cameraZoom), Paint()..color = Colors.black.withValues(alpha: 0.25));
+    canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, size.height * 0.785 - 2), width: 95 * cameraZoom, height: 18 * cameraZoom), Paint()..color = Colors.black.withValues(alpha: 0.22));
     for (final f in projected) {
       final path = Path()..addPolygon(f.pts, true);
       canvas.drawPath(path, Paint()..color = f.color);
-      canvas.drawPath(path, Paint()..color = Colors.white.withValues(alpha: 0.12)..style = PaintingStyle.stroke..strokeWidth = 0.6);
+      canvas.drawPath(path, Paint()..color = Colors.white.withValues(alpha: 0.10)..style = PaintingStyle.stroke..strokeWidth = 0.5);
     }
-    // front highlight
-    final hl = Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white.withValues(alpha: 0.12), Colors.transparent, Colors.white.withValues(alpha: 0.04)]).createShader(Rect.fromCenter(center: c, width: 120 * cameraZoom, height: 220 * cameraZoom));
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(c.dx - 18 * cameraZoom, c.dy - 10), width: 30 * cameraZoom, height: 160 * cameraZoom), Radius.circular(20 * cameraZoom)), hl);
+    // specular highlight
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(c.dx - 20 * cameraZoom, c.dy - 15), width: 26 * cameraZoom, height: 170 * cameraZoom), Radius.circular(20 * cameraZoom)), Paint()..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white.withValues(alpha: 0.14), Colors.transparent, Colors.white.withValues(alpha: 0.03)]).createShader(Rect.fromCenter(center: c, width: 120 * cameraZoom, height: 220 * cameraZoom)));
   }
 
   List<_Face3D> _buildBottleFaces() {
@@ -963,5 +1000,5 @@ class _Theater3DPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _Theater3DPainter old) =>
-      old.rotY != rotY || old.rotX != rotX || old.baseId != baseId || old.finish != finish || old.cap != cap || old.dye != dye || old.fill != fill || old.scene != scene || old.cameraZoom != cameraZoom || old.brandColor != brandColor;
+      old.rotY != rotY || old.rotX != rotX || old.baseId != baseId || old.finish != finish || old.cap != cap || old.dye != dye || old.fill != fill || old.scene != scene || old.cameraZoom != cameraZoom || old.brandColor != brandColor || old.giftActive != giftActive || old.processStage != processStage || old.hasProduct != hasProduct;
 }
