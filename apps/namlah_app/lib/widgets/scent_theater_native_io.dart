@@ -321,6 +321,18 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
         case 'setBackground':
           _status = 'Background diperbarui';
           break;
+        case 'listClips':
+          _status = 'Daftar clip GLTF';
+          break;
+        case 'playClip':
+          _status = 'Play GLTF clip';
+          break;
+        case 'stopClips':
+          _status = 'Stop GLTF clips';
+          break;
+        case 'playSequence':
+          _scene='mixing'; _status='Skenario rak->tuang->mix->tutup->stiker';
+          break;
         case 'setBottleAsset':
           _status = 'Aset 3D botol diterapkan';
           break;

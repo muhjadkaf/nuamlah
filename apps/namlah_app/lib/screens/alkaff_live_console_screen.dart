@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'dart:convert';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -456,6 +457,59 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     return palette[id % palette.length];
   }
 
+  Future<void> _uploadTheaterAsset(String target) async {
+    try {
+      final api = context.read<ApiClient>();
+      final files = await FilePicker.pickFiles(
+        withData: true,
+        type: FileType.custom,
+        allowedExtensions: target == 'asset' ? ['glb', 'gltf', 'png', 'jpg', 'jpeg', 'webp'] : ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'],
+      );
+      if (files.isEmpty) return;
+      final f = files.single;
+      final bytes = f.bytes;
+      if (bytes == null) { if (mounted) setState(() => _draftStatus = 'Gagal baca file upload.'); return; }
+      if (bytes.length > 8 * 1024 * 1024) { if (mounted) setState(() => _draftStatus = 'File terlalu besar (maks 8MB).'); return; }
+      final ext = (f.extension ?? '').toLowerCase();
+      final mime = switch (ext) {
+        'glb' => 'model/gltf-binary',
+        'gltf' => 'model/gltf+json',
+        'png' => 'image/png',
+        'jpg' || 'jpeg' => 'image/jpeg',
+        'webp' => 'image/webp',
+        'gif' => 'image/gif',
+        'svg' => 'image/svg+xml',
+        _ => 'application/octet-stream',
+      };
+      if (mounted) setState(() => _draftStatus = 'Mengunggah aset ${f.name}...');
+      final dataUrl = 'data:$mime;base64,${base64Encode(bytes)}';
+      final resp = await api.dio.post<dynamic>('/scent/console/v1/asset/upload', data: {
+        'filename': f.name, 'mimetype': mime, 'data': dataUrl,
+      });
+      final data = resp.data is Map ? Map<String, dynamic>.from(resp.data as Map) : <String, dynamic>{};
+      if (data['ok'] != true) {
+        if (mounted) setState(() => _draftStatus = 'Upload gagal: ${data['error'] ?? resp.data}');
+        return;
+      }
+      final url = '${data['url'] ?? ''}';
+      final fullUrl = url.startsWith('http') ? url : '${api.dio.options.baseUrl}$url';
+      if (!mounted) return;
+      setState(() {
+        if (target == 'asset') _assetUrlCtrl.text = fullUrl;
+        if (target == 'banner') _bannerUrlCtrl.text = fullUrl;
+        if (target == 'bg') _bgUrlCtrl.text = fullUrl;
+        if (target == 'sticker') _stickerAssetUrl.text = fullUrl;
+        _draftStatus = 'Upload berhasil: ${f.name}';
+      });
+      if (target == 'asset') _apply3dAsset();
+      if (target == 'banner') _applyBanner();
+      if (target == 'bg') _applyBackgroundUrl();
+      if (target == 'sticker') _applySticker();
+    } catch (e) {
+      if (mounted) setState(() => _draftStatus = 'Upload error: $e');
+    }
+  }
+
   void _apply3dAsset() {
     final url = _assetUrlCtrl.text.trim();
     if (url.isEmpty) return;
@@ -730,6 +784,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
         TextField(controller: _stickerText, decoration: const InputDecoration(labelText:'Teks stiker / nama merek', isDense:true, border: OutlineInputBorder())),
         const SizedBox(height: 6),
         TextField(controller: _stickerAssetUrl, decoration: const InputDecoration(labelText:'URL aset stiker (PNG/SVG/JPG) - opsional', isDense:true, border: OutlineInputBorder()), onChanged: (_) => setState((){})),
+        Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(onPressed: ()=>_uploadTheaterAsset('sticker'), icon: const Icon(Icons.upload, size:16), label: const Text('Upload Stiker'))),
         if (_stickerAssetUrl.text.trim().isNotEmpty)
           Padding(padding: const EdgeInsets.only(top:8), child: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(_stickerAssetUrl.text.trim(), height: 90, fit: BoxFit.contain, errorBuilder: (_,__,___)=>const Text('Preview aset gagal dimuat. Pastikan URL publik.', style: TextStyle(color: Colors.orangeAccent, fontSize:10))))),
         Row(children: [Expanded(child: Text('Scale ${_stickerScale.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_stickerScale,min:0.4,max:2.0,onChanged:(v)=>setState(()=>_stickerScale=v)))]),
@@ -763,13 +818,22 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
         const SizedBox(height: 6),
         TextField(controller: _assetUrlCtrl, decoration: const InputDecoration(labelText:'URL aset 3D botol/komponen (GLB/GLTF/PNG)', isDense:true, border: OutlineInputBorder())),
         const SizedBox(height: 6),
-        Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(onPressed: _apply3dAsset, icon: const Icon(Icons.view_in_ar_outlined, size:16), label: const Text('Terapkan Aset 3D'))),
+        Wrap(spacing:8, runSpacing:8, children: [
+          OutlinedButton.icon(onPressed: _apply3dAsset, icon: const Icon(Icons.view_in_ar_outlined, size:16), label: const Text('Terapkan Aset 3D')),
+          OutlinedButton.icon(onPressed: ()=>_uploadTheaterAsset('asset'), icon: const Icon(Icons.upload_file, size:16), label: const Text('Upload Aset')),
+        ]),
         const SizedBox(height: 6),
         TextField(controller: _bannerUrlCtrl, decoration: const InputDecoration(labelText:'URL banner/image scene (PNG/JPG/SVG)', isDense:true, border: OutlineInputBorder())),
-        Align(alignment: Alignment.centerLeft, child: OutlinedButton(onPressed: _applyBanner, child: const Text('Terapkan Banner'))),
+        Wrap(spacing:8, runSpacing:8, children: [
+          OutlinedButton(onPressed: _applyBanner, child: const Text('Terapkan Banner')),
+          OutlinedButton.icon(onPressed: ()=>_uploadTheaterAsset('banner'), icon: const Icon(Icons.upload, size:16), label: const Text('Upload Banner')),
+        ]),
         const SizedBox(height: 6),
         TextField(controller: _bgUrlCtrl, decoration: const InputDecoration(labelText:'URL background image/HDR (opsional)', isDense:true, border: OutlineInputBorder())),
-        Align(alignment: Alignment.centerLeft, child: OutlinedButton(onPressed: _applyBackgroundUrl, child: const Text('Terapkan Background URL'))),
+        Wrap(spacing:8, runSpacing:8, children: [
+          OutlinedButton(onPressed: _applyBackgroundUrl, child: const Text('Terapkan Background URL')),
+          OutlinedButton.icon(onPressed: ()=>_uploadTheaterAsset('bg'), icon: const Icon(Icons.upload, size:16), label: const Text('Upload BG')),
+        ]),
         const SizedBox(height: 8),
         TextField(controller: _draftCustomer, decoration: const InputDecoration(labelText:'Nama pemesan / merek custom', isDense:true, border: OutlineInputBorder())),
         const SizedBox(height: 8),
