@@ -877,6 +877,12 @@ async function poll() {
   }
 }
 
+window.addEventListener('message', async (e) => {
+  const d = e?.data;
+  if (!d || d.type !== 'scent-command' || !d.command) return;
+  try { await handleCommand({ command: d.command, payload: d.payload || {}, ts: Date.now(), id: 'pm-' + Date.now() }); } catch (err) { console.warn('[scent-command]', err); }
+});
+
 function renderControls() {
   const panel = document.querySelector('#controls');
   if (!panel || !showControls) return;

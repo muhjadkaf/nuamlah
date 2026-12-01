@@ -1201,6 +1201,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                           channel: _channel,
                           brand: _target,
                           embedded: true,
+                          theaterUrl: _theaterUrl,
                         ),
                 ),
                 const SizedBox(height: 8),
@@ -1210,7 +1211,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                       backgroundColor: Colors.black,
                       body: SafeArea(child: _theaterMode == 'web'
                           ? ScentConsoleFrame(url: _theaterUrl)
-                          : ScentTheaterNative(controlPath: '${ScentConsoleApi.prefix}/$_target/control', channel: _channel, brand: _target)),
+                          : ScentTheaterNative(controlPath: '${ScentConsoleApi.prefix}/$_target/control', channel: _channel, brand: _target, theaterUrl: _theaterUrl)),
                     ))),
                     icon: const Icon(Icons.fullscreen_rounded, size: 18),
                     label: Text(_theaterMode == 'web' ? 'Layar Penuh Theater Web' : 'Layar Penuh Theater Native'),
