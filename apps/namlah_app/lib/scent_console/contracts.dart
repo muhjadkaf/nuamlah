@@ -69,6 +69,21 @@ const List<String> gatewayScentCommands = [
   'serveGift',
   'variant',
   'engagement',
+  // Master plan: custom parfum / theater scene commands
+  'pickBottle',
+  'openCap',
+  'closeCap',
+  'pour',
+  'mix',
+  'shake',
+  'inject',
+  'applySticker',
+  'setSceneProp',
+  'setBackground',
+  'createCustomProduct',
+  'product',
+  'process',
+  'processStage',
 ];
 
 bool isGatewayScentCommand(String command) =>

@@ -337,7 +337,7 @@ class _ScentBottleEditorNativeState extends State<ScentBottleEditorNative> {
       decoration: BoxDecoration(color: kSurface3, borderRadius: BorderRadius.circular(14)),
       child: Column(children: [
         SizedBox(height: 300, child: CustomPaint(
-          painter: _BottlePainter(base: b, finish: _finish, cap: _cap, liquid: liquid, fill: _fill/100, capOpen: _capOpen, roughness: _roughness, transmission: _transmission, opacity: _opacity, wireframe: _wireframe, showCap: _showCap, showLiquid: _showLiquid, showLabel: _showLabel, showFoot: _showFoot, rotY: _rotY, rotZ: _rotZ),
+          painter: _BottlePainter(base: b, finish: _finish, cap: _cap, liquid: liquid, fill: _fill/100, capOpen: _capOpen, roughness: _roughness, transmission: _transmission, opacity: _opacity, wireframe: _wireframe, showCap: _showCap, showLiquid: _showLiquid, showLabel: _showLabel, showFoot: _showFoot, showRuler: _showRuler, rotY: _rotY, rotZ: _rotZ),
           size: const Size(260, 300),
         )),
         const SizedBox(height: 8),
@@ -465,7 +465,7 @@ class _ScentBottleEditorNativeState extends State<ScentBottleEditorNative> {
 }
 
 class _BottlePainter extends CustomPainter {
-  _BottlePainter({required this.base, required this.finish, required this.cap, required this.liquid, required this.fill, required this.capOpen, required this.roughness, required this.transmission, required this.opacity, required this.wireframe, required this.showCap, required this.showLiquid, required this.showLabel, required this.showFoot, required this.rotY, required this.rotZ});
+  _BottlePainter({required this.base, required this.finish, required this.cap, required this.liquid, required this.fill, required this.capOpen, required this.roughness, required this.transmission, required this.opacity, required this.wireframe, required this.showCap, required this.showLiquid, required this.showLabel, required this.showFoot, required this.showRuler, required this.rotY, required this.rotZ});
   final BottleBase base; final String finish, cap; final Color liquid; final double fill, capOpen, roughness, transmission, opacity, rotY, rotZ;
   final bool wireframe, showCap, showLiquid, showLabel, showFoot, showRuler;
   @override

@@ -285,6 +285,46 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
           _processLabel = '${p['label'] ?? p['stage'] ?? 'Stage $_processStage'}';
           _status = 'Process $_processStage';
           break;
+        case 'pickBottle':
+          _scene = 'scan';
+          final n = int.tryParse('${p['number'] ?? p['shape'] ?? ''}');
+          if (n != null) _baseId = _shapeFromNumber(n);
+          _status = 'Ambil botol dari rak';
+          break;
+        case 'openCap':
+          _status = 'Tutup dibuka';
+          break;
+        case 'closeCap':
+          _status = 'Tutup dipasang';
+          break;
+        case 'pour':
+          _scene = 'mixing';
+          if (p['color'] != null) _dye = '${p['color']}';
+          if (p['dye'] != null) _dye = '${p['dye']}';
+          final ml = (p['ml'] as num?)?.toDouble();
+          final vol = (p['volumeMl'] as num?)?.toDouble() ?? 30.0;
+          if (ml != null && vol > 0) _fill = (_fill + (ml / vol)).clamp(0.05, 1.0);
+          if (p['fillRatio'] is num) _fill = (p['fillRatio'] as num).toDouble().clamp(0.05, 1.0);
+          _status = 'Menuang parfum';
+          break;
+        case 'mix':
+          _scene = 'mixing';
+          if (p['resultColor'] != null) _dye = '${p['resultColor']}';
+          _status = 'Mixing parfum';
+          break;
+        case 'applySticker':
+          _status = 'Stiker dipasang: ${p['text'] ?? p['name'] ?? ''}';
+          break;
+        case 'setSceneProp':
+          _status = 'Scene prop: ${p['id'] ?? p['name'] ?? ''}';
+          break;
+        case 'setBackground':
+          _status = 'Background diperbarui';
+          break;
+        case 'createCustomProduct':
+          _applyProduct(Map<String, dynamic>.from(p['product'] is Map ? p['product'] as Map : p));
+          _status = 'Produk custom dibuat';
+          break;
         case 'aroma':
           _status = 'Aroma ${p['text'] ?? p['aroma'] ?? ''}';
           break;

@@ -2306,6 +2306,162 @@ export function createWorld(canvas, {
     return customAroma;
   }
 
+  function clamp01(v){ return Math.max(0, Math.min(1, Number(v)||0)); }
+  // ---- Custom parfum / master plan commands (additive, backward-compatible) ----
+  let stickerState = null;
+  let backgroundState = null;
+  const sceneProps = new Map();
+  let customProductState = null;
+
+  function pickBottle(payload = {}) {
+    const number = payload.number ?? payload.shape ?? payload.bottleShape ?? currentShape.number;
+    const shape = selectBottleShape(number, { username: payload.username, avatar: payload.avatar, zoom: payload.zoom !== false });
+    setScene('bottle');
+    return { ok: true, number: shape.number, baseId: shape.baseId, name: shape.name };
+  }
+
+  function openCapCommand(payload = {}) {
+    if (payload.capType || payload.cap) setCap(payload.capType ?? payload.cap);
+    openCap();
+    return { ok: true, capOpen: true, cap: currentShape.capType };
+  }
+
+  function closeCapCommand(payload = {}) {
+    if (payload.capType || payload.cap) setCap(payload.capType ?? payload.cap);
+    closeCap();
+    return { ok: true, capOpen: false, cap: currentShape.capType };
+  }
+
+  function pour(payload = {}) {
+    if (processState.active) stopProcess();
+    const color = resolveDye(payload.color ?? payload.dye ?? payload.liquidColor ?? payload.hex);
+    if (color) {
+      dyeOverride = color;
+      colorTween.from.copy(liquidMaterial.color);
+      colorTween.to.set(color.hex);
+      colorTween.t = 0;
+      colorTween.active = true;
+      currentShape = withOverrides(currentShape);
+    }
+    const ml = Number(payload.ml ?? payload.amountMl ?? 0);
+    const vol = Number(payload.volumeMl ?? payload.bottleVolumeMl ?? 30);
+    if (Number.isFinite(ml) && ml > 0 && Number.isFinite(vol) && vol > 0) {
+      targetFill = clamp01(targetFill + (ml / vol));
+    } else if (payload.fillRatio != null) {
+      targetFill = clamp01(Number(payload.fillRatio));
+    } else {
+      targetFill = clamp01(Math.max(targetFill, 0.85));
+    }
+    openCap();
+    closeCapAfter(2800);
+    injector.visible = true;
+    shaker.visible = false;
+    injectState.t = 0;
+    injectState.active = true;
+    const hex = color?.hex ?? currentShape.liquid;
+    injectStream.material.color.set(hex);
+    injectDrops.material.color.set(hex);
+    setScene('inject');
+    redrawAromaBoard();
+    return { ok: true, color: hex, fillRatio: targetFill, ml: Number.isFinite(ml) ? ml : null };
+  }
+
+  function mix(payload = {}) {
+    if (processState.active) stopProcess();
+    const ingredients = Array.isArray(payload.ingredients) ? payload.ingredients : [];
+    let resultHex = payload.resultColor ?? payload.color ?? null;
+    if (!resultHex && ingredients.length) {
+      // Weighted RGB blend by ml/ratio.
+      let r=0,g=0,b=0,total=0;
+      for (const ing of ingredients) {
+        const c = resolveDye(ing.color ?? ing.liquidColor ?? ing.dye ?? ing.hex);
+        const hex = c?.hex ?? ing.color ?? ing.liquidColor;
+        if (!hex) continue;
+        const w = Number(ing.ml ?? ing.ratio ?? ing.parts ?? 1) || 1;
+        const m = /^#?([0-9a-f]{6})$/i.exec(String(hex));
+        if (!m) continue;
+        const int = parseInt(m[1], 16);
+        r += ((int>>16)&255) * w; g += ((int>>8)&255) * w; b += (int&255) * w; total += w;
+      }
+      if (total > 0) resultHex = `#${[r,g,b].map(v=>Math.round(v/total).toString(16).padStart(2,'0')).join('')}`;
+    }
+    if (resultHex) {
+      const preset = resolveDye(resultHex) ?? { id: 'custom-mix', label: 'Mix', hex: String(resultHex) };
+      dyeOverride = preset.hex ? { ...preset, hex: preset.hex } : preset;
+      colorTween.from.copy(liquidMaterial.color);
+      colorTween.to.set(preset.hex);
+      colorTween.t = 0;
+      colorTween.active = true;
+      currentShape = withOverrides(currentShape);
+    }
+    closeCap();
+    shaker.visible = true;
+    shakeState.t = 0;
+    shakeState.active = true;
+    sparks.visible = true;
+    setScene('shake');
+    redrawAromaBoard();
+    return { ok: true, resultColor: resultHex, ingredients: ingredients.length, fillRatio: targetFill };
+  }
+
+  function applySticker(payload = {}) {
+    stickerState = { ...payload, appliedAt: Date.now() };
+    // Apply sticker text to viewer/label when available.
+    if (payload.text && viewerIdentity) {
+      viewerIdentity.username = String(payload.text).slice(0, 32);
+      redrawLabel();
+    }
+    redrawAromaBoard();
+    return { ok: true, sticker: stickerState };
+  }
+
+  function setSceneProp(payload = {}) {
+    const id = String(payload.id ?? payload.propId ?? payload.name ?? 'prop');
+    sceneProps.set(id, { ...payload, id });
+    // Minimal built-in prop handling.
+    if (id.includes('rack') || id === 'racks') {
+      rackGroups.empty.visible = payload.visible !== false; rackGroups.filled.visible = payload.visible !== false;
+      if (payload.position) {
+        for (const g of [rackGroups.empty, rackGroups.filled]) { if (payload.position.x!=null) g.position.x=Number(payload.position.x); if (payload.position.y!=null) g.position.y=Number(payload.position.y); if (payload.position.z!=null) g.position.z=Number(payload.position.z); }
+      }
+      if (payload.scale != null) {
+        const s = Number(payload.scale) || 1;
+        rackGroups.empty.scale.setScalar(s); rackGroups.filled.scale.setScalar(s);
+      }
+    }
+    return { ok: true, id, prop: sceneProps.get(id) };
+  }
+
+  function setBackground(payload = {}) {
+    backgroundState = { ...payload };
+    const color = payload.color ?? payload.backgroundColor;
+    if (color) {
+      try { scene.background = new THREE.Color(color); } catch {}
+    }
+    if (payload.fogColor) {
+      try { scene.fog.color.set(payload.fogColor); } catch {}
+    }
+    return { ok: true, background: backgroundState };
+  }
+
+  function createCustomProduct(payload = {}) {
+    customProductState = {
+      ...payload,
+      createdAt: new Date().toISOString(),
+      batchId: payload.batchId ?? processArtState.formula?.batchId ?? null,
+      bottle: payload.bottle ?? { baseId: currentShape.baseId, shape: currentShape.number, finish: currentShape.finish, capFinish: currentShape.capFinish, capType: currentShape.capType },
+      mix: payload.mix ?? payload.ingredients ?? [],
+      resultColor: payload.resultColor ?? payload.color ?? currentShape.liquid,
+      sticker: payload.sticker ?? stickerState,
+    };
+    if (payload.name) {
+      setQuote({ name: payload.name, price: payload.price, family: payload.family, notes: payload.notes, variant: payload.variant });
+    }
+    setScene('result');
+    return { ok: true, product: customProductState };
+  }
+
+
   /** Suntik pewarna: tutup dibuka, jarum turun, cairan berubah warna. */
   function inject({ dye, number } = {}) {
     if (processState.active) stopProcess();
@@ -2939,6 +3095,15 @@ export function createWorld(canvas, {
     setDye,
     setCap,
     setAroma,
+    pickBottle,
+    openCap: openCapCommand,
+    closeCap: closeCapCommand,
+    pour,
+    mix,
+    applySticker,
+    setSceneProp,
+    setBackground,
+    createCustomProduct,
     inject,
     shake,
     showcase,
@@ -2981,6 +3146,9 @@ export function createWorld(canvas, {
           ? (PROCESS_STAGES[processState.stageIndex]?.label ?? '')
           : '',
         batchId: processArtState.formula?.batchId ?? null,
+        sticker: stickerState,
+        background: backgroundState,
+        customProduct: customProductState,
         formula: processArtState.formula
           ? {
             product: processArtState.formula.product,

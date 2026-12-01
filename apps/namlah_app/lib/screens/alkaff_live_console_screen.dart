@@ -93,6 +93,14 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   List<Map<String, dynamic>> _odooProducts = const [];
   bool _odooLoading = false;
   String? _odooError;
+  // Master plan: custom parfum components/draft
+  List<Map<String, dynamic>> _compBottles = const [], _compCaps = const [], _compLiquids = const [];
+  bool _compLoading = false; String? _compError;
+  Map<String, dynamic>? _draftBottle, _draftCap;
+  final List<Map<String, dynamic>> _draftMix = [];
+  final _draftCustomer = TextEditingController(text: 'Customer LIVE');
+  final _draftBrand = TextEditingController();
+  Map<String, dynamic>? _customProduct;
   Map<String, dynamic>? _activeOdooProduct;
   String _points = '5';
   String _delivery = 'spray';
@@ -204,6 +212,8 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     _channelController.dispose();
     _username.dispose();
     _comment.dispose();
+    _draftCustomer.dispose();
+    _draftBrand.dispose();
     _speakText.dispose();
     _liveUsername.dispose();
     _rewardAlias.dispose();
@@ -387,6 +397,130 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   }
 
 
+  Future<void> _fetchTheaterComponents() async {
+    if (_compLoading) return;
+    setState(() { _compLoading = true; _compError = null; });
+    try {
+      final api = context.read<ApiClient>();
+      final results = await Future.wait([
+        api.fetchTheaterComponents(kind: 'bottle', limit: 30),
+        api.fetchTheaterComponents(kind: 'cap', limit: 30),
+        api.fetchTheaterComponents(kind: 'liquid', limit: 40),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _compBottles = results[0]; _compCaps = results[1]; _compLiquids = results[2]; _compLoading = false;
+        if (_compBottles.isEmpty && _compCaps.isEmpty && _compLiquids.isEmpty) {
+          _compError = 'Komponen Odoo belum ditemukan. Gunakan kategori Bottle/Cap/Perfume Liquid, atau lanjutkan dengan draft manual.';
+        }
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() { _compLoading = false; _compError = 'Gagal memuat komponen: $e'; });
+    }
+  }
+
+  void _addMixIngredient(Map<String, dynamic> p) {
+    final name = '${p['name'] ?? 'Parfum'}';
+    final color = _extractLiquidColor(p);
+    setState(() {
+      _draftMix.add({'odooId': p['id'], 'sku': p['default_code'], 'name': name, 'ml': 5, 'color': color, 'price': p['list_price']});
+    });
+    _sendScentCommand('pour', {'dye': color, 'ml': 5, 'name': name, 'odooId': p['id']});
+  }
+
+  String _extractLiquidColor(Map<String, dynamic> p) {
+    final desc = '${p['description_sale'] ?? p['description'] ?? ''}';
+    final m = RegExp(r'#([0-9a-fA-F]{6})').firstMatch(desc);
+    if (m != null) return '#${m.group(1)}';
+    const palette = ['#C8792E','#D9647F','#2F9E74','#2F8FC0','#8B5FC7','#D8A848','#6B4328','#4B5A62','#E5D7C3','#A9DBE4'];
+    final id = (p['id'] as num?)?.toInt() ?? 0;
+    return palette[id % palette.length];
+  }
+
+  Future<void> _createCustomPerfume() async {
+    final customer = _draftCustomer.text.trim().isEmpty ? 'Customer LIVE' : _draftCustomer.text.trim();
+    final brand = _draftBrand.text.trim().isEmpty ? customer : _draftBrand.text.trim();
+    final api = context.read<ApiClient>();
+    final draft = api.buildCustomPerfumeDraft(
+      customerName: brand,
+      bottle: _draftBottle ?? {'name':'Botol default','baseId':'diamond'},
+      cap: _draftCap,
+      mix: List<Map<String, dynamic>>.from(_draftMix),
+      sticker: {'text': brand},
+      volumeMl: _draftMix.fold<int>(0, (s,m)=>s+((m['ml'] as num?)?.toInt()??0)),
+      price: _draftMix.fold<int>(0, (s,m)=>s+((m['price'] as num?)?.toInt()??0)) + (( _draftBottle?['list_price'] as num?)?.toInt() ?? 0) + (((_draftCap?['list_price'] as num?)?.toInt() ?? 0)),
+    );
+    setState(() => _customProduct = draft);
+    await _sendScentCommand('createCustomProduct', {'product': draft, 'username': 'editor'});
+    // create quote for sales flow
+    try {
+      final quote = await _api.createQuote(target: _target, body: {
+        'channel': _channel, 'brand': _target, 'source': 'namlah-custom-perfume',
+        'name': draft['name'], 'variant': draft['variant'], 'family': 'Custom Parfum',
+        'price': draft['price'], 'description': draft['description'],
+        'bottle': draft['bottle'], 'mix': draft['mix'], 'cap': draft['cap'], 'sticker': draft['sticker'],
+      });
+      final q = quote['quote'] is Map ? Map<String, dynamic>.from(quote['quote']) : quote;
+      final url = '${q['url'] ?? ''}';
+      final fullUrl = url.startsWith('http') ? url : (url.isNotEmpty ? 'https://scent.lokal.or.id$url' : '');
+      final qrUrl = fullUrl.isNotEmpty ? 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${Uri.encodeComponent(fullUrl)}' : '';
+      final updated = {...draft, 'url': fullUrl, 'qrUrl': qrUrl};
+      setState(() => _customProduct = updated);
+      await _sendScentCommand('product', {'product': {...updated, 'source': 'custom'}, 'username': 'editor'});
+    } catch (_) {}
+  }
+
+  Widget _customPerfumePanel() {
+    Widget compTile(Map<String, dynamic> p, VoidCallback onTap, {bool selected=false}) {
+      final name = '${p['name'] ?? '-'}';
+      final price = (p['list_price'] as num?)?.toInt() ?? 0;
+      final qty = (p['qty_available'] as num?)?.toDouble();
+      return ListTile(
+        dense: true,
+        selected: selected,
+        title: Text(name, style: const TextStyle(fontSize: 12)),
+        subtitle: Text('Rp$price${qty!=null ? ' • stok ${qty.toStringAsFixed(0)}' : ''}${p['default_code']!=null ? ' • ${p['default_code']}' : ''}', style: const TextStyle(fontSize: 10, color: kMuted)),
+        trailing: const Icon(Icons.add_circle_outline, size: 18),
+        onTap: onTap,
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: kSurface2, borderRadius: BorderRadius.circular(12), border: Border.all(color: kLine)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('CUSTOM PARFUM (MASTER PLAN)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+        const SizedBox(height: 4),
+        const Text('Pilih botol/tutup/parfum cair dari Odoo (realita stok). Mixing menghasilkan produk custom dengan merek nama pemesan.', style: TextStyle(color: kMuted, fontSize: 11)),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          FilledButton.tonal(onPressed: _compLoading ? null : _fetchTheaterComponents, child: Text(_compLoading ? 'Memuat...' : 'Muat Komponen Odoo')),
+          OutlinedButton(onPressed: () => _sendScentCommand('pickBottle', {'number': 1}), child: const Text('Pick Bottle')),
+          OutlinedButton(onPressed: () => _sendScentCommand('openCap', {}), child: const Text('Open Cap')),
+          OutlinedButton(onPressed: () => _sendScentCommand('closeCap', {}), child: const Text('Close Cap')),
+          OutlinedButton(onPressed: () => _sendScentCommand('shake', {}), child: const Text('Shake/Mix')),
+        ]),
+        if (_compError != null) Padding(padding: const EdgeInsets.only(top:8), child: Text(_compError!, style: const TextStyle(color: Colors.orangeAccent, fontSize: 11))),
+        if (_compBottles.isNotEmpty) ...[const SizedBox(height:8), const Text('Botol stok Odoo', style: TextStyle(fontSize:11,fontWeight:FontWeight.w700)), for (final p in _compBottles.take(6)) compTile(p, (){ setState(()=>_draftBottle=p); _sendScentCommand('pickBottle', {'odooId':p['id'],'name':p['name']}); }, selected: _draftBottle?['id']==p['id'])],
+        if (_compCaps.isNotEmpty) ...[const SizedBox(height:8), const Text('Tutup stok Odoo', style: TextStyle(fontSize:11,fontWeight:FontWeight.w700)), for (final p in _compCaps.take(6)) compTile(p, (){ setState(()=>_draftCap=p); _sendScentCommand('setCap', {'odooId':p['id'],'name':p['name']}); }, selected: _draftCap?['id']==p['id'])],
+        if (_compLiquids.isNotEmpty) ...[const SizedBox(height:8), const Text('Parfum cair / bahan mixing Odoo', style: TextStyle(fontSize:11,fontWeight:FontWeight.w700)), for (final p in _compLiquids.take(8)) compTile(p, ()=>_addMixIngredient(p))],
+        const SizedBox(height: 8),
+        TextField(controller: _draftCustomer, decoration: const InputDecoration(labelText:'Nama pemesan / merek custom', isDense:true, border: OutlineInputBorder())),
+        const SizedBox(height: 8),
+        if (_draftMix.isNotEmpty) ...[
+          const Text('Mix draft', style: TextStyle(fontSize:11,fontWeight:FontWeight.w700)),
+          for (var i=0;i<_draftMix.length;i++) ListTile(dense:true, title: Text('${_draftMix[i]['name']} ${_draftMix[i]['ml']}ml', style: const TextStyle(fontSize:12)), subtitle: Text('${_draftMix[i]['color']}', style: const TextStyle(fontSize:10,color:kMuted)), trailing: IconButton(icon: const Icon(Icons.delete_outline,size:18), onPressed: ()=>setState(()=>_draftMix.removeAt(i)))),
+        ],
+        const SizedBox(height: 8),
+        FilledButton.icon(onPressed: _createCustomPerfume, icon: const Icon(Icons.auto_awesome), label: const Text('Buat Produk Custom + QR')),
+        if (_customProduct != null) ...[
+          const SizedBox(height: 8),
+          SelectableText('${_customProduct!['name']}\nRp${_customProduct!['price']}\n${_customProduct!['url'] ?? ''}', style: const TextStyle(fontSize:11, color:kMuted)),
+        ],
+      ]),
+    );
+  }
+
   Future<void> _fetchOdooProducts() async {
     if (_odooLoading) return;
     setState(() { _odooLoading = true; _odooError = null; });
@@ -507,6 +641,8 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   }
 
   Widget _prodPlaceholder() => Container(width: 44, height: 44, decoration: BoxDecoration(color: kSurface3, borderRadius: BorderRadius.circular(8), border: Border.all(color: kLine)), child: const Icon(Icons.local_florist_rounded, color: kMuted, size: 20));
+  Future<void> _sendScentCommand(String command, [Map<String, dynamic> payload = const <String, dynamic>{}]) => _send(command, payload);
+
   Future<void> _send(
     String command, [
     Map<String, dynamic> payload = const <String, dynamic>{},
@@ -1218,6 +1354,10 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
                 _sectionTitle('PRODUK ODOO REAL (ALUR PENJUALAN)'),
                 const SizedBox(height: 8),
                 _odooProductsPanel(),
+                const SizedBox(height: 16),
+                _sectionTitle('CUSTOM PARFUM / MASTER PLAN'),
+                const SizedBox(height: 8),
+                _customPerfumePanel(),
                 const SizedBox(height: 16),
                 _sectionTitle('EDITOR BOTOL & QR (NATIVE)'),
                 const SizedBox(height: 8),

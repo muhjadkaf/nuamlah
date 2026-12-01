@@ -84,6 +84,15 @@ const world = webglOk
     },
     shake() { this.scene = 'shake'; return { ok: true }; },
     showcase(payload = {}) { return this.inject(payload); },
+    pickBottle(payload={}) { this.scene='bottle'; this._pick=payload; return {ok:true, ...payload}; },
+    openCap(payload={}) { this._capOpen=true; return {ok:true, capOpen:true}; },
+    closeCap(payload={}) { this._capOpen=false; return {ok:true, capOpen:false}; },
+    pour(payload={}) { if(payload.color) this._liquid=payload.color; this.scene='inject'; return {ok:true, ...payload}; },
+    mix(payload={}) { this._mix=payload; this.scene='mix'; return {ok:true, resultColor: payload.resultColor||payload.color||null}; },
+    applySticker(payload={}) { this._sticker=payload; return {ok:true}; },
+    setSceneProp(payload={}) { this._props={...(this._props||{}), [payload.id||'prop']: payload}; return {ok:true}; },
+    setBackground(payload={}) { this._bg=payload; return {ok:true}; },
+    createCustomProduct(payload={}) { this._custom=payload; return {ok:true, product: payload}; },
     runProcess(formula) {
       this.scene = 'process';
       this._formula = formula;
@@ -624,6 +633,80 @@ async function handleCommand(command) {
       applyKeyword(payload.keyword ?? keyword, { goToScene: SEQUENCE[0] });
       publish();
       break;
+    case 'pickBottle': {
+      auto = false;
+      stopMixTimer();
+      const pick = world.pickBottle?.(payload) ?? { ok: true };
+      status.status = 'pick-bottle';
+      status.bottleShape = pick.number ?? status.bottleShape;
+      publish();
+      break;
+    }
+    case 'openCap': {
+      auto = false;
+      world.openCap?.(payload);
+      status.status = 'cap-open';
+      publish();
+      break;
+    }
+    case 'closeCap': {
+      auto = false;
+      world.closeCap?.(payload);
+      status.status = 'cap-closed';
+      publish();
+      break;
+    }
+    case 'pour': {
+      auto = false;
+      stopMixTimer();
+      const res = world.pour?.(payload) ?? { ok: true };
+      status.status = 'pouring';
+      if (res.color) status.dye = res.color;
+      publish();
+      break;
+    }
+    case 'mix': {
+      auto = false;
+      stopMixTimer();
+      const res = world.mix?.(payload) ?? { ok: true };
+      status.status = 'mixing';
+      if (res.resultColor) status.dye = res.resultColor;
+      publish();
+      break;
+    }
+    case 'applySticker': {
+      auto = false;
+      world.applySticker?.(payload);
+      status.status = 'sticker';
+      publish();
+      break;
+    }
+    case 'setSceneProp': {
+      auto = false;
+      world.setSceneProp?.(payload);
+      status.status = 'scene-prop';
+      publish();
+      break;
+    }
+    case 'setBackground': {
+      auto = false;
+      world.setBackground?.(payload);
+      status.status = 'background';
+      publish();
+      break;
+    }
+    case 'createCustomProduct': {
+      auto = false;
+      stopMixTimer();
+      const pld = payload.product ?? payload;
+      const custom = world.createCustomProduct?.(pld) ?? { ok: true, product: pld };
+      status.quoteName = pld.name ?? status.quoteName;
+      status.quotePrice = Number(pld.price ?? status.quotePrice ?? 0);
+      status.quoteDetail = pld.description ?? status.quoteDetail;
+      status.status = 'custom-product';
+      publish();
+      break;
+    }
     case 'product': {
       auto = false;
       stopMixTimer();

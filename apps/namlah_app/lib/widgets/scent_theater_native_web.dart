@@ -97,10 +97,34 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative> {
         case 'engagement': _engagement = '${p['text'] ?? p['title'] ?? ''}'; break;
         case 'processStage': _processStage = (p['stage'] as num?)?.toInt() ?? _processStage; _processLabel = '${p['label'] ?? _processLabel}'; _scene='process'; _status='Process $_processStage: $_processLabel'; break;
         case 'process': _scene='process'; _processStage = (p['stage'] as num?)?.toInt() ?? (_processStage==0?1:_processStage); _status='Proses parfum'; break;
+        case 'pickBottle': _scene='scan'; _status='Ambil botol dari rak'; break;
+        case 'openCap': _status='Tutup dibuka'; break;
+        case 'closeCap': _status='Tutup dipasang'; break;
+        case 'pour': _scene='mixing'; _status='Menuang parfum'; break;
+        case 'mix': _scene='mixing'; _status='Mixing parfum'; break;
+        case 'applySticker': _status='Stiker dipasang'; break;
+        case 'setSceneProp': _status='Scene prop diperbarui'; break;
+        case 'setBackground': _status='Background diperbarui'; break;
+        case 'createCustomProduct':
+          final prod = p['product'] is Map ? Map<String, dynamic>.from(p['product'] as Map) : Map<String, dynamic>.from(p);
+          _applyProduct(prod); _status='Produk custom dibuat'; break;
         case 'reset': _scene='boot'; _processStage=0; _processLabel=''; _quoteQr=''; _quoteName=''; _quoteDetail=''; _quotePrice=''; _quoteUrl=''; _quoteFamily=''; _quoteImage=''; _quoteFromOdoo=false; _chats.clear(); _status='Theater direset'; break;
         default: if (cmd.isNotEmpty) _status = cmd;
       }
     });
+  }
+
+  void _applyProduct(Map<String, dynamic> prod) {
+    _quoteName = '${prod['name'] ?? ''}';
+    _quotePrice = prod['price'] != null ? 'Rp${_fmtPrice(prod['price'])}' : _quotePrice;
+    _quoteQr = '${prod['qrUrl'] ?? _quoteQr}';
+    _quoteUrl = '${prod['url'] ?? prod['orderUrl'] ?? _quoteUrl}';
+    _quoteFamily = '${prod['family'] ?? _quoteFamily}';
+    _quoteImage = '${prod['image128'] ?? prod['image'] ?? _quoteImage}';
+    _quoteFromOdoo = '${prod['source'] ?? ''}' == 'odoo' || prod['odooId'] != null;
+    _quoteDetail = '${prod['description'] ?? _quoteDetail}';
+    _status = 'Produk: $_quoteName';
+    _scene = 'bottle';
   }
 
   String _fmtPrice(dynamic v) { final n = (v is num) ? v.toInt() : int.tryParse('$v') ?? 0; final s='$n'; final b=StringBuffer(); for(var i=0;i<s.length;i++){final r=s.length-i; b.write(s[i]); if(r>1&&r%3==1)b.write('.');} return b.toString(); }
