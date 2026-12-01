@@ -101,11 +101,16 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   final _draftCustomer = TextEditingController(text: 'Customer LIVE');
   final _draftBrand = TextEditingController();
   final _stickerText = TextEditingController(text: 'Nama Pemesan');
+  final _stickerAssetUrl = TextEditingController();
   double _stickerScale = 1.0, _stickerX = 0, _stickerY = 0.18, _stickerRot = 0;
   double _rackScale = 1.0, _rackX = 0, _rackY = 0, _rackZ = 0;
   String _bgColor = '#0b1418';
+  String _scenePropId = 'racks';
+  bool _scenePropVisible = true;
   String? _compatWarning;
+  String _draftStatus = 'Belum ada draft';
   Map<String, dynamic>? _customProduct;
+  Map<String, dynamic>? _lastQuotation;
   Map<String, dynamic>? _activeOdooProduct;
   String _points = '5';
   String _delivery = 'spray';
@@ -220,6 +225,7 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     _draftCustomer.dispose();
     _draftBrand.dispose();
     _stickerText.dispose();
+    _stickerAssetUrl.dispose();
     _speakText.dispose();
     _liveUsername.dispose();
     _rewardAlias.dispose();
@@ -444,6 +450,86 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
     return palette[id % palette.length];
   }
 
+  Map<String, dynamic> _buildCurrentDraft() {
+    final customer = _draftCustomer.text.trim().isEmpty ? 'Customer LIVE' : _draftCustomer.text.trim();
+    final brand = _draftBrand.text.trim().isEmpty ? customer : _draftBrand.text.trim();
+    final api = context.read<ApiClient>();
+    final draft = api.buildCustomPerfumeDraft(
+      customerName: brand,
+      bottle: _draftBottle ?? {'name':'Botol default','baseId':'diamond'},
+      cap: _draftCap,
+      mix: List<Map<String, dynamic>>.from(_draftMix),
+      sticker: {
+        'text': _stickerText.text.trim().isEmpty ? brand : _stickerText.text.trim(),
+        'assetUrl': _stickerAssetUrl.text.trim(),
+        'scale': _stickerScale, 'x': _stickerX, 'y': _stickerY, 'rotation': _stickerRot,
+      },
+      volumeMl: _draftMix.fold<int>(0, (s,m)=>s+((m['ml'] as num?)?.toInt()??0)),
+      price: _draftMix.fold<int>(0, (s,m)=>s+((m['price'] as num?)?.toInt()??0)) + (((_draftBottle?['list_price'] as num?)?.toInt() ?? 0)) + (((_draftCap?['list_price'] as num?)?.toInt() ?? 0)),
+    );
+    return draft;
+  }
+
+  void _saveDraftOnly() {
+    final draft = _buildCurrentDraft();
+    setState(() { _customProduct = draft; _draftStatus = 'Draft tersimpan lokal (belum quotation/order Odoo).'; });
+    _sendScentCommand('createCustomProduct', {'product': draft, 'draftOnly': true, 'username': 'editor'});
+  }
+
+  Future<void> _createQuotation() async {
+    final draft = _buildCurrentDraft();
+    setState(() { _customProduct = draft; _draftStatus = 'Membuat quotation...'; });
+    try {
+      final quote = await _api.createQuote(target: _target, body: {
+        'channel': _channel, 'brand': _target, 'source': 'namlah-custom-perfume',
+        'name': draft['name'], 'variant': draft['variant'], 'family': 'Custom Parfum',
+        'price': draft['price'], 'description': draft['description'],
+        'bottle': draft['bottle'], 'mix': draft['mix'], 'cap': draft['cap'], 'sticker': draft['sticker'],
+      });
+      final q = quote['quote'] is Map ? Map<String, dynamic>.from(quote['quote']) : quote;
+      final url = '${q['url'] ?? ''}';
+      final fullUrl = url.startsWith('http') ? url : (url.isNotEmpty ? 'https://scent.lokal.or.id$url' : '');
+      final qrUrl = fullUrl.isNotEmpty ? 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${Uri.encodeComponent(fullUrl)}' : '';
+      final updated = {...draft, 'url': fullUrl, 'qrUrl': qrUrl, 'quotation': q};
+      setState(() { _customProduct = updated; _lastQuotation = q; _draftStatus = fullUrl.isNotEmpty ? 'Quotation dibuat: $fullUrl' : 'Quotation dibuat (URL tidak tersedia).'; });
+      await _sendScentCommand('product', {'product': {...updated, 'source': 'custom'}, 'username': 'editor'});
+    } catch (e) {
+      setState(() => _draftStatus = 'Gagal membuat quotation: $e');
+    }
+  }
+
+  Future<void> _createOdooOrderDraft() async {
+    final draft = _buildCurrentDraft();
+    setState(() { _draftStatus = 'Mencoba membuat draft order Odoo...'; });
+    try {
+      final api = context.read<ApiClient>();
+      // Explicit Odoo flow: create sale.order draft with note; does not deduct stock.
+      final res = await api.dio.post<dynamic>('/web/dataset/call_kw/sale.order/create', data: {
+        'jsonrpc': '2.0', 'method': 'call',
+        'params': {
+          'model': 'sale.order', 'method': 'create', 'args': [{
+            'origin': 'Live Console ${_channel}',
+            'note': draft['description'],
+            'client_order_ref': draft['code'],
+          }],
+          'kwargs': {},
+        },
+        'id': DateTime.now().millisecondsSinceEpoch,
+      });
+      final data = res.data is Map ? Map<String, dynamic>.from(res.data as Map) : <String, dynamic>{};
+      final result = data['result'];
+      if (result is int) {
+        setState(() { _draftStatus = 'Draft sale.order Odoo dibuat: #$result (tanpa deduct stok).'; _customProduct = {...draft, 'odooOrderId': result}; });
+      } else if (data['error'] != null) {
+        setState(() => _draftStatus = 'Odoo menolak create sale.order: ${data['error']}');
+      } else {
+        setState(() => _draftStatus = 'Respons Odoo tidak dikenali: $data');
+      }
+    } catch (e) {
+      setState(() => _draftStatus = 'Gagal create sale.order Odoo (butuh login/izin/model). Draft tetap tersimpan lokal. Error: $e');
+    }
+  }
+
   Future<void> _createCustomPerfume() async {
     final customer = _draftCustomer.text.trim().isEmpty ? 'Customer LIVE' : _draftCustomer.text.trim();
     final brand = _draftBrand.text.trim().isEmpty ? customer : _draftBrand.text.trim();
@@ -529,22 +615,32 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
   }
 
   void _applySticker() {
-    final payload = {
+    final assetUrl = _stickerAssetUrl.text.trim();
+    final payload = <String, dynamic>{
       'text': _stickerText.text.trim(),
       'scale': _stickerScale,
       'x': _stickerX, 'y': _stickerY, 'rotation': _stickerRot,
-      'type': 'text',
+      'type': assetUrl.isNotEmpty ? 'image' : 'text',
+      if (assetUrl.isNotEmpty) 'assetUrl': assetUrl,
+      if (assetUrl.isNotEmpty) 'imageUrl': assetUrl,
     };
     _sendScentCommand('applySticker', payload);
-    setState(() => _compatWarning = _compatWarning); // refresh
+    setState(() {});
   }
 
   void _applySceneProp() {
-    _sendScentCommand('setSceneProp', {'id': 'racks', 'scale': _rackScale, 'position': {'x': _rackX, 'y': _rackY, 'z': _rackZ}, 'visible': true});
+    _sendScentCommand('setSceneProp', {
+      'id': _scenePropId,
+      'scale': _rackScale,
+      'position': {'x': _rackX, 'y': _rackY, 'z': _rackZ},
+      'rotation': {'x': 0, 'y': 0, 'z': 0},
+      'visible': _scenePropVisible,
+    });
   }
 
   void _applyBackground() {
-    _sendScentCommand('setBackground', {'color': _bgColor});
+    final c = _bgColor.trim();
+    _sendScentCommand('setBackground', {'color': c, 'preset': c});
   }
 
   Widget _customPerfumePanel() {
@@ -585,6 +681,10 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
         const Text('STIKER BOTOL', style: TextStyle(fontSize:11,fontWeight:FontWeight.w700)),
         const SizedBox(height: 6),
         TextField(controller: _stickerText, decoration: const InputDecoration(labelText:'Teks stiker / nama merek', isDense:true, border: OutlineInputBorder())),
+        const SizedBox(height: 6),
+        TextField(controller: _stickerAssetUrl, decoration: const InputDecoration(labelText:'URL aset stiker (PNG/SVG/JPG) - opsional', isDense:true, border: OutlineInputBorder()), onChanged: (_) => setState((){})),
+        if (_stickerAssetUrl.text.trim().isNotEmpty)
+          Padding(padding: const EdgeInsets.only(top:8), child: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(_stickerAssetUrl.text.trim(), height: 90, fit: BoxFit.contain, errorBuilder: (_,__,___)=>const Text('Preview aset gagal dimuat. Pastikan URL publik.', style: TextStyle(color: Colors.orangeAccent, fontSize:10))))),
         Row(children: [Expanded(child: Text('Scale ${_stickerScale.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_stickerScale,min:0.4,max:2.0,onChanged:(v)=>setState(()=>_stickerScale=v)))]),
         Row(children: [Expanded(child: Text('X ${_stickerX.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_stickerX,min:-1,max:1,onChanged:(v)=>setState(()=>_stickerX=v)))]),
         Row(children: [Expanded(child: Text('Y ${_stickerY.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_stickerY,min:-1,max:1,onChanged:(v)=>setState(()=>_stickerY=v)))]),
@@ -592,14 +692,24 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
         Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(onPressed: _applySticker, icon: const Icon(Icons.label_outline, size:16), label: const Text('Terapkan Stiker'))),
         const SizedBox(height: 10),
         const Text('SCENE / RAK / BACKGROUND', style: TextStyle(fontSize:11,fontWeight:FontWeight.w700)),
-        Row(children: [Expanded(child: Text('Rak scale ${_rackScale.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_rackScale,min:0.5,max:2.0,onChanged:(v)=>setState(()=>_rackScale=v)))]),
-        Row(children: [Expanded(child: Text('Rak X ${_rackX.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_rackX,min:-3,max:3,onChanged:(v)=>setState(()=>_rackX=v)))]),
-        Row(children: [Expanded(child: Text('Rak Y ${_rackY.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_rackY,min:-2,max:2,onChanged:(v)=>setState(()=>_rackY=v)))]),
+        DropdownButtonFormField<String>(value: _scenePropId, decoration: const InputDecoration(labelText:'Scene prop', isDense:true, border: OutlineInputBorder()), items: const [
+          DropdownMenuItem(value:'racks', child: Text('Rak botol')),
+          DropdownMenuItem(value:'banner', child: Text('Banner')),
+          DropdownMenuItem(value:'table', child: Text('Meja/podium')),
+          DropdownMenuItem(value:'camera', child: Text('Camera preset')),
+        ], onChanged: (v)=>setState(()=>_scenePropId=v??'racks')),
+        const SizedBox(height: 6),
+        SwitchListTile(contentPadding: EdgeInsets.zero, dense:true, title: const Text('Prop visible', style: TextStyle(fontSize:12)), value: _scenePropVisible, onChanged: (v)=>setState(()=>_scenePropVisible=v)),
+        Row(children: [Expanded(child: Text('Scale ${_rackScale.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_rackScale,min:0.2,max:3.0,onChanged:(v)=>setState(()=>_rackScale=v)))]),
+        Row(children: [Expanded(child: Text('X ${_rackX.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_rackX,min:-5,max:5,onChanged:(v)=>setState(()=>_rackX=v)))]),
+        Row(children: [Expanded(child: Text('Y ${_rackY.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_rackY,min:-3,max:3,onChanged:(v)=>setState(()=>_rackY=v)))]),
+        Row(children: [Expanded(child: Text('Z ${_rackZ.toStringAsFixed(2)}', style: const TextStyle(fontSize:10,color:kMuted))), Expanded(flex:3, child: Slider(value:_rackZ,min:-5,max:5,onChanged:(v)=>setState(()=>_rackZ=v)))]),
         Wrap(spacing:8, runSpacing:8, children: [
-          OutlinedButton(onPressed: _applySceneProp, child: const Text('Terapkan Rak/Scene Prop')),
+          OutlinedButton(onPressed: _applySceneProp, child: const Text('Terapkan Scene Prop')),
           OutlinedButton(onPressed: (){ setState(()=>_bgColor='#0b1418'); _applyBackground(); }, child: const Text('BG Gelap')),
           OutlinedButton(onPressed: (){ setState(()=>_bgColor='#1b2430'); _applyBackground(); }, child: const Text('BG Studio')),
           OutlinedButton(onPressed: (){ setState(()=>_bgColor='#2a1010'); _applyBackground(); }, child: const Text('BG Warm')),
+          OutlinedButton(onPressed: (){ setState(()=>_bgColor='#102a1f'); _applyBackground(); }, child: const Text('BG Emerald')),
         ]),
         const SizedBox(height: 8),
         TextField(controller: _draftCustomer, decoration: const InputDecoration(labelText:'Nama pemesan / merek custom', isDense:true, border: OutlineInputBorder())),
@@ -609,10 +719,16 @@ class _AlkaffLiveConsoleScreenState extends State<AlkaffLiveConsoleScreen> {
           for (var i=0;i<_draftMix.length;i++) ListTile(dense:true, title: Text('${_draftMix[i]['name']} ${_draftMix[i]['ml']}ml', style: const TextStyle(fontSize:12)), subtitle: Text('${_draftMix[i]['color']}', style: const TextStyle(fontSize:10,color:kMuted)), trailing: IconButton(icon: const Icon(Icons.delete_outline,size:18), onPressed: ()=>setState(()=>_draftMix.removeAt(i)))),
         ],
         const SizedBox(height: 8),
-        FilledButton.icon(onPressed: _createCustomPerfume, icon: const Icon(Icons.auto_awesome), label: const Text('Buat Produk Custom + QR')),
+        Wrap(spacing:8, runSpacing:8, children: [
+          OutlinedButton.icon(onPressed: _saveDraftOnly, icon: const Icon(Icons.save_outlined), label: const Text('Simpan Draft')),
+          FilledButton.icon(onPressed: _createQuotation, icon: const Icon(Icons.request_quote_outlined), label: const Text('Buat Quotation + QR')),
+          OutlinedButton.icon(onPressed: _createOdooOrderDraft, icon: const Icon(Icons.shopping_cart_checkout_outlined), label: const Text('Buat Draft Sale Order Odoo')),
+        ]),
+        const SizedBox(height: 6),
+        Text(_draftStatus, style: const TextStyle(fontSize:11, color:kMuted)),
         if (_customProduct != null) ...[
           const SizedBox(height: 8),
-          SelectableText('${_customProduct!['name']}\nRp${_customProduct!['price']}\n${_customProduct!['url'] ?? ''}', style: const TextStyle(fontSize:11, color:kMuted)),
+          SelectableText('${_customProduct!['name']}\nRp${_customProduct!['price']}\n${_customProduct!['url'] ?? ''}\n${_customProduct!['odooOrderId'] != null ? 'Odoo sale.order #${_customProduct!['odooOrderId']}' : ''}', style: const TextStyle(fontSize:11, color:kMuted)),
         ],
       ]),
     );
