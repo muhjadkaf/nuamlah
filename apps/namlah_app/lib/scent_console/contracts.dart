@@ -81,6 +81,7 @@ const List<String> gatewayScentCommands = [
   'setSceneProp',
   'setBackground',
   'createCustomProduct',
+  'setBottleAsset',
   'product',
   'process',
   'processStage',

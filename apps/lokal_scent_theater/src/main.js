@@ -93,6 +93,7 @@ const world = webglOk
     setSceneProp(payload={}) { this._props={...(this._props||{}), [payload.id||'prop']: payload}; return {ok:true}; },
     setBackground(payload={}) { this._bg=payload; return {ok:true}; },
     createCustomProduct(payload={}) { this._custom=payload; return {ok:true, product: payload}; },
+    setBottleAsset(payload={}) { this._bottleAsset=payload; return {ok:true, ...payload}; },
     runProcess(formula) {
       this.scene = 'process';
       this._formula = formula;
@@ -695,6 +696,13 @@ async function handleCommand(command) {
       publish();
       break;
     }
+    case 'setBottleAsset': {
+      auto = false;
+      const r = await world.setBottleAsset?.(payload);
+      status.status = r?.ok ? 'bottle-asset' : 'bottle-asset-error';
+      publish();
+      break;
+    }
     case 'createCustomProduct': {
       auto = false;
       stopMixTimer();
@@ -720,6 +728,8 @@ async function handleCommand(command) {
       if (bottle.baseId) { try { world.selectBottleBase?.(bottle.baseId); } catch {} }
       if (bottle.dye) { try { world.setDye?.(bottle.dye); } catch {} }
       if (bottle.capFinish) { try { world.setCap?.(bottle.capFinish === 'silverRing' ? 'crown' : 'screw'); } catch {} }
+      const assetUrl = bottle.theater_3d_asset_url || bottle.assetUrl || bottle.glbUrl || pld.theater_3d_asset_url || pld.assetUrl || pld.glbUrl;
+      if (assetUrl) { try { await world.setBottleAsset?.({ url: assetUrl, bottle }); } catch {} }
       if (payload.username) { try { world.setViewer?.({ username: payload.username, avatar: payload.avatar ?? '' }); } catch {} }
       status.quoteName = name;
       status.quotePrice = Number.isFinite(price) ? price : status.quotePrice;

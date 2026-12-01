@@ -321,6 +321,9 @@ class _ScentTheaterNativeState extends State<ScentTheaterNative>
         case 'setBackground':
           _status = 'Background diperbarui';
           break;
+        case 'setBottleAsset':
+          _status = 'Aset 3D botol diterapkan';
+          break;
         case 'createCustomProduct':
           _applyProduct(Map<String, dynamic>.from(p['product'] is Map ? p['product'] as Map : p));
           _status = 'Produk custom dibuat';

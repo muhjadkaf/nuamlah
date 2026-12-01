@@ -2312,6 +2312,69 @@ export function createWorld(canvas, {
   let backgroundState = null;
   const sceneProps = new Map();
   let customProductState = null;
+  const gltfLoader = new GLTFLoader();
+  const gltfCache = new Map();
+  let bottleAssetGroup = null;
+  let currentBottleAssetUrl = '';
+
+  function ensureBottleAssetGroup() {
+    if (bottleAssetGroup) return bottleAssetGroup;
+    bottleAssetGroup = new THREE.Group();
+    bottleAssetGroup.name = 'bottle-asset';
+    hero.add(bottleAssetGroup);
+    return bottleAssetGroup;
+  }
+  function clearBottleAsset() {
+    if (bottleAssetGroup) {
+      bottleAssetGroup.traverse((o) => { if (o.isMesh) { o.geometry?.dispose?.(); if (Array.isArray(o.material)) o.material.forEach(m=>m.dispose?.()); else o.material?.dispose?.(); } });
+      bottleAssetGroup.clear();
+    }
+    currentBottleAssetUrl = '';
+    body.visible = true; liquid.visible = true; liquidSurface.visible = true; capGroup.visible = true;
+  }
+  function loadBottleAsset(url, opts = {}) {
+    const clean = String(url || '').trim();
+    if (!clean) { clearBottleAsset(); return Promise.resolve({ ok: true, cleared: true }); }
+    if (clean === currentBottleAssetUrl && bottleAssetGroup?.children?.length) return Promise.resolve({ ok: true, cached: true, url: clean });
+    const group = ensureBottleAssetGroup();
+    const apply = (gltf) => {
+      clearBottleAsset();
+      const root = gltf.scene || gltf.scenes?.[0];
+      if (!root) return { ok: false, error: 'GLTF kosong' };
+      root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      // Normalize size/position roughly to hero bottle.
+      const box = new THREE.Box3().setFromObject(root);
+      const size = new THREE.Vector3(); box.getSize(size);
+      const center = new THREE.Vector3(); box.getCenter(center);
+      const targetH = opts.targetHeight || 1.45;
+      const s = size.y > 0 ? (targetH / size.y) : 1;
+      root.scale.setScalar(s);
+      root.position.sub(center.multiplyScalar(s));
+      root.position.y += 0.2;
+      group.add(root);
+      body.visible = false; liquid.visible = false; liquidSurface.visible = false; capGroup.visible = false;
+      currentBottleAssetUrl = clean;
+      return { ok: true, url: clean };
+    };
+    if (gltfCache.has(clean)) {
+      try { return Promise.resolve(apply(gltfCache.get(clean))); } catch (e) { return Promise.resolve({ ok: false, error: String(e) }); }
+    }
+    return new Promise((resolve) => {
+      gltfLoader.load(clean, (gltf) => {
+        gltfCache.set(clean, gltf);
+        try { resolve(apply(gltf)); } catch (e) { resolve({ ok: false, error: String(e) }); }
+      }, undefined, (err) => {
+        console.warn('GLTF load failed', clean, err);
+        resolve({ ok: false, error: String(err?.message || err), url: clean });
+      });
+    });
+  }
+  function setBottleAsset(payload = {}) {
+    const url = payload.url ?? payload.assetUrl ?? payload.theater_3d_asset_url ?? payload.glbUrl ?? '';
+    backgroundState = { ...(backgroundState||{}), bottleAsset: url };
+    const p = loadBottleAsset(url, payload);
+    return { ok: true, url, pending: !!p?.then };
+  }
 
   function pickBottle(payload = {}) {
     const number = payload.number ?? payload.shape ?? payload.bottleShape ?? currentShape.number;
@@ -2451,8 +2514,8 @@ export function createWorld(canvas, {
       }
     }
     if (id === 'bottleAsset') {
-      // Store for future GLTF swap; apply as texture hint on label/hero if possible.
-      backgroundState = { ...(backgroundState||{}), bottleAsset: payload.assetUrl ?? payload.url };
+      const url = payload.assetUrl ?? payload.url ?? payload.theater_3d_asset_url ?? '';
+      setBottleAsset({ ...payload, url });
     }
     return { ok: true, id, prop: sceneProps.get(id) };
   }
@@ -3137,6 +3200,7 @@ export function createWorld(canvas, {
     applySticker,
     setSceneProp,
     setBackground,
+    setBottleAsset,
     createCustomProduct,
     inject,
     shake,
