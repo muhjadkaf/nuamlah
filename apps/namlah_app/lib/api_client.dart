@@ -154,4 +154,95 @@ extension TheaterCatalogApi on ApiClient {
     String _jsonEncodeSafe(Object? v) {
     try { return jsonEncode(v); } catch (_) { return '{}'; }
   }
+
+  /// Search produk Odoo untuk Theater Editor binding picker.
+  /// Flutter-side search (session Dio terautentikasi), hasil dinormalisasi untuk bridge postMessage.
+  Future<Map<String, dynamic>> searchEditorProducts({
+    required String query,
+    int limit = 20,
+    int offset = 0,
+    bool includeVariants = false,
+  }) async {
+    final q = query.trim();
+    if (q.isEmpty) {
+      return {'ok': true, 'query': q, 'items': <Map<String, dynamic>>[], 'total': 0};
+    }
+    final safeLimit = limit.clamp(1, 50);
+    final safeOffset = offset < 0 ? 0 : offset;
+    final domain = <dynamic>[
+      ['sale_ok', '=', true],
+      '|',
+      ['name', 'ilike', q],
+      ['default_code', 'ilike', q],
+    ];
+    final fields = <String>[
+      'id',
+      'name',
+      'default_code',
+      'list_price',
+      'categ_id',
+      'currency_id',
+      'uom_name',
+      'image_128',
+      'product_variant_ids',
+    ];
+    try {
+      final res = await dio.post<dynamic>(
+        '/web/dataset/call_kw/product.template/search_read',
+        data: {
+          'jsonrpc': '2.0',
+          'method': 'call',
+          'params': {
+            'model': 'product.template',
+            'method': 'search_read',
+            'args': [domain],
+            'kwargs': {
+              'fields': fields,
+              'limit': safeLimit,
+              'offset': safeOffset,
+              'order': 'name asc, id asc',
+            },
+          },
+          'id': DateTime.now().millisecondsSinceEpoch,
+        },
+      );
+      final data = res.data is Map ? Map<String, dynamic>.from(res.data as Map) : <String, dynamic>{};
+      if (data['error'] != null) {
+        final err = data['error'];
+        final msg = err is Map ? (err['message'] ?? err['data'] ?? err.toString()) : err.toString();
+        return {'ok': false, 'query': q, 'items': <Map<String, dynamic>>[], 'error': '$msg'};
+      }
+      final result = data['result'];
+      final rows = result is List ? result.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : <Map<String, dynamic>>[];
+      final items = rows.map((row) {
+        final categ = row['categ_id'];
+        final currency = row['currency_id'];
+        final variants = row['product_variant_ids'];
+        final variantIds = variants is List ? variants.whereType<num>().map((n) => n.toInt()).toList() : <int>[];
+        final selectedVariantId = includeVariants && variantIds.length == 1 ? variantIds.first : null;
+        return <String, dynamic>{
+          'productTemplateId': (row['id'] as num?)?.toInt(),
+          'productId': selectedVariantId,
+          'variantIds': variantIds,
+          'name': (row['name'] ?? '').toString(),
+          'defaultCode': (row['default_code'] ?? '').toString(),
+          'listPrice': (row['list_price'] as num?)?.toDouble(),
+          'currency': currency is List && currency.length > 1 ? currency[1].toString() : '',
+          'categoryName': categ is List && categ.length > 1 ? categ[1].toString() : '',
+          'uomName': (row['uom_name'] ?? '').toString(),
+          'image128': row['image_128'] is String ? row['image_128'] : null,
+        };
+      }).where((m) => m['productTemplateId'] != null).toList();
+      return {
+        'ok': true,
+        'query': q,
+        'items': items,
+        'total': items.length,
+        'limit': safeLimit,
+        'offset': safeOffset,
+      };
+    } catch (e) {
+      return {'ok': false, 'query': q, 'items': <Map<String, dynamic>>[], 'error': '$e'};
+    }
+  }
 }
