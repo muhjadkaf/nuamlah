@@ -1,9 +1,0 @@
-id,name,model_id,group_id/id,operation,domain
-namlah_membership_admin_system,x_namlah.membership Admin Institute bypass,x_namlah.membership,base.group_system,crud,
-namlah_membership_admin_group,x_namlah.membership Namlah Admin bypass,x_namlah.membership,namlah_security.group_namlah_admin,crud,
-namlah_membership_ratu_own,x_namlah.membership Ratu koloni sendiri,x_namlah.membership,namlah_security.group_namlah_ratu,cru,"[('x_koloni_code', '=', user.partner_id.x_namlah_koloni_code)]"
-namlah_membership_member_own,x_namlah.membership anggota melihat sendiri,x_namlah.membership,base.group_portal,r,"[('x_partner_id', '=', user.partner_id.id)]"
-namlah_membership_department_admin_system,hr.department Admin Institute bypass,hr.department,base.group_system,crud,
-namlah_membership_department_admin_group,hr.department Namlah Admin bypass,hr.department,namlah_security.group_namlah_admin,crud,
-namlah_membership_department_ratu_own,hr.department Ratu koloni sendiri,hr.department,namlah_security.group_namlah_ratu,r,"[('x_namlah_koloni_code', '=', user.partner_id.x_namlah_koloni_code)]"
-namlah_membership_koloni_restriction,x_namlah.membership scope koloni (one ledger),x_namlah.membership,,crud,"user.x_namlah_membership_acl_domain()"

@@ -1,6 +1,0 @@
-<odoo noupdate="0">
-    <!-- DB-safe idempotent loader for accounting data that may conflict on existing DBs.
-         Replaces direct manifest loading of account_account/product_category/product_trip/journal
-         which can fail on DB namlah due to pre-existing codes/xmlids/external refs. -->
-    <function model="res.partner" name="namlah_accounting_safe_load_data"/>
-</odoo>
