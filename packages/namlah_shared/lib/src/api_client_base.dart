@@ -140,6 +140,10 @@ abstract class NamlahApiClientBase extends ChangeNotifier {
       String? name;
       String? login;
       bool verified = false;
+      List<String> roleCodes = const [];
+      List<({String roleCode, String koloniCode})> memberships = const [];
+      bool centralAccess = false;
+      bool hasActiveMembership = false;
       try {
         final idRes = await dio.get<dynamic>('/api/auth/identity');
         final idData = jsonMap(idRes);
@@ -152,6 +156,24 @@ abstract class NamlahApiClientBase extends ChangeNotifier {
           name = idData['name'] as String?;
           login = idData['login'] as String?;
           verified = true;
+          roleCodes = (idData['roleCodes'] as List? ?? const [])
+              .map((e) => '$e')
+              .toList();
+          memberships = (idData['memberships'] as List? ?? const [])
+              .whereType<Map>()
+              .map((e) {
+                final m = Map<String, dynamic>.from(e);
+                return (
+                  roleCode: '${m['roleCode'] ?? ''}',
+                  koloniCode: '${m['koloniCode'] ?? ''}',
+                );
+              })
+              .where((m) => m.roleCode.isNotEmpty)
+              .toList();
+          centralAccess = idData['centralAccess'] == true;
+          hasActiveMembership = idData['hasActiveMembership'] == true ||
+              memberships.isNotEmpty ||
+              (semutId?.trim().isNotEmpty ?? false);
         }
       } catch (e) {
         // Odoo tidak terjangkau — sesi cookie masih valid; catat penyebabnya.
@@ -167,6 +189,10 @@ abstract class NamlahApiClientBase extends ChangeNotifier {
         koloniCode: koloniCode,
         roleCode: roleCode,
         partnerId: partnerId,
+        roleCodes: roleCodes,
+        memberships: memberships,
+        centralAccess: centralAccess,
+        hasActiveMembership: hasActiveMembership,
       );
       notifyListeners();
       return true;

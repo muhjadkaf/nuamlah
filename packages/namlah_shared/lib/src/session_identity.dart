@@ -21,6 +21,12 @@ class SessionIdentity {
   /// Membership user: pasangan (roleCode, koloniCode) yang aktif.
   final List<({String roleCode, String koloniCode})> memberships;
 
+  /// ADR-005: akses lintas koloni (koloni pusat / system admin).
+  final bool centralAccess;
+
+  /// True bila user punya membership aktif kanonik.
+  final bool hasActiveMembership;
+
   const SessionIdentity({
     this.authenticated = false,
     this.semutId,
@@ -35,10 +41,15 @@ class SessionIdentity {
     this.expiresAt,
     this.roleCodes = const [],
     this.memberships = const [],
+    this.centralAccess = false,
+    this.hasActiveMembership = false,
   });
 
   const SessionIdentity.unauthenticated() : this(authenticated: false);
 
   /// True bila user punya koloni aktif (koloniCode tidak kosong).
   bool get hasColony => (koloniCode ?? '').isNotEmpty;
+
+  /// Akses Komunitas: butuh membership aktif atau akses pusat.
+  bool get canAccessKomunitas => centralAccess || hasActiveMembership;
 }

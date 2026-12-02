@@ -15,6 +15,7 @@ import 'akun_screen.dart';
 import 'aktivitas_screen.dart';
 import 'misi_screen.dart';
 import 'alkaff_live_console_screen.dart';
+import 'theater_editor_screen.dart';
 import 'authenticator_screen.dart';
 import 'barang_bekas_screen.dart';
 import 'catalog_screen.dart';
@@ -220,9 +221,10 @@ class _BerandaScreenState extends State<BerandaScreen> {
   // dalam satu koloni — tiap role melihat aplikasi yang relevan di bawah.
   // `instituteOnly` = hanya Administrator Institute (role 'admin'), bukan Ratu.
   List<_AppAction> _allActions(BuildContext context) {
-    final role =
-        context.read<ApiClient>().identity?.roleCode?.toLowerCase() ?? '';
+    final identity = context.read<ApiClient>().identity;
+    final role = identity?.roleCode?.toLowerCase() ?? '';
     final isAdmin = role == 'admin' || role == 'ratu';
+    final canKomunitas = identity?.canAccessKomunitas ?? false;
     final actions = <_AppAction>[
       const _AppAction(
         'Katalog Koloni',
@@ -418,8 +420,11 @@ class _BerandaScreenState extends State<BerandaScreen> {
         Icons.qr_code_scanner_rounded,
         'Serial produk & kepemilikan',
         'Koloni',
-        roles: {'admin'},
-        instituteOnly: true,
+        roles: {
+          'admin', 'ratu', 'koperasi', 'kasir', 'agen', 'umkm', 'manufaktur',
+          'surveyor', 'member', 'kurir', 'ojek', 'becak', 'taxi', 'angkot',
+          'buskota', 'kereta', 'shuttle', 'antarkota',
+        },
       ),
       const _AppAction(
         'Membership',
@@ -449,22 +454,33 @@ class _BerandaScreenState extends State<BerandaScreen> {
         'Kurasi',
       ),
       const _AppAction(
+        'Theater Editor',
+        Icons.view_in_ar_rounded,
+        'Editor Scentmod / Theater (admin)',
+        'Kurasi',
+        instituteOnly: true,
+      ),
+      const _AppAction(
         'Akun Saya',
         Icons.person_rounded,
         'Profil & pengaturan',
         'Akun',
       ),
     ];
-    if (isAdmin) {
-      return actions
-          .where((a) => !a.instituteOnly || role == 'admin')
-          .toList(growable: false);
-    }
-    return actions
-        .where(
-          (a) =>
-              !a.instituteOnly && (a.roles.isEmpty || a.roles.contains(role)),
-        )
+    final filtered = isAdmin
+        ? actions
+            .where((a) => !a.instituteOnly || role == 'admin')
+            .toList(growable: false)
+        : actions
+            .where(
+              (a) =>
+                  !a.instituteOnly &&
+                  (a.roles.isEmpty || a.roles.contains(role)),
+            )
+            .toList(growable: false);
+    if (canKomunitas) return filtered;
+    return filtered
+        .where((a) => a.label != 'Komunitas')
         .toList(growable: false);
   }
 
@@ -681,6 +697,9 @@ class _BerandaScreenState extends State<BerandaScreen> {
         break;
       case 'Live Console':
         Navigator.of(context).push(_push(const AlkaffLiveConsoleScreen()));
+        break;
+      case 'Theater Editor':
+        Navigator.of(context).push(_push(const TheaterEditorScreen()));
         break;
     }
   }

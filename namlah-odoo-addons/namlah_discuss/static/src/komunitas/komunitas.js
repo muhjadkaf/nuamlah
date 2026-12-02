@@ -148,6 +148,8 @@ export class NamlahKomunitas extends Component {
             currentPartnerId: user.partnerId || 0,
             myRoleCode: "",
             isAdmin: false,
+            centralAccess: false,
+            allowedKoloniCodes: null, // null = pusat/semua; array = scope koloni+aliansi
             // data
             channelList: [],       // channel (bukan DM)
             channelMembers: {},    // channelId -> { memberId, role, unread }
@@ -268,7 +270,33 @@ export class NamlahKomunitas extends Component {
         this.state.error = fallback || String((error && error.message) || error);
     }
 
+    async _loadScope() {
+        try {
+            const res = await rpc("/namlah/komunitas/scope", {});
+            if (res && res.ok) {
+                this.state.centralAccess = !!res.centralAccess;
+                this.state.allowedKoloniCodes = Array.isArray(res.allowedKoloniCodes) ? res.allowedKoloniCodes : null;
+            }
+        } catch (_e) {
+            // fallback: jangan buka scope; server tetap menegakkan
+            this.state.centralAccess = false;
+            this.state.allowedKoloniCodes = [];
+        }
+    }
+
+    _koloniAllowed(code) {
+        if (this.state.centralAccess || this.state.allowedKoloniCodes === null) {
+            return true;
+        }
+        const normalized = (code || "").trim();
+        if (!normalized) {
+            return true;
+        }
+        return this.state.allowedKoloniCodes.includes(normalized);
+    }
+
     async _reloadAll() {
+        await this._loadScope();
         await Promise.all([this._loadCategories(), this._loadChannels(), this._loadArticles(), this._loadKelas(), this._loadMembers()]);
         await this._loadKabar();
     }
@@ -336,14 +364,14 @@ export class NamlahKomunitas extends Component {
                 this.orm.searchRead(
                     "discuss.channel",
                     [["channel_type", "=", "channel"], ["active", "=", true]],
-                    ["id", "name", "description", "is_readonly", "member_count", "discuss_category_id", "channel_type"],
+                    ["id", "name", "description", "is_readonly", "member_count", "discuss_category_id", "channel_type", "x_namlah_koloni_code"],
                     { order: "name asc", limit: 200 }
                 ),
                 memberChannelIds.length
                     ? this.orm.searchRead(
                         "discuss.channel",
                         [["channel_type", "=", "chat"], ["id", "in", memberChannelIds]],
-                        ["id", "name", "member_count", "channel_type"]
+                        ["id", "name", "member_count", "channel_type", "x_namlah_koloni_code"]
                     )
                     : Promise.resolve([]),
             ]);
@@ -372,6 +400,7 @@ export class NamlahKomunitas extends Component {
                 memberCount: ch.member_count || 0,
                 categoryId: ch.discuss_category_id ? ch.discuss_category_id[0] : 0,
                 categoryName: ch.discuss_category_id ? ch.discuss_category_id[1] : "Tanpa Kategori",
+                koloniCode: ch.x_namlah_koloni_code || "",
                 member: memberMap[ch.id] || null,
                 unread: (memberMap[ch.id] && memberMap[ch.id].unread) || 0,
                 lastMessage: lastByChannel[ch.id]
@@ -383,9 +412,11 @@ export class NamlahKomunitas extends Component {
                     }
                     : null,
             });
-            this.state.channelList = channels.map(decorate);
+            const visibleChannels = channels.filter((ch) => this._koloniAllowed(ch.x_namlah_koloni_code));
+            const visibleChats = chatChannels.filter((ch) => this._koloniAllowed(ch.x_namlah_koloni_code));
+            this.state.channelList = visibleChannels.map(decorate);
             this.state.channelMembers = memberMap;
-            this.state.dmChannels = chatChannels
+            this.state.dmChannels = visibleChats
                 .map(decorate)
                 .sort((a, b) => ((b.lastMessage && b.lastMessage.id) || 0) - ((a.lastMessage && a.lastMessage.id) || 0));
         } catch (e) {
@@ -594,6 +625,10 @@ export class NamlahKomunitas extends Component {
         this.state.membersLoading = true;
         try {
             const res = await rpc("/namlah/komunitas/members", {});
+            if (res && res.ok === false) {
+                this.state.members = [];
+                return;
+            }
             const members = (res && res.members) || [];
             this.state.members = members
                 .map((m) => ({
@@ -1148,6 +1183,10 @@ export class NamlahKomunitas extends Component {
     }
 
     async openChannel(channel) {
+        if (channel && channel.koloniCode && !this._koloniAllowed(channel.koloniCode)) {
+            this._fail(null, "Channel ini di luar scope koloni Anda.");
+            return;
+        }
         this.state.selectedChannel = channel;
         this.state.tab = channel.channelType === "chat" ? "pesan" : "forum";
         this.state.threadOpen = false;

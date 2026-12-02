@@ -10,7 +10,7 @@ from odoo.http import request
 
 from .helpers import (
     ROLE_COURSE_MAP, TEMPLATE_SEMUT, decide_membership, ensure_namlah_employee,
-    get_actor, is_ratu_or_admin, json_error, json_ok, read_json_body,
+    get_actor, is_central_actor, is_ratu_or_admin, json_error, json_ok, read_json_body,
     request_membership, require_api_session, service_env,
 )
 from .forum_helpers import get_forum, get_koloni_tag, koloni_post_domain, post_payload
@@ -220,11 +220,11 @@ class NamlahMisc(http.Controller):
         actor = get_actor()
         if not actor:
             return json_error(403, 'Sesi tidak terhubung ke partner koloni.')
-        koloni = actor['koloniCode']
+        koloni = actor.get('koloniCode') or ''
         args = request.httprequest.args
         parent_raw = args.get('parentId')
         space_raw = args.get('forumId')
-        koloni_param = args.get('koloniCode') or koloni
+        koloni_param = (args.get('koloniCode') or koloni or '').strip()
         try:
             parent_id = int(parent_raw) if parent_raw not in (None, '') else None
         except (TypeError, ValueError):
@@ -235,8 +235,9 @@ class NamlahMisc(http.Controller):
             space_id = None
 
         env = service_env()
+        central = is_central_actor(actor, env=env)
         forum_id = get_forum(env)
-        tag_domain = koloni_post_domain(env, koloni_param)
+        tag_domain = [] if central else koloni_post_domain(env, koloni_param)
         domain = [('forum_id', '=', space_id)] if space_id else [('forum_id', '=', forum_id)]
         domain += tag_domain
         domain += [('state', '=', 'active')]
@@ -250,7 +251,7 @@ class NamlahMisc(http.Controller):
             rows = rows.sorted(key=lambda p: -p.create_date.timestamp())
 
         posts = [post_payload(row, koloni_param) for row in rows]
-        return json_ok({'koloniCode': koloni_param, 'posts': posts})
+        return json_ok({'koloniCode': koloni_param, 'posts': posts, 'centralAccess': central})
 
     @namlah_route('/api/forum/posts', type='http', auth='none', methods=['POST'], csrf=False, peran=['member'], scope=['koloni'])
     def forum_posts_create(self):
@@ -258,7 +259,7 @@ class NamlahMisc(http.Controller):
         if not actor:
             return json_error(403, 'Sesi tidak terhubung ke partner koloni.')
         body = read_json_body() or {}
-        koloni = str(body.get('koloniCode') or actor['koloniCode']).strip()
+        koloni = str(body.get('koloniCode') or actor.get('koloniCode') or '').strip()
         text = str(body.get('body') or body.get('message') or '').strip()
         title = str(body.get('title') or '').strip()[:200]
         try:
@@ -277,8 +278,11 @@ class NamlahMisc(http.Controller):
             title = text[:72]
 
         env = service_env()
+        central = is_central_actor(actor, env=env)
         forum_id = get_forum(env)
-        tag_id = get_koloni_tag(env, koloni)
+        tag_id = get_koloni_tag(env, koloni) if koloni else None
+        if not central and not koloni:
+            return json_error(400, 'koloniCode wajib diisi.')
         target_space = space_id if space_id else forum_id
 
         values = {
@@ -307,9 +311,10 @@ class NamlahMisc(http.Controller):
         if not actor:
             return json_error(403, 'Sesi tidak terhubung ke partner koloni.')
         env = service_env()
-        koloni = actor['koloniCode']
+        koloni = actor.get('koloniCode') or ''
+        central = is_central_actor(actor, env=env)
         forum_id = get_forum(env)
-        tag_domain = koloni_post_domain(env, koloni)
+        tag_domain = [] if central else koloni_post_domain(env, koloni)
         base_domain = tag_domain + [('forum_id', '=', forum_id)]
         total = env['forum.post'].search_count(base_domain + [('state', '=', 'active'), ('parent_id', '=', False)])
         latest = env['forum.post'].search(base_domain + [('state', '=', 'active'), ('parent_id', '=', False)], limit=1, order='create_date desc')

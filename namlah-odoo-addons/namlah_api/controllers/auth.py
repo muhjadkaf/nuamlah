@@ -14,9 +14,11 @@ from odoo.http.session import authenticate, logout, save_session, update_session
 
 from .helpers import (
     DRIVER_ROLES,  # noqa: F401  (di-reexport untuk modul lain bila perlu)
+    actor_has_active_membership,
     get_actor,
-    is_ratu_or_admin,  # noqa: F401
     get_db,
+    is_central_actor,
+    is_ratu_or_admin,  # noqa: F401
     json_error,
     json_ok,
     list_active_memberships,
@@ -213,7 +215,9 @@ class NamlahAuth(http.Controller):
         # menambahkan 'admin' untuk pengecualian `base.group_system`.
         memberships = list_active_memberships(actor)
         role_codes = [m['roleCode'] for m in memberships]
-        sanaan = request.env['res.partner'].sudo().browse(actor['partnerId']).x_namlah_nama_sapaan or None
+        partner = request.env['res.partner'].sudo().browse(actor['partnerId'])
+        sanaan = partner.x_namlah_nama_sapaan or None
+        central = is_central_actor(actor)
         return json_ok({
             'semutId': actor['semutId'],
             'koloniCode': actor['koloniCode'],
@@ -225,6 +229,8 @@ class NamlahAuth(http.Controller):
             'namaSapaan': sanaan,
             'roleCodes': role_codes,
             'memberships': [{'roleCode': m['roleCode'], 'koloniCode': m['koloniCode']} for m in memberships],
+            'centralAccess': central,
+            'hasActiveMembership': actor_has_active_membership(actor),
         })
 
     @namlah_route('/api/auth/identity', type='http', auth='none', methods=['POST'], csrf=False,

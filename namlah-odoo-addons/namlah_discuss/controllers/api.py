@@ -18,7 +18,12 @@ from odoo.addons.namlah_api.controllers._decorators import namlah_route
 from odoo.http import request
 from odoo.tools import html2plaintext
 
-from odoo.addons.namlah_api.controllers.helpers import get_actor, service_env
+from odoo.addons.namlah_api.controllers.helpers import (
+    ally_koloni_codes,
+    get_actor,
+    is_central_actor,
+    service_env,
+)
 
 _logger = logging.getLogger(__name__)
 
@@ -47,41 +52,29 @@ def read_json_body():
 
 def _ally_codes(env, koloni_code):
     """Kode koloni semut + koloni mitra aliansi 'approved' (dua arah)."""
-    koloni_code = (koloni_code or '').strip()
-    if not koloni_code:
-        return set()
-    codes = {koloni_code}
-    links = env['x_namlah.koloni.link'].search([
-        ('x_status', '=', 'approved'),
-        '|',
-        ('x_from_koloni_code', '=', koloni_code),
-        ('x_to_koloni_code', '=', koloni_code),
-    ])
-    for link in links:
-        for code in (link.x_from_koloni_code, link.x_to_koloni_code):
-            if code:
-                codes.add(code)
-    return codes
+    return ally_koloni_codes(env, koloni_code)
 
 
 def _can_see_channel(env, actor, channel):
-    """Scope koloni: channel ber-koloni hanya untuk semut koloni itu (+ mitra
-    aliansi Approved) atau admin sistem. Channel kosong = lintas koloni."""
-    kol = getattr(channel, 'x_namlah_koloni_code', None)
+    """Scope koloni (ADR-005): channel ber-koloni hanya untuk semut koloni itu
+    (+ mitra aliansi Approved) atau akses pusat. Channel kosong = lintas koloni."""
+    kol = (getattr(channel, 'x_namlah_koloni_code', None) or '').strip()
     if not kol:
         return True
-    if (actor.get('roleCode') or '').lower() == 'admin':
+    if is_central_actor(actor, env=env):
         return True
     return kol in _ally_codes(env, actor.get('koloniCode'))
 
 
 def _check_access(env, actor, channel):
     """Kembalikan pesan error bila akses ditolak, None bila lolos."""
+    if not _can_see_channel(env, actor, channel):
+        return 'Channel khusus koloni Anda (dan koloni beraliansi).'
+    if is_central_actor(actor, env=env):
+        return None
     groups = env['res.users'].browse(actor['uid']).all_group_ids.ids
     if channel.group_public_id and channel.group_public_id.id not in groups:
         return 'Bukan member channel ini.'
-    if not _can_see_channel(env, actor, channel):
-        return 'Channel khusus koloni Anda (dan koloni beraliansi).'
     return None
 
 
@@ -97,6 +90,8 @@ def _member(env, channel, partner_id):
 
 
 def _can_post(env, channel, actor):
+    if is_central_actor(actor, env=env):
+        return True
     member = _member(env, channel, actor['partnerId'])
     if member and (member.channel_role or '').lower() in ('admin', 'owner'):
         return True

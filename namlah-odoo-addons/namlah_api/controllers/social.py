@@ -6,7 +6,17 @@ from odoo import http
 from odoo.addons.namlah_api.controllers._decorators import namlah_route
 from odoo.http import request
 
-from .helpers import get_actor, is_admin, is_ratu_or_admin, json_error, json_ok, read_json_body, service_env
+from .helpers import (
+    actor_koloni_scope_codes,
+    get_actor,
+    is_admin,
+    is_central_actor,
+    is_ratu_or_admin,
+    json_error,
+    json_ok,
+    read_json_body,
+    service_env,
+)
 
 _logger = logging.getLogger(__name__)
 
@@ -58,8 +68,8 @@ def _list_member_contacts(actor, koloni_code, exclude_partner_id):
         ('id', '!=', exclude_partner_id),
         ('x_namlah_is_koloni', '=', False),
     ]
-    # Admin sistem tanpa koloni aktif melihat anggota lintas koloni.
-    admin_all = not koloni_code and is_admin(actor)
+    central = is_central_actor(actor, env=env)
+    admin_all = (not koloni_code and is_admin(actor)) or central
     if not admin_all:
         domain.append(('x_namlah_koloni_code', '=', koloni_code))
     rows = env['res.partner'].search(
@@ -176,20 +186,23 @@ class NamlahSocial(http.Controller):
         if not actor:
             return json_error(403, 'Sesi tidak terhubung ke partner koloni.')
         effective = actor.get('koloniCode') or koloni_code
-        admin_all = not effective and is_admin(actor)
-
         env = service_env()
+        central = is_central_actor(actor, env=env)
+        admin_all = (not effective and is_admin(actor)) or central
+
         if admin_all:
-            # Admin sistem tanpa koloni aktif: boleh menulis ke partner mana pun.
+            # Admin/pusat: boleh menulis ke partner mana pun (ADR-005).
             target = env['res.partner'].browse(with_id).exists()
             if not target or target.x_namlah_is_koloni:
                 return json_error(403, 'Penerima tidak valid.')
-            effective = target.x_namlah_koloni_code or effective
+            effective = effective or target.x_namlah_koloni_code or ''
         else:
-            # Lawan bicara: partner koloni sendiri, atau Ratu/Admin CS koloni mana pun
+            # Lawan bicara: partner koloni sendiri/aliansi, atau Ratu/Admin CS koloni mana pun
+            scope_codes = actor_koloni_scope_codes(actor, env=env) or {effective}
             target = env['res.partner'].search([
                 ('id', '=', with_id),
-                ('x_namlah_koloni_code', '=', effective),
+                ('x_namlah_koloni_code', 'in', list(scope_codes)),
+                ('x_namlah_is_koloni', '=', False),
             ], limit=1)
             if not target:
                 ratu = env['x_namlah.membership'].search([
@@ -198,9 +211,9 @@ class NamlahSocial(http.Controller):
                     ('x_role_code', 'in', ['ratu', 'admin']),
                 ], limit=1)
                 if ratu:
-                    target = env['res.partner'].browse(with_id)
+                    target = env['res.partner'].browse(with_id).exists()
             if not target:
-                return json_error(403, 'Penerima bukan anggota koloni ini.')
+                return json_error(403, 'Penerima bukan anggota koloni/aliansi ini.')
 
         created = env['x_namlah.chat.message'].create({
             'x_from_partner_id': actor['partnerId'],
@@ -228,10 +241,10 @@ class NamlahSocial(http.Controller):
             return json_error(400, 'postId wajib valid.')
 
         env = service_env()
-        rows = env['x_namlah.article.comment'].search([
-            ('x_post_id', '=', post_id),
-            ('x_koloni_code', '=', effective),
-        ], limit=100, order='id asc')
+        domain = [('x_post_id', '=', post_id)]
+        if not is_central_actor(actor, env=env):
+            domain.append(('x_koloni_code', '=', effective))
+        rows = env['x_namlah.article.comment'].search(domain, limit=100, order='id asc')
 
         partner_ids = list({r.x_from_partner_id.id for r in rows if r.x_from_partner_id})
         names = {p.id: (p.name or '') for p in env['res.partner'].browse(partner_ids)} if partner_ids else {}

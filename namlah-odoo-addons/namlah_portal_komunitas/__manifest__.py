@@ -13,7 +13,7 @@ Semua query dibatasi ke koloni anggota yang login.
     'author': 'Namlah',
     'category': 'Website/Website',
     'license': 'LGPL-3',
-    'depends': ['namlah_portal', 'website_blog', 'website_forum'],
+    'depends': ['namlah_portal', 'website_blog', 'website_forum', 'namlah_api', 'namlah_core'],
     'data': [
         'views/templates.xml',
         'views/assets.xml',

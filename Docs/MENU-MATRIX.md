@@ -58,7 +58,7 @@ Audit statis 2026-11-27: 53 file di `lib/screens`, 51 di antaranya memanggil `Ap
 | 1 | Beranda | (home) | semua | [`beranda.md`](menus/beranda.md) | Bergantung data/role | KPI, lonceng notifikasi, KPI detail; angka perlu diverifikasi live |
 | 2 | Katalog Koloni | Niaga | semua | [`katalog-koloni.md`](menus/katalog-koloni.md) | Bergantung data/role | `fetchCatalogPage`, `fetchCategoryTree`; butuh seed produk |
 | 3 | Katalog Jastip | Niaga | semua | [`katalog-jastip.md`](menus/katalog-jastip.md) | Bergantung data/role | Config toko eksternal + `jastip_compare_screen.dart` |
-| 4 | Komunitas | Komunitas | semua | [`komunitas.md`](menus/komunitas.md) | Gap teridentifikasi | Shell native Discuss (gap jalur embed RESOLVED 2026-11-27) |
+| 4 | Komunitas | Komunitas | membership aktif; pusat `namlah_institute` lintas koloni | [`komunitas.md`](menus/komunitas.md) | teruji sebagian | Gate membership aktif + scope koloni/aliansi; akses pusat lintas koloni (ADR-005, 2026-12-02). Smoke runtime belum. |
 | 5 | Aktivitas | Koloni | semua (buat/ubah: `ratu`, `admin`) | [`aktivitas.md`](menus/aktivitas.md) | teruji sebagian | Penugasan Ratu/admin tanpa filter `roleCode`/`plan_code`; tab katalog template pusat; review real-time (Kanban 3 status/KPI/audit/notifikasi); 8 API task/kanban/e-learning; smoke 2026-11-27 read-only pada `activity/koloni` & `tasks/stages` |
 | 6 | Peta Koloni | Koloni | semua | [`peta-koloni.md`](menus/peta-koloni.md) | Bergantung data/role | `fetchPins`; bergantung data pin |
 | 7 | Validasi Produk | Kurasi | ratu, admin | [`validasi-produk.md`](menus/validasi-produk.md) | Bergantung data/role | Antrean submission via `RatuScreen` |
@@ -156,6 +156,7 @@ Rujuk bukti uji live di [`MENU-SMOKE-2026-11-27.md`](MENU-SMOKE-2026-11-27.md) d
   universal (sumber kebenaran label, target, gateway, capabilities, dan bus).
 - [`TRANSPORTASI-TIKET-OODO-DESIGN.md`](TRANSPORTASI-TIKET-OODO-DESIGN.md) — desain pemindahan Transportasi & Tiket Kereta ke Odoo; Fase 1 read + seed, booking ditunda.
 - [`QRIS-COST-RESEARCH-2026-11-27.md`](QRIS-COST-RESEARCH-2026-11-27.md) — riset biaya & jalur integrasi QRIS; keputusan Fase 1/Fase 2 tercatat di [`menus/kasir.md`](menus/kasir.md).
+- [`ADR-006-beranda-adaptif-per-peran.md`](ADR-006-beranda-adaptif-per-peran.md) — perencanaan beranda adaptif per peran (tema/layout/menu per `roleCode` aktif; Admin/Ratu tetap baseline). **Proposed, belum diimplementasikan.**
 - [`LAYAR-INDEX.md`](LAYAR-INDEX.md) — indeks layar (dibuat terpisah).
 
 ## Alur kerja template/SOP (sumber kebenaran: checkout utama)

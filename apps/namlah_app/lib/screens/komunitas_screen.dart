@@ -31,7 +31,9 @@ class _KomunitasScreenState extends State<KomunitasScreen> {
   Widget build(BuildContext context) {
     final api = context.watch<ApiClient>();
     final identity = api.identity;
-    final name = (identity?.name?.trim().isNotEmpty ?? false) ? identity!.name!.trim() : 'Semut';
+    final name = (identity?.name?.trim().isNotEmpty ?? false)
+        ? identity!.name!.trim()
+        : 'Semut';
     final koloni = identity?.koloniCode?.trim() ?? '';
     final semutId = identity?.semutId ?? '';
     final role = identity?.roleCode ?? '';
@@ -46,12 +48,30 @@ class _KomunitasScreenState extends State<KomunitasScreen> {
           onBack: () => Navigator.of(context).maybePop(),
         );
 
+    final canAccess = identity?.canAccessKomunitas ?? false;
     return ColoredBox(
       color: kCream,
       child: Column(
         children: [
           heroBanner(),
-          const Expanded(child: KomunitasNativeScreen()),
+          Expanded(
+            child: canAccess
+                ? const KomunitasNativeScreen()
+                : Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: const Text(
+                          'Komunitas hanya tersedia untuk anggota dengan membership aktif. '
+                          'Silakan hubungi Ratu/Admin koloni untuk aktivasi.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: kMuted, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ),
+                  ),
+          ),
         ],
       ),
     );

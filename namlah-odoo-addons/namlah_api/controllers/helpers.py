@@ -28,6 +28,9 @@ _SHADOW_REPORTED = set()
 TRANSPORT_ROLES = {'kurir', 'ojek', 'angkutan', 'becak', 'taxi', 'angkot', 'buskota', 'kereta', 'shuttle', 'antarkota'}
 DRIVER_ROLES = TRANSPORT_ROLES | {'admin', 'ratu'}
 
+# Koloni pusat (ADR-005): admin/member aktif koloni ini punya akses lintas koloni.
+CENTRAL_KOLONI_CODE = 'namlah_institute'
+
 # ---------------------------------------------------------------- responses
 
 def json_ok(data, status=200, headers=None):
@@ -856,15 +859,104 @@ def _verified_active_roles(actor):
     return frozenset(roles)
 
 
+def _membership_koloni_code(row):
+    koloni = getattr(row, 'x_koloni_partner_id', None)
+    return (
+        (getattr(koloni, 'x_namlah_koloni_code', False) or '').strip()
+        or (getattr(row, 'x_koloni_code', False) or '').strip()
+    )
+
+
+def _rows_have_central_access(rows):
+    return any(_membership_koloni_code(row) == CENTRAL_KOLONI_CODE for row in rows or [])
+
+
+def is_central_actor(actor, env=None):
+    """True bila actor punya akses lintas-koloni (ADR-005).
+
+    Pusat: system admin (`base.group_system`) atau membership aktif di koloni
+    `namlah_institute`. Akses ini memberi visibilitas/data lintas seluruh
+    koloni; actor non-pusat tetap dibatasi koloni sendiri + aliansi approved.
+    """
+    if not actor:
+        return False
+    if actor.get('centralAccess') is True or actor.get('systemAdmin') is True:
+        return True
+    env = env or _request_env()
+    if env is None:
+        return False
+    uid = actor.get('uid')
+    try:
+        user = env['res.users'].sudo().browse(uid).exists()
+        if user and user.has_group('base.group_system'):
+            return True
+    except Exception:
+        pass
+    rows = _active_memberships(
+        env,
+        partner_id=actor.get('partnerId'),
+        user_id=uid,
+        limit=50,
+    )
+    return _rows_have_central_access(rows)
+
+
+def ally_koloni_codes(env, koloni_code):
+    """Kode koloni sendiri + mitra aliansi approved (dua arah)."""
+    code = (koloni_code or '').strip()
+    if not code:
+        return set()
+    codes = {code}
+    try:
+        Link = env['x_namlah.koloni.link'].sudo()
+    except Exception:
+        return codes
+    links = Link.search([
+        ('x_status', '=', 'approved'),
+        '|',
+        ('x_from_koloni_code', '=', code),
+        ('x_to_koloni_code', '=', code),
+    ])
+    for link in links:
+        for other in (getattr(link, 'x_from_koloni_code', False), getattr(link, 'x_to_koloni_code', False)):
+            other = (other or '').strip()
+            if other:
+                codes.add(other)
+    return codes
+
+
+def actor_koloni_scope_codes(actor, env=None):
+    """Set koloni yang boleh dilihat actor; None = semua koloni (pusat)."""
+    env = env or _request_env()
+    if is_central_actor(actor, env=env):
+        return None
+    code = (actor or {}).get('koloniCode') or ''
+    if not code:
+        return set()
+    return ally_koloni_codes(env, code)
+
+
+def koloni_code_in_scope(koloni_code, scope_codes):
+    """True bila kode koloni diizinkan oleh scope. scope_codes None = pusat."""
+    if scope_codes is None:
+        return True
+    code = (koloni_code or '').strip()
+    if not code:
+        return False
+    return code in scope_codes
+
+
 def get_actor():
-    """Actor dari session saat ini (ADR-002 D3).
+    """Actor dari session saat ini (ADR-002 D3, ADR-005 scope pusat).
 
     Semut-ID/role-ID hanya diakui bila ada membership aktif. Role actor
     diambil dari membership aktif kanonik; mirror partner hanya dipakai
     untuk memilih salah satu role aktif yang cocok. User login biasa tanpa
     membership aktif mendapat ``semutId=''`` dan ``roleCode='pending'``.
     Administrator sistem (`base.group_system`) tetap admin eksplisit lewat
-    ``systemAdmin=True``, tetapi Semut-ID-nya tetap kosong tanpa membership.
+    ``systemAdmin=True`` dan mendapat ``centralAccess=True`` (ADR-005).
+    Membership aktif di koloni pusat (`namlah_institute`) juga mendapat
+    ``centralAccess=True``.
     """
     uid = request.session.uid
     if not uid:
@@ -888,6 +980,7 @@ def get_actor():
             'wilayahCode': (partner.x_lokal_wilayah_code or '').strip(),
             'roleCode': 'admin',
             'systemAdmin': True,
+            'centralAccess': True,
             'name': partner.name or user.login,
         }
     if not rows:
@@ -903,6 +996,7 @@ def get_actor():
             'koloniCode': koloni_code,
             'wilayahCode': (partner.x_lokal_wilayah_code or '').strip(),
             'roleCode': PENDING_ROLE_CODE,
+            'centralAccess': False,
             'name': partner.name or user.login,
         }
     # Utamakan role aktif yang sama dengan mirror; bila tidak ada, role aktif
@@ -923,6 +1017,7 @@ def get_actor():
         'wilayahCode': (partner.x_lokal_wilayah_code or '').strip(),
         'roleCode': role,
         'membershipId': chosen.id,
+        'centralAccess': _rows_have_central_access(rows),
         'name': partner.name or user.login,
     }
 
@@ -1311,9 +1406,26 @@ def is_admin(actor):
     return 'admin' in _verified_active_roles(actor)
 
 
+def actor_has_active_membership(actor, env=None):
+    if not actor:
+        return False
+    if _actor_is_system_admin(actor):
+        return True
+    env = env or _request_env()
+    if env is None:
+        return False
+    rows = _active_memberships(
+        env,
+        partner_id=actor.get('partnerId'),
+        user_id=actor.get('uid'),
+        limit=1,
+    )
+    return bool(rows)
+
+
 def koloni_or_admin(actor, field='x_koloni_code'):
-    """Domain koloni: admin tanpa koloni -> semua kol = True (tidak dibatasi)."""
-    if is_admin(actor):
+    """Domain koloni: admin atau akses pusat (ADR-005) -> tidak dibatasi."""
+    if is_admin(actor) or is_central_actor(actor):
         return []
     return [(field, '=', actor['koloniCode'])]
 
@@ -1334,14 +1446,13 @@ def jastip_paid_total(so):
 
 
 def koloni_or_global(actor, field='x_koloni_code'):
-    """Admin -> semua. Ratu/admin lainnya -> koloni sendiri ATAU tanpa koloni.
+    """Admin/pusat -> semua. Lainnya -> koloni sendiri ATAU jastip global.
 
     Hanya submission *jastip* nasional (mis. katalog toko eksternal MR DIY) yang
-    dibuat tanpa `x_koloni_code` yang boleh terlihat lintas-koloni; submission
-    tanpa koloni dari jenis lain (mis. impor/manual dengan bug) TIDAK ikut bocor.
-    "Kosong" = NULL atau string kosong.
+    dibuat tanpa koloni yang boleh terlihat lintas-koloni; submission tanpa
+    koloni dari jenis lain TIDAK ikut bocor.
     """
-    if is_admin(actor):
+    if is_admin(actor) or is_central_actor(actor):
         return []
     return ['|', (field, '=', actor['koloniCode']),
             '&', ('x_kind', '=', 'jastip'), '|', (field, '=', False), (field, '=', '')]

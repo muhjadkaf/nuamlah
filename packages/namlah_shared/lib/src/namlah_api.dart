@@ -199,6 +199,10 @@ class NamlahApi extends NamlahApiClientBase with NamlahApiContract, NamlahApiDri
               .where((m) => m.roleCode.isNotEmpty)
               .toList();
           if (roleCodes.isEmpty && idData['roleCode'] != null) roleCodes = ['${idData['roleCode']}'];
+          final centralAccess = idData['centralAccess'] == true;
+          final hasActiveMembership = idData['hasActiveMembership'] == true ||
+              memberships.isNotEmpty ||
+              ((idData['semutId'] as String?)?.trim().isNotEmpty ?? false);
           identity = SessionIdentity(
             authenticated: true,
             semutId: idData['semutId'] as String?,
@@ -213,6 +217,8 @@ class NamlahApi extends NamlahApiClientBase with NamlahApiContract, NamlahApiDri
             roleCodes: roleCodes,
             memberships: memberships,
             namaSapaan: idData['namaSapaan'] as String?,
+            centralAccess: centralAccess,
+            hasActiveMembership: hasActiveMembership,
           );
           notifyListeners();
           return true;

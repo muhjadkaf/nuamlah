@@ -1,9 +1,10 @@
 # `Komunitas` — Arsitektur & Review
 
-> Status: Gap teridentifikasi
-> Review terakhir: 2026-11-27
+> Status: teruji sebagian (audit/fix 2026-12-02; smoke runtime belum)
+> Review terakhir: 2026-12-02
 > Sumber menu: `apps/namlah_app/lib/screens/beranda_screen.dart` → `_allActions()`
 > Dokumen induk: [`../MENU-MATRIX.md`](../MENU-MATRIX.md)
+> ADR scope: [`../ADR-005-komunitas-scope-koloni-pusat.md`](../ADR-005-komunitas-scope-koloni-pusat.md)
 
 ## 1. Identitas & akses
 
@@ -11,7 +12,7 @@
 | --- | --- |
 | Label launcher | `Komunitas` |
 | Kategori | `Komunitas` |
-| Role yang melihat | semua |
+| Role yang melihat | anggota dengan membership aktif; akses pusat (`namlah_institute` / `base.group_system`) lintas koloni |
 | `instituteOnly` | tidak |
 | Alias | tidak ada |
 | File UI utama | `apps/namlah_app/lib/screens/komunitas_screen.dart` |
@@ -19,10 +20,10 @@
 
 ## 2. Perilaku semestinya
 
-- **Happy path:** Pengguna membuka `Komunitas` → menerima hero banner → memilih salah satu tab native (Kabar/Artikel/Forum/Channel/Pesan) → membaca/kirim pesan di channel → opsional memulai panggilan LiveKit. Semua platform memakai jalur native yang sama; tidak ada flag build atau jalur embed.
+- **Happy path:** Pengguna dengan membership aktif membuka `Komunitas` → hero banner → memilih tab native (Kabar/Artikel/Forum/Channel/Pesan) → membaca/kirim pesan di channel → opsional memulai panggilan LiveKit. Semua platform memakai jalur native yang sama; tidak ada flag build atau jalur embed.
 - **Empty state:** Daftar channel/forum kosong menampilkan pesan “belum ada” dari widget native.
 - **Error state:** Klien melempar pesan dari field `error` bila respons `ok != true`; `markDiscussChannelSeen` gagal ditelan dengan aman (`discuss_keranjang_transport.dart:40-42`).
-- **Batas kewenangan:** Semua route Discuss memakai `peran=['member'], scope=['koloni']` dan guard akses koloni di `namlah_discuss/controllers/api.py:48-108`; pengguna tidak dapat membaca/menulis channel koloni lain. Token LiveKit hanya diterbitkan server setelah identitas sesi & keanggotaan channel/task diverifikasi.
+- **Batas kewenangan (ADR-005):** Route Discuss/API sosial/forum/portal memakai scope koloni sendiri + aliansi `approved`. Akses pusat diberikan untuk `base.group_system` atau membership aktif di `namlah_institute`, sehingga dapat melihat/mengakses data/channel/DM lintas koloni. Sumber identitas scope adalah membership aktif kanonik, bukan mirror `res.partner`. User tanpa membership aktif tidak dapat membuka Komunitas.
 
 ## 3. Arsitektur (alur data)
 
@@ -84,7 +85,9 @@ UI widget (KomunitasScreen → KomunitasNativeScreen)
 
 ## 7. Gap, risiko & keputusan owner
 
-- **RESOLVED 2026-11-27 (keputusan owner):** native Discuss adalah satu-satunya jalur kanonik di semua platform. Jalur embed/iframe WebView dan flag build `KOMUNITAS_EMBED` sudah dihapus dari `komunitas_screen.dart`; shell kini hanya menampilkan `heroBanner()` + `KomunitasNativeScreen`. Gap dua jalur UI dinyatakan selesai; status doc sengaja tidak diubah.
+- **RESOLVED 2026-11-27 (keputusan owner):** native Discuss adalah satu-satunya jalur kanonik di semua platform. Jalur embed/iframe WebView dan flag build `KOMUNITAS_EMBED` sudah dihapus dari `komunitas_screen.dart`.
+- **RESOLVED 2026-12-02 (audit+fix):** scope koloni/aliansi ditegakkan di Discuss API, endpoint komunitas OWL, portal Komunitas, dan API sosial/forum. Gate membership aktif ditambah di Flutter. Akses pusat `namlah_institute` / `base.group_system` diberi bypass lintas koloni sesuai ADR-005.
+- **Risiko tersisa:** ORM RPC OWL Discuss masih bergantung pada ACL Odoo native; filtering client + endpoint scoped sudah ditambah, tetapi hardening record rules/service layer `discuss.channel`/`mail.message` tetap disarankan.
 - Sisa catatan: `komunitas_legacy_screen.dart` masih ada sebagai berkas legacy, tetapi tidak dipakai oleh menu Komunitas. Rujuk [`../layar/komunitas-legacy-screen.md`](../layar/komunitas-legacy-screen.md).
 - Sisa risiko: token LiveKit jika terbocor dapat dipakai join room; jangan simpan token di log atau shared preferences. Rujuk [`../RTC-DISCUSS-PROPOSAL.md`](../RTC-DISCUSS-PROPOSAL.md).
 
